@@ -17,6 +17,8 @@ interests = ["喜欢看小说，常常先看书名和封底，容易被奇怪的
 expression_examples = false
 source_perspective = false
 conversation_pacing = false
+# DeepSeek Flash 非思考私聊的说话提示和采样校准，可以在 persona.local.toml 关闭。
+flash_chat_style = true
 
 # 首次激活时她说的第一句话。
 # 当前搭档的档案尚为空；世界观背景不等于已经与这个人相处过。

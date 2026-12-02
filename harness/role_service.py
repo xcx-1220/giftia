@@ -12,7 +12,7 @@ from uuid import uuid4
 from giftia import agent_tools
 from giftia.brain import Giftia, TOOL_LAST_ROUND_NUDGE
 from giftia.config import load_settings
-from giftia.conversation import asks_question, question_restraint
+from giftia.conversation import asks_question, finish_flash_reply, question_restraint
 from giftia.persona import _one_line
 from giftia.source_perspective import SOURCE_GUIDANCE, memory_source
 from giftia.store import Store
@@ -178,16 +178,18 @@ class RoleService:
         if name != previous_name:
             self.store.state_set(self.name_source(principal), hub.current_user_message_id)
         return PreparedTurn(binding, text, now, recalled,
-                            self.context(messages, agent_tools.specs(hub), TOOL_REPLY_GUIDANCE))
+                            self.context(messages, agent_tools.specs(hub), TOOL_REPLY_GUIDANCE, ordinary_chat=True))
 
-    def context(self, messages, specs, note=""):
-        model = self.hub.settings.model
+    def context(self, messages, specs, note="", *, ordinary_chat=False):
+        settings = self.hub.settings
+        model = settings.model
+        temperature = min(model.temperature, 0.95) if ordinary_chat and settings.flash_chat_style_enabled else model.temperature
         return {
             "system": messages[0]["content"], "history": messages[1:-1], "note": note,
             "tools": [item["function"]["name"] for item in specs],
             "rounds": max(1, self.hub.settings.memory.tools_max_rounds),
             "lastRound": TOOL_LAST_ROUND_NUDGE if specs else "",
-            "temperature": model.temperature, "maxTokens": model.max_tokens,
+            "temperature": temperature, "maxTokens": model.max_tokens,
         }
 
     def offer_memory_sources(self, turn):
@@ -219,7 +221,7 @@ class RoleService:
             messages, turn.recalled = self.hub._prepare(turn.text, mark=False, private_chat_only=True)
         finally:
             self.hub.preparing = False
-        turn.context = self.context(messages, [], f"{TOOL_REPLY_GUIDANCE}\n{note}")
+        turn.context = self.context(messages, [], f"{TOOL_REPLY_GUIDANCE}\n{note}", ordinary_chat=True)
         self.offer_memory_sources(turn)
         # Existing prompt builder tests `specs` against identity; the restart attempt
         # still carries the guidance but the registry admits zero memory tools.
@@ -324,6 +326,18 @@ class RoleService:
                 return result
             turn = self.active = self.prepare(principal, text, request_id, binding)
             try:
+                flash_style = self.hub.settings.flash_chat_style_enabled
+                saw_tool = False
+                if flash_style:
+                    upstream_event = options.get("on_event")
+
+                    def observe(event):
+                        nonlocal saw_tool
+                        saw_tool |= event.get("type") == "tool/call"
+                        if upstream_event is not None:
+                            upstream_event(event)
+
+                    options["on_event"] = observe
                 turn.cite_memories = cite_memories
                 self.offer_memory_sources(turn)
                 reply = self.generate(turn, runtime, **options)
@@ -334,6 +348,13 @@ class RoleService:
                 if question_restraint(text, self.hub.context_history()) and asks_question(reply):
                     self.refresh(turn, FEEDBACK_NUDGE)
                     reply = self.generate(turn, runtime, **options)
+                if flash_style and not (saw_tool or turn.tool_results):
+                    self.hub.preparing = True
+                    try:
+                        recent = self.hub.context_history()
+                    finally:
+                        self.hub.preparing = False
+                    reply = finish_flash_reply(text, reply, recent)
                 if before_commit is not None:
                     before_commit()
                 result = self.commit(turn, principal, request_id, input_hash, reply)

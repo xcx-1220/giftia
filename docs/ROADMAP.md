@@ -14,7 +14,7 @@
 ## 2. 执行顺序
 
 1. **A1 与 F1/F2 已随 R3 首批发布。** A1 通过网页与 Android 真机验收。F1/F2 已验证新记忆绑定原话、偏好更正、未完事项关闭和身份隔离，并核对了生产元数据。真实模型整理质量随正常使用观察。 [R3 发布](archive/records/2026-12-02-r3-release.md) [A1 验收](archive/records/2026-11-19-a1-feedback.md) · [F1/F2 验收](archive/records/2026-12-02-f1-f2-memory.md)
-2. **A2/A3 已发布，C1～C3 完成真实评测。** 五组人物模拟筛查已通过。续聊与记忆出处通过 Edge、隔离 HTTPS、双会话和 Android 真机验收。C4 已完成真实分项及重复比较，保留现有生产人物配置。剩余 W2/W3 分场景补验。 [人物分项验收](archive/records/2026-12-02-m1-character.md) · [续聊和出处](archive/records/2026-12-02-a2-a3-followups.md) · [C4 与真机](archive/records/2026-12-02-c4-live.md)
+2. **A2/A3 已发布，C1～C3 完成真实评测。** 五组人物模拟筛查已通过。续聊与记忆出处通过 Edge、隔离 HTTPS、双会话和 Android 真机验收。C4 已完成真实分项及重复比较，保留现有生产人物配置。随后补做 Flash 私聊语言风格校准，纳入 R3 正常交流观察。 [Flash 私聊风格](archive/records/2026-12-03-flash-chat-style.md) 剩余 W2/W3 分场景补验。 [人物分项验收](archive/records/2026-12-02-m1-character.md) · [续聊和出处](archive/records/2026-12-02-a2-a3-followups.md) · [C4 与真机](archive/records/2026-12-02-c4-live.md)
 3. **再验证长期相处。** G1/G2 证明真实交流能影响表达，G3 与 W1 合验主动联系和设备送达。新人物或陪伴行为的改变进入 R3 隔离试用和发布流程，R1/R2 基线可复用。
 4. **运维与运行改进并行。** O1/O2/H2 可独立推进，O2 在迁移或重建正式服务器前完成。新 DSH 版本、社区插件、其他附件格式和语音形象按具体需求进入 H1、X4、X7。
 

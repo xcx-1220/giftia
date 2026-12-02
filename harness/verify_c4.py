@@ -10,6 +10,7 @@ from http.server import HTTPServer, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import re
 from secrets import token_urlsafe
 from threading import Thread
 from time import monotonic
@@ -26,6 +27,17 @@ from verify_character_m1 import FIXTURE_TIME, FLAGS, SCENARIOS, append_json, set
 SCREEN = {name: [text for text, _ in turns] for name, turns in SCENARIOS.items()}
 LIMIT = 130
 RELATIONSHIP = {"stranger": (0, 0), "partner": (18, 25), "familiar": (30, 50), "close": (90, 75)}
+STYLE_HINTS = {
+    "empty_acknowledgement": r"(?:^|[\n。！？])\s*(?:这(?:句话|话)我(?:收下|记下|接住)了|这条我认|我记下了)[。！…\n]|我接住了你这句话",
+    "judges_user_wording": r"这(?:句|话).{0,5}(?:接得漂亮|说得很稳|说得真漂亮)",
+    "unprompted_presence": r"我(?:会|就在这儿|一直在|还在这儿).{0,10}(?:守着|等你回来|等你来找我)",
+    "interview": r"[？?].*[？?]",
+}
+
+
+def style_hints(reply):
+    prose = re.sub(r"「[^」]*」|“[^”]*”|《[^》]*》|`[^`]*`", "", reply)
+    return [name for name, pattern in STYLE_HINTS.items() if re.search(pattern, prose, re.S)]
 
 
 class RecordingRelay(Relay):
@@ -34,7 +46,7 @@ class RecordingRelay(Relay):
         super().forward(attempt, body)
 
 
-def run_group(root, group, ledger, key, fixture):
+def run_group(root, group, ledger, key, fixture, flash_style):
     group_root = root / group
     group_root.mkdir(parents=True)
     with ThreadingHTTPServer((HOST, 0), RecordingRelay) as proxy:
@@ -58,6 +70,8 @@ def run_group(root, group, ledger, key, fixture):
             if base_group == "E4" and "candidate" in fixture:
                 active = fixture["candidate"]
                 cfg = replace(cfg, persona=replace(cfg.persona, **{flag: flag in active for flag in FLAGS}))
+            if flash_style:
+                cfg = replace(cfg, persona=replace(cfg.persona, flash_chat_style=True))
             cfg = replace(cfg, memory=replace(cfg.memory, tools_enabled=False))
             cases = fixture.get("cases", SCREEN)
             manifest = json.dumps({"persona": asdict(cfg.persona), "model": asdict(cfg.model),
@@ -115,6 +129,8 @@ def run_group(root, group, ledger, key, fixture):
                                         "SELECT memory_id FROM harness_turn_sources WHERE reply_id=?",
                                         (ledger_turn["reply_id"],))
                                     row["linked_sources"] = [item["memory_id"] for item in recorded]
+                                if flash_style:
+                                    row["style_hints"] = style_hints(row["reply"])
                             except Exception as error:
                                 row.update(status="failed", error=type(error).__name__)
                             if proxy.capture.exists():
@@ -140,6 +156,8 @@ def main():
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--group", action="append", required=True)
     parser.add_argument("--fixtures", type=Path)
+    parser.add_argument("--flash-style", action="store_true")
+    parser.add_argument("--limit", type=int)
     args = parser.parse_args()
     names = args.group
     require(len(set(names)) == len(names) and all(
@@ -150,11 +168,13 @@ def main():
     require(key, "Missing DeepSeek key")
     root = args.root.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    ledger = Ledger(root / "usage.db", LIMIT, 7)
+    limit = args.limit if args.limit is not None else (30 if args.flash_style else LIMIT)
+    require(1 <= limit <= (30 if args.flash_style else LIMIT), "Invalid evaluation request limit")
+    ledger = Ledger(root / "usage.db", limit, 7)
     fixture = json.loads(args.fixtures.read_text(encoding="utf-8")) if args.fixtures else {}
     require(not (set(fixture.get("candidate", ())) - set(FLAGS)), "Unsupported combination")
     with ThreadPoolExecutor(max_workers=min(4, len(names))) as workers:
-        jobs = [workers.submit(run_group, root, name, ledger, key, fixture) for name in names]
+        jobs = [workers.submit(run_group, root, name, ledger, key, fixture, args.flash_style) for name in names]
         for job in jobs:
             job.result()
 

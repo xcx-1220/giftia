@@ -20,7 +20,7 @@ import sys
 import time
 from datetime import datetime
 
-from .conversation import (Conversation, reply_focus, question_restraint, explicit_feedback,
+from .conversation import (Conversation, flash_reply_focus, reply_focus, question_restraint, explicit_feedback,
                            asks_question, close_signal, closing_items)
 from .bond import Bond, BondTracker
 from .clock import Clock
@@ -1133,6 +1133,10 @@ class Giftia:
 
         pacing = self.settings.persona.conversation_pacing
         gap = _gap_hours(self.clock.iso(now), recent[-1]["ts"]) if pacing and recent else 0
+        if private_chat_only and self.settings.flash_chat_style_enabled:
+            focus = flash_reply_focus(text, recent, pacing=pacing, gap_hours=gap)
+        else:
+            focus = reply_focus(text, recent, pacing=pacing, gap_hours=gap)
         system = build_system_prompt(
             self.settings,
             life,
@@ -1157,7 +1161,7 @@ class Giftia:
                 self._context_evidence_floor(), stage=life.stage,
                 current_text=text if pacing else None, recent=recent)
                 if self.settings.memory.conversation_state_enabled else "",
-            focus=reply_focus(text, recent, pacing=pacing, gap_hours=gap),
+            focus=focus,
             user_text=text,
         )
         messages: list[dict] = [{"role": "system", "content": system}]

@@ -21,6 +21,9 @@ COMPLETION = r'已经.{0,12}(?:做完|完成|解决|回答|说过|看完)|(?:做
 UNCERTAIN = r'还(?:没|未)|没(?:有)?(?:做完|完成|解决|回答|看完)|(?:可能|差点|才快|快要|还要|假设|假如|想象|如果)'
 CONTEXT_REFERENCE = r'^(?:这件事|这个话题|这事|那件事|这个问题|不用再问|(?:我)?已经(?:答|说|做|看))'
 RESUME_REQUEST = r'我们上次聊到哪|上次聊到哪|还有什么.{0,5}没(?:说|聊|做)完|还没聊完的事'
+FLASH_FINISHED = r"(?:终于|总算).{0,16}(?:弄好了|修好|解决了|做完了|搞定)"
+FLASH_GUESS = r"你猜.{0,12}(?:讲什么|是什么|怎么)"
+FLASH_CORRECTION = r"我说的是|我指的是|你理解错|记错了|不是.{1,20}[，,]"
 
 
 def question_restraint(text: str, recent: list[dict]) -> bool:
@@ -84,6 +87,86 @@ def reply_focus(text: str, recent: list[dict], *, pacing=False, gap_hours=0) -> 
             notes.append('他明确请你以后少主动给建议。从这轮直接听他讲，等他请求时再给建议。')
     notes.append('历史里你自己的提问、猜测和建议不等于他确认的事实；不要把假设变成他的行程或经历。')
     return '\n'.join(notes)
+
+
+def flash_reply_focus(text: str, recent: list[dict], *, pacing=False, gap_hours=0) -> str:
+    """Keep one actionable speech cue close to the current private-chat turn."""
+    text = text.strip()
+    recent_users = [item["content"] for item in recent if item["role"] == "user"][-3:]
+    closing = re.match(r"^(?:晚安|拜拜|再见)(?:[，。！!\s]|艾拉|$)|^(?:我)?(?:先去忙|得去(?:忙|开会|睡)|先下了|先睡了|先聊到这|先不聊了)", text)
+    feedback = r"像在演|动作太多|偏头转杯|直接.*说话|不用再采访我|像客服|(?:鱼)?八股|(?:这句|你每次都说).{0,16}(?:听腻|套话)"
+    listening = r"吐槽|想骂|就想(?:说说|讲讲)|只是想说说|(?:不|别).{0,6}(?:办法|建议|安慰|教我|劝我)"
+    if closing and not asks_question(text):
+        line = "简短道别，最后一句就是道别。下一次开口留给他。"
+    elif re.search(feedback, text):
+        line = "接眼前的意思或玩笑，一两句陈述。省去签收、解释和追问。"
+    elif re.search(listening, text) or (
+        not asks_question(text) and not re.search(r"^(?:请)?(?:你)?帮我", text)
+        and recent_users and re.search(listening, recent_users[-1])
+    ):
+        line = "回应他刚讲的那个细节。听到气人或好笑的地方，可以有自己的反应，说完就停。"
+    elif re.search(FLASH_CORRECTION, text) or (
+        recent_users and re.match(r"^我说.{1,20}[，,]", recent_users[-1])
+        and re.match(r"^(?:嗯|对|是|还在)", text)
+    ):
+        line = "把他明确更正的那一点接准，接着聊那件事。"
+    elif re.search(r"你.{0,12}(?:解释得|说得好|真厉害|好温柔)|喜欢你刚才|你刚才.{0,18}(?:挺喜欢|挺好|好听)", text):
+        line = "接下夸奖，说你现在听到它的感受。被夸的旧话能在原对话核对时才复述。"
+    elif re.match(r"^你.{0,12}(?:没|未).{0,4}(?:看过|尝过|试过|去过|读过)", text):
+        line = "明确说出你缺哪段亲身体验，再讲自己的真实偏好或凭描述想到的理由。"
+    elif re.search(FLASH_FINISHED, text) and not asks_question(text):
+        line = "回应他刚完成的事，点到已经提过的难处就可以停。过程由他自己讲。"
+    elif re.search(FLASH_GUESS, text):
+        line = "挑一个有意思的猜想，明确说那是猜的。一段就够，把话停在这个想法上。"
+    elif asks_question(text) or re.search(r"帮我|你觉得|你想|你猜|你记得|你知道", text):
+        line = "先答他确实问的事，按需要展开。缺一条关键资料时问一个具体问题即可。"
+    elif pacing and close_signal(text):
+        line = "他已经收尾或给了答案。回应这一句，让原来的问题停在这儿。"
+    elif pacing and (re.search(REUNION, text) or gap_hours >= 6):
+        line = "重逢先回应他这次说的事。对方提到旧话题时再接下去。"
+    else:
+        line = "挑他刚说的一处细节，用安静、真切的口语接上。一小段陈述说完就停。"
+    if question_restraint(text, recent):
+        line += " 他已经请你少问，这轮把问题留住。"
+    return (
+        f"说话分寸：{line}\n"
+        "直接说你想回应的内容。用户发来的消息是你知道他近况的来源。"
+        "说自己的偏好、猜想和眼下的感受时，把它们和真正发生过的事说清楚。"
+        "日常回应跟着眼前的话题，把停顿留给对方。"
+    )
+
+
+def finish_flash_reply(text: str, reply: str, recent: list[dict]) -> str:
+    """Trim a redundant ending only where the user's intent makes it clear."""
+    if re.search(r"[\[\]`]|https?://|(?m:^[ \t]*(?:[>#*]|[-+]\s|\d+[.)]\s))", reply):
+        return reply
+    sentences = [part for part in re.split(r"(?<=[。！？!?])", reply) if part.strip()]
+    if len(sentences) < 2:
+        return reply
+    if re.fullmatch(r"(?:晚安|拜拜|再见)(?:[，,\s]*艾拉)?[。！!\s]*", text.strip()):
+        for part in reversed(sentences):
+            if re.fullmatch(r"(?:(?:嗯|好|嗯嗯)[，、,。！\s]+)?(?:晚安|拜拜|再见)[。！!…\s]*", part.strip()):
+                return part.strip()
+        return reply
+    last_user = next((item["content"] for item in reversed(recent) if item["role"] == "user"), "")
+    dont_ask = (
+        re.search(r"不用再采访我|(?:别|不用|不要).{0,6}(?:一直问|追问|再问|问细节)", text)
+        or re.search(FLASH_GUESS, text)
+        or (not asks_question(text) and (re.search(FLASH_FINISHED, text) or (
+            re.match(r"^(?:嗯|对|是|还在)", text) and re.match(r"^我说.{1,20}[，,]", last_user)
+        )))
+    )
+    if not dont_ask:
+        return reply
+    kept = len(sentences)
+    while kept > 1:
+        last = sentences[kept - 1].strip()
+        if not (asks_question(last) or re.match(r"^我(?:还|有点|也)?好奇.{0,15}(?:怎么|哪里)|"
+                                               r"^(?:那本书[…，, ]*)?我(?:先)?记下(?:了|书名了)[。！!]?$", last)):
+            break
+        kept -= 1
+    trimmed = "".join(sentences[:kept]).rstrip()
+    return trimmed if not asks_question(sentences[kept - 1].strip()) else reply
 
 
 def behavior_key(text: str) -> str:

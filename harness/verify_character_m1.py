@@ -63,7 +63,8 @@ SCENARIOS = {
 
 def settings_for(group):
     base = load_settings(force_mock=True, use_local=False)
-    return replace(base, persona=replace(base.persona, **{flag: flag in GROUPS[group] for flag in FLAGS}))
+    return replace(base, persona=replace(base.persona, flash_chat_style=False,
+                                        **{flag: flag in GROUPS[group] for flag in FLAGS}))
 
 
 def append_json(path, row):

@@ -387,6 +387,7 @@ class Persona:
     expression_examples: bool = False
     source_perspective: bool = False
     conversation_pacing: bool = False
+    flash_chat_style: bool = True
 
     def core_text(self, handler_title: str | None = None) -> str:
         """填好占位符。handler_title 传运行时称呼；还不知道时用兜底代词。"""
@@ -437,6 +438,10 @@ class Settings:
     bond_stages: tuple[BondStage, ...] = DEFAULT_BOND_STAGES
     moods: dict[str, MoodDef] = field(default_factory=lambda: dict(DEFAULT_MOODS))
     root: Path = ROOT
+
+    @property
+    def flash_chat_style_enabled(self) -> bool:
+        return self.persona.flash_chat_style and self.model.name == "deepseek-flash" and not self.model.thinking
 
     @property
     def data_dir(self) -> Path:
@@ -775,7 +780,7 @@ def load_settings(
     persona = _sub(Persona, praw, where="persona.toml", ignore={"bond", "moods"})
     if not isinstance(persona.interests, list) or any(not isinstance(x, str) for x in persona.interests):
         raise _cfg_error('persona.toml interests 必须是字符串列表')
-    for key in ("expression_examples", "source_perspective", "conversation_pacing"):
+    for key in ("expression_examples", "source_perspective", "conversation_pacing", "flash_chat_style"):
         if type(getattr(persona, key)) is not bool:
             raise _cfg_error(f'persona.toml {key} 必须是布尔值')
 

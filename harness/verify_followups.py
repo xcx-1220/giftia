@@ -89,7 +89,9 @@ def initial(check, view):
             "The resume target is not the actual source turn")
 
     cited = send(check, "a3-cited", QUERY, {"text": "你说苍松夹放在窗边。[m.1] [m.9]"})
-    includes(check.requests()[-1]["system"], "本轮可标记的记忆出处", MEMORY)
+    request = check.requests()[-1]
+    includes(request["system"], "本轮可标记的记忆出处", MEMORY, "说话分寸：")
+    require(request["temperature"] == 0.95, "Private Flash chat did not use its tuned sampling")
     require(cited["reply"] == "你说苍松夹放在窗边。" and cited["memorySources"] == [1],
             "Only offered refs should attach to the final reply")
     source_path = f"/sources/{cited['messageId']}/1"
@@ -130,6 +132,9 @@ def exercise(check, pdf, use_browser, resume=False):
             check.wait(attachment, "ready")
             send(check, "a2-pdf", "PDF 第二页的标签是什么？", {"text": f"标签是 {PAGE_TWO} [p.2]。"},
                  attachment=attachment)
+            request = check.requests()[-1]
+            excludes(request["system"], "说话分寸：")
+            require(request["temperature"] == 1.15, "PDF sampling should use the configured model")
         entries = check.state()["followups"]
         require([row["kind"] for row in entries] == ["open", "result"], "Expected one item and one unopened result")
         require(entries[1]["turnId"] == "a2-pdf", "A memory operation became an unread result")
@@ -151,6 +156,15 @@ def exercise(check, pdf, use_browser, resume=False):
             tool("forget", "a3-forget-call", memory_id=memory_id),
         ]}, {"text": "好，我放下了。"})
         after_forget(check, view, source_path, source_id, attachment)
+        sample = "今晚我会继续等你。\n\n晚安。"
+        before = len(check.requests())
+        plain = send(check, "flash-farewell", "晚安。", {"text": sample})
+        require(plain["reply"] == "晚安。" and len(check.requests()) == before + 1,
+                "Plain farewell cleanup changed the model call count or kept the extra ending")
+        with_tool = send(check, "flash-tool-farewell", "晚安。", {"tools": [
+            tool("remember", "flash-tool-test", kind="fact", content="合成睡前测试回执"),
+        ]}, {"text": sample})
+        require(with_tool["reply"] == sample, "Style cleanup touched a tool turn")
 
     switch_partner(check, view, source_path, source_id)
 

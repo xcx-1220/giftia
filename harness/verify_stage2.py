@@ -104,9 +104,10 @@ def dialogue(check):
         second = check.chat("follow", "你还记得纸灯笼放在哪里吗？")
         require(second["session"] != first["session"], "Harness session was reused")
         request = check.requests()[-1]
-        require(request["model"] == MODEL and request["max_tokens"] == 900 and request["temperature"] == 1.15
-                and request["thinking"]["type"] == "disabled", "Model settings differ from B baseline")
+        require(request["model"] == MODEL and request["max_tokens"] == 900 and request["temperature"] == 0.95
+                and request["thinking"]["type"] == "disabled", "Model settings differ from the Flash chat configuration")
         require("你安静、认真，有一点青涩" in request["system"], "B core missing")
+        includes(request["system"], "说话分寸：")
         require("合成搭档把纸灯笼放在窗边" in request["system"], "Giftia long-term recall missing")
         require(any(m["role"] == "user" and text in wire(m) for m in request["messages"]), "Recent user role missing")
         require(any(m["role"] == "assistant" and answer in wire(m) for m in request["messages"]), "Recent assistant role missing")

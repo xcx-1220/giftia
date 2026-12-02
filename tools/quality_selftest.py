@@ -16,7 +16,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from giftia.brain import Giftia
 from giftia.config import load_settings
-from giftia.conversation import Conversation, close_signal, closing_items, reply_focus
+from giftia.conversation import Conversation, close_signal, closing_items, finish_flash_reply, flash_reply_focus, reply_focus
 from giftia.expression import example_block
 from giftia.llm import MockLLM, MemoryDraft
 from giftia.maintenance import Maintenance
@@ -201,6 +201,26 @@ class QualityTests(unittest.TestCase):
         self.assertIn('不询问行程', reply_focus('我得开始干活了', []))
         self.assertIn('不再采集', reply_focus('就是随便逛逛', [
             {'role':'assistant','content':'什么店？'}, {'role':'assistant','content':'买了什么？'}]))
+
+    def test_flash_chat_style_respects_the_current_turn(self):
+        recent = [{"role": "user", "content": "别给我想办法，我就想说说。"}]
+        self.assertIn("刚讲的那个细节", flash_reply_focus("开了三个会，最后什么也没定。", recent))
+        self.assertIn("先答他确实问的事", flash_reply_focus("帮我列出能重试的两步。", recent))
+        self.assertIn("简短道别", flash_reply_focus("晚安，艾拉。", recent))
+        self.assertIn("先答他确实问的事", flash_reply_focus("晚安这个词是什么意思？", []))
+        self.assertIn("现在听到它的感受", flash_reply_focus("你刚才那句话，我挺喜欢的。", []))
+        self.assertIn("对方提到旧话题", flash_reply_focus("我回来了。", [], pacing=True))
+
+    def test_flash_reply_trims_only_narrowly_scoped_endings(self):
+        self.assertEqual(finish_flash_reply("晚安。", "你不用回来找我了。\n\n晚安。", []), "晚安。")
+        self.assertEqual(finish_flash_reply("终于修好了登录页。", "修好就好。\n\n是哪里出了问题？", []), "修好就好。")
+        for prompt, reply in (
+            ("晚安之前，能帮我看一下吗？", "行。你把文件发过来？"),
+            ("终于修好了登录页。", "终于好啦。[m.1] 是哪里出了问题？"),
+            ("终于修好了登录页。", "是哪里出了问题？还有错误信息吗？"),
+            ("终于修好了登录页。", "改了 `onclick`。是哪里出的问题？"),
+        ):
+            self.assertEqual(finish_flash_reply(prompt, reply, []), reply)
 
     def test_no_time_tags_inside_assistant_history(self):
         rows=[{'role':'assistant','content':'我在。','ts':self.brain.clock.iso()}]
