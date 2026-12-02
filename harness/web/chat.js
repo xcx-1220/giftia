@@ -292,6 +292,7 @@ async function refresh() {
   try {
     const state = await request('/state');
     if (version !== refreshVersion) return;
+    const followLatest = conversation !== state.conversation || isNearLatest();
     if (conversation !== state.conversation) {
       if (conversation !== null) setSession(false);
       conversation = state.conversation;
@@ -311,6 +312,12 @@ async function refresh() {
       legacyView = matchedView;
     }
     const signature = JSON.stringify(state);
+    byId('identity').textContent = state.production ? state.role : state.role + ' · 隔离会话';
+    byId('push').hidden = !(state.pushEnabled && 'PushManager' in window && 'serviceWorker' in navigator);
+    byId('open-password').hidden = !state.canChangePassword;
+    setConnection(false);
+    // Give the timeline a layout box before its first scroll.
+    setSession(true);
     if (signature !== lastSnapshot) {
       items = state.items;
       lastSnapshot = signature;
@@ -323,13 +330,8 @@ async function refresh() {
         if (message.value.trim() === pending.text) message.value = '';
         pending = null;
       }
-      render();
+      render(followLatest);
     }
-    byId('identity').textContent = state.production ? state.role : state.role + ' · 隔离会话';
-    byId('push').hidden = !(state.pushEnabled && 'PushManager' in window && 'serviceWorker' in navigator);
-    byId('open-password').hidden = !state.canChangePassword;
-    setConnection(false);
-    setSession(true);
   } catch (error) {
     if (version !== refreshVersion) return;
     if (error.status === 401) {
@@ -587,14 +589,18 @@ function turnCard(item, documents, detailsOpen) {
   return section;
 }
 
-function render() {
+function isNearLatest() {
+  return timeline.scrollHeight - timeline.scrollTop - timeline.clientHeight < 140;
+}
+
+function render(followLatest = isNearLatest()) {
+  const scrollTop = timeline.scrollTop;
   const documents = new Map(items.filter(item => item.kind === 'attachment').map(item => [item.id, item]));
   const files = byId('files');
   files.replaceChildren(...[...documents.values()].reverse().map(fileCard));
   files.hidden = documents.size === 0;
   byId('file-empty').hidden = documents.size > 0;
   const turns = items.filter(item => item.kind === 'turn');
-  const atBottom = timeline.scrollHeight - timeline.scrollTop - timeline.clientHeight < 140;
   if (turns.length) {
     const openDetails = new Set([...timeline.querySelectorAll('.feedback-details[open]')]
       .map(details => details.closest('.turn').dataset.turnId));
@@ -606,7 +612,6 @@ function render() {
       const turn = [...timeline.children].find(row => row.dataset.turnId === focusedTurn);
       turn?.querySelector(`[data-control="${control}"]`)?.focus({ preventScroll: true });
     }
-    if (atBottom) timeline.scrollTop = timeline.scrollHeight;
   } else {
     const empty = node('div', 'empty');
     const starters = node('div', 'starters');
@@ -635,6 +640,7 @@ function render() {
   uploadControl.hidden = !upload && !retryFile;
   uploadControl.textContent = upload ? '取消上传' : '重试上传';
   byId('attach').disabled = Boolean(upload);
+  if (turns.length) timeline.scrollTop = followLatest ? timeline.scrollHeight : scrollTop;
 }
 
 async function uploadPDF(file) {
