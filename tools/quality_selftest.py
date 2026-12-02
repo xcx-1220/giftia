@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import sys
@@ -16,10 +16,11 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from giftia.brain import Giftia
 from giftia.config import load_settings
-from giftia.conversation import Conversation, reply_focus
+from giftia.conversation import Conversation, close_signal, closing_items, reply_focus
+from giftia.expression import example_block
 from giftia.llm import MockLLM, MemoryDraft
 from giftia.maintenance import Maintenance
-from giftia.memory import consolidate
+from giftia.memory import consolidate, human_age, retention_of, scoped_pending
 from giftia.mood import tone_of
 from giftia.requests import RequestLedger
 from giftia.store import Store
@@ -69,6 +70,131 @@ class QualityTests(unittest.TestCase):
         self.assertLess(tone_of('我喜欢的游戏停服了'), -0.4)
         self.assertLess(tone_of('我升职失败了'), -0.4)
         self.assertLess(tone_of('升职了，但我一点也高兴不起来'), -0.4)
+        self.assertEqual(tone_of('没什么不开心的'), 0)
+        self.assertEqual(tone_of('谈不上不舒服，就是想说说'), 0)
+        self.assertLess(tone_of('没什么不开心的，只是身体疼得厉害'), 0)
+
+    def test_binding_filters_sync_transcript_and_background_hints(self):
+        brain = self.brain
+        store = brain.store
+        brain.clock.now = lambda: datetime(2026, 12, 2, 12)
+        session = 'shared-date'
+        old = self.msg('前任的私有消息 OLD-PRIVATE', session=session)
+        timestamp = brain.clock.iso()
+        keeper = store.add_memory(instance_no=1, created_ts=timestamp, happened_ts=timestamp,
+                                  summary='前任的已整理私事 OLD-HINT', tags='', emotion='', importance=0.8,
+                                  source_session=session, event_date=timestamp[:10])
+        store.add_dream(1, timestamp, '前任资料里的梦 OLD-DREAM', [keeper])
+        manager = Maintenance(brain)
+        self.brain._maintenance = manager
+        for _ in range(5):
+            self.msg('前任的未整理消息 OLD-PRIVATE', session=session)
+        manager.schedule()
+        job = store._one("SELECT id,kind,payload FROM maintenance_tasks WHERE status='queued'")
+        payload = json.loads(job['payload'])
+        brain.set_handler_id('successor')
+        self.assertNotIn('OLD-DREAM', brain.dream_text())
+        self.assertFalse(brain._find_occasions(now=brain.clock.now(), days_known=0, mark=False,
+                                              view=[('private', '')]))
+        self.assertFalse(manager.valid(payload))
+        manager.poll()
+        self.assertEqual(store._one('SELECT status,payload FROM maintenance_tasks WHERE id=?', (job['id'],)),
+                         {'status': 'stale', 'payload': '{}'})
+        this = self.msg('新搭档的事实 CURRENT-OWNER', session=session)
+        foreign = self.msg('同名会话的访客事实 FOREIGN', scope='person', subject='guest', session=session)
+        for _ in range(5):
+            self.msg('新搭档的合成后续', session=session)
+        manager.schedule()
+        new_job = json.loads(store._one("SELECT payload FROM maintenance_tasks WHERE status='queued'")['payload'])
+        self.assertIn(this, [row['id'] for row in new_job['pending']])
+        self.assertNotIn('OLD-HINT', new_job['known'])
+        self.assertNotIn(old, [row['id'] for row in new_job['pending']])
+        self.assertNotIn(foreign, [row['id'] for row in new_job['pending']])
+        script = MockLLM(self.cfg.model)
+
+        def extract(transcript, **kwargs):
+            self.assertIn('CURRENT-OWNER', transcript)
+            self.assertNotIn('OLD-PRIVATE', transcript)
+            self.assertNotIn('FOREIGN', transcript)
+            self.assertNotIn('OLD-HINT', kwargs['known'])
+            return [MemoryDraft(summary='新搭档的事实', source_ids=[this]),
+                    MemoryDraft(summary='非法来源', source_ids=[this, foreign])]
+
+        script.extract_memories = extract
+        self.assertEqual(consolidate(store, script, self.cfg, session_id=session, now_iso=timestamp, force=True), 1)
+        self.assertFalse(store.messages_by_ids([old, foreign])[0]['consolidated'])
+        self.assertFalse(store.messages_by_ids([old, foreign])[1]['consolidated'])
+        self.assertEqual([m['summary'] for m in brain.visible_memories([('private', '')])], ['新搭档的事实'])
+        self.assertEqual(store._rows('SELECT message_id,role FROM memory_evidence'),
+                         [{'message_id': this, 'role': 'user'}])
+
+    def test_delayed_open_item_cannot_overwrite_newer_closure(self):
+        state = self.brain.conversation_state()
+        first = self.msg('以后再看合成纸舟标签')
+        done = self.msg('今天已经看完纸舟标签')
+        original = MemoryDraft(summary='纸舟标签未看', kind='open_loop', source_ids=[first], behavior_key='boat')
+        closed = MemoryDraft(summary='标签已看完', kind='open_loop', source_ids=[done],
+                             behavior_key='boat', status='completed')
+        now = self.brain.clock.now()
+        evidence = self.brain.store.messages_by_ids([first, done])
+        self.assertTrue(state.update(closed, evidence, now))
+        self.assertFalse(state.update(original, evidence, now))
+        self.assertEqual(state.items(now), [])
+        self.assertEqual(state.items(now, include_closed=True)[0]['source_ids'], [done])
+
+    def test_reference_time_for_recall_and_forgotten_source(self):
+        now = datetime(2026, 12, 2, 8, tzinfo=timezone.utc)
+        row = {'happened_ts': '2026-12-02T14:00:00+08:00', 'created_ts': now.isoformat()}
+        self.assertEqual(human_age(row['happened_ts'], now), '今天 06:00')
+        self.assertLess(retention_of(row, self.cfg.memory, now), 1)
+        row['last_recalled_at'] = now.isoformat()
+        self.assertEqual(retention_of(row, self.cfg.memory, now), 1)
+        mid = self.msg('我之后要看合成折页')
+        source = self.brain.store.messages_by_ids([mid])
+        state = self.brain.conversation_state()
+        self.assertTrue(state.update(MemoryDraft(summary='合成折页还没看', kind='open_loop', source_ids=[mid]),
+                                     source, self.brain.clock.now()))
+        stored = self.brain.store.add_memory(instance_no=1, created_ts=self.brain.clock.iso(),
+            happened_ts=self.brain.clock.iso(), summary='合成折页', tags='', emotion='', importance=0.8, source_session='test')
+        self.brain.store.annotate_memory(stored, 'event', source)
+        snapshot = self.brain.store.snapshot_memories()
+        self.brain.forget_memory(stored)
+        self.brain.store.restore_memories(snapshot)
+        self.assertEqual(self.brain.store.active_memories(1, Store.ALL_SCOPES), [])
+        self.assertEqual(scoped_pending(self.brain.store, 1, source[0]['session_id'], 'private', ''), [])
+        self.assertEqual(state.items(self.brain.clock.now()), [])
+
+    def test_activity_is_bounded_and_recent_member_is_retained(self):
+        brain = self.brain
+        brain.clock.now = lambda: datetime(2026, 12, 2, 12)
+        brain.store.state_set("people_stats", json.dumps({f"member-{i}": {"n": 1, "last": brain.clock.iso()}
+                                                         for i in range(280)}))
+        self.assertEqual(len(brain.people_stats()), 256)
+        brain.note_activity("member-279")
+        brain.note_activity("new-member")
+        self.assertEqual(len(json.loads(brain.store.state_get("people_stats"))), 256)
+        self.assertEqual(brain.people_stats()["member-279"]["n"], 2)
+
+    def test_expression_example_is_bounded_by_topic_and_relationship(self):
+        self.assertEqual(example_block("收到，谢谢。", partner=True, close=True), "")
+        self.assertEqual(example_block("你想聊什么？", partner=False, close=False), "")
+        self.assertNotIn("会试着先开口", example_block("你想聊什么？", partner=True, close=False))
+        self.assertIn("会试着先开口", example_block("你想聊什么？", partner=True, close=True))
+        selected = example_block("晚安。听说那部电影讲一条河，我很好奇。", partner=True, close=False)
+        self.assertEqual(selected.count("用户："), 2)
+        self.assertIn("虚构表达示范", selected)
+
+    def test_closing_requires_explicit_evidence_and_one_referenced_item(self):
+        one = {"kind": "open_loop", "key": "合成月历", "text": "合成月历"}
+        two = {"kind": "topic", "key": "合成书签", "text": "合成书签"}
+        self.assertEqual(close_signal("合成月历还没回答过。"), "")
+        self.assertEqual(close_signal("合成月历做完了吗？"), "")
+        self.assertEqual(closing_items([one, two], "我想聊点别的。", []), [])
+        self.assertEqual(closing_items([one, two], "合成月历已经回答过了。", []), [one])
+        self.assertEqual(closing_items([one, two], "这件事已经回答过了。",
+                                       [{"role": "assistant", "content": "合成月历还要再看吗？"}]), [one])
+        self.assertEqual(closing_items([one, two], "这个话题已经回答过了。",
+                                       [{"role": "assistant", "content": "合成月历和合成书签都要看吗？"}]), [])
 
     def test_turn_focus_respects_feedback_and_farewell(self):
         self.assertIn('不换个问题', reply_focus('别一直问细节啦，感觉像在查户口', []))

@@ -13,6 +13,10 @@ name        = "艾拉"                  # 她的名字（改成你喜欢的）
 model_code  = "Giftia-Type-07"        # 型号，终端服务的档案编号
 handler_title = "他"                  # 万一还不知道称呼时，人格文本里的兜底代词
 interests = ["喜欢看小说，常常先看书名和封底，容易被奇怪的书名吸引。", "泡茶时偏爱清一点的味道，不太喜欢特别甜的饮料。"]
+# C1～C3 隔离评测开关。需要时在 persona.local.toml 顶层分别启用。
+expression_examples = false
+source_perspective = false
+conversation_pacing = false
 
 # 首次激活时她说的第一句话。
 # 当前搭档的档案尚为空；世界观背景不等于已经与这个人相处过。

@@ -15,6 +15,15 @@ from datetime import datetime, timedelta
 MAX_OFFSET_HOURS = 100 * 365 * 24.0
 
 
+def timestamp_in_view(value: str, reference: datetime) -> datetime:
+    """Explicit offsets are converted to the clock's zone; legacy naive times are local."""
+    timestamp = datetime.fromisoformat(value)
+    if reference.tzinfo is not None:
+        return (timestamp.astimezone(reference.tzinfo) if timestamp.tzinfo is not None
+                else timestamp.replace(tzinfo=reference.tzinfo))
+    return timestamp.astimezone().replace(tzinfo=None) if timestamp.tzinfo is not None else timestamp
+
+
 def _usable_offset(value: float) -> bool:
     """这个偏移能不能算出一个合法时间（不溢出、不非有限）。"""
     if not math.isfinite(value) or abs(value) > MAX_OFFSET_HOURS:

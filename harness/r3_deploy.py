@@ -1,0 +1,265 @@
+"""Update the existing R2 origin or rotate its bound partner credential."""
+
+import argparse
+from contextlib import closing
+import fcntl
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+from urllib.request import Request, urlopen
+
+from stage5_recovery import sqlite_backup
+
+SERVICE = "giftia-harness.service"
+BASE = Path("/opt/giftia-harness/source")
+STATE = Path("/var/lib/giftia-harness")
+DATA = Path("/opt/giftia/data")
+RELEASES = DATA / "releases"
+MANIFEST = STATE / "release.json"
+ORIGIN = "https://giftia.icu"
+LOOPBACK = "http://127.0.0.1:8111"
+HEADERS = {"Host": "giftia.icu", "X-Forwarded-Proto": "https", "Cache-Control": "no-cache"}
+ASSETS = {"/": "index.html", "/chat.css": "chat.css", "/chat.js": "chat.js", "/sw.js": "sw.js"}
+FILES = tuple(
+    Path("giftia", name + ".py")
+    for name in ("agent_tools", "brain", "clock", "config", "conversation", "dream", "expression",
+                 "llm", "maintenance", "memory", "mood", "occasions", "persona", "recycle",
+                 "source_perspective", "store")
+) + tuple(
+    Path("harness", name + ".py")
+    for name in ("role_service", "web_gateway", "web_history", "web_state")
+) + tuple(Path("harness/web", name) for name in ASSETS.values())
+
+
+def log(**fields):
+    print(json.dumps(fields, sort_keys=True), flush=True)
+
+
+def systemctl(action, service=SERVICE):
+    subprocess.run(["systemctl", action, service], check=True, timeout=90)
+
+
+def tunnel_pid():
+    return subprocess.check_output(
+        ["systemctl", "show", "cloudflared.service", "--property=MainPID", "--value"], text=True
+    ).strip()
+
+
+def read(url):
+    with urlopen(Request(url, headers=HEADERS), timeout=5) as response:
+        return response.read()
+
+
+def healthy(base):
+    value = json.loads(read(base + "/api/health"))
+    if (value.get("harness"), value.get("profile"), value.get("synthetic")) != ("0.2.2-rc.3", "isla-test", False):
+        raise RuntimeError("Unexpected Harness health payload")
+    return value
+
+
+def await_health():
+    for _ in range(35):
+        try:
+            healthy(LOOPBACK)
+            return
+        except OSError:
+            time.sleep(1)
+    raise RuntimeError("Production Harness did not become healthy")
+
+
+def active_jobs():
+    with closing(sqlite3.connect((STATE / "web.db").as_uri() + "?mode=ro", uri=True)) as db:
+        count, = db.execute("SELECT count(*) FROM jobs WHERE status IN ('queued','running','committing')").fetchone()
+    return count
+
+
+def drain():
+    for _ in range(30):
+        if active_jobs() == 0:
+            return
+        time.sleep(2)
+    raise RuntimeError("Production still has active jobs")
+
+
+def verify_public():
+    payload = healthy(ORIGIN)
+    hashes = {}
+    for url, name in ASSETS.items():
+        actual = sha256(read(ORIGIN + url)).hexdigest()
+        if actual != sha256((BASE / "harness/web" / name).read_bytes()).hexdigest():
+            raise RuntimeError(f"Unexpected public asset {url}")
+        hashes[name] = actual
+    log(health=payload, public_assets=hashes, active_jobs=active_jobs())
+
+
+def replace(path, data):
+    metadata = path.stat() if path.is_file() else None
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
+        target = Path(temporary.name)
+        try:
+            temporary.write(data)
+            temporary.flush()
+            os.fsync(temporary.fileno())
+            mode = (metadata.st_mode & 0o777) if metadata else 0o644
+            os.fchmod(temporary.fileno(), mode)
+            if metadata:
+                os.fchown(temporary.fileno(), metadata.st_uid, metadata.st_gid)
+            target.replace(path)
+        finally:
+            target.unlink(missing_ok=True)
+
+
+def checkpoint():
+    folder = Path(tempfile.mkdtemp(prefix="harness-r3-", dir=RELEASES))
+    log(checkpoint=str(folder))
+    return folder
+
+
+def restore_code(folder):
+    marks = json.loads((folder / "files.json").read_text(encoding="utf-8"))
+    if set(marks) != {str(item) for item in FILES}:
+        raise RuntimeError("Unexpected checkpoint file set")
+    originals = {}
+    for path, fingerprint in marks.items():
+        data = (folder / "source" / path).read_bytes() if fingerprint else None
+        if data is not None and sha256(data).hexdigest() != fingerprint:
+            raise RuntimeError(f"Corrupt checkpoint entry {path}")
+        originals[path] = data
+    for path, data in originals.items():
+        if data is None:
+            (BASE / path).unlink(missing_ok=True)
+        else:
+            replace(BASE / path, data)
+
+
+def deploy(source, commit):
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise ValueError("Require the reviewed commit SHA")
+    payload = {path: (source / path).read_bytes() for path in FILES}
+    for path, body in payload.items():
+        if path.suffix == ".py":
+            compile(body, str(path), "exec")
+    healthy(LOOPBACK)
+    pid = tunnel_pid()
+    if not pid.isdecimal() or int(pid) < 1:
+        raise RuntimeError("Production Tunnel is not running")
+    drain()
+    folder = checkpoint()
+    marks = {}
+    for path in FILES:
+        live = BASE / path
+        if live.is_file():
+            target = folder / "source" / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(live, target)
+            marks[str(path)] = sha256(target.read_bytes()).hexdigest()
+        else:
+            marks[str(path)] = None
+    (folder / "files.json").write_text(json.dumps(marks), encoding="utf-8")
+    (folder / "commit").write_text(commit + "\n", encoding="ascii")
+    changed = False
+    try:
+        systemctl("stop")
+        if active_jobs():
+            raise RuntimeError("A job arrived while stopping the service")
+        for database in (DATA / "giftia.db", STATE / "web.db", STATE / "web-sessions.db",
+                         STATE / "web-revocations.db"):
+            sqlite_backup(database, folder / database.name)
+        changed = True
+        for path, body in payload.items():
+            replace(BASE / path, body)
+        systemctl("start")
+        await_health()
+        verify_public()
+        if tunnel_pid() != pid:
+            raise RuntimeError("Unexpected Tunnel process change")
+    except BaseException:
+        if changed:
+            systemctl("stop")
+            restore_code(folder)
+        systemctl("start")
+        await_health()
+        log(recovered=True)
+        raise
+    log(commit=commit, tunnel_unchanged=True, database_backups=4)
+
+
+def rotate_owner():
+    digest = sys.stdin.readline().strip()
+    if not re.fullmatch(r"[a-f0-9]{64}", digest):
+        raise ValueError("Require a credential SHA-256 on stdin")
+    original = MANIFEST.read_bytes()
+    updated = json.loads(original)
+    accounts = updated["accounts"]
+    owner = updated["owner"]
+    if owner not in accounts or digest in accounts.values():
+        raise ValueError("Require a distinct credential for the original partner")
+    accounts[owner] = digest
+    healthy(LOOPBACK)
+    drain()
+    folder = checkpoint()
+    (folder / "release-before.json").write_bytes(original)
+    try:
+        systemctl("stop")
+        if active_jobs():
+            raise RuntimeError("A job arrived while stopping the service")
+        replace(MANIFEST, json.dumps(updated, ensure_ascii=True).encode("ascii") + b"\n")
+        systemctl("start")
+        await_health()
+        healthy(ORIGIN)
+    except BaseException:
+        replace(MANIFEST, original)
+        systemctl("restart")
+        await_health()
+        log(recovered=True)
+        raise
+    log(rotated_partner=True, guest_credentials_preserved=True)
+
+
+def rollback(folder):
+    folder = folder.resolve(strict=True)
+    if folder.parent != RELEASES or not folder.name.startswith("harness-r3-"):
+        raise ValueError("Require a production R3 checkpoint")
+    drain()
+    systemctl("stop")
+    try:
+        if active_jobs():
+            raise RuntimeError("A job arrived while stopping the service")
+        restore_code(folder)
+    finally:
+        systemctl("start")
+    await_health()
+    verify_public()
+    log(rolled_back_code=True, current_databases_retained=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    actions = parser.add_mutually_exclusive_group(required=True)
+    actions.add_argument("--apply", metavar="COMMIT")
+    actions.add_argument("--rollback", type=Path, metavar="CHECKPOINT")
+    actions.add_argument("--rotate-owner", action="store_true")
+    args = parser.parse_args()
+    if os.geteuid() != 0:
+        parser.error("Run as root on the existing production origin")
+    os.umask(0o077)
+    with (STATE / "release.lock").open("a") as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if args.apply:
+            deploy(Path(__file__).resolve().parent.parent, args.apply)
+        elif args.rollback:
+            rollback(args.rollback)
+        else:
+            rotate_owner()
+
+
+if __name__ == "__main__":
+    main()

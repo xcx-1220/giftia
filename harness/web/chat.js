@@ -2,6 +2,7 @@
 
 const byId = id => document.getElementById(id);
 const api = '/api/web';
+const shell = document.querySelector('.shell');
 const timeline = byId('timeline');
 const composer = byId('composer');
 const message = byId('message');
@@ -11,6 +12,19 @@ const statuses = {
   queued: '等待处理', running: '处理中', committing: '正在保存',
   ready: '已就绪', failed: '失败', cancelled: '已取消',
 };
+const toolLabels = {
+  isla_calculate: { running: '我算一下…', ready: '算好了', failed: '这一步没算出来' },
+  isla_convert_units: { running: '我换算一下…', ready: '换算好了', failed: '这一步没换算出来' },
+  sample_reference: { running: '我找一下参考资料…', ready: '参考资料找到了', failed: '这次没查到参考资料' },
+  todo_write: { running: '我理一下步骤…', ready: '步骤已更新', failed: '这次没能更新步骤' },
+  other: { running: '我在处理这一步…', ready: '这一步做好了', failed: '这一步没完成' },
+};
+const motionKey = 'ella-tool-feedback-motion';
+try {
+  if (localStorage.getItem(motionKey) === 'off') shell.dataset.feedbackMotion = 'off';
+} catch {
+  // The setting can still be used for the current page when storage is unavailable.
+}
 let conversation = null;
 let selection = null;
 let items = [];
@@ -24,9 +38,12 @@ let refreshVersion = 0;
 let sessionVersion = 0;
 let historyVersion = 0;
 let historyBefore = null;
+let historyRevision = null;
+let followupSnapshot = '';
 let legacyView = null;
 let legacyHistoryVersion = 0;
 let sourceVersion = 0;
+let openMemorySource = false;
 let isPartner = false;
 
 function node(tag, className, text) {
@@ -100,6 +117,10 @@ function setSession(connected) {
   if (historyDialog.open) historyDialog.close();
   clearHistory();
   openAttachment = null;
+  openMemorySource = false;
+  historyRevision = null;
+  updateFollowups([]);
+  byId('memory-source-items').replaceChildren();
   byId('source-text').textContent = '';
   byId('source-title').textContent = '来源';
   sessionVersion++;
@@ -164,24 +185,32 @@ async function loadLegacyHistory() {
   }
 }
 
-async function loadHistory() {
+async function loadHistory(at = null) {
   const version = ++historyVersion;
   const more = byId('history-more');
   const status = byId('history-status');
   more.disabled = true;
   status.textContent = '正在读取…';
   try {
-    const page = await request('/history' + (historyBefore === null ? '' : '?before=' + historyBefore));
+    const query = at === null ? (historyBefore === null ? '' : '?before=' + historyBefore) : '?at=' + at;
+    const page = await request('/history' + query);
     if (version !== historyVersion || !historyDialog.open) return;
     for (const item of page.messages) {
       const row = node('li', 'history-row');
       row.append(node('div', 'caption', `${item.role === 'user' ? '你' : '艾拉'} · ${item.ts}`),
         node('p', '', item.text));
+      const links = memoryLinks(item.id, item.memorySources);
+      if (links) row.append(links);
+      if (item.id === at) {
+        row.tabIndex = -1;
+        row.setAttribute('aria-current', 'true');
+      }
       byId('history-items').append(row);
     }
     historyBefore = page.before;
     more.hidden = historyBefore === null;
     status.textContent = byId('history-items').children.length ? '' : '暂无普通聊天。';
+    byId('history-items').querySelector('[aria-current="true"]')?.focus();
   } catch (error) {
     if (version !== historyVersion) return;
     if (error.status === 401 || error.status === 409) clearHistory();
@@ -191,13 +220,16 @@ async function loadHistory() {
   }
 }
 
-byId('open-history').addEventListener('click', () => {
+function openHistory(at = null) {
+  if (source.open) source.close();
   clearHistory();
-  historyDialog.showModal();
-  loadHistory();
-  loadLegacyHistory();
-});
-byId('history-more').addEventListener('click', loadHistory);
+  if (!historyDialog.open) historyDialog.showModal();
+  loadHistory(at);
+  if (at === null) loadLegacyHistory();
+}
+
+byId('open-history').addEventListener('click', () => openHistory());
+byId('history-more').addEventListener('click', () => loadHistory());
 historyDialog.addEventListener('close', clearHistory);
 
 function updateSelection(id) {
@@ -213,6 +245,42 @@ function chooseInitialAttachment() {
   return previous?.attachmentId ?? null;
 }
 
+function setConnection(interrupted) {
+  shell.dataset.offline = String(interrupted);
+  byId('connection').textContent = interrupted ? '连接中断，正在重连' : '';
+}
+
+async function openResult(turnId) {
+  const version = sessionVersion;
+  try {
+    await request('/turns/' + encodeURIComponent(turnId) + '/opened', {method: 'POST'});
+    if (version !== sessionVersion) return;
+    await refresh();
+    if (version !== sessionVersion) return;
+    const turn = [...timeline.children].find(row => row.dataset.turnId === turnId);
+    if (turn) {
+      turn.tabIndex = -1;
+      turn.focus();
+    }
+  } catch (error) {
+    if (version === sessionVersion) byId('notice').textContent = error.message;
+  }
+}
+
+function updateFollowups(followups) {
+  const signature = JSON.stringify(followups);
+  if (signature === followupSnapshot) return;
+  followupSnapshot = signature;
+  byId('followups').hidden = !followups.length;
+  byId('followup-items').replaceChildren(...followups.map(item => {
+    const row = node('li');
+    row.append(node('span', '', item.text));
+    if (item.kind === 'open') row.append(button('回到原话', () => openHistory(item.messageId)));
+    else row.append(button('查看结果', () => openResult(item.turnId)));
+    return row;
+  }));
+}
+
 async function refresh() {
   const version = ++refreshVersion;
   try {
@@ -225,6 +293,12 @@ async function refresh() {
       selection = chooseInitialAttachment();
     }
     isPartner = state.role === '搭档';
+    if (historyRevision !== null && historyRevision !== state.historyRevision) {
+      if (openMemorySource) source.close();
+      if (historyDialog.open) historyDialog.close();
+    }
+    historyRevision = state.historyRevision ?? null;
+    updateFollowups(state.followups ?? []);
     const matchedView = /^[a-f0-9]{20}$/.test(state.legacyView || '') ? state.legacyView : null;
     if (legacyView !== matchedView) {
       if (historyDialog.open) historyDialog.close();
@@ -247,15 +321,15 @@ async function refresh() {
     }
     byId('identity').textContent = state.production ? state.role : state.role + ' · 隔离会话';
     byId('push').hidden = !(state.pushEnabled && 'PushManager' in window && 'serviceWorker' in navigator);
-    byId('connection').textContent = '';
+    setConnection(false);
     setSession(true);
   } catch (error) {
     if (version !== refreshVersion) return;
     if (error.status === 401) {
       if (byId('login').hidden) setSession(false);
-      byId('connection').textContent = '';
+      setConnection(false);
     } else {
-      byId('connection').textContent = '连接中断，正在重连';
+      setConnection(true);
       if (conversation === null) byId('login').hidden = false;
     }
   }
@@ -309,6 +383,8 @@ async function readSource(citation) {
   const version = sessionVersion;
   const readVersion = ++sourceVersion;
   openAttachment = citation.attachmentId;
+  openMemorySource = false;
+  byId('memory-source-items').replaceChildren();
   byId('source-title').textContent = `${citation.fileName} · 第 ${citation.page} 页`;
   byId('source-text').textContent = '正在读取…';
   if (!source.open) source.showModal();
@@ -324,11 +400,51 @@ async function readSource(citation) {
   }
 }
 
+async function readMemorySource(messageId, slot) {
+  const version = sessionVersion;
+  const readVersion = ++sourceVersion;
+  openAttachment = null;
+  openMemorySource = true;
+  byId('source-title').textContent = '记忆出处';
+  byId('source-text').textContent = '正在读取…';
+  byId('memory-source-items').replaceChildren();
+  if (!source.open) source.showModal();
+  const current = () => version === sessionVersion && readVersion === sourceVersion && source.open;
+  try {
+    const result = await request('/sources/' + messageId + '/' + slot);
+    if (!current()) return;
+    byId('source-title').textContent = '记忆出处 · ' + result.origin;
+    byId('source-text').textContent = result.messages.length ? '' : '这条旧记忆暂时找不到原话。';
+    for (const entry of result.messages) {
+      const row = node('li', 'history-row');
+      row.append(node('div', 'caption', (entry.role === 'user' ? '你' : '艾拉') + ' · ' + entry.ts),
+        node('p', '', entry.text + (entry.clipped ? '…' : '')),
+        button('打开原对话', () => openHistory(entry.id)));
+      byId('memory-source-items').append(row);
+    }
+  } catch (error) {
+    if (current()) byId('source-text').textContent = error.message;
+  }
+}
+
 source.addEventListener('close', () => {
+  if (source.open) return;
   sourceVersion++;
   openAttachment = null;
+  openMemorySource = false;
   byId('source-text').textContent = '';
+  byId('memory-source-items').replaceChildren();
 });
+
+function memoryLinks(messageId, slots) {
+  if (!slots?.length) return null;
+  const links = node('div', 'memory-links');
+  for (const slot of slots) {
+    const cue = slots.length === 1 ? '记忆出处' : '记忆出处 ' + slot;
+    links.append(button(cue, () => readMemorySource(messageId, slot), 'citation'));
+  }
+  return links;
+}
 
 function formattedReply(item) {
   const reply = node('p', 'reply');
@@ -348,39 +464,56 @@ function formattedReply(item) {
   return reply;
 }
 
-function turnCard(item, documents) {
-  const section = node('article', 'turn');
-  const user = node('div', 'user');
-  if (item.attachmentId) {
-    const fileName = documents.get(item.attachmentId)?.fileName ?? item.citations?.[0]?.fileName ?? 'PDF';
-    user.append(node('p', 'caption', fileName));
+function toolText(tool) {
+  const labels = Object.hasOwn(toolLabels, tool.name) ? toolLabels[tool.name] : toolLabels.other;
+  return labels[tool.status];
+}
+
+function turnFeedback(item, tools) {
+  if (item.status === 'failed') return { text: item.error ?? '这轮没能完成，可以再试一次。', tone: 'failed' };
+  if (item.status === 'cancelled') return { text: '我停下了。' };
+  if (item.status === 'queued') return { text: '这条已收到，还在等处理。' };
+  if (item.status === 'committing') return { text: '我正在保存这轮回复。' };
+  const last = tools.at(-1);
+  if (item.status === 'running') {
+    const active = tools.findLast(tool => tool.status === 'running');
+    if (active) return { text: toolText(active), tone: Object.hasOwn(toolLabels, active.name) ? 'working' : 'quiet' };
+    if (last) return { text: `${toolText(last)}，我接着整理回复。`, tone: last.status };
+    return { text: item.attachmentId ? '我先看看这份 PDF。' : '我在准备这轮回复。', tone: 'working' };
   }
-  user.append(node('p', '', item.text));
-  section.append(user);
-  if (item.tools.length) {
-    const tools = node('ul', 'tools');
-    tools.setAttribute('aria-label', '工具状态');
-    const last = new Map(item.tools.map(tool => [tool.callId, tool]));
-    const labels = { running: '我正在处理…', ready: '处理好了', failed: '这一步没完成' };
-    const chatTools = {
-      isla_calculate: { running: '我算一下…', ready: '算好了', failed: '这一步没算出来' },
-      isla_convert_units: { running: '我换算一下…', ready: '换算好了', failed: '这一步没换算出来' },
-      sample_reference: { running: '我找一下参考资料…', ready: '参考资料找到了', failed: '这次没查到参考资料' },
-      todo_write: { running: '我理一下步骤…', ready: '步骤已更新', failed: '这次没能更新步骤' },
-    };
-    for (const tool of last.values()) {
-      const text = (Object.hasOwn(chatTools, tool.name) && chatTools[tool.name][tool.status]) || labels[tool.status];
-      if (!text) continue;
-      const chip = node('li', '', text);
-      chip.dataset.status = tool.status;
-      tools.append(chip);
+  if (item.status !== 'ready') return null;
+  if (item.citations?.length) return { text: '出处在回复里。' };
+  if (last && last.status !== 'running') return { text: toolText(last), tone: last.status };
+  return null;
+}
+
+function setFeedbackMotion(enabled) {
+  shell.dataset.feedbackMotion = enabled ? 'on' : 'off';
+  for (const input of timeline.querySelectorAll('.feedback-motion input')) input.checked = enabled;
+  try { localStorage.setItem(motionKey, shell.dataset.feedbackMotion); } catch { /* Current page keeps the setting. */ }
+}
+
+function turnDetails(item, tools, open) {
+  const details = node('details', 'feedback-details');
+  details.open = open;
+  const summary = node('summary', 'quiet', '处理详情');
+  summary.dataset.control = 'details';
+  details.append(summary);
+  if (tools.length) {
+    const list = node('ul', 'tools');
+    list.setAttribute('aria-label', '工具状态');
+    for (const tool of tools) {
+      const interrupted = item.status !== 'running' && tool.status === 'running';
+      const chip = node('li', '', interrupted ? '这一步未收到结果' : toolText(tool));
+      chip.dataset.status = interrupted ? 'quiet' : tool.status;
+      list.append(chip);
     }
-    section.append(tools);
+    details.append(list);
   }
   if (item.todos?.length) {
     const progress = node('section', 'task-progress');
     progress.setAttribute('aria-label', '任务进度');
-    const working = ['queued', 'running', 'committing'].includes(item.status);
+    const working = item.status === 'running';
     progress.append(node('h3', '', working ? '我在按这几步处理' : '这轮的步骤记录'));
     const steps = node('ol');
     const states = { pending: '待处理', in_progress: working ? '进行中' : '进行到这里', completed: '已完成' };
@@ -391,18 +524,58 @@ function turnCard(item, documents) {
       steps.append(row);
     }
     progress.append(steps);
-    section.append(progress);
+    details.append(progress);
   }
+  const motion = node('label', 'feedback-motion');
+  const input = node('input');
+  input.type = 'checkbox';
+  input.dataset.control = 'motion';
+  input.checked = shell.dataset.feedbackMotion !== 'off';
+  input.addEventListener('change', () => setFeedbackMotion(input.checked));
+  motion.append(input, '状态动效');
+  details.append(motion);
+  return details;
+}
+
+function turnCard(item, documents, detailsOpen) {
+  const section = node('article', 'turn');
+  section.dataset.turnId = item.id;
+  const user = node('div', 'user');
+  if (item.attachmentId) {
+    const fileName = documents.get(item.attachmentId)?.fileName ?? item.citations?.[0]?.fileName ?? 'PDF';
+    user.append(node('p', 'caption', fileName));
+  }
+  user.append(node('p', '', item.text));
+  section.append(user);
+  const latest = new Map();
+  for (const tool of item.tools ?? []) {
+    if (!['running', 'ready', 'failed'].includes(tool.status) || typeof tool.callId !== 'string') continue;
+    latest.delete(tool.callId);
+    latest.set(tool.callId, tool);
+  }
+  const tools = [...latest.values()];
+  const status = turnFeedback(item, tools);
+  const assistant = node('div', 'assistant');
+  const icon = avatar('reply-avatar');
+  const content = node('div', 'assistant-content');
+  if (status) {
+    const line = node('p', 'assistant-feedback', status.text);
+    line.dataset.tone = status.tone ?? 'quiet';
+    if (item.status === 'running') line.setAttribute('role', 'status');
+    icon.dataset.tone = line.dataset.tone;
+    content.append(line);
+  }
+  if (tools.length || item.todos?.length || status?.tone === 'working') content.append(turnDetails(item, tools, detailsOpen));
   if (item.status === 'ready') {
-    const assistant = node('div', 'assistant');
-    assistant.append(avatar('reply-avatar'), formattedReply(item));
+    content.append(formattedReply(item));
+    const links = memoryLinks(item.messageId, item.memorySources);
+    if (links) content.append(links);
+  }
+  if (['queued', 'running'].includes(item.status)) content.append(button('取消回复', () => change(item, 'cancel')));
+  if (item.status === 'failed') content.append(button('重试回复', () => change(item, 'retry')));
+  if (content.children.length) {
+    assistant.append(icon, content);
     section.append(assistant);
-  } else {
-    const label = item.status === 'running' ? '艾拉正在回复…' : statuses[item.status];
-    const status = node('div', 'state', item.error ?? label);
-    if (['queued', 'running'].includes(item.status)) status.append(button('取消回复', () => change(item, 'cancel')));
-    if (item.status === 'failed') status.append(button('重试回复', () => change(item, 'retry')));
-    section.append(status);
   }
   return section;
 }
@@ -416,7 +589,16 @@ function render() {
   const turns = items.filter(item => item.kind === 'turn');
   const atBottom = timeline.scrollHeight - timeline.scrollTop - timeline.clientHeight < 140;
   if (turns.length) {
-    timeline.replaceChildren(...turns.map(item => turnCard(item, documents)));
+    const openDetails = new Set([...timeline.querySelectorAll('.feedback-details[open]')]
+      .map(details => details.closest('.turn').dataset.turnId));
+    const focused = document.activeElement;
+    const control = focused?.dataset.control;
+    const focusedTurn = control ? focused.closest('.turn')?.dataset.turnId : null;
+    timeline.replaceChildren(...turns.map(item => turnCard(item, documents, openDetails.has(item.id))));
+    if (focusedTurn) {
+      const turn = [...timeline.children].find(row => row.dataset.turnId === focusedTurn);
+      turn?.querySelector(`[data-control="${control}"]`)?.focus({ preventScroll: true });
+    }
     if (atBottom) timeline.scrollTop = timeline.scrollHeight;
   } else {
     const empty = node('div', 'empty');
@@ -553,7 +735,7 @@ byId('push').addEventListener('click', async () => {
 });
 
 window.addEventListener('online', refresh);
-window.addEventListener('offline', () => { byId('connection').textContent = '连接中断，正在重连'; });
+window.addEventListener('offline', () => setConnection(true));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 async function poll() {
   await refresh();

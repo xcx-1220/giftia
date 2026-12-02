@@ -1,6 +1,6 @@
 [Unit]
 Description=Giftia —— 每天给她的数据库做备份
-Documentation=file:/opt/giftia/docs/WEB.md
+Documentation=file:/opt/giftia/docs/archive/guides/WEB.md
 
 [Timer]
 # 每天凌晨 4 点（她的安静时段里，聊天最少）

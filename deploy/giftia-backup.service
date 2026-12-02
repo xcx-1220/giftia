@@ -1,6 +1,6 @@
 [Unit]
 Description=Giftia —— 备份她的数据库（SQLite 在线热备）
-Documentation=file:/opt/giftia/docs/WEB.md
+Documentation=file:/opt/giftia/docs/archive/guides/WEB.md
 
 [Service]
 Type=oneshot

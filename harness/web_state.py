@@ -15,6 +15,9 @@ MISSING_SOURCE = """(j.kind='turn' AND json_extract(j.input,'$.attachmentId') IS
     SELECT 1 FROM jobs a WHERE a.conversation=j.conversation AND a.kind='attachment'
     AND a.id=json_extract(j.input,'$.attachmentId') AND a.expires>?))"""
 VISIBLE = f"(j.expires IS NULL OR j.expires>?) AND NOT {REVOKED} AND NOT {MISSING_SOURCE}"
+HAS_RESULT = """(json_extract(j.input,'$.attachmentId') IS NOT NULL OR EXISTS
+    (SELECT 1 FROM json_each(j.events) e WHERE json_extract(e.value,'$.status')='ready'
+     AND json_extract(e.value,'$.name') NOT IN ('remember','search','forget')))"""
 
 
 class WebState:
@@ -41,6 +44,10 @@ class WebState:
                 );
                 CREATE INDEX IF NOT EXISTS jobs_pending ON jobs(status, created);
                 CREATE INDEX IF NOT EXISTS jobs_expiry ON jobs(expires);
+                CREATE TABLE IF NOT EXISTS opened_results (
+                    conversation TEXT NOT NULL, turn_id TEXT NOT NULL,
+                    PRIMARY KEY (conversation, turn_id)
+                );
                 UPDATE jobs SET status='queued', events='[]' WHERE status='running';
             """)
             self.purge_unavailable(db, time())
@@ -57,6 +64,8 @@ class WebState:
     def purge_unavailable(db, now):
         db.execute("BEGIN IMMEDIATE")
         db.execute(f"DELETE FROM jobs AS j WHERE j.expires<=? OR {REVOKED} OR {MISSING_SOURCE}", (now, now))
+        db.execute("""DELETE FROM opened_results AS o WHERE NOT EXISTS (
+            SELECT 1 FROM jobs j WHERE j.conversation=o.conversation AND j.id=o.turn_id AND j.kind='turn')""")
         db.commit()
 
     def put(self, view, kind, job_id, value, payload=None):
@@ -138,11 +147,25 @@ class WebState:
         now = time()
         with self.connect() as db:
             return [dict(row) for row in db.execute(f"""SELECT id, conversation, kind, status, input, receipt, events,
-                error, created FROM (
-                    SELECT j.id, j.conversation, j.kind, j.status, j.input, j.receipt, j.events, j.error, j.created, j.rowid
+                error, created, unopened FROM (
+                    SELECT j.id, j.conversation, j.kind, j.status, j.input, j.receipt, j.events, j.error, j.created, j.rowid,
+                    j.kind='turn' AND j.status='ready' AND j.created>? AND {HAS_RESULT} AND NOT EXISTS
+                      (SELECT 1 FROM opened_results o WHERE o.conversation=j.conversation AND o.turn_id=j.id) AS unopened
                     FROM jobs j WHERE j.conversation=? AND {VISIBLE}
                     ORDER BY created DESC, rowid DESC LIMIT 120
-                ) ORDER BY created, rowid""", (view, now, now))]
+                ) ORDER BY created, rowid""", (now - RETENTION, view, now, now))]
+
+    def open_result(self, view, turn_id):
+        now = time()
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            if not db.execute(f"""SELECT 1 FROM jobs j WHERE j.conversation=? AND j.kind='turn' AND j.id=?
+                AND j.status='ready' AND j.created>? AND {HAS_RESULT} AND {VISIBLE}""",
+                              (view, turn_id, now - RETENTION, now, now)).fetchone():
+                return False
+            db.execute("INSERT OR IGNORE INTO opened_results VALUES(?,?)", (view, turn_id))
+            db.commit()
+            return True
 
     def document_history(self, job, attachment_id):
         history = []

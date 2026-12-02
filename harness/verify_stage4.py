@@ -60,10 +60,10 @@ def browser_inputs(lab, pdf):
     values = {"owner": tokens[OWNER], "guest": tokens[GUEST], "pdf": str(pdf), "root": str(lab.root)}
     snippet = (SOURCE / "verify_stage4_browser.js").read_text(encoding="utf-8")
     (lab.root / "browser-run.js").write_text(snippet.replace('"__ISLA_FIXTURE__"', json.dumps(values)), encoding="utf-8")
-    plan_browser(lab)
+    plan_browser(lab, feedback=True)
 
 
-def plan_browser(lab):
+def plan_browser(lab, *, feedback=False):
     actions = [
         {"match": "网页验收的普通消息。", "tools": [tool(TOOL, "web-ui-tool")]},
         {"match": "网页验收的普通消息。", "text": "普通消息已收到。"},
@@ -72,6 +72,10 @@ def plan_browser(lab):
         {"match": "网页核对无效页码和重试。", "text": "错误引用 [p.99]。"},
         {"match": "网页核对无效页码和重试。", "text": "有效引用是归还截止时间 16:30 [p.2]。"},
     ]
+    if feedback:
+        actions[1]["delay"] = 3
+        actions.insert(2, {"match": "只聊天，提及计算和读 PDF。", "text": "我在听。"})
+        actions.append({"match": "网页验收取消这轮。", "text": "这条被取消的答复不应出现。", "delay": 4})
     (lab.root / "mock-script.json").write_text(json.dumps({"nonce": uuid4().hex, "actions": actions}), encoding="utf-8")
 
 

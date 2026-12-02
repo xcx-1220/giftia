@@ -2,36 +2,26 @@
 
 以《可塑性记忆》为灵感的个人陪伴项目，角色为艾拉。寿命、记忆、遗忘、关系成长、梦、主动联系和回收换代由程序与数据库实现。
 
-Python 3.11+ 标准库 + SQLite；原生 HTML/CSS/JavaScript PWA；安卓 TWA 加载同一个网站。一个进程维护一个艾拉和一个搭档，访客拥有独立记忆分区。
+Giftia 用 Python 和 SQLite 管理人物与记忆，DeepSeek Harness 运行正式聊天与工具。原生 HTML/CSS/JavaScript 网页和 Android TWA 共用同一入口。每个运行实例有一个艾拉和一个搭档，访客拥有独立记忆分区。
 
 ## 从这里开始
 
 | 想了解什么 | 文档 |
 |---|---|
-| 全部资料的入口与维护规则 | [文档导航](docs/README.md) |
-| 整体架构、机制、源码与数据 | [项目说明](docs/PROJECT.md) |
-| 接下来做什么、先后顺序和验收标准 | [统一未来计划](docs/ROADMAP.md) |
-| 艾拉的人物方向与事实边界 | [人物约定](docs/CHARACTER.md) |
-| 本地运行、配置、指令、测试 | [开发与使用](docs/DEVELOPMENT.md) |
-| 腾讯云部署、备份、发布和回退 | [运行维护](docs/OPERATIONS.md) |
-| 网页接口、身份、请求恢复和推送 | [网页与推送](docs/WEB.md) |
-| 安卓签名、网站关联和排障 | [安卓维护](docs/ANDROID.md) |
+| 接下来做什么、先后顺序和验收标准 | [艾拉后续总计划](docs/ROADMAP.md) |
+| 项目说明、维护指南、验收记录与历史资料 | [文档归档](docs/archive/README.md) |
 
 ## 当前状态
 
-最近一次运行核对为 **2026-11-04**，不是实时监控。证据与范围见[基线记录](docs/records/2026-11-04-baseline.md)。
+最近留档的正式发布核对为 **2026-11-18**。 [正式切换](docs/archive/records/2026-11-17-harness-r2.md) · [新版 UI 与待办](docs/archive/records/2026-11-18-native-ui.md#正式发布)
 
-- 正式入口：[giftia.icu](https://giftia.icu) 及安卓 App；腾讯云运行 `--web-only`，QQ 适配器保留但暂停连接。
-- 云端部署文件与 `01dd7e9` 基线一致，包含 10 月 25 日聊天质量更新及聊天时间分隔。
-- 本地 `48acc3e` 已包含 B 方向人物候选和评测材料；**B 候选尚未部署，人物自然度尚未验收**。
-- 已核对的模型配置：`deepseek-flash`、Off、`temperature=1.15`、`max_tokens=900`。这是项目配置，不是对供应商模型版本或效果的永久保证。
-- 11 月 4 日八个离线套件合计 554 项通过；静态审计另有 1 项失败，原因与处置入口见基线记录。不要将其概括成“所有检查全绿”。
-
-本轮文档整理只改变资料组织，没有部署本地候选或改变正式数据。
+- [giftia.icu](https://giftia.icu) 和现有安卓 App 由 `giftia-harness.service` 提供，QQ 适配器保留为历史运行路径与回退资产。
+- 正式网页支持服务端普通历史、文本 PDF 页码引用、计算与换算，以及面向搭档的 DSH 原生待办。
+- B 人物方向已有候选、样本和评测工具。表现、事实来源和关系深度的完整验收见总计划。
 
 ## 本地体验
 
-在项目根目录运行，Python 运行时无需安装第三方包：
+以下是项目根目录的 Python 内核演示和自测。正式 Harness 链路的依赖与环境见 [开发与使用](docs/archive/guides/DEVELOPMENT.md) 及 [阶段 1 验收](docs/archive/records/2026-11-16-harness-stage1.md)。
 
 ```powershell
 python tools/demo_life.py
@@ -39,12 +29,12 @@ python tools/selftest.py
 python run.py --mock
 ```
 
-演示与自测使用隔离数据；`run.py --mock` 则会使用并更新项目本地 `data/`。正式服务运行时不要再启动指向同一数据库的第二个实例。真实模型、网页启动和配置方式见[开发与使用](docs/DEVELOPMENT.md)。
+演示与自测使用隔离数据；`run.py --mock` 则会使用并更新项目本地 `data/`。正式服务运行时不要再启动指向同一数据库的第二个实例。真实模型、网页启动和配置方式见[开发与使用](docs/archive/guides/DEVELOPMENT.md)。
 
 ## 项目边界
 
-记忆依赖词面检索和弱检索改写；主回复串行、非流式；网页聊天列表目前保存在设备本地；推送服务接受不代表设备已经显示通知；每日备份目前只有同机数据库副本。相关改进统一登记在[路线图](docs/ROADMAP.md)，不在各文档重复维护待办。
+记忆主要依赖词面检索和弱检索改写。旧浏览器独有的历史留在原设备，普通服务端历史按授权分页。推送送达以设备显示为最终核对，每日热备是同机的 Giftia 数据库副本。 [网页与推送](docs/archive/guides/WEB.md) · [总计划](docs/ROADMAP.md)
 
-角色与原作设定属于原权利人，本仓库是个人同人项目。外部项目调研与引用见[参考资料](docs/reference/AI_COMPANION_REFERENCES.md)；其中日期、许可和平台信息是历史记录，实际采用前需重新核实。
+角色与原作设定属于原权利人，本仓库是个人同人项目。外部项目调研与引用见[参考资料](docs/archive/reference/AI_COMPANION_REFERENCES.md)；其中日期、许可和平台信息是历史记录，实际采用前需重新核实。
 
 旧 README、历次方案、实验与审查报告完整保存在[历史归档](docs/archive/README.md)。

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'ella-shell-harness-v3';
+const CACHE = 'ella-shell-harness-v5';
 const SHELL = new Set(['/', '/chat.css', '/chat.js', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png']);
 
 self.addEventListener('install', event => {

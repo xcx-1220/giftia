@@ -9,16 +9,20 @@ import threading
 import time
 from datetime import datetime
 
+from .clock import timestamp_in_view
 from .llm import DeepSeekLLM, MockLLM
-from .memory import build_transcript, known_block, consolidate, reconcile, blur_text
+from .memory import (build_transcript, known_block, consolidate, reconcile, blur_text,
+                     scoped_pending, consolidation_memories)
 from .dream import should_dream
+
+CONSOLIDATION_SNAPSHOT = 2
 
 
 class SnapshotStore:
     def __init__(self, memories):
         self.memories = memories
 
-    def active_memories(self, *args, **kwargs):
+    def bound_visible_memories(self, *args, **kwargs):
         return self.memories
 
 
@@ -82,38 +86,40 @@ class Maintenance:
 
     def schedule(self):
         brain = self.brain
-        rows = self.store._rows("SELECT session_id,scope,subject_id,count(*) n,max(ts) last FROM messages "
+        rows = self.store._rows("SELECT session_id,scope,subject_id FROM messages "
                                 "WHERE instance_no=? AND recalled=0 AND consolidated=0 "
-                                "GROUP BY session_id,scope,subject_id ORDER BY max(id) ASC LIMIT 20", (brain.instance_no,))
+                                "GROUP BY session_id,scope,subject_id ORDER BY max(id) ASC", (brain.instance_no,))
         for row in rows:
             if row['scope'] == 'private' and not brain.handler_id:
                 continue
-            try:
-                stale = (brain.clock.now() - datetime.fromisoformat(row['last'])).total_seconds() >= 1800
-            except ValueError:
-                stale = False
-            if row['n'] < brain.settings.memory.consolidate_every and not stale:
-                continue
-            pending = self.store._rows("SELECT * FROM messages WHERE session_id=? AND scope=? AND subject_id=? "
-                                       "AND instance_no=? AND recalled=0 AND consolidated=0 ORDER BY id LIMIT 80",
-                                       (row['session_id'], row['scope'], row['subject_id'], brain.instance_no))
-            if row['scope'] == 'private':
-                floor = brain._int_meta('handler_bound_msg_id')
-                pending = [m for m in pending if int(m['id']) > floor and
-                           (not brain.handler_bound_at or m['ts'] > brain.handler_bound_at or floor)]
+            pending = scoped_pending(self.store, brain.instance_no, row['session_id'],
+                                     row['scope'], row['subject_id'])
             if not pending:
                 continue
-            view = [(row['scope'], row['subject_id'])]
-            existing = self.store.active_memories(brain.instance_no, view=view)
-            state = brain.conversation_state(row['scope'], row['subject_id']).render(brain.clock.now(), stage=brain.status().stage, for_extraction=True) if brain.settings.memory.conversation_state_enabled else ''
+            try:
+                now = brain.clock.now()
+                latest = timestamp_in_view(pending[-1]['ts'], now)
+                stale = (now - latest).total_seconds() >= 1800
+            except (TypeError, ValueError):
+                stale = False
+            if len(pending) < brain.settings.memory.consolidate_every and not stale:
+                continue
+            pending = pending[:80]
+            scope, subject = row['scope'], row['subject_id']
+            existing = consolidation_memories(self.store, brain.instance_no, scope, subject)
+            floor = self.store.history_cut(brain.instance_no, scope, subject)
+            state = brain.conversation_state(scope, subject).render(
+                brain.clock.now(), floor, stage=brain.status().stage, for_extraction=True
+            ) if brain.settings.memory.conversation_state_enabled else ''
             payload = dict(scope=row['scope'], subject=row['subject_id'], session=row['session_id'],
                            pending=pending, now=brain.clock.iso(),
-                           known=known_block(existing, brain.settings.memory.known_hint_limit) + "\n" + state)
-            self.enqueue('consolidate', payload, [pending[0]['id'], pending[-1]['id']])
+                           known=known_block(existing, brain.settings.memory.known_hint_limit,
+                                             with_sources=brain.settings.persona.source_perspective) + "\n" + state,
+                           snapshot_version=CONSOLIDATION_SNAPSHOT)
+            self.enqueue('consolidate', payload, [CONSOLIDATION_SNAPSHOT, pending[0]['id'], pending[-1]['id']])
 
         # Private dreams and reconciliation never use the last HTTP visitor's mutable view.
-        private = self.store.active_memories(brain.instance_no, view=[('private', '')]) if brain.handler_id else []
-        private = [m for m in private if brain._memory_visible(m)]
+        private = consolidation_memories(self.store, brain.instance_no, 'private', '') if brain.handler_id else []
         signature = hashlib.sha256(json.dumps([(m['id'],m['summary']) for m in private],ensure_ascii=False).encode()).hexdigest()[:20]
         if len(private) >= brain.settings.dream.min_memories and should_dream(brain.settings, self.store, brain.clock, brain.instance_no, view=[('private', '')]):
             picked = private[-max(1, brain.settings.dream.fragments):]
@@ -157,12 +163,14 @@ class Maintenance:
             payload['floor'] != brain._int_meta('handler_bound_msg_id') or payload['bound_at'] != brain.handler_bound_at):
             return False
         if 'pending' in payload:
+            if payload.get('snapshot_version') != CONSOLIDATION_SNAPSHOT:
+                return False
             rows = self.store.messages_by_ids([m['id'] for m in payload['pending']])
-            return (len(rows) == len(payload['pending']) and all(
-                not m['recalled'] and not m['consolidated'] and m['content'] == old['content'] and
-                m['scope'] == payload['scope'] and m['subject_id'] == payload['subject']
-                for m, old in zip(rows, payload['pending'])))
-        current = {m['id']: m for m in self.store.active_memories(brain.instance_no, view=[(payload['scope'], payload['subject'])])}
+            current = scoped_pending(self.store, brain.instance_no, payload['session'],
+                                     payload['scope'], payload['subject'], rows)
+            return current == payload['pending']
+        current = {m['id']: m for m in consolidation_memories(
+            self.store, brain.instance_no, payload['scope'], payload['subject'])}
         if 'previous_dream' not in payload and list(current)[-40:] != [m['id'] for m in payload['memories']]:
             return False
         return all(m['id'] in current and m['summary'] == current[m['id']]['summary'] for m in payload['memories'])
@@ -178,10 +186,11 @@ class Maintenance:
             self.running = False
             status = 'done'
             try:
-                if error:
-                    raise RuntimeError(error)
                 if not self.valid(payload):
                     status = 'stale'
+                    error = ''
+                elif error:
+                    raise RuntimeError(error)
                 elif kind == 'consolidate':
                     brain = self.brain
                     consolidate(self.store, None, brain.settings, session_id=payload['session'],
@@ -221,7 +230,7 @@ class Maintenance:
         if row:
             payload = json.loads(row['payload'])
             if not self.valid(payload):
-                self.store.conn.execute("UPDATE maintenance_tasks SET status='stale' WHERE id=?", (row['id'],))
+                self.store.conn.execute("UPDATE maintenance_tasks SET status='stale',payload='{}',error='' WHERE id=?", (row['id'],))
                 self.store.conn.commit()
                 return
             self.store.conn.execute("UPDATE maintenance_tasks SET status='running',attempts=attempts+1 WHERE id=?", (row['id'],))

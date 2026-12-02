@@ -1,10 +1,10 @@
 # 艾拉 Harness 阶段 3 验收记录
 
-2026-11-16（Asia/Shanghai）。阶段 3 在 Windows 隔离环境通过。工作区从 `main` 的 `b3325f1` 和已有阶段 1、2 改动接续。沿用 `isla-test`、Harness `0.2.2-rc.3`、Node `24.11.1`、pnpm `10.30.0`、阶段 1 的合成 SQLite 夹具及阶段 2 的普通聊天链路。重新打包的艾拉 `0.2.0` SHA-256 与阶段 2 一致。 [实施计划](../HARNESS_PLAN.md) · [阶段 1 环境和装卸证据](2026-11-16-harness-stage1.md) · [阶段 2 普通聊天和角色隔离证据](2026-11-16-harness-stage2.md)
+2026-11-16（Asia/Shanghai）。阶段 3 在 Windows 隔离环境通过。工作区从 `main` 的 `b3325f1` 和已有阶段 1、2 改动接续。沿用 `isla-test`、Harness `0.2.2-rc.3`、Node `24.11.1`、pnpm `10.30.0`、阶段 1 的合成 SQLite 夹具及阶段 2 的普通聊天链路。重新打包的艾拉 `0.2.0` SHA-256 与阶段 2 一致。 [实施计划](../2026-11-plans/HARNESS_PLAN.md) · [阶段 1 环境和装卸证据](2026-11-16-harness-stage1.md) · [阶段 2 普通聊天和角色隔离证据](2026-11-16-harness-stage2.md)
 
 ## 示例 bundle 和权限
 
-`giftia-sample-tool-bundle@0.1.0` 声明兼容 Harness `0.2.2-rc.3`，归档 SHA-256 为 `37f76800b7f504f0bb0848027e8db3b0c5741af582fb0b421809d429221c9c4c`。包内含 npm manifest、Cordis 补丁和插件模块，无额外运行时依赖。原生工具 `sample_reference` 接受空对象，固定返回「合成资料 SYNTH-REF-001：星砂图书室每周三 14:00 开放。」工具无需读取文件或查询数据库，也不写记忆。 [示例 bundle](../../harness/sample-tool-bundle/index.js)
+`giftia-sample-tool-bundle@0.1.0` 声明兼容 Harness `0.2.2-rc.3`，归档 SHA-256 为 `37f76800b7f504f0bb0848027e8db3b0c5741af582fb0b421809d429221c9c4c`。包内含 npm manifest、Cordis 补丁和插件模块，无额外运行时依赖。原生工具 `sample_reference` 接受空对象，固定返回「合成资料 SYNTH-REF-001：星砂图书室每周三 14:00 开放。」工具无需读取文件或查询数据库，也不写记忆。 [示例 bundle](../../../harness/sample-tool-bundle/index.js)
 
 示例 bundle 的权限默认都为 `false`。服务端可在 `$DSH_HOME/profiles/isla-test/cordis.patch.yml` 追加以下覆盖，示例给搭档开放：
 
@@ -17,7 +17,7 @@
       guest: false
 ```
 
-用 `guest: true` 授权访客。改为 `disabled: true` 后包仍装在 profile 中，Cordis 停用该插件。恢复为 `false` 可重新启用。改完配置后重启隔离聊天进程。每次工具解析和执行均检查当前会话的权限和生成轮次。身份来自阶段 2 的服务端认证及当前搭档绑定，通过私有回环回调查询。回调只提供当前会话的角色类别和轮次预算。示例插件持有自己的配置、工具定义和资料，艾拉 bundle 及 `POST /api/chat` 的请求和响应协议沿用阶段 2。 [角色网关](../../harness/role_gateway.py) · [示例 Cordis 补丁](../../harness/sample-tool-bundle/cordis.patch.yml)
+用 `guest: true` 授权访客。改为 `disabled: true` 后包仍装在 profile 中，Cordis 停用该插件。恢复为 `false` 可重新启用。改完配置后重启隔离聊天进程。每次工具解析和执行均检查当前会话的权限和生成轮次。身份来自阶段 2 的服务端认证及当前搭档绑定，通过私有回环回调查询。回调只提供当前会话的角色类别和轮次预算。示例插件持有自己的配置、工具定义和资料，艾拉 bundle 及 `POST /api/chat` 的请求和响应协议沿用阶段 2。 [角色网关](../../../harness/role_gateway.py) · [示例 Cordis 补丁](../../../harness/sample-tool-bundle/cordis.patch.yml)
 
 ## 复现
 

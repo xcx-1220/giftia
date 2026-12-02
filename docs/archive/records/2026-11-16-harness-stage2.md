@@ -1,6 +1,6 @@
 # 艾拉 Harness 阶段 2 验收记录
 
-2026-11-16（Asia/Shanghai）。阶段 2 已在 Windows 隔离环境通过。Git 起点为 `main` 的 `b3325f1` 加阶段 1 工作区，沿用 `isla-test`、Harness `0.2.2-rc.3`、Node `24.11.1` 和阶段 1 合成 SQLite 夹具。此次 bundle 为 `giftia-isla-harness-bundle@0.2.0`，打包 SHA-256 `0f1a14887c72b60ac896f163a7172a0839521f16060917bebabb314547967579`。腾讯云继续保留已验收的阶段 1 环境。 [实施计划](../HARNESS_PLAN.md) · [阶段 1 的环境与运行边界](2026-11-16-harness-stage1.md)
+2026-11-16（Asia/Shanghai）。阶段 2 已在 Windows 隔离环境通过。Git 起点为 `main` 的 `b3325f1` 加阶段 1 工作区，沿用 `isla-test`、Harness `0.2.2-rc.3`、Node `24.11.1` 和阶段 1 合成 SQLite 夹具。此次 bundle 为 `giftia-isla-harness-bundle@0.2.0`，打包 SHA-256 `0f1a14887c72b60ac896f163a7172a0839521f16060917bebabb314547967579`。腾讯云继续保留已验收的阶段 1 环境。 [实施计划](../2026-11-plans/HARNESS_PLAN.md) · [阶段 1 的环境与运行边界](2026-11-16-harness-stage1.md)
 
 ## 一轮普通聊天
 

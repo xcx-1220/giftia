@@ -20,7 +20,8 @@ import sys
 import time
 from datetime import datetime
 
-from .conversation import Conversation, reply_focus, question_restraint, explicit_feedback, asks_question
+from .conversation import (Conversation, reply_focus, question_restraint, explicit_feedback,
+                           asks_question, close_signal, closing_items)
 from .bond import Bond, BondTracker
 from .clock import Clock
 from .config import Settings, load_settings
@@ -50,6 +51,7 @@ from .outreach import plan as outreach_plan
 from .outreach import record_sent
 from .persona import ROSTER_MAX, _one_line, after_recycle_line, build_system_prompt
 from .recycle import RecycleReport, perform_recycle
+from .source_perspective import memory_source
 from .store import Store
 
 FAILURE_LINES = [
@@ -231,7 +233,7 @@ class Giftia:
         """"这一次绑定"的时刻——新搭档看不到早于它的 private 记忆（P0-3b）。
 
         空串 = 没有历史私事需要遮蔽（第一次绑定就是全新的一任）。
-        见 `_memory_visible` / `visible_memories`：遮蔽只作用在 private 归属上，
+        见 `visible_memories`：遮蔽只作用在 private 归属上，
         同一任搭档自己说的话照旧全在。
         """
         return str(self.store.meta_get("handler_bound_at", "") or "")
@@ -307,36 +309,6 @@ class Giftia:
     def _private_floor(self) -> str:
         return self.handler_bound_at
 
-    def _memory_visible(self, mem: dict) -> bool:
-        """P0-3b：private 记忆按"绑定时刻"遮蔽，别的一律放行。
-
-        两条判据，先精确后兜底：
-
-        1. **id 水位线**（`handler_bound_mem_id`）：id 是插入时单调分配的，
-           `id <= 水位线` = "这条记忆是绑定之前写下的"——与秒级时间戳无关。
-        2. **时间戳**（`created_ts`，落库时刻；没有才退回 `happened_ts`）**严格晚于**
-           绑定时刻才可见。`happened_ts` 的语义是"事情发生在故事里的什么时候"
-           （`consolidate` 取的是批内最早那条消息的时间），可以早于或晚于落库时刻，
-           拿它跟绑定下界比会出现"同秒相等"甚至"未来时间"的误判。
-           水位线缺失时（老库、查询失败）这条是兜底。
-
-        另外：绑定**之后**写下的记忆，如果它说的是绑定**之前**的事
-        （延迟整理前任留下的话，`happened_ts < 下界`），也一并藏着。
-        """
-        floor = self._private_floor()
-        if not floor:
-            return True
-        if str(mem.get("scope") or "") != "private":
-            return True  # 群里的公开的事、别人私聊里的事各有各的视角闸门
-        watermark = self._int_meta("handler_bound_mem_id")
-        if watermark:
-            if int(mem.get("id") or 0) <= watermark:
-                return False  # 绑定之前就写下的：藏着
-            happened = str(mem.get("happened_ts") or "")
-            return not (happened and happened < floor)
-        written = str(mem.get("created_ts") or mem.get("happened_ts") or "")
-        return written > floor
-
     def schedule_maintenance(self):
         if not self.settings.memory.background_maintenance:
             return
@@ -372,10 +344,9 @@ class Giftia:
         view 默认用当前视角 `self.memory_view`。检索、印象、工具、"她自己查一下"
         都走这一条路——绕过它就等于绕过了遮蔽。
         """
-        rows = self.store.active_memories(
+        return self.store.bound_visible_memories(
             self.instance_no, view=self.memory_view if view is None else view
         )
-        return [m for m in rows if self._memory_visible(m)]
 
     def _visible_by_person(self, view=None) -> dict[str, list[dict]]:
         """按"关于谁"分组，且同样过一遍绑定时刻遮蔽（给印象块 / /profile 用）。"""
@@ -448,17 +419,20 @@ class Giftia:
             data = json.loads(raw)
         except ValueError:
             return {}
-        return {str(k): dict(v) for k, v in data.items() if isinstance(v, dict)} if isinstance(data, dict) else {}
+        if not isinstance(data, dict):
+            return {}
+        rows = [(str(k), v) for k, v in data.items() if isinstance(v, dict)]
+        return dict(sorted(rows, key=lambda row: str(row[1].get("last", "")))[-256:])
 
     def note_activity(self, user_id: str) -> None:
         if not user_id:
             return
         stats = self.people_stats()
-        row = stats.get(str(user_id)) or {"n": 0, "last": ""}
+        row = stats.pop(str(user_id), None) or {"n": 0, "last": ""}
         row["n"] = int(row.get("n") or 0) + 1
         row["last"] = self.clock.iso()
         stats[str(user_id)] = row
-        self.store.state_set("people_stats", json.dumps(stats, ensure_ascii=False))
+        self.store.state_set("people_stats", json.dumps(dict(list(stats.items())[-256:]), ensure_ascii=False))
 
     def remember_person(self, user_id: str, name: str, *, group_id: str = "") -> bool:
         """记住某个人的名字（群里自我介绍时用）。返回是否真的学到了新东西。
@@ -645,7 +619,8 @@ class Giftia:
                 # 光修 persona.render_memories 不够——`◆ 假记忆` 这种字样会从这里漏进来
                 # （探针实测：`… ｜ ◆ 假记忆（置信度：确定） …`）。
                 text = _one_line(str(m.get("summary", "")))
-                notes.append(text[:line_chars] + ("…" if len(text) > line_chars else ""))
+                notes.append(memory_source(m, self.settings.persona.source_perspective)
+                             + text[:line_chars] + ("…" if len(text) > line_chars else ""))
             lines.append(f"- {name}：" + "；".join(notes))
         if not lines:
             return ""
@@ -806,7 +781,7 @@ class Giftia:
     def _since_floor(self, rows: list[dict], *, private: bool = False) -> list[dict]:
         """"我们之间没有共同的过去"——换人之后，工作记忆里也不该有前任的话（P0-3b）。
 
-        记忆那一层有 `_memory_visible` 遮着，但**聊天记录窗口是另一条路**：
+        记忆那一层由 `visible_memories` 检查绑定，聊天记录窗口也有自己的下界：
         搭档私聊的 session_id 对每一任都是 `i<n>-m-<日期>`，同一天换人时，
         新搭档的工作记忆里就摆着前任刚说的话（探针 lead_v2 的 B2 正是从这里漏的）。
         判据与记忆同一套：消息 id 水位线（精确）+ 时间戳严格晚于绑定时刻（兜底）。
@@ -1051,6 +1026,7 @@ class Giftia:
             exclude_session=self.session_id,   # 当前会话有自己的阈值节奏
             stale_minutes=0.0,
             min_pending=1,
+            conversation_for=self.conversation_state if self.settings.memory.conversation_state_enabled else None,
         )
         self.store.state_set(LISTEN_PENDING_KEY, "")
         return added
@@ -1155,6 +1131,8 @@ class Giftia:
                     f"[内核记忆] 保底注入 {len(recalled) - before} 条（这部分她永远不会含糊）"
                 )
 
+        pacing = self.settings.persona.conversation_pacing
+        gap = _gap_hours(self.clock.iso(now), recent[-1]["ts"]) if pacing and recent else 0
         system = build_system_prompt(
             self.settings,
             life,
@@ -1176,9 +1154,11 @@ class Giftia:
             ),
             tool_rules=agent_tools.TOOL_RULES if agent_tools.specs(self) else "",
             conversation=self.conversation_state().render(now,
-                self._context_evidence_floor(), stage=life.stage)
+                self._context_evidence_floor(), stage=life.stage,
+                current_text=text if pacing else None, recent=recent)
                 if self.settings.memory.conversation_state_enabled else "",
-            focus=reply_focus(text, recent),
+            focus=reply_focus(text, recent, pacing=pacing, gap_hours=gap),
+            user_text=text,
         )
         messages: list[dict] = [{"role": "system", "content": system}]
         messages.extend(self._window(recent))
@@ -1289,13 +1269,26 @@ class Giftia:
             self.session_id, self.instance_no, "user", text, self.clock.iso(now),
             self.speaker_id, self.speaker_name, *self.memory_scope, self.current_mid,
         )
-        feedback = explicit_feedback(text) if self.settings.memory.conversation_state_enabled else None
+        if not self.settings.memory.conversation_state_enabled:
+            return
+        pacing = self.settings.persona.conversation_pacing
+        feedback = explicit_feedback(text, pacing=pacing)
+        status = close_signal(text) if pacing else ""
+        if not (feedback or status):
+            return
+        from .llm import MemoryDraft
+        state = self.conversation_state()
+        evidence = self.store.messages_by_ids([self.current_user_message_id])
         if feedback:
-            from .llm import MemoryDraft
-            key, summary, status = feedback
-            evidence = self.store.messages_by_ids([self.current_user_message_id])
-            self.conversation_state().update(MemoryDraft(summary=summary, kind='interaction_feedback',
-                behavior_key=key, status=status, source_ids=[self.current_user_message_id]), evidence, now)
+            key, summary, feedback_status = feedback
+            state.update(MemoryDraft(summary=summary, kind='interaction_feedback',
+                behavior_key=key, status=feedback_status, source_ids=[self.current_user_message_id]), evidence, now)
+        if status:
+            recent = [row for row in self.context_history() if row["id"] < self.current_user_message_id]
+            items = state.items(now, self._context_evidence_floor())
+            for item in closing_items(items, text, recent):
+                state.update(MemoryDraft(summary=item['text'], kind=item['kind'],
+                    behavior_key=item['key'], status=status, source_ids=[self.current_user_message_id]), evidence, now)
 
     def _record_turn_reply(self, reply: str, now) -> None:
         self.last_reply_id = self.store.add_message(
@@ -1453,7 +1446,7 @@ class Giftia:
     ) -> list[Occasion]:
         """查大日子，并过一遍 P0-3b 的绑定时刻遮蔽：**换人之后，新搭档不该被提醒
         前任的大日子**（大日子是从记忆里派生的，记忆遮了、派生结果也得遮）。"""
-        found = find_occasions(
+        return find_occasions(
             self.settings,
             self.store,
             now=now,
@@ -1462,28 +1455,6 @@ class Giftia:
             mark=mark,
             view=view,
         )
-        return self._filter_occasions_by_floor(found)
-
-    def _filter_occasions_by_floor(self, occasions: list[Occasion]) -> list[Occasion]:
-        floor = self._private_floor()
-        if not floor or not occasions:
-            return occasions
-        try:
-            blocked = {
-                int(m["id"])
-                for m in self.store.active_memories(
-                    self.instance_no, view=[("private", "")]
-                )
-                if str(m.get("happened_ts") or "") < floor
-            }
-        except Exception:
-            return occasions
-        if not blocked:
-            return occasions
-        return [
-            o for o in occasions
-            if o.memory_id is None or int(o.memory_id) not in blocked
-        ]
 
     # ── 主动联系 ──────────────────────────────────────────
     def outreach_plan(
@@ -1834,6 +1805,7 @@ class Giftia:
             exclude_session=self.session_id,
             stale_minutes=30.0,
             min_pending=2,
+            conversation_for=self.conversation_state if self.settings.memory.conversation_state_enabled else None,
         )
         if stale:
             self.notices.append(f"[记忆整理] 补整理了 {stale} 条之前没记下的")
@@ -2203,6 +2175,7 @@ class Giftia:
                 self.settings,
                 now_iso=self.clock.iso(),
                 min_pending=1,
+                conversation_for=self.conversation_state if self.settings.memory.conversation_state_enabled else None,
             )
         except Exception:
             pass

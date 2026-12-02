@@ -1,6 +1,6 @@
 """Same-origin UI, durable operation queue and attachment access for the isolated profile."""
 
-from contextlib import closing, nullcontext
+from contextlib import nullcontext
 from hashlib import sha256
 from http.cookies import SimpleCookie
 from http.server import HTTPServer, ThreadingHTTPServer
@@ -22,7 +22,7 @@ from role_gateway import ADMIN, Callbacks, REQUEST_ID, RoleRuntime, auth, body, 
 from role_service import Conflict, GenerationFailed, RoleService
 from secrets import compare_digest, token_urlsafe
 from stage1 import HARNESS_VERSION, HOST, PROFILE, SOURCE, Gateway, TurnCancelled
-from web_history import HistoryViewChanged, history_page
+from web_history import HistoryViewChanged, history_page, history_snapshot
 from web_state import ACTIVE, WebState
 
 COOKIE = "isla_fixture"
@@ -35,7 +35,9 @@ API = "/api/web"
 SOURCE_PAGE = re.compile(r"/api/web/attachments/([a-f0-9]{32})/pages/([1-9][0-9]{0,2})")
 ACTION = re.compile(r"/api/web/(attachments|turns)/([a-zA-Z0-9_-]{1,80})/(cancel|retry|delete)")
 CITATION = re.compile(r"\[p\.([1-9][0-9]{0,3})\]")
-HISTORY = re.compile(r"/api/web/history(?:\?before=([1-9][0-9]{0,18}))?")
+HISTORY = re.compile(r"/api/web/history(?:\?(before|at)=([1-9][0-9]{0,18}))?")
+MEMORY_SOURCE = re.compile(r"/api/web/sources/([1-9][0-9]{0,18})/([1-4])")
+OPEN_RESULT = re.compile(r"/api/web/turns/([a-zA-Z0-9_-]{1,80})/opened")
 LEGACY_RESULT = re.compile(r"/api/web/legacy-result/([a-zA-Z0-9_-]{16,80})")
 NO_EVIDENCE = "资料中未找到相关信息。"
 DOCUMENT_SYSTEM = (
@@ -61,25 +63,14 @@ def public_job(row, ordinary):
         if value["attachmentId"]:
             result.update(reply=receipt["reply"], citations=receipt["citations"])
         else:
-            result.update(reply=ordinary[row["id"]], citations=[])
+            result.update(ordinary[row["id"]], citations=[])
     return result
 
 
-def visible_ordinary(database, principal, binding):
-    visible = {}
-    with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as db, db:
-        db.row_factory = sqlite3.Row
-        db.execute("BEGIN")
-        rows = db.execute("""SELECT t.request_id, t.instance, r.id, r.scope, r.subject_id, r.content
-            FROM harness_turns t JOIN messages u ON u.id=t.input_id JOIN messages r ON r.id=t.reply_id
-            WHERE t.principal=? AND t.purpose='ordinary-chat' AND t.binding=? AND u.recalled=0 AND r.recalled=0""",
-                          (principal, binding)).fetchall()
-        for row in rows:
-            key = "harness_history_cut:" + json.dumps([row["instance"], row["scope"], row["subject_id"]])
-            cutoff = db.execute("SELECT value FROM state WHERE key=?", (key,)).fetchone()
-            if not cutoff or row["id"] > int(cutoff["value"]):
-                visible[row["request_id"]] = row["content"]
-    return visible
+def followups(open_items, items, unopened):
+    results = [{"kind": "result", "turnId": item["id"], "text": item["text"][:100]}
+               for item in reversed(items) if item["id"] in unopened and item["kind"] == "turn"]
+    return [*open_items[:1], *results[:1], *open_items[1:], *results[1:]][:2]
 
 
 def extract_pdf(payload, cancelled):
@@ -222,7 +213,8 @@ class WebWorker:
         if value["attachmentId"]:
             result = self.answer_document(job, value, roles, runtime, principal, options)
         else:
-            result = roles.chat(principal, job["id"], value["text"], runtime, before_commit=reserve_commit, **options)
+            result = roles.chat(principal, job["id"], value["text"], runtime, before_commit=reserve_commit,
+                                cite_memories=True, **options)
             result = {"session": result["session"]}
         self.state.transition(job, ("running", "committing"), "ready", receipt=result)
 
@@ -361,25 +353,15 @@ class WebGateway(Gateway):
                 value = push.last.get() if self.path == "/api/push/last" else {"publicKey": push.public}
                 self.output(200, value)
         elif self.path == API + "/state":
-            rows = self.worker.state.snapshot(view)
-            ordinary = visible_ordinary(self.worker.lab.database, principal, binding)
-            items = [public_job(row, ordinary) for row in rows if row["kind"] == "attachment"
-                     or row["status"] != "ready" or json.loads(row["input"])["attachmentId"] or row["id"] in ordinary]
-            if self.worker.views[principal][0] != view:
-                self.error(409, "当前会话已变化，请刷新。")
-            else:
-                state = {"conversation": view, "role": "搭档" if json.loads(binding)[3] else "访客", "items": items}
-                if self.worker.lab.upstream:
-                    state["production"] = True
-                if push:
-                    state["pushEnabled"] = bool(push.public and json.loads(binding)[3])
-                if self.server.legacy:
-                    state["legacyView"] = self.server.legacy.view(principal)
-                self.output(200, state)
+            self.snapshot(principal, view, binding)
         elif match := SOURCE_PAGE.fullmatch(self.path):
             self.page(view, match[1], int(match[2]))
+        elif match := MEMORY_SOURCE.fullmatch(self.path):
+            self.read_memory_source(principal, view, binding, int(match[1]), int(match[2]))
         elif match := HISTORY.fullmatch(self.path):
-            self.history(principal, view, binding, int(match[1]) if match[1] else None)
+            position = int(match[2]) if match[2] else None
+            self.history(principal, view, binding, before=position if match[1] == "before" else None,
+                         at=position if match[1] == "at" else None)
         elif match := LEGACY_RESULT.fullmatch(self.path):
             if self.headers.get("X-Conversation") != view:
                 self.error(409, "当前会话已变化，请刷新。")
@@ -392,22 +374,65 @@ class WebGateway(Gateway):
         else:
             self.error(404, "未找到。")
 
-    def history(self, principal, view, binding, before):
-        if self.headers.get("X-Conversation") != view:
-            self.error(409, "当前会话已变化，请刷新。")
-            return
-        if before is not None and before > 9223372036854775807:
-            self.error(400, "历史页码无效。")
-            return
+    def snapshot(self, principal, view, binding):
+        rows = self.worker.state.snapshot(view)
+        ready = [row["id"] for row in rows if row["kind"] == "turn" and row["status"] == "ready"
+                 and not json.loads(row["input"])["attachmentId"]]
         try:
-            page = history_page(self.worker.lab.database, principal, binding, before)
+            with history_snapshot(self.worker.lab.database, principal, binding) as history:
+                ordinary = history.ordinary(ready)
+                items = [public_job(row, ordinary) for row in rows if row["kind"] == "attachment"
+                         or row["status"] != "ready" or json.loads(row["input"])["attachmentId"] or row["id"] in ordinary]
+                state = {"conversation": view, "role": "搭档" if history.owner else "访客", "items": items,
+                         "historyRevision": history.revision,
+                         "followups": followups(history.open_items(), items, {row["id"] for row in rows if row["unopened"]})}
+                if self.worker.lab.upstream:
+                    state["production"] = True
+                if push := self.worker.continuity:
+                    state["pushEnabled"] = bool(push.public and history.owner)
         except HistoryViewChanged:
             self.error(409, "当前会话已变化，请刷新。")
             return
+        if self.server.legacy:
+            state["legacyView"] = self.server.legacy.view(principal)
+        self.finish_read(principal, view, state)
+
+    def finish_read(self, principal, view, result):
         if self.worker.views[principal][0] != view:
             self.error(409, "当前会话已变化，请刷新。")
+        elif result is None:
+            self.error(404, "这条记录已不可用。")
         else:
-            self.output(200, page)
+            self.output(200, result)
+
+    def history(self, principal, view, binding, *, before, at):
+        if self.headers.get("X-Conversation") != view:
+            self.error(409, "当前会话已变化，请刷新。")
+            return
+        if (before or at or 0) > 9223372036854775807:
+            self.error(400, "历史页码无效。")
+            return
+        try:
+            page = history_page(self.worker.lab.database, principal, binding, before, at=at)
+        except HistoryViewChanged:
+            self.error(409, "当前会话已变化，请刷新。")
+            return
+        self.finish_read(principal, view, page)
+
+    def read_memory_source(self, principal, view, binding, message_id, slot):
+        if self.headers.get("X-Conversation") != view:
+            self.error(409, "当前会话已变化，请刷新。")
+            return
+        if message_id > 9223372036854775807:
+            self.error(400, "来源编号无效。")
+            return
+        try:
+            with history_snapshot(self.worker.lab.database, principal, binding) as history:
+                result = history.source(message_id, slot)
+        except HistoryViewChanged:
+            self.error(409, "当前会话已变化，请刷新。")
+            return
+        self.finish_read(principal, view, result)
 
     def page(self, view, attachment_id, number):
         attachment = self.worker.state.get(view, "attachment", attachment_id)
@@ -455,6 +480,13 @@ class WebGateway(Gateway):
                 self.upload(view)
             elif self.path == API + "/turns":
                 self.submit(principal, view)
+            elif match := OPEN_RESULT.fullmatch(self.path):
+                row = self.worker.state.get(view, "turn", match[1])
+                if row and json.loads(row["input"])["attachmentId"] is None:
+                    with history_snapshot(self.worker.lab.database, principal, binding) as history:
+                        if row["id"] not in history.ordinary([row["id"]]):
+                            raise LookupError("这条结果已不可用。")
+                self.finish_read(principal, view, {} if self.worker.state.open_result(view, match[1]) else None)
             elif self.path == API + "/push/subscribe":
                 push = self.worker.continuity
                 if not push or not push.public or not json.loads(binding)[3]:
@@ -466,6 +498,8 @@ class WebGateway(Gateway):
                 self.change(view, "attachment" if match[1] == "attachments" else "turn", match[2], match[3])
             else:
                 self.error(404, "未找到。")
+        except HistoryViewChanged:
+            self.error(409, "当前会话已变化，请刷新。")
         except (ValueError, KeyError, TypeError, AttributeError):
             self.error(400, "请求无效或已超过会话容量。")
         except LookupError as error:

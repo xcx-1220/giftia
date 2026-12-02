@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import re
 from datetime import datetime, timedelta
 import sqlite3
 import sys
@@ -65,6 +66,7 @@ class NameLLM(MockLLM):
         scene: str = "c2c",
         known: str = "",
     ):
+        evidence = re.findall(r"^#(\d+) .*叫我小林", transcript, re.MULTILINE)
         return [
             MemoryDraft(
                 summary="搭档要求以后叫他小林。",
@@ -73,6 +75,7 @@ class NameLLM(MockLLM):
                 importance=0.9,
                 layer="core",
                 preferred_name="小林",
+                source_ids=[int(evidence[0])] if evidence else [],
             )
         ]
 

@@ -1,6 +1,6 @@
 # 腾讯云运行维护
 
-本页说明现有操作流程。当前 Harness 入口于 **2026-11-18** 切换，详见 [R2 发布记录](records/2026-11-17-harness-r2.md)。原 `giftia-qq` 网关保留为回退点。
+当前 Harness 入口于 **2026-11-18** 切换，同日更新手机界面和原生待办。原 `giftia-qq` 网关保留为切换前回退资产。 [R2 正式切换](../records/2026-11-17-harness-r2.md) · [当前 UI 与待办发布](../records/2026-11-18-native-ui.md#正式发布)
 
 ## 当前拓扑
 
@@ -41,7 +41,7 @@ sudo -u giftia /usr/bin/python3 /opt/giftia/deploy/backup_db.py --check
 
 ## 现有实例升级
 
-Harness 同域发布及切回使用 `/opt/giftia-harness/source/harness/r2_cutover.sh`。执行回退时提供本次发布生成的检查点。回退工具保留当前 Giftia 数据库，另行补齐已提交的旧网关回执。下列 `quality_release.py` 流程适用于旧版 Giftia 代码维护。
+Harness 切回旧网关时使用 `r2_cutover.sh`，保留当前 Giftia 数据库并补齐已提交的旧网关回执。已上线的 UI 与待办有自己的代码及 profile 回退点，命令见 [新版发布记录](../records/2026-11-18-native-ui.md#正式发布)。实际使用与回退目标对应的检查点。下列 `quality_release.py` 流程适用于旧版 Giftia 代码维护。
 
 ```bash
 sudo bash /opt/giftia-harness/source/harness/r2_cutover.sh rollback /opt/giftia/data/releases/harness-r2-ejxgGywh
@@ -75,7 +75,9 @@ sudo python3 /path/to/candidate/deploy/quality_release.py --rollback /opt/giftia
 
 实际路径取本次发布记录。旧的 `quality-20261025-184702` 是历史恢复点，不意味着适合所有未来版本。回退代码前检查维护任务和 schema 兼容，保留新聊天；只有数据损坏才讨论全量数据库恢复。
 
-## 新安装与服务配置
+## 旧网关安装与恢复
+
+正式 Harness 已有升级与隔离验收流程。全新主机的可重复安装归 [总计划 O1](../../ROADMAP.md#3-任务台账)。下面的命令仅用于旧网关路径。
 
 `deploy/setup.sh` 检查 Python、创建 `giftia` 用户、安装源码、运行自测并注册主服务和备份 timer。它保留 `data/`、`.env`、个人覆盖，更新仓库默认配置与服务模板。
 
@@ -90,16 +92,16 @@ sudo systemctl restart giftia-qq
 curl http://127.0.0.1:8111/api/health
 ```
 
-Tunnel、DNS、VAPID 和 Worker 不由 `setup.sh` 自动建立。外部路径应指向本机 8111，Worker 使用 `deploy/cf-push-relay/worker.js`，中转密钥与服务端一致。初次设备授权和通知实测见[网页与推送](WEB.md)。历史安装细节在[旧网页记录](archive/2026-10-project/WEB_LEGACY.md)，平台界面与命令版本需在实际安装时复核。
+Tunnel、DNS、VAPID 和 Worker 不由 `setup.sh` 自动建立。外部路径应指向本机 8111，Worker 使用 `deploy/cf-push-relay/worker.js`，中转密钥与服务端一致。初次设备授权和通知实测见[网页与推送](WEB.md)。历史安装细节在[旧网页记录](../2026-10-project/WEB_LEGACY.md)，平台界面与命令版本需在实际安装时复核。
 
 传送源码优先使用审阅后的 Git 提交归档：`git archive` 只包含指定提交的已跟踪文件，应先确认追踪列表没有秘密/数据，并注意它不包含未提交改动。不要把整个工作目录含凭据直接打包，也不要将本地旧 `data/` 当部署内容。
 
 ## 凭据与配置维护
 
-网页与推送键名见[网页文档](WEB.md)。`.env` 由服务端保存为权限 600；个人改动放 `.local.toml`。修改凭据使用仓库的 `put_env.sh` 合并，避免 shell 字符串拼接破坏内容：准备受保护的 LF `KEY=VALUE` 文件，传到服务器上的受控位置，再执行：
+正式登录凭据按发布清单发放，服务器只存摘要。模型、推送等 `.env` 文件用权限 600 保存，个人改动放在 `.local.toml`。修改 `.env` 时准备受保护的 LF `KEY=VALUE` 文件，传至受控位置，指定正式服务名后合并。 [正式认证说明](WEB.md)
 
 ```bash
-sudo bash /opt/giftia/deploy/put_env.sh /path/to/protected/keys.env --restart
+sudo env SERVICE=giftia-harness bash /opt/giftia/deploy/put_env.sh /path/to/protected/keys.env --restart
 ```
 
 仅出现的键会被替换；核对重启和功能后按凭据管理方式处理临时文件。密钥、口令、Tunnel token 和 APK 私钥不进入 Git、日志或 Markdown。
@@ -113,7 +115,7 @@ sudo systemctl start giftia-backup.service
 sudo -u giftia /usr/bin/python3 /opt/giftia/deploy/backup_db.py --list
 ```
 
-完整恢复清单：一致性数据库、回忆录、封存、订阅/最近推送、请求账本及必要状态文件、有效配置与代码版本；凭据、VAPID、Tunnel 和 APK 签名材料单独受控保存。运行中直接复制主 `.db` 会遗漏 WAL，不可作为一致性备份；整目录快照需停服务或设计协调快照流程。
+完整恢复覆盖一致性数据库、回忆录、封存、推送、网页请求和附件、独立撤销账本、Harness 日志及 profile、有效配置和代码版本。凭据、VAPID、Tunnel 与 APK 签名单独受控保存。运行中的 SQLite 使用一致性备份，整目录快照需先协调写入。保留仍可能恢复旧附件所需的撤销账本。 [三类资料恢复证据](../records/2026-11-16-harness-stage5.md) · [R2 附件处理](../records/2026-11-17-harness-r2.md)
 
 迁移前在独立目录/机器恢复并核对实例、寿命、关系、数据计数、任务与权限；关闭真实推送，防止恢复副本主动联系用户。确认后才切换唯一正式实例。完整异地自动备份和恢复演练尚未实现，见路线图 O2。
 

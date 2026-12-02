@@ -5,6 +5,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from hashlib import sha256
 import json
+import re
 import sqlite3
 from uuid import uuid4
 
@@ -12,10 +13,14 @@ from giftia import agent_tools
 from giftia.brain import Giftia, TOOL_LAST_ROUND_NUDGE
 from giftia.config import load_settings
 from giftia.conversation import asks_question, question_restraint
+from giftia.persona import _one_line
+from giftia.source_perspective import SOURCE_GUIDANCE, memory_source
 from giftia.store import Store
 from stage1 import TurnCancelled
 
 PURPOSE = "ordinary-chat"
+MEMORY_MARKER = re.compile(r"\[m\.([1-9][0-9]{0,3})\]")
+MAX_TURN_SOURCES = 4
 FEEDBACK_NUDGE = "他最近明确要求不要连续追问。直接回应已有内容，不提出问题，也不要解释改写过程。"
 TOOL_REPLY_GUIDANCE = (
     "调用工具前后都保持上面艾拉的人格、和当前说话人的关系及当前语气。"
@@ -57,18 +62,6 @@ class TurnConnection(sqlite3.Connection):
             self.in_turn = False
 
 
-class RoleStore(Store):
-    def active_memories(self, instance_no, view):
-        # This covers prompt assembly, memory tools, occasions and the recycler.
-        revoked = {r[0] for r in self.conn.execute("""
-            SELECT DISTINCT e.memory_id FROM memory_evidence e
-            JOIN memories m ON m.id = e.memory_id
-            LEFT JOIN messages s ON s.id = e.message_id
-            WHERE m.instance_no = ? AND (s.id IS NULL OR s.recalled <> 0)
-        """, (instance_no,))}
-        return [row for row in super().active_memories(instance_no, view) if row["id"] not in revoked]
-
-
 class RoleGiftia(Giftia):
     preparing = False
 
@@ -78,12 +71,8 @@ class RoleGiftia(Giftia):
     def _people_for_prompt(self, group_id=None):
         return []
 
-    @property
-    def history_cut_key(self):
-        return "harness_history_cut:" + json.dumps([self.instance_no, *self.memory_scope])
-
     def _context_evidence_floor(self):
-        floor = int(self.store.state_get(self.history_cut_key, 0))
+        floor = self.store.history_cut(self.instance_no, *self.memory_scope)
         return max(floor, super()._context_evidence_floor())
 
     def context_history(self, limit=None):
@@ -106,6 +95,8 @@ class PreparedTurn:
     tool_results: dict = field(default_factory=dict)
     writes: int = 0
     document: bool = False
+    cite_memories: bool = False
+    source_slots: dict[int, int] = field(default_factory=dict)
 
 
 def ensure_turn_ledger(db):
@@ -115,6 +106,10 @@ def ensure_turn_ledger(db):
         session TEXT NOT NULL, input_id INTEGER NOT NULL, reply_id INTEGER NOT NULL,
         recycle_pending INTEGER NOT NULL DEFAULT 0,
         PRIMARY KEY (principal, purpose, request_id)
+    )""")
+    db.execute("""CREATE TABLE IF NOT EXISTS harness_turn_sources (
+        reply_id INTEGER NOT NULL, slot INTEGER NOT NULL, memory_id INTEGER NOT NULL,
+        PRIMARY KEY(reply_id, slot)
     )""")
 
 
@@ -135,7 +130,7 @@ class RoleService:
             settings = replace(settings, memory=replace(settings.memory, rewrite_when_weak=False),
                                dream=replace(settings.dream, enabled=False))
         settings = replace(settings, root=giftia_root or root)
-        self.store = RoleStore(database, connection_factory=TurnConnection)
+        self.store = Store(database, connection_factory=TurnConnection)
         self.hub = RoleGiftia(settings, store=self.store)
         self.db = self.store.conn
         ensure_turn_ledger(self.db)
@@ -195,6 +190,29 @@ class RoleService:
             "temperature": model.temperature, "maxTokens": model.max_tokens,
         }
 
+    def offer_memory_sources(self, turn):
+        turn.source_slots.clear()
+        if not turn.cite_memories or not self.hub.is_handler:
+            return
+        lines = []
+        for recalled in turn.recalled:
+            memory = recalled.memory
+            if (recalled.confidence != "cite" or recalled.blurred or recalled.blur > 0 or
+                    (memory["scope"], memory["subject_id"]) != self.hub.memory_scope):
+                continue
+            slot = len(lines) + 1
+            turn.source_slots[slot] = int(memory["id"])
+            label = memory_source(memory, True) if memory.get("source_floor") else "[来源未确认]"
+            lines.append(f"[m.{slot}] {label}{_one_line(recalled.text)}")
+            if slot == MAX_TURN_SOURCES:
+                break
+        if lines:
+            turn.context["system"] += (
+                "\n\n【本轮可标记的记忆出处】\n"
+                "确实用到下方哪条记忆，就在对应句后标它的编号。来源未确认时只当作旧印象。"
+                "编号不能用来标注设想、当前消息或工具结果。\n" + "\n".join(lines)
+            )
+
     def refresh(self, turn, note):
         self.hub.preparing = True
         try:
@@ -202,6 +220,7 @@ class RoleService:
         finally:
             self.hub.preparing = False
         turn.context = self.context(messages, [], f"{TOOL_REPLY_GUIDANCE}\n{note}")
+        self.offer_memory_sources(turn)
         # Existing prompt builder tests `specs` against identity; the restart attempt
         # still carries the guidance but the registry admits zero memory tools.
 
@@ -274,15 +293,26 @@ class RoleService:
 
     def commit(self, turn, principal, request_id, input_hash, reply):
         hub = self.hub
+        sources = {}
+        if turn.cite_memories:
+            for token in MEMORY_MARKER.finditer(reply):
+                slot = int(token[1])
+                if slot in turn.source_slots:
+                    sources.setdefault(slot, turn.source_slots[slot])
+            reply = MEMORY_MARKER.sub("", reply).strip()
+            if not reply:
+                raise GenerationFailed("Harness returned tags without a reply")
         hub._record_turn_reply(reply, turn.now)
         hub._credit_turn_reply(turn.recalled, reply, turn.now)
         expired = hub.is_handler and hub.lifespan.is_expired()
         self.db.execute("INSERT INTO harness_turns VALUES(?,?,?,?,?,?,?,?,?,?)",
                         (principal, PURPOSE, request_id, hub.instance_no, turn.binding, input_hash,
                          turn.session, hub.current_user_message_id, hub.last_reply_id, int(expired)))
+        self.db.executemany("INSERT INTO harness_turn_sources VALUES(?,?,?)",
+                            ((hub.last_reply_id, slot, memory) for slot, memory in sources.items()))
         return {"reply": reply, "session": turn.session, "instance": hub.instance_no, "replayed": False}
 
-    def chat(self, principal, request_id, text, runtime, *, before_commit=None, **options):
+    def chat(self, principal, request_id, text, runtime, *, before_commit=None, cite_memories=False, **options):
         self.finish_pending_recycle()
         binding = self.binding(principal)
         input_hash = sha256(text.encode()).hexdigest()
@@ -294,6 +324,8 @@ class RoleService:
                 return result
             turn = self.active = self.prepare(principal, text, request_id, binding)
             try:
+                turn.cite_memories = cite_memories
+                self.offer_memory_sources(turn)
                 reply = self.generate(turn, runtime, **options)
                 if turn.invalidated:
                     self.refresh(turn, "已按要求放下那条记忆。简短回应当前消息。")
@@ -314,6 +346,8 @@ class RoleService:
 
     def document_chat(self, principal, text, system, history, runtime, **options):
         binding = self.binding(principal)
+        if self.hub.settings.persona.source_perspective:
+            system += "\n\n" + SOURCE_GUIDANCE
         context = self.context([{"content": system}, *history, {"content": text}], [])
         context["rounds"] = 1
         turn = self.active = PreparedTurn(binding, text, self.hub.clock.now(), [], context, document=True)

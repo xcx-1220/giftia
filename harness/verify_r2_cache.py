@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 from secrets import token_urlsafe
 import shutil
 import subprocess
@@ -63,7 +64,7 @@ BROWSER = r"""async page => {
   const context = await page.context().browser().newContext({ ignoreHTTPSErrors: true, viewport: {width:390,height:844} });
   try {
     const prior = await context.newPage();
-    await prior.goto(fixture.origin);
+    await prior.goto(fixture.origin, {waitUntil:'domcontentloaded'});
     await prior.evaluate(async () => {
       await navigator.serviceWorker.register('/sw.js');
       await navigator.serviceWorker.ready;
@@ -80,17 +81,17 @@ BROWSER = r"""async page => {
     if (!(await prior.evaluate(() => caches.keys())).includes(fixture.previousCache)) throw Error('Previous shell did not cache');
     await prior.evaluate(() => fetch('/__rehearsal/candidate', {method:'POST'}));
     await prior.evaluate(async () => (await navigator.serviceWorker.getRegistration('/')).update());
-    await prior.waitForFunction(async previousCache => {
+    await prior.waitForFunction(async ({previousCache, currentCache}) => {
       const keys = await caches.keys();
       const current = navigator.serviceWorker.controller;
       return current && current !== window.priorWorker && current.state === 'activated' &&
-        keys.includes('ella-shell-harness-v3') && !keys.includes(previousCache);
-    }, fixture.previousCache);
+        keys.includes(currentCache) && !keys.includes(previousCache);
+    }, fixture);
     await prior.close();
 
     const current = await context.newPage();
-    const navigation = await current.goto(fixture.origin);
-    const marker = 'id="attachment-dock"';
+    const navigation = await current.goto(fixture.origin, {waitUntil:'domcontentloaded'});
+    const marker = 'id="followups"';
     const coldNewShell = (await navigation.text()).includes(marker);
     if (!coldNewShell) {
       const fetched = await current.evaluate(async () => (await fetch('/', {cache:'no-store'})).text());
@@ -104,11 +105,11 @@ BROWSER = r"""async page => {
       await current.getByRole('button', {name:'进入', exact:true}).click();
     }
     await current.getByText('搭档 · 隔离会话', {exact:true}).waitFor();
-    const state = await current.evaluate(async () => ({
-      entries: (await (await caches.open('ella-shell-harness-v3')).keys()).map(request => new URL(request.url).pathname),
+    const state = await current.evaluate(async cache => ({
+      entries: (await (await caches.open(cache)).keys()).map(request => new URL(request.url).pathname),
       keys: await caches.keys(),
       prior: localStorage.getItem('ella.history.test'),
-    }));
+    }), fixture.currentCache);
     if (state.entries.length !== 6 || state.entries.some(name => name.startsWith('/api')) ||
         !state.keys.includes('unrelated-app-cache') || !state.prior?.includes('old browser data retained')) throw Error('Cache scope is wrong');
     await context.setOffline(true);
@@ -116,7 +117,8 @@ BROWSER = r"""async page => {
     await current.getByText('连接中断，正在重连', {exact:true}).waitFor();
     await context.setOffline(false);
     await current.getByText('搭档 · 隔离会话', {exact:true}).waitFor();
-    return {updatedLegacyWorker:true, previousCache:fixture.previousCache, priorSessionRetained:fixture.previousHarness,
+    return {updatedLegacyWorker:true, previousCache:fixture.previousCache, currentCache:fixture.currentCache,
+      priorSessionRetained:fixture.previousHarness,
       coldOpen:true, coldNewShell, offlineShell:true, recoveredSession:true, cachedApiResponses:0};
   } finally {
     await context.close();
@@ -138,7 +140,16 @@ def main(openssl, previous_web=None):
     token = token_urlsafe(32)
     SwitchableOrigin.old = True
     SwitchableOrigin.previous_web = previous_web.resolve() if previous_web else None
-    previous_cache = 'ella-shell-harness-v2' if previous_web else 'ella-shell-quality-v2-time'
+    previous_cache = 'ella-shell-quality-v2-time'
+    cache_pattern = r"const CACHE = '(ella-shell-harness-v[0-9]+)';"
+    current_worker = (SOURCE / "web" / "sw.js").read_text(encoding="utf-8")
+    current = re.search(cache_pattern, current_worker)
+    require(current, 'Missing current Harness worker cache')
+    if previous_web:
+        worker = (previous_web / 'sw.js').read_text(encoding='utf-8')
+        cache = re.search(cache_pattern, worker)
+        require(cache and cache[1] != current[1], 'Expected a previous Harness worker')
+        previous_cache = cache[1]
     with tls_proxy(lab, openssl, SwitchableOrigin) as (origin, cert):
         manifest = root / 'release.json'
         manifest.touch(mode=0o600)
@@ -146,7 +157,7 @@ def main(openssl, previous_web=None):
                                         'settings_file': str(config / 'settings.toml'),
                                         'persona_file': str(config / 'persona.toml')}), encoding='utf-8')
         script = root / 'browser-cache.cjs'
-        test = BROWSER.replace('__FIXTURE__', json.dumps({'origin': origin, 'token': token,
+        test = BROWSER.replace('__FIXTURE__', json.dumps({'origin': origin, 'token': token, 'currentCache': current[1],
                                                          'previousHarness': bool(previous_web), 'previousCache': previous_cache}))
         script.write_text(f'const test = {test};\n' + r"""
 const {createHash, X509Certificate} = require('node:crypto');

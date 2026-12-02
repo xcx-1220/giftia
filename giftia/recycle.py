@@ -286,7 +286,8 @@ def perform_recycle(
         memoir_view: list[tuple[str, str]] | str = _handler_view(store)
     else:
         memoir_view = view
-    memories = store.active_memories(instance_no, view=memoir_view)
+    memories = (store.active_memories(instance_no, view=memoir_view) if memoir_view == Store.ALL_SCOPES
+                else store.bound_visible_memories(instance_no, view=memoir_view))
     sealed_memories = store.active_memories(instance_no, view=_all_scopes(store))
 
     stats = {

@@ -1,28 +1,29 @@
 # 项目说明
 
-依据：2026-11-04 源码阅读与[运行基线](records/2026-11-04-baseline.md)。后续事项统一见[路线图](ROADMAP.md)。
+核心机制以 2026-11-04 的 [运行基线](../records/2026-11-04-baseline.md) 为参考，正式拓扑以 2026-11-18 的 [切换](../records/2026-11-17-harness-r2.md) 和 [新版发布](../records/2026-11-18-native-ui.md#正式发布) 为准。后续事项见 [总计划](../../ROADMAP.md)。
 
 ## 定位与运行方式
 
 Giftia 将艾拉的寿命、记忆和关系做成持久机制。它面向个人长期文字交流，一个进程只有一个实例和一个搭档；访客与群聊拥有隔离的记忆视角，不是独立角色租户。
 
-Python 3.11+ 标准库提供服务、模型 HTTP 调用、WebSocket 和 Web Push；SQLite 保存状态；网页无需前端构建。安卓 TWA 只是同一网站的入口。生产进程由 `adapters/qq_official.py --web-port 8111 --web-only` 启动，名称保留 QQ，但不连接 QQ。
+Giftia 用 Python 和 SQLite 管理角色及持久状态，正式聊天使用 DeepSeek Harness 的会话和工具循环。`giftia-harness.service` 启动回环网关，网页无需前端构建，Android TWA 加载同一网站。原 QQ 网关作为历史运行路径和切换回退资产保留。
 
 ```mermaid
 flowchart LR
   U[网页 / PWA / 安卓 TWA] --> C[Cloudflare HTTPS 与 Tunnel]
-  C --> W[WebGate 127.0.0.1:8111]
-  W --> Q[有界请求队列]
-  Q --> B[主线程 Giftia]
+  C --> W[应用网关 127.0.0.1:8111]
+  W --> Q[网页任务账本和 PDF]
+  Q --> H[DSH 会话和工具]
+  H --> B[艾拉插件与 Giftia 角色服务]
   B <--> D[(SQLite)]
-  B <--> L[DeepSeek API]
+  H <--> L[DeepSeek API]
   B --> M[维护线程：网络 / 纯计算]
   M --> B
   B --> P[Cloudflare 推送中转]
   P --> N[浏览器推送服务]
 ```
 
-HTTP 线程负责认证、限流、排队与等待；主线程操作 SQLite 和可变角色状态。维护线程接收纯数据快照，结果由主线程检查来源、实例和版本后提交。主模型生成仍为同步串行，不能把 `Giftia` 当线程安全对象共享。
+网页网关负责身份、视图绑定、请求恢复和附件访问。角色服务按轮读取和提交可变角色状态。维护线程接收数据快照，结果按来源、实例和版本校验后提交。Harness 会话记录支持推理和运行恢复，Giftia 数据库保存角色机制与长期记忆。
 
 ## 一轮对话
 
@@ -61,24 +62,26 @@ HTTP 线程负责认证、限流、排队与等待；主线程操作 SQLite 和�
 
 | 入口 / 模块 | 职责 |
 |---|---|
-| [`run.py`](../run.py)、[`cli.py`](../giftia/cli.py) | CLI、管理指令与离线入口 |
-| [`qq_official.py`](../adapters/qq_official.py) | 当前网页主循环；保留 QQ 网关、事件、聚批与发送确认 |
-| [`brain.py`](../giftia/brain.py) | 角色编排、身份、上下文、提示、工具和维护调度 |
-| [`config.py`](../giftia/config.py)、[`config/`](../config/) | 默认值、TOML、个人覆盖、环境变量 |
-| [`persona.py`](../giftia/persona.py)、[`llm.py`](../giftia/llm.py) | 系统提示拼接、模型 HTTP、结构化任务、工具协议与 Mock |
-| [`store.py`](../giftia/store.py)、[`memory.py`](../giftia/memory.py) | WAL、迁移、事务、消息、检索、整理、模糊与合并 |
-| [`conversation.py`](../giftia/conversation.py)、[`maintenance.py`](../giftia/maintenance.py) | 有来源的对话状态；持久维护队列、重试和过期校验 |
-| [`lifespan.py`](../giftia/lifespan.py)、[`clock.py`](../giftia/clock.py)、[`recycle.py`](../giftia/recycle.py) | 寿命、虚拟时间、回收与换代 |
-| [`bond.py`](../giftia/bond.py)、[`mood.py`](../giftia/mood.py) | 关系与心情 |
-| [`occasions.py`](../giftia/occasions.py)、[`dream.py`](../giftia/dream.py)、[`outreach.py`](../giftia/outreach.py) | 日期、梦、主动联系 |
-| [`agent_tools.py`](../giftia/agent_tools.py)、[`trigger.py`](../giftia/trigger.py) | 记忆工具权限；QQ 开口与限流决策 |
-| [`webgate.py`](../giftia/webgate.py)、[`requests.py`](../giftia/requests.py) | HTTP、请求幂等、身份隔离和恢复账本 |
-| [`push.py`](../giftia/push.py)、[`ws.py`](../giftia/ws.py) | Web Push/VAPID、WebSocket 协议 |
-| [`web/`](../web/)、[`deploy/`](../deploy/)、[`tools/`](../tools/) | PWA、部署备份与推送 Worker、自测和评测工具 |
+| [`run.py`](../../../run.py)、[`cli.py`](../../../giftia/cli.py) | CLI、管理指令与离线入口 |
+| [`serve_release.py`](../../../harness/serve_release.py)、[`web_gateway.py`](../../../harness/web_gateway.py) | 正式网页入口、认证、请求、历史与 PDF |
+| [`isla-bundle`](../../../harness/isla-bundle)、[`role_service.py`](../../../harness/role_service.py) | 艾拉 Cordis 插件、按轮角色上下文和幂等提交 |
+| [`qq_official.py`](../../../adapters/qq_official.py) | 历史网关、QQ 事件、聚批与发送确认 |
+| [`brain.py`](../../../giftia/brain.py) | 角色编排、身份、上下文、提示、工具和维护调度 |
+| [`config.py`](../../../giftia/config.py)、[`config/`](../../../config) | 默认值、TOML、个人覆盖、环境变量 |
+| [`persona.py`](../../../giftia/persona.py)、[`llm.py`](../../../giftia/llm.py) | 系统提示拼接、模型 HTTP、结构化任务、工具协议与 Mock |
+| [`store.py`](../../../giftia/store.py)、[`memory.py`](../../../giftia/memory.py) | WAL、迁移、事务、消息、检索、整理、模糊与合并 |
+| [`conversation.py`](../../../giftia/conversation.py)、[`maintenance.py`](../../../giftia/maintenance.py) | 有来源的对话状态；持久维护队列、重试和过期校验 |
+| [`lifespan.py`](../../../giftia/lifespan.py)、[`clock.py`](../../../giftia/clock.py)、[`recycle.py`](../../../giftia/recycle.py) | 寿命、虚拟时间、回收与换代 |
+| [`bond.py`](../../../giftia/bond.py)、[`mood.py`](../../../giftia/mood.py) | 关系与心情 |
+| [`occasions.py`](../../../giftia/occasions.py)、[`dream.py`](../../../giftia/dream.py)、[`outreach.py`](../../../giftia/outreach.py) | 日期、梦、主动联系 |
+| [`agent_tools.py`](../../../giftia/agent_tools.py)、[`trigger.py`](../../../giftia/trigger.py) | 记忆工具权限；QQ 开口与限流决策 |
+| [`webgate.py`](../../../giftia/webgate.py)、[`requests.py`](../../../giftia/requests.py) | 旧网关和旧回执，供交接与回退 |
+| [`push.py`](../../../giftia/push.py)、[`ws.py`](../../../giftia/ws.py) | Web Push/VAPID、WebSocket 协议 |
+| [`harness/web/`](../../../harness/web)、[`web/`](../../../web)、[`deploy/`](../../../deploy)、[`tools/`](../../../tools) | 正式网页壳、共享 PWA 资源与旧网页、部署备份与推送 Worker、自测和评测工具 |
 
 ## 数据与配置
 
-`data/giftia.db` 保存消息、记忆、关系及实例元数据、梦、日记、来源注解和维护任务。`data/回收日志/`、`data/封存/` 保存历史产物；`backups/` 为数据库热备；`releases/` 为发布快照；推送订阅和最近推送另存 JSON。浏览器显示历史在设备 localStorage，不能靠恢复数据库自动恢复所有设备界面。
+`data/giftia.db` 保存消息、记忆、关系、实例元数据、梦、日记、来源注解和维护任务。`data/回收日志/` 和 `data/封存/` 保存历史产物，`backups/` 为数据库热备，`releases/` 为发布快照。推送订阅和最近推送另存 JSON。网页任务、附件与撤销账本、Harness profile 和会话日志保存在独立运行目录。普通聊天按授权读取服务端历史，旧浏览器独有历史留在原设备。 [网页](WEB.md) · [备份与恢复](OPERATIONS.md)
 
 `config/persona.toml` 是本地人物默认值，`settings.toml` 是行为参数；同名 `.local.toml` 合并覆盖对应键。`.env` 提供凭据，已存在的环境变量优先。Git 不保存 `data/`、`.env` 或个人覆盖，部署与迁移需另行处理。
 

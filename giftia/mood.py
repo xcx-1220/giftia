@@ -78,6 +78,8 @@ def tone_of(text: str) -> float:
     text = text or ""
     # 完成动作中的“完了”不是灾难；保留独立的“完了”。
     text = re.sub(r"(?:吃|做|看|读|写|说|用|忙|弄|学|考|买|卖|办|洗|打|处理)完了", "完成", text)
+    # 「没什么不开心的」等明确的双重否定不代表低落，也不当作强烈正面。
+    text = re.sub(r"(?:没(?:有)?什么|并非|谈不上)(?:不开心|不高兴|难过|不舒服)(?:的)?", "", text)
     negative_events = bool(re.search(r"停服|倒闭|去世|被裁|被拒|当空气|被忽视", text))
     pos = neg = 0
     for word in POSITIVE:

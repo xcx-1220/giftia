@@ -61,6 +61,7 @@ class MemoryDraft:
     behavior_key: str = ""
     status: str = "open"
     about: str = ""           # 这条记忆是关于谁的（搭档 / 某人的名字 / 群里）
+    origin: str = ""
 
 
 LAYERS = ("core", "important", "normal")
@@ -91,7 +92,8 @@ status=open|completed|dismissed（已完成/撤销的事项带原主题名）。
 {known}
 
 严格输出 JSON，不要任何解释文字：
-{{"memories":[{{"summary":"一到两句，不超过120字，**必须写清是谁的事**","about":"这条记忆是关于谁的","tags":"逗号分隔的2-5个关键词","emotion":"当时的情绪，2-6字","importance":0.0到1.0之间的小数,"layer":"core|important|normal","preferred_name":"","event_date":""}}]}}
+{{"memories":[{{"summary":"一到两句，不超过120字，必须写清是谁的事","about":"这条记忆是关于谁的","tags":"逗号分隔的关键词","emotion":"当时的情绪","importance":0.5,"layer":"normal","preferred_name":"","event_date":"","kind":"event","source_ids":[42],"behavior_key":"","status":"open"}}]}}
+上面的 42 只是字段示例。使用本批稿子里的实际编号，已知记忆和状态仅供对照。
 
 今天是 {today}。
 
@@ -566,6 +568,7 @@ def parse_memory_drafts(raw: str) -> list[MemoryDraft]:
                             if isinstance(x, int) and not isinstance(x, bool) and x > 0][:20],
                 behavior_key=str(it.get("behavior_key", "") or "")[:40],
                 status=str(it.get("status", "open")) if it.get("status", "open") in {"open", "completed", "dismissed"} else "open",
+                origin=str(it.get("origin") or "")[:20],
             )
         )
     return drafts
@@ -666,19 +669,20 @@ class MockLLM(BaseLLM):
         注意是"别人"而不只是"搭档"：群聊稿子里的发言人也一样会被记住，
         真模型读的也是同一份稿子。
         """
-        rows: list[tuple[str, str]] = []
+        rows: list[tuple[int, str, str]] = []
         for line in transcript.splitlines():
-            if "：" not in line:
+            match = re.match(r"^#([1-9][0-9]*)\s+([^：]+)：(.*)", line)
+            if not match:
                 continue
-            who, text = line.split("：", 1)
-            who, text = re.sub(r"^#\d+\s+", "", who.strip()), text.strip()
+            source_id, who, text = match.groups()
+            who, text = who.strip(), text.strip()
             if not text or who == name:  # 她自己说的话不算"记忆素材"
                 continue
-            rows.append((who, text))
-        rows.sort(key=lambda r: len(r[1]), reverse=True)
+            rows.append((int(source_id), who, text))
+        rows.sort(key=lambda row: len(row[2]), reverse=True)
 
         drafts: list[MemoryDraft] = []
-        for who, text in rows:
+        for source_id, who, text in rows:
             if not _worth_remembering(text):
                 continue
             summary = text if len(text) <= 60 else text[:57] + "……"
@@ -692,6 +696,7 @@ class MockLLM(BaseLLM):
                     emotion="平常",
                     importance=importance,
                     layer=layer,
+                    source_ids=[source_id],
                 )
             )
             if len(drafts) >= 2:

@@ -9,9 +9,12 @@ from urllib.error import HTTPError
 from urllib.request import Request
 from uuid import uuid4
 
+from giftia.llm import DeepSeekLLM
+from giftia.maintenance import Maintenance
 from mock_model import MODEL, REPLY
 from stage1 import GATEWAY_PORT, HOST, SOURCE, Lab
 from role_gateway import ADMIN
+from role_service import RoleService
 from verify import OPENER, require, running, verify_package
 
 OWNER, GUEST, VISITOR, SUCCESSOR = ("synthetic-owner", "synthetic-guest", "synthetic-visitor", "synthetic-successor")
@@ -238,8 +241,79 @@ def recovery(check):
         require(check.chat("retry", text)["replayed"], "Successful retry did not become replayable")
 
 
+def continuity(check):
+    original = "这个合成场景先用纸杏表达，以后再看纸舟标签。"
+    change = "改用木柚表达，纸舟标签已经看完。"
+    old = "表达偏好 PAPER-APRICOT"
+    new = "表达偏好 WOOD-POMELO"
+    task = "还要看合成纸舟标签 PAPER-BOAT"
+    with check.serve():
+        check.plan(original, {"tools": [
+            tool("remember", "f1-preference", content=old, kind="preference", behavior_key="expression"),
+            tool("remember", "f1-open", content=task, kind="open_loop", behavior_key="label-review"),
+        ]}, {"text": "我记得纸舟的事，之后再聊。"})
+        check.chat("f1-original", original)
+        check.chat("f1-visible", "继续聊聊表达和纸舟吧。")
+        includes({"system": check.requests()[-1]["system"]}, old, task)
+        check.chat("f1-correct", change)
+        correction_id = check.sql("SELECT input_id FROM harness_turns WHERE request_id='f1-correct'")[0][0]
+
+    role = RoleService(check.lab.database, check.lab.root)
+    try:
+        extractor = DeepSeekLLM(role.hub.settings.model, api_key="synthetic-no-network")
+        captured = []
+
+        def extract_reply(payload):
+            captured.append(payload)
+            messages = payload["messages"]
+            response = {"choices": [{"message": {"content": '{"memories":[]}'}}]}
+            if change not in messages[-1]["content"]:
+                return response
+            includes(messages[0], "[behavior_key=label-review]")
+            includes(messages[-1], f"#{correction_id} ", change)
+            response["choices"][0]["message"]["content"] = json.dumps({"memories": [
+                {"summary": new, "kind": "preference", "source_ids": [correction_id],
+                 "behavior_key": "expression", "importance": 0.8},
+                {"summary": "合成纸舟标签已查完", "kind": "open_loop", "source_ids": [correction_id],
+                 "behavior_key": "label-review", "status": "completed", "importance": 0.6},
+                {"summary": "没法核对的新事实 MISSING-EVIDENCE", "kind": "fact", "importance": 0.8},
+            ]}, ensure_ascii=False)
+            return response
+
+        extractor._post = extract_reply
+        worker = Maintenance(role.hub, llm=extractor)
+        try:
+            worker.schedule()
+            for row in role.store._rows("SELECT id,kind,payload FROM maintenance_tasks WHERE status='queued'"):
+                worker._work(row["id"], row["kind"], json.loads(row["payload"]))
+            worker.poll(start=False)
+        finally:
+            worker.close()
+        (check.lab.root / "extraction-requests.json").write_text(
+            json.dumps(captured, ensure_ascii=False, indent=2), encoding="utf-8")
+        require(any(change in batch["messages"][-1]["content"] for batch in captured), "Correction not extracted")
+        require(check.sql("SELECT e.message_id,e.role FROM memory_evidence e JOIN memories m ON m.id=e.memory_id "
+                          "WHERE m.summary=?", new) == [(correction_id, "user")], "Correction evidence missing")
+        require(not check.memory("没法核对的新事实 MISSING-EVIDENCE"), "Sourceless draft reached storage")
+        require(check.sql("SELECT policy FROM memory_annotations a JOIN memories m ON m.id=a.memory_id "
+                          "WHERE m.summary=?", old) == [("background",)], "Old preference is still active")
+    finally:
+        role.store.close()
+
+    with check.serve("continuity-after-restart"):
+        check.chat("f1-after", "这回聊聊表达偏好。")
+        prompt = {"system": check.requests()[-1]["system"]}
+        includes(prompt, new)
+        excludes(prompt, old, task, "MISSING-EVIDENCE")
+        check.chat("f1-guest", "你还记得表达偏好吗？", GUEST)
+        excludes(check.requests()[-1], new, old, task)
+        check.post("retract", {"requestId": "f1-correct"})
+        check.chat("f1-retracted", "撤回后还有什么可确认？")
+        excludes(check.requests()[-1], new, old, task, change)
+
+
 def main():
-    cases = {case.__name__: case for case in (dialogue, tools, privacy, forgetting, lifecycle, recovery)}
+    cases = {case.__name__: case for case in (dialogue, tools, privacy, forgetting, lifecycle, recovery, continuity)}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=SOURCE / ".stage1" / "stage2-validation")
     parser.add_argument("--case", choices=cases, action="append")

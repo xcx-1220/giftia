@@ -180,7 +180,8 @@ def find_occasions(
         told: set[str] = set(json.loads(str(store.state_get(bkey, "") or "[]")))
     except ValueError:
         told = set()
-    for mem in store.active_memories(instance_no, view=view):
+    memories = store.bound_visible_memories(instance_no, view=view)
+    for mem in memories:
         when = _parse_event_date(mem.get("event_date") or "", today)
         if when is None:
             continue
@@ -214,7 +215,7 @@ def find_occasions(
     # ── 3) 事后回访：他昨天/前天办的那件事，办得怎么样 ──────
     # 「今天要考驾照」只是提醒，「昨天考得怎么样」才像真的在惦记。
     # 这是"她主动一点"里最动人的一块，而且数据早就有（记忆的 event_date）。
-    for mem in store.active_memories(instance_no, view=view):
+    for mem in memories:
         when = _parse_event_date(mem.get("event_date") or "", today)
         if when is None:
             continue

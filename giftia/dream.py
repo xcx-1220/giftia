@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 
-from .clock import Clock
+from .clock import Clock, timestamp_in_view
 from .config import Settings
 from .llm import BaseLLM
 from .memory import blur_text
@@ -28,7 +28,7 @@ class Dream:
 
     def is_fresh(self, now: datetime, within_hours: float) -> bool:
         try:
-            born = datetime.fromisoformat(self.created_ts)
+            born = timestamp_in_view(self.created_ts, now)
         except (TypeError, ValueError):
             return False
         return (now - born).total_seconds() / 3600.0 <= within_hours
@@ -67,17 +67,18 @@ def should_dream(
     if not settings.dream.enabled:
         return False
     effective_view = view if view is not None else _handler_view(store)
-    memories = store.active_memories(instance_no, view=effective_view)
+    memories = store.bound_visible_memories(instance_no, view=effective_view)
     if len(memories) < settings.dream.min_memories:
         return False
     last = _last_dream(store, instance_no)
     if not last:
         return True
     try:
-        born = datetime.fromisoformat(str(last.get("created_ts", "")))
+        now = clock.now()
+        born = timestamp_in_view(str(last.get("created_ts", "")), now)
     except (TypeError, ValueError):
         return True
-    hours = (clock.now() - born).total_seconds() / 3600.0
+    hours = (now - born).total_seconds() / 3600.0
     return hours >= settings.dream.min_hours_between
 
 
@@ -96,7 +97,7 @@ def make_dream(
     否则她在群里讲梦就等于把别人的私事当众说了出去（真机测试抓到过这条）。
     """
     effective_view = view if view is not None else _handler_view(store)
-    memories = store.active_memories(instance_no, view=effective_view)
+    memories = store.bound_visible_memories(instance_no, view=effective_view)
     if len(memories) < settings.dream.min_memories:
         return None
 
@@ -129,13 +130,22 @@ def make_dream(
     return Dream(id=dream_id, content=content, created_ts=now_iso, told=False)
 
 
+def _readable_dreams(store, instance_no, limit):
+    readable = {str(m["id"]) for m in store.bound_visible_memories(instance_no, _handler_view(store))}
+    bound = bool(store.meta_get("handler_bound_at", ""))
+    for dream in store.recent_dreams(instance_no, limit=limit):
+        sources = set(filter(None, str(dream["source_ids"] or "").split(",")))
+        if (sources and sources <= readable) or (not sources and not bound):
+            yield dream
+
+
 def latest_untold(
     settings: Settings, store: Store, clock: Clock, instance_no: int
 ) -> Dream | None:
     """还没讲给你听的新梦（太久了就不再翻出来讲）。"""
     if not settings.dream.enabled:
         return None
-    for row in reversed(store.recent_dreams(instance_no, limit=5)):
+    for row in reversed(list(_readable_dreams(store, instance_no, 5))):
         if int(row.get("told") or 0):
             continue
         dream = Dream(
@@ -152,7 +162,7 @@ def latest_untold(
 
 def dream_text(store: Store, instance_no: int, limit: int = 5) -> str:
     """给 /dream 看的梦簿。"""
-    dreams = store.recent_dreams(instance_no, limit=limit)
+    dreams = list(_readable_dreams(store, instance_no, limit))
     if not dreams:
         return "她还没做过梦（记忆攒够几条、隔一段时间就会做一场）。"
     lines = [f"她做过的梦（最近 {len(dreams)} 场）：", ""]

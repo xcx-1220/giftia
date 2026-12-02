@@ -10,7 +10,7 @@
   <script defer src="/chat.js"></script>
 </head>
 <body>
-  <main class="shell">
+  <main class="shell" data-feedback-motion="on">
     <header class="header">
       <div class="identity"><img class="avatar" src="/icons/icon-192.png" alt="" width="44" height="44"><div><h1>艾拉</h1><p id="identity" hidden></p></div></div>
       <div class="header-actions">
@@ -36,6 +36,10 @@
         <section id="files" class="files" aria-label="会话附件" hidden></section>
       </aside>
       <div class="conversation">
+        <section id="followups" class="followups" aria-labelledby="followup-title" hidden>
+          <h2 id="followup-title">上次聊到这儿</h2>
+          <ul id="followup-items"></ul>
+        </section>
         <section id="timeline" class="timeline" aria-label="聊天历史" tabindex="0"></section>
         <form id="composer" class="composer">
           <div class="composer-box">
@@ -60,6 +64,7 @@
   <dialog id="source" aria-labelledby="source-title">
     <header><h2 id="source-title">来源</h2><form method="dialog"><button class="quiet" aria-label="关闭来源">关闭</button></form></header>
     <pre id="source-text"></pre>
+    <ol id="memory-source-items" class="history-items"></ol>
   </dialog>
   <dialog id="history-dialog" aria-labelledby="history-title">
     <header><h2 id="history-title">普通聊天历史</h2><form method="dialog"><button class="quiet">关闭</button></form></header>

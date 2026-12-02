@@ -1,6 +1,6 @@
 # 艾拉 Harness 阶段 1 验收记录
 
-2026-11-16（Asia/Shanghai）。阶段 1 已通过，阶段 2 待开始。开工基线为本地 `main` 的 `b3325f1`。保留了工作区原有的文档改动。生产最后一次代码比对仍以 11 月 4 日记录的 `01dd7e9` 为准。本次重新实测了主机资源、服务和入口健康。 [实施计划](../HARNESS_PLAN.md) · [此前项目与腾讯云基线](2026-11-04-baseline.md)
+2026-11-16（Asia/Shanghai）。阶段 1 已通过，阶段 2 待开始。开工基线为本地 `main` 的 `b3325f1`。保留了工作区原有的文档改动。生产最后一次代码比对仍以 11 月 4 日记录的 `01dd7e9` 为准。本次重新实测了主机资源、服务和入口健康。 [实施计划](../2026-11-plans/HARNESS_PLAN.md) · [此前项目与腾讯云基线](2026-11-04-baseline.md)
 
 ## 版本和结构
 
@@ -8,7 +8,7 @@
 |---|---|
 | DeepSeek Harness | 官方预发行版 `@deepseek-ai/dsh@0.2.2-rc.3`，标签 `dsh-v0.2.2-rc.3`，发布页提交 `38a6a5c`。核对时 npm `next` 为 `rc.3`，`latest` 为 `rc.1`。Harness 要求 Node `>=24.9.0`。 |
 | 运行与安装 | Node `24.11.1`，随发行包提供的 npm `11.6.2`，本项目依赖 pnpm `10.30.0`。Windows x64 和 Linux x64 的 Node 档均通过官方 SHA-256 校验。Python 仅用标准库，实测 Windows `3.14.3` 和 Ubuntu `3.12.3`。 |
-| 依赖锁 | [`harness/package-lock.json`](../../harness/package-lock.json) SHA-256 `6abf63ec634c8c9682e7b9188aade03db853d59d70acde486aaf30148ab49102`，Windows 和腾讯云相同。 |
+| 依赖锁 | [`harness/package-lock.json`](../../../harness/package-lock.json) SHA-256 `6abf63ec634c8c9682e7b9188aade03db853d59d70acde486aaf30148ab49102`，Windows 和腾讯云相同。 |
 | 艾拉 bundle | `giftia-isla-harness-bundle@0.1.0`，`engines.dsh` 精确锁定 `0.2.2-rc.3`。包内是 `package.json`、Cordis 补丁和插件模块，SHA-256 `5c8e6c8cda66785c064c747351de7cb603146247572c412f2f74276f10908f35`。 |
 
 [官方发行说明](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.3) · [锁定版本 CLI 参考](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.3/apps/cli/reference/README.md) · [Node 发行校验清单](https://nodejs.org/dist/v24.11.1/SHASUMS256.txt)

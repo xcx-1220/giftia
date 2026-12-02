@@ -213,23 +213,37 @@ def _remember(hub: Any, args: dict) -> str:
         content = content[:120]
     evidence = hub.store.messages_by_ids([getattr(hub, 'current_user_message_id', 0)])
     kind = args.get('kind', 'event')
-    if kind in ('interaction_feedback', 'open_loop'):
-        from .llm import MemoryDraft
-        if not evidence:
-            return '（没有可核对的原话，先不要当成长期反馈。）'
-        hub.conversation_state().update(MemoryDraft(summary=content, kind=kind,
-            source_ids=[m['id'] for m in evidence], behavior_key=str(args.get('behavior_key') or '')[:40]),
-            evidence, hub.clock.now())
-        hub.tool_writes.append(content)
-        return '（已留意这件事，接着自然说话，不必汇报。）'
+    behavior = str(args.get('behavior_key') or '')[:40]
+    scope, subject = hub.memory_scope
+    evidence = [row for row in evidence if row["role"] == "user" and not row["recalled"]
+                and row["instance_no"] == hub.instance_no and row["scope"] == scope
+                and row["subject_id"] == subject and row["speaker_id"] == hub.speaker_id]
+    if not evidence:
+        return '（这轮没有可核对的用户原话，先不要记下。）'
     about = str(args.get("about") or "").strip()
-    if about and about not in _valid_names(hub):
+    from .expression import example_only_reference
+    from .source_perspective import NON_FACTUAL, origin_for
+    if example_only_reference(f"{content} {about}", evidence):
+        return '（表达示范中的内容没有当前来源，不能记下。）'
+    origin = origin_for(evidence) if hub.settings.persona.source_perspective else "unknown"
+    if (origin in NON_FACTUAL or origin == "external") and kind in ('interaction_feedback', 'open_loop', 'preference'):
+        return '（当前来源不能支持实际约定或长期偏好。）'
+    if kind not in ('interaction_feedback', 'open_loop') and about and about not in _valid_names(hub):
         return (
             f"（你不认识叫「{about}」的人，别乱写。你认得的是："
             + "、".join(_valid_names(hub)[:12])
             + "；关于你自己的事可以不带 about）"
         )
-    scope, subject = hub.memory_scope
+    if kind in ('interaction_feedback', 'open_loop') and not hub.settings.memory.conversation_state_enabled:
+        return '（当前未开启对话状态，先继续回应。）'
+    if kind in ('interaction_feedback', 'open_loop', 'preference') and hub.settings.memory.conversation_state_enabled:
+        from .llm import MemoryDraft
+        if not hub.conversation_state().update(MemoryDraft(summary=content, kind=kind,
+                source_ids=[m['id'] for m in evidence], behavior_key=behavior), evidence, hub.clock.now()):
+            return '（这条状态已有更新，先沿用更新后的内容。）'
+    if kind in ('interaction_feedback', 'open_loop'):
+        hub.tool_writes.append(content)
+        return '（已留意这件事，接着自然说话，不必汇报。）'
     try:
         importance = max(0.0, min(1.0, float(args.get("importance") or 0.6)))
     except (TypeError, ValueError):
@@ -242,15 +256,19 @@ def _remember(hub: Any, args: dict) -> str:
         tags="主动",
         emotion="平静",
         importance=importance,
-        layer="important" if importance >= 0.7 else "normal",
+        layer="important" if importance >= 0.7 and origin not in NON_FACTUAL | {"external"} else "normal",
         scope=scope,
         subject_id=subject,
         speaker_id=hub.speaker_id if scope != "private" else "",
         about=about,
         source_session="tool",
+        commit=False,
     )
     hub.store.annotate_memory(mem_id, kind if kind in ('event','fact','preference') else 'event', evidence,
-                              behavior=str(args.get('behavior_key') or '')[:40])
+                              behavior=behavior, origin=origin, commit=False)
+    if kind == "preference" and behavior:
+        hub.store.retire_preference(hub.instance_no, scope, subject, behavior, except_id=mem_id)
+    hub.store.commit()
     hub.tool_writes.append(content)
     hub.notices.append(f"[记忆] 她自己记下了一条：{content}")
     return f"记下了（#{mem_id}）。"
@@ -281,7 +299,9 @@ def _search(hub: Any, args: dict) -> str:
             return "近期原话（不是模糊的长期记忆）：\n" + "\n".join(
                 f"{m['ts']} {m['role']}：{m['content'][:400]}" for m in rows)
         return "（想不起来相关的事。）"
-    lines = [f"#{h.memory['id']}　{h.text}" for h in hits[:5]]
+    from .source_perspective import memory_source
+    lines = [f"#{h.memory['id']}　{memory_source(h.memory, hub.settings.persona.source_perspective)}{h.text}"
+             for h in hits[:5]]
     return "想起来这些：\n" + "\n".join(lines)
 
 

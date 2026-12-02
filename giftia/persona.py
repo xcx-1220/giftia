@@ -12,8 +12,10 @@ from __future__ import annotations
 from datetime import datetime
 
 from .config import Settings
+from .expression import example_block
 from .lifespan import LifeStatus
 from .memory import Recalled
+from .source_perspective import NON_FACTUAL, SOURCE_GUIDANCE, memory_source
 
 RULES = """【本次对话的规则】
 - {scene_line}
@@ -69,7 +71,7 @@ def _one_line(text: str) -> str:
     return flat
 
 
-def render_memories(recalled: list[Recalled], now: datetime | None = None) -> str:
+def render_memories(recalled: list[Recalled], now: datetime | None = None, *, with_sources=False) -> str:
     """用 ◆ 开头，和人格内核里的普通项目符号区分开；每条带一个置信度标记。
 
     还会标出"这是谁的事"——真机数据里她曾把 A 的课记成 B 的，
@@ -83,11 +85,15 @@ def render_memories(recalled: list[Recalled], now: datetime | None = None) -> st
     lines = []
     for r in recalled:
         mark = CONFIDENCE_MARK.get(r.confidence, CONFIDENCE_MARK["cite"])
+        origin = r.memory.get("quality_origin", "unknown")
+        source = memory_source(r.memory, with_sources)
+        if source and origin in NON_FACTUAL | {"unknown", "external"} and r.confidence == "cite":
+            mark = CONFIDENCE_MARK["cautious"]
         layer = {"core": "（这是关于他本人的事）", "important": ""}.get(r.layer, "")
         about = _one_line(str(r.memory.get("about") or "").strip())
         who = f"（关于{about}）" if about and about != "搭档" else ""
         when = r.when(now) if now is not None else r.happened
-        lines.append(f"◆ {mark}{layer}{who} {when}｜{_one_line(r.text)}")
+        lines.append(f"◆ {mark}{source}{layer}{who} {when}｜{_one_line(r.text)}")
     return "\n".join(lines)
 
 
@@ -111,6 +117,7 @@ def build_system_prompt(
     tool_rules: str = "",
     conversation: str = "",
     focus: str = "",
+    user_text: str = "",
 ) -> str:
     """一次请求的 system 消息：人格 → 称呼 → 关系 → 心情 → 情境 → 状态 → 记忆 → 规则。
 
@@ -219,8 +226,14 @@ def build_system_prompt(
     blocks.append("【你此刻的状态】\n" + "\n".join(state))
 
     blocks.append("【关于记忆】\n" + (life.stage.note or "你对自己的记忆很有把握。"))
-    blocks.append("【你现在想起的事】\n" + render_memories(recalled, now))
+    blocks.append("【你现在想起的事】\n" + render_memories(recalled, now, with_sources=p.source_perspective))
     blocks.append(RULES.format(scene_line=_scene_line(scene, is_handler)))
+    if p.source_perspective:
+        blocks.append(SOURCE_GUIDANCE)
+    if p.expression_examples:
+        partner = is_handler and scene == "c2c"
+        close = partner and bond is not None and bond.stage.key in {"close", "irreplaceable"}
+        blocks.append(example_block(user_text, partner=partner, close=close))
     if focus:
         blocks.append('【这一轮留意】\n' + focus)
 

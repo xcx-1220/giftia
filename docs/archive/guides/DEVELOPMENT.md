@@ -1,6 +1,6 @@
 # 开发与使用
 
-所有命令从仓库根目录执行。需要 Python 3.11+；Python 运行时仅用标准库。前端检查需要 Node.js，无需安装 npm 包。项目机制见[项目说明](PROJECT.md)，线上操作见[运行维护](OPERATIONS.md)。
+所有命令从仓库根目录执行。Giftia 内核基线为 Python 3.11+，可用标准库运行。正式网页开发还使用锁定的 Node、Harness 包和 PDF 依赖。项目机制见 [项目说明](PROJECT.md)，线上操作见 [运行维护](OPERATIONS.md)。
 
 ## 本地启动
 
@@ -19,7 +19,7 @@ python run.py --once "在吗" --no-banner
 python adapters/qq_official.py --web-port 8111 --web-only
 ```
 
-网页需要 `AILA_WEB_SECRET`，访客另设 `AILA_WEB_FRIEND_PASS`。本机访问 `http://127.0.0.1:8111`；公网通过 HTTPS/Tunnel。上述两个命令可能调用真实模型并写入本地数据，不能当离线自测运行。启动参数用 `--help` 查看。
+上述网页启动命令用于旧网关和回退演练。其本地口令为 `AILA_WEB_SECRET` 与 `AILA_WEB_FRIEND_PASS`。两条命令可能调用真实模型并写入本地数据。正式 Harness 的模拟模型、隔离 profile 和网页候选步骤见 [阶段 1 环境](../records/2026-11-16-harness-stage1.md) 与 [阶段 4 网页验收](../records/2026-11-16-harness-stage4.md)。
 
 `--lifespan-hours`、`/time`、`/recycle` 和 `--reset` 用于演示或管理，会改变状态；`--reset --yes` 清空重来，不属于普通启动流程。短寿命演示优先使用 `demo_life.py`。
 
@@ -70,7 +70,7 @@ node tools/web_quality_selftest.js
 node tools/chat_time_selftest.js
 ```
 
-套件使用临时/合成数据，不需要真实模型或 QQ 凭据；Web/协议自测需要本机回环套接字。沙箱阻止套接字时先明确环境限制，不能把无法执行写成通过。检查项数以脚本实际输出为准，最近结果与审计已知失败见[基线记录](records/2026-11-04-baseline.md)。
+套件使用临时/合成数据，不需要真实模型或 QQ 凭据；Web/协议自测需要本机回环套接字。沙箱阻止套接字时先明确环境限制，不能把无法执行写成通过。检查项数以脚本实际输出为准，最近结果与审计已知失败见[基线记录](../records/2026-11-04-baseline.md)。
 
 按变更风险选择检查：纯文档改动校验链接、内容保留、状态一致性与 Git 差异；人物文案检查配置解析、最终提示和真实样本；状态/身份改动运行相关机制回归；部署器改动补 Linux 隔离发布模拟。历史 `.review/checks/fix_readme.py` 等是特定旧版本修补脚本，不对当前文档直接重跑。
 

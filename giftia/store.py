@@ -133,6 +133,8 @@ CREATE TABLE IF NOT EXISTS memory_annotations (
 CREATE TABLE IF NOT EXISTS memory_evidence (
  memory_id INTEGER NOT NULL, message_id INTEGER NOT NULL, role TEXT NOT NULL,
  PRIMARY KEY(memory_id,message_id));
+CREATE TABLE IF NOT EXISTS memory_origins (
+ memory_id INTEGER PRIMARY KEY, origin TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS quality_repairs (
  repair_id TEXT NOT NULL, memory_id INTEGER NOT NULL, previous TEXT NOT NULL,
  PRIMARY KEY(repair_id,memory_id));
@@ -205,10 +207,7 @@ class Store:
         return target
 
     def restore_memories(self, snapshot: Path | str) -> int:
-        """从快照整表恢复记忆。返回恢复的条数。
-
-        整表替换（不是"取消合并"）——语义简单、可预期，出事时能一键回到拍照那一刻。
-        """
+        """恢复快照中的记忆，并保留拍照之后的遗忘决定。"""
         data = json.loads(Path(snapshot).read_text(encoding="utf-8"))
         rows = data.get("memories") or []
         if not rows:
@@ -222,14 +221,24 @@ class Store:
             # 又回到检索里 —— 和 forget_memory 的语义正好相反（§5.2）。
             "forgotten",
         ]
-        self.conn.execute("DELETE FROM memories")
-        for row in rows:
-            present = [c for c in cols if c in row]
-            marks = ",".join("?" * len(present))
-            self.conn.execute(
-                f"INSERT INTO memories({','.join(present)}) VALUES({marks})",
-                tuple(row[c] for c in present),
-            )
+        self.conn.execute("BEGIN IMMEDIATE")
+        try:
+            forgotten = {r["id"]: r for r in self._rows("SELECT * FROM memories WHERE forgotten<>0")}
+            restored_ids = {r["id"] for r in rows}
+            self.conn.execute("DELETE FROM memories")
+            for row in [*rows, *(r for key, r in forgotten.items() if key not in restored_ids)]:
+                if row["id"] in forgotten:
+                    row["forgotten"] = 1
+                present = [c for c in cols if c in row]
+                marks = ",".join("?" * len(present))
+                self.conn.execute(
+                    f"INSERT INTO memories({','.join(present)}) VALUES({marks})",
+                    tuple(row[c] for c in present),
+                )
+            self.meta_set("memory_revision", self.meta_get_int("memory_revision", 0) + 1, commit=False)
+        except BaseException:
+            self.conn.rollback()
+            raise
         self.conn.commit()
         return len(rows)
 
@@ -262,8 +271,12 @@ class Store:
             notes.pop(str(user_id), None)
         self.state_set("member_notes", json.dumps(notes, ensure_ascii=False))
 
-    def __init__(self, db_path: Path | str, *, connection_factory=sqlite3.Connection) -> None:
+    def __init__(self, db_path: Path | str, *, connection_factory=sqlite3.Connection, read_only=False) -> None:
         self.path = Path(db_path)
+        if read_only:
+            self.conn = sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro", uri=True)
+            self.conn.row_factory = sqlite3.Row
+            return
         self.path.parent.mkdir(parents=True, exist_ok=True)
         # check_same_thread=True 是**现状语义的显式化**（也正好是 sqlite3 的默认值）：
         # 一个连接只在一个线程里用。适配器侧是多线程的（收消息 / 发消息 / 后台整理），
@@ -384,14 +397,30 @@ class Store:
 
     def annotate_memory(self, memory_id: int, kind: str, evidence: list[dict], *,
                         behavior: str = "", policy: str = "normal", reason: str = "",
-                        commit: bool = True):
+                        origin: str = "unknown", commit: bool = True):
         self.conn.execute("INSERT OR REPLACE INTO memory_annotations(memory_id,kind,behavior_key,policy,reason) "
                           "VALUES(?,?,?,?,?)", (memory_id, kind, behavior, policy, reason))
+        self.add_memory_evidence(memory_id, evidence)
+        if origin != "unknown":
+            self.conn.execute("INSERT OR REPLACE INTO memory_origins(memory_id,origin) VALUES(?,?)",
+                              (memory_id, origin))
+        if commit:
+            self.conn.commit()
+
+    def add_memory_evidence(self, memory_id: int, evidence: list[dict]):
         for row in evidence:
             self.conn.execute("INSERT OR IGNORE INTO memory_evidence VALUES(?,?,?)",
                               (memory_id, int(row["id"]), row["role"]))
-        if commit:
-            self.conn.commit()
+
+    def retire_preference(self, instance, scope, subject, behavior, except_id=0):
+        changed = self.conn.execute(
+            "UPDATE memory_annotations SET policy='background',reason='用户明确更新了同一偏好' "
+            "WHERE kind='preference' AND policy='normal' AND behavior_key=? AND memory_id!=? AND memory_id IN "
+            "(SELECT id FROM memories WHERE instance_no=? AND scope=? AND subject_id=?)",
+            (behavior, except_id, instance, scope, subject),
+        )
+        if changed.rowcount:
+            self.meta_set("memory_revision", self.meta_get_int("memory_revision", 0) + 1, commit=False)
 
     def add_message(
         self,
@@ -600,6 +629,17 @@ class Store:
         )
         return int(row["n"]) if row and row["n"] is not None else None
 
+    def history_cut(self, instance_no: int, scope: str, subject: str) -> int:
+        key = "harness_history_cut:" + json.dumps([instance_no, scope, subject])
+        return int(self.state_get(key, 0))
+
+    def forgotten_sources(self, instance_no: int, scope: str, subject: str) -> set[int]:
+        return {row[0] for row in self.conn.execute(
+            "SELECT e.message_id FROM memories m JOIN memory_evidence e ON e.memory_id=m.id "
+            "WHERE m.forgotten<>0 AND m.instance_no=? AND m.scope=? AND m.subject_id=?",
+            (instance_no, scope, subject),
+        )}
+
     def mark_recalled(self, msg_id: str, session_id: str | None = None) -> int:
         """标记一条消息被撤回了。返回标记了几条。
 
@@ -623,6 +663,8 @@ class Store:
                 "UPDATE messages SET recalled = 1, consolidated = 1 WHERE mid = ?",
                 (str(msg_id),),
             )
+        if cur.rowcount:
+            self.meta_set("memory_revision", self.meta_get_int("memory_revision", 0) + 1, commit=False)
         self.conn.commit()
         return int(cur.rowcount or 0)
 
@@ -855,10 +897,17 @@ class Store:
         """
         extra, args = self._view_clause(view)
         return self._rows(
-            "SELECT memories.*, COALESCE(a.kind,'event') quality_kind FROM memories "
+            "SELECT memories.*, COALESCE(a.kind,'event') quality_kind, COALESCE(o.origin,'unknown') quality_origin, "
+            "(SELECT MIN(e.message_id) FROM memory_evidence e WHERE e.memory_id=memories.id) source_floor "
+            "FROM memories "
             "LEFT JOIN memory_annotations a ON a.memory_id=memories.id "
+            "LEFT JOIN memory_origins o ON o.memory_id=memories.id "
             "WHERE instance_no = ? AND sealed = 0 AND merged_into = 0 AND forgotten = 0 "
             "AND COALESCE(a.policy,'normal')='normal'"
+            " AND NOT EXISTS (SELECT 1 FROM memory_evidence e LEFT JOIN messages s ON s.id=e.message_id "
+            "WHERE e.memory_id=memories.id AND (s.id IS NULL OR s.recalled<>0 OR s.role<>e.role "
+            "OR s.instance_no<>memories.instance_no OR s.scope<>memories.scope "
+            "OR s.subject_id<>memories.subject_id))"
             + extra
             + " ORDER BY id ASC",
             (instance_no, *args),
@@ -879,6 +928,27 @@ class Store:
             if about:
                 out.setdefault(about, []).append(mem)
         return out
+
+    def bound_visible_memories(self, instance_no, view):
+        rows = self.active_memories(instance_no, view)
+        stamp = str(self.meta_get("handler_bound_at", "") or "")
+        if not stamp:
+            return rows
+        memory_floor = self.meta_get_int("handler_bound_mem_id", 0)
+        message_floor = self.meta_get_int("handler_bound_msg_id", 0)
+
+        def visible(row):
+            if row["scope"] != "private":
+                return True
+            if row["id"] <= memory_floor:
+                return False
+            if row["source_floor"] is not None and message_floor:
+                return row["source_floor"] > message_floor
+            if memory_floor:
+                return str(row.get("happened_ts") or "") >= stamp
+            return str(row.get("created_ts") or row.get("happened_ts") or "") > stamp
+
+        return [row for row in rows if visible(row)]
 
     def forget_memory(self, memory_id: int) -> bool:
         """让她忘掉一条（你发现她记错了，可以直接抹掉）。
@@ -901,6 +971,7 @@ class Store:
         self.conn.execute(
             f"UPDATE memories SET merged_into = ? WHERE id IN ({marks})", (into, *ids)
         )
+        self.meta_set("memory_revision", self.meta_get_int("memory_revision", 0) + 1, commit=False)
         self.conn.commit()
 
     def all_memories(self, instance_no: int | None = None) -> list[dict[str, Any]]:

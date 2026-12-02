@@ -1,7 +1,7 @@
 # 网页入口（giftia.icu）
 
 > 历史资料，2026-11-04 归档。原路径：`docs/WEB.md`。正文保留当时状态、方案和实验结论，不作为当前实施指令；其中的“主入口/下一步”已被替代。
-> 当前资料见[文档导航](../../README.md)，所有未来工作以[统一未来计划](../../ROADMAP.md)为准。文中反引号路径及命令保留原语境，通常相对仓库根目录。
+> 当前资料见[文档导航](../guides/README.md)，所有未来工作以[统一未来计划](../../ROADMAP.md)为准。文中反引号路径及命令保留原语境，通常相对仓库根目录。
 
 
 当前使用网页 <https://giftia.icu> 和加载同一网站的安卓 App；QQ 自 2026-10-20 起暂停。
@@ -247,7 +247,7 @@ cookie 是 `HttpOnly; SameSite=Strict; Max-Age=31536000`。
 `push.js` 在页面初始化时尝试补入最近一条主动消息，不是完整聊天同步。
 若通知点击只聚焦已经打开的窗口而未重新初始化页面，消息可能需要刷新后才补入。
 
-当前视觉是冷白与青绿，保留深色模式。安卓 APK 加载同一网站，签名维护见 [ANDROID.md](../../ANDROID.md)。
+当前视觉是冷白与青绿，保留深色模式。安卓 APK 加载同一网站，签名维护见 [ANDROID.md](../guides/ANDROID.md)。
 
 ### 手机端
 
@@ -512,6 +512,6 @@ python tools/web_selftest.py     # 44 项：口令/全链路/静态文件/访客
 | `deploy/giftia-qq.service` | systemd：`--web-port 8111 --web-only` |
 | `deploy/backup_db.py`、`deploy/giftia-backup.*` | 在线热备、轮转、校验与每日定时器 |
 | `deploy/cf-push-relay/worker.js` | 浏览器推送服务的 Cloudflare 中转 |
-| `docs/ANDROID.md` | [安卓套壳与签名维护](../../ANDROID.md) |
+| `docs/ANDROID.md` | [安卓套壳与签名维护](../guides/ANDROID.md) |
 | `deploy/put_env.sh` | 安全改服务器 `.env` |
 | `README.md` | [项目总览](README_LEGACY.md)；网页入口那一节链到这里 |

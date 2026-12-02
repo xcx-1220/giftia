@@ -1,7 +1,7 @@
 # Giftia · 一个会遗忘的陪伴型对话内核
 
 > 历史资料，2026-11-04 归档。原路径：`README.md`。正文保留当时状态、方案和实验结论，不作为当前实施指令；其中的“主入口/下一步”已被替代。
-> 当前资料见[文档导航](../../README.md)，所有未来工作以[统一未来计划](../../ROADMAP.md)为准。文中反引号路径及命令保留原语境，通常相对仓库根目录。
+> 当前资料见[文档导航](../guides/README.md)，所有未来工作以[统一未来计划](../../ROADMAP.md)为准。文中反引号路径及命令保留原语境，通常相对仓库根目录。
 
 
 把《可塑性记忆》的设定做成**真的机制**，而不是写在提示词里的一句设定：
@@ -34,7 +34,7 @@
 | 自动备份 | SQLite 在线热备，每天服务器本地时间 04:00 起、随机延迟最多 5 分钟，保留最近 14 份 |
 | 本地验证 | 本次五个自测脚本 **469 项通过 / 0 失败**，详见第 1 节；不代表线上推送或备份已重新验收 |
 
-日常运行见 [WEB.md](WEB_LEGACY.md)，APK 与签名维护见 [ANDROID.md](../../ANDROID.md)，后续事项见 [BACKLOG.md](BACKLOG.md)。
+日常运行见 [WEB.md](WEB_LEGACY.md)，APK 与签名维护见 [ANDROID.md](../guides/ANDROID.md)，后续事项见 [BACKLOG.md](BACKLOG.md)。
 
 ---
 
@@ -713,7 +713,7 @@ python adapters/qq_official.py --web-port 8111
 
 寿命按时间自然流逝，不会因为是访客在聊天而暂停。网页搭档路径会传入搭档称呼，
 与 QQ 共用内核和上下文；访客身份的礼貌与距离感则是独立设计。
-安卓 APK 是加载同一网站的 TWA，更新网站通常不需要重发 APK，见 [ANDROID.md](../../ANDROID.md)。
+安卓 APK 是加载同一网站的 TWA，更新网站通常不需要重发 APK，见 [ANDROID.md](../guides/ANDROID.md)。
 Web Push 只给搭档，页面打开时还会尝试把最近一条主动消息补进本机聊天记录。
 
 完整细节（架构、接口、PWA、推送、Cloudflare Tunnel、`put_env.sh` 的用法）见

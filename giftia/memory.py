@@ -32,8 +32,11 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime
 
+from .clock import timestamp_in_view
 from .config import MemoryConfig, Settings, Stage
+from .expression import example_only_reference
 from .llm import BaseLLM, MemoryDraft, infer_layer
+from .source_perspective import EXTRACTION_ORIGINS, NON_FACTUAL, memory_source, origin_for
 from .store import Store
 
 # ── 分词 ──────────────────────────────────────────────────────────
@@ -186,16 +189,9 @@ def initial_strength(importance: float, emotion: str = "") -> float:
 
 def _age_hours(ts: str, now: datetime) -> float:
     try:
-        then = datetime.fromisoformat(str(ts).replace(" ", "T")[:19])
+        then = timestamp_in_view(str(ts), now)
     except (TypeError, ValueError):
         return 0.0
-    # 库里混进带时区的时间戳（手工修库 / 外部导入 / 快照恢复）不该让 recall() 崩：
-    # human_age 早就防了这一手，这里照抄同样的归一化 —— aware 的一侧丢掉 tz，
-    # 两边按同一个本地时间轴算。宁可差几小时，也不能让整条对话路径抛 TypeError。
-    if then.tzinfo is not None and now.tzinfo is None:
-        then = then.replace(tzinfo=None)
-    elif then.tzinfo is None and now.tzinfo is not None:
-        now = now.replace(tzinfo=None)
     return max(0.0, (now - then).total_seconds() / 3600.0)
 
 
@@ -289,10 +285,13 @@ def similarity(a: str, b: str) -> float:
     return inter / min(sum(ca.values()), sum(cb.values()))
 
 
-def known_block(memories: list[dict], limit: int = 14) -> str:
+def known_block(memories: list[dict], limit: int = 14, *, with_sources=False) -> str:
     """她已经记得的事（最近若干条），喂给模型让它别再记一遍。"""
     recent = memories[-limit:]
-    lines = [f"- {str(m.get('summary','')).strip()}" for m in recent if str(m.get('summary','')).strip()]
+    lines = [f"- {memory_source(m, with_sources)}{str(m.get('summary','')).strip()}"
+             for m in recent if str(m.get('summary','')).strip()]
+    if with_sources:
+        lines.append(EXTRACTION_ORIGINS)
     return "\n".join(lines)
 
 
@@ -527,11 +526,9 @@ def human_age(ts: str, now: datetime) -> str:
     if not raw:
         return ""
     try:
-        when = datetime.fromisoformat(raw.replace(" ", "T")[:19])
+        when = timestamp_in_view(raw, now)
     except ValueError:
         return raw[:16].replace("T", " ")
-    if when.tzinfo is not None and now.tzinfo is None:
-        when = when.replace(tzinfo=None)
     delta = now - when
     seconds = delta.total_seconds()
     if seconds < 0:
@@ -590,7 +587,8 @@ def build_transcript(messages: list[dict], persona_name: str) -> str:
             who = str(m.get("speaker_name") or "").strip() or "搭档"
         else:
             who = persona_name
-        lines.append(f"#{m.get('id', 0)} {who}：{str(m['content']).strip()}")
+        content = "\n  ".join(str(m["content"]).strip().splitlines())
+        lines.append(f"#{m.get('id', 0)} {who}：{content}")
     return "\n".join(lines)
 
 
@@ -629,6 +627,29 @@ def load_pending(
     return store.open_messages(instance_no, cursor, session_id=session_id)
 
 
+def scoped_pending(store, instance, session, scope, subject, pending=None):
+    """Apply the current view before the transcript is sent or a draft is committed."""
+    floor = store.history_cut(instance, scope, subject)
+    bound_at = ""
+    if scope == "private":
+        bound_at = str(store.meta_get("handler_bound_at", "") or "")
+        bound_id = store.meta_get_int("handler_bound_msg_id", 0)
+        floor = max(floor, bound_id)
+        if bound_id:
+            bound_at = ""
+    rows = load_pending(store, instance, session) if pending is None else pending
+    forgotten = store.forgotten_sources(instance, scope, subject)
+    return [row for row in rows if row["instance_no"] == instance and row["session_id"] == session
+            and row["scope"] == scope and row["subject_id"] == subject and row["id"] > floor
+            and row["id"] not in forgotten and not row["recalled"] and not row["consolidated"]
+            and row["ts"] > bound_at]
+
+
+def consolidation_memories(store, instance, scope, subject):
+    return [m for m in store.bound_visible_memories(instance, [(scope, subject)])
+            if m["subject_id"] == subject]
+
+
 def consolidate(
     store: Store,
     llm: BaseLLM,
@@ -654,7 +675,10 @@ def consolidate(
     "记住了一件关于他本人的事"加分，称呼系统用它来发现"他要求改口"。
     """
     instance_no = store.meta_get_int("instance_no", 1)
-    pending = prepared[0] if prepared is not None else load_pending(store, instance_no, session_id)
+    pending = scoped_pending(store, instance_no, session_id, scope, subject_id,
+                             prepared[0] if prepared is not None else None)
+    if prepared is not None and pending != prepared[0]:
+        return 0
     if not pending:
         return 0
     if not force and len(pending) < settings.memory.consolidate_every:
@@ -662,8 +686,12 @@ def consolidate(
 
     # 她在这个归属下已经记得的事 —— 既是给模型的"别重复记"清单，
     # 也是下面程序化兜底去重的比较对象。
-    view = [("private", "")] if scope == "private" else [(scope, subject_id)]
-    existing = store.active_memories(instance_no, view=view)
+    existing = consolidation_memories(store, instance_no, scope, subject_id)
+    with_sources = settings.persona.source_perspective
+    known = known_block(existing, settings.memory.known_hint_limit, with_sources=with_sources)
+    if prepared is None and conversation is not None:
+        known += "\n" + conversation.render(datetime.fromisoformat(now_iso),
+            store.history_cut(instance_no, scope, subject_id), for_extraction=True)
 
     drafts: list[MemoryDraft] = []
     try:
@@ -673,7 +701,7 @@ def consolidate(
             today=now_iso[:10],
             # 群聊和私聊要用不同的措辞规则，否则群里的话会被写成"搭档的事"
             scene="group" if scope == "group" else ("person" if scope == "person" else "c2c"),
-            known=known_block(existing, settings.memory.known_hint_limit),
+            known=known.strip(),
         )
     except Exception as exc:  # 网络/解析失败都不能丢记忆
         drafts = _fallback_drafts(pending, settings)
@@ -706,22 +734,37 @@ def consolidate(
         from .conversation import LIMITS, is_performance
         for index_in_batch, d in enumerate(accepted, start=1):
             evidence = [m for m in pending if int(m["id"]) in d.source_ids]
+            if not evidence or len(evidence) != len(set(d.source_ids)):
+                continue
+            if d.kind not in {"topic", "self_interest"} and not any(m["role"] == "user" for m in evidence):
+                continue
+            if example_only_reference(" ".join((d.summary, d.about, d.tags, d.preferred_name)), evidence):
+                continue
+            origin = origin_for(evidence, d.origin) if with_sources else "unknown"
+            limited_source = origin in NON_FACTUAL or origin == "external"
+            if limited_source and d.kind in LIMITS:
+                continue
             if conversation is not None and d.kind in LIMITS:
-                conversation.update(d, pending, datetime.fromisoformat(now_iso), commit=False)
+                if not conversation.update(d, pending, datetime.fromisoformat(now_iso), commit=False):
+                    continue
             if d.kind in {"topic", "open_loop", "interaction_feedback", "self_interest"}:
                 continue
             if d.kind == "assistant_statement" or is_performance(d.summary):
                 continue
-            if d.kind == "preference" and not any(m["role"] == "user" for m in evidence):
+            if d.status != "open":
+                if d.kind == "preference" and d.behavior_key:
+                    store.retire_preference(instance_no, scope, subject_id, d.behavior_key)
+                    existing = consolidation_memories(store, instance_no, scope, subject_id)
                 continue
-            layer = d.layer if d.layer in ("core", "important", "normal") else infer_layer(
+            layer = "normal" if limited_source else d.layer if d.layer in ("core", "important", "normal") else infer_layer(
                 d.importance, d.emotion
             )
 
             # 去重：这件事她已经记过了吗？
             dup = None
-            for old in existing:
-                if similarity(d.summary, str(old.get("summary", ""))) >= settings.memory.dedupe_ratio:
+            for old in existing if not (d.kind == "preference" and d.behavior_key) else []:
+                if (old.get("quality_origin", "unknown") == origin and
+                        similarity(d.summary, str(old.get("summary", ""))) >= settings.memory.dedupe_ratio):
                     dup = old
                     break
             if dup is not None:
@@ -737,6 +780,7 @@ def consolidate(
                         commit=False,
                     )
                     dup["summary"] = d.summary.strip()
+                    store.add_memory_evidence(int(dup["id"]), evidence)
                     merged += 1
                 else:
                     skipped += 1
@@ -758,7 +802,7 @@ def consolidate(
                 source_session=session_id,
                 layer=layer,
                 strength=initial_strength(d.importance, d.emotion),
-                event_date=d.event_date,
+                event_date="" if limited_source else d.event_date,
                 scope=scope,
                 subject_id=subject_id,
                 speaker_id=speaker_id,
@@ -766,17 +810,14 @@ def consolidate(
                 commit=False,
             )
             store.annotate_memory(new_id, d.kind, evidence,
-                                  behavior=d.behavior_key, commit=False)
+                                  behavior=d.behavior_key, origin=origin, commit=False)
             if d.kind == 'preference' and d.behavior_key:
-                store.conn.execute(
-                    "UPDATE memory_annotations SET policy='background',reason='用户明确更新了同一偏好' "
-                    "WHERE kind='preference' AND behavior_key=? AND memory_id!=? AND memory_id IN "
-                    "(SELECT id FROM memories WHERE instance_no=? AND scope=? AND subject_id=?)",
-                    (d.behavior_key, new_id, instance_no, scope, subject_id))
+                store.retire_preference(instance_no, scope, subject_id, d.behavior_key, except_id=new_id)
+                existing = consolidation_memories(store, instance_no, scope, subject_id)
+            else:
+                existing.append({"id": new_id, "summary": d.summary.strip(), "quality_origin": origin})
             added += 1
-            # 同一批里后面的条目也要跟刚写进去的做去重
-            existing = [*existing, {"id": new_id, "summary": d.summary.strip()}]
-            if on_draft is not None:
+            if on_draft is not None and not limited_source:
                 callbacks.append((on_draft, d))
 
         ids = [m["id"] for m in pending]
@@ -828,8 +869,7 @@ def reconcile(
     合并是**可回溯**的：重复的那些只是被标记 merged_into，数据还在。
     dry_run=True 只报告、不落库。
     """
-    view = [("private", "")] if scope == "private" else [(scope, subject_id)]
-    memories = store.active_memories(instance_no, view=view)
+    memories = consolidation_memories(store, instance_no, scope, subject_id)
     if len(memories) < settings.memory.reconcile_min_memories:
         return {"merged": 0, "groups": 0, "kept": []}
     picked = memories[-limit:]
@@ -892,7 +932,7 @@ def reconcile(
                 # 程序闸门：说"不同人的事"的绝不合并（不花调用）
                 aa = str(ma.get("about") or "").strip()
                 ab = str(mb.get("about") or "").strip()
-                if aa and ab and aa != ab:
+                if (aa and ab and aa != ab) or ma.get("quality_origin") != mb.get("quality_origin"):
                     continue
                 try:
                     ok = llm.confirm_duplicate(
@@ -949,6 +989,7 @@ def flush_sessions(
     exclude_session: str = "",
     stale_minutes: float = 0.0,
     min_pending: int = 1,
+    conversation_for=None,
 ) -> int:
     """把"还卡着没整理"的会话补整理掉。返回新增条数。
 
@@ -969,8 +1010,9 @@ def flush_sessions(
             continue
         if stale_minutes > 0:
             try:
-                newest = datetime.fromisoformat(str(row["newest"]))
-                if (datetime.fromisoformat(now_iso) - newest).total_seconds() / 60.0 < stale_minutes:
+                now = datetime.fromisoformat(now_iso)
+                newest = timestamp_in_view(str(row["newest"]), now)
+                if (now - newest).total_seconds() / 60.0 < stale_minutes:
                     continue
             except (TypeError, ValueError):
                 pass
@@ -983,6 +1025,7 @@ def flush_sessions(
             force=True,
             scope=str(row["scope"] or "private"),
             subject_id=str(row["subject_id"] or ""),
+            conversation=conversation_for(row["scope"], row["subject_id"]) if conversation_for else None,
         )
     return total
 
@@ -1029,10 +1072,10 @@ def _fallback_drafts(messages: list[dict], settings: Settings) -> list[MemoryDra
     "他说了一件跟安全/凭据有关的事，具体内容我没存"——既留住"发生过什么"，
     又不把秘密写进会被检索、会被注入提示词的长期记忆。
     """
-    user_lines = [m["content"].strip() for m in messages if m["role"] == "user"]
-    user_lines = [t for t in user_lines if len(t) >= 6]
+    user_lines = [m for m in messages if m["role"] == "user" and len(m["content"].strip()) >= 6]
     drafts: list[MemoryDraft] = []
-    for text in user_lines[-2:]:
+    for row in user_lines[-2:]:
+        text = row["content"].strip()
         if _SENSITIVE_RE.search(text):
             drafts.append(
                 MemoryDraft(
@@ -1041,6 +1084,7 @@ def _fallback_drafts(messages: list[dict], settings: Settings) -> list[MemoryDra
                     emotion="未整理",
                     importance=0.35,
                     layer="normal",
+                    source_ids=[row["id"]],
                 )
             )
             continue
@@ -1052,6 +1096,7 @@ def _fallback_drafts(messages: list[dict], settings: Settings) -> list[MemoryDra
                 emotion="未整理",
                 importance=0.35,
                 layer="normal",
+                source_ids=[row["id"]],
             )
         )
     return drafts
