@@ -8,6 +8,8 @@ const composer = byId('composer');
 const message = byId('message');
 const source = byId('source');
 const historyDialog = byId('history-dialog');
+const passwordDialog = byId('password-dialog');
+const passwordForm = byId('password-form');
 const statuses = {
   queued: '等待处理', running: '处理中', committing: '正在保存',
   ready: '已就绪', failed: '失败', cancelled: '已取消',
@@ -45,6 +47,7 @@ let legacyHistoryVersion = 0;
 let sourceVersion = 0;
 let openMemorySource = false;
 let isPartner = false;
+let changingPassword = false;
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -107,6 +110,7 @@ function setSession(connected) {
   byId('identity').hidden = !connected;
   if (connected) return;
   byId('push').hidden = true;
+  byId('open-password').hidden = true;
   if (upload) upload.abort();
   byId('identity').textContent = '';
   isPartner = false;
@@ -115,6 +119,7 @@ function setSession(connected) {
   message.value = '';
   if (source.open) source.close();
   if (historyDialog.open) historyDialog.close();
+  if (passwordDialog.open) passwordDialog.close();
   clearHistory();
   openAttachment = null;
   openMemorySource = false;
@@ -282,6 +287,7 @@ function updateFollowups(followups) {
 }
 
 async function refresh() {
+  if (changingPassword) return;
   const version = ++refreshVersion;
   try {
     const state = await request('/state');
@@ -321,6 +327,7 @@ async function refresh() {
     }
     byId('identity').textContent = state.production ? state.role : state.role + ' · 隔离会话';
     byId('push').hidden = !(state.pushEnabled && 'PushManager' in window && 'serviceWorker' in navigator);
+    byId('open-password').hidden = !state.canChangePassword;
     setConnection(false);
     setSession(true);
   } catch (error) {
@@ -717,6 +724,39 @@ byId('logout').addEventListener('click', async () => {
     setSession(false);
   } catch (error) {
     byId('notice').textContent = error.message;
+  }
+});
+
+byId('open-password').addEventListener('click', () => passwordDialog.showModal());
+passwordDialog.addEventListener('close', () => {
+  passwordForm.reset();
+  byId('password-error').textContent = '';
+});
+passwordForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (changingPassword) return;
+  const password = byId('new-password').value;
+  const feedback = byId('password-error');
+  if (password !== byId('repeat-password').value) {
+    feedback.textContent = '两次输入的新口令不一致。';
+    return;
+  }
+  feedback.textContent = '';
+  changingPassword = true;
+  refreshVersion++;
+  byId('save-password').disabled = true;
+  try {
+    await request('/partner-password', {
+      method: 'POST', json: { current: byId('current-password').value.trim(), password },
+    });
+    passwordDialog.close();
+    byId('notice').textContent = '口令已更新。其他设备需要用新口令登录。';
+  } catch (error) {
+    feedback.textContent = error.status ? error.message : '无法确认修改。请重试或用新口令重新登录。';
+  } finally {
+    changingPassword = false;
+    byId('save-password').disabled = false;
+    await refresh();
   }
 });
 

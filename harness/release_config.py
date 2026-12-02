@@ -2,14 +2,15 @@
 
 from contextlib import closing
 from dataclasses import dataclass
-from hashlib import sha256
+from hashlib import scrypt, sha256
 import json
 import os
 from pathlib import Path
 import re
-from secrets import compare_digest, token_urlsafe
+from secrets import compare_digest, token_bytes, token_hex, token_urlsafe
 import sqlite3
-from time import time
+from threading import BoundedSemaphore, Lock
+from time import monotonic, time
 from urllib.parse import urlsplit
 
 from giftia.config import load_settings
@@ -18,6 +19,49 @@ COOKIE = "__Host-isla_session"
 SESSION_AGE = 7 * 24 * 60 * 60
 TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
 DIGEST = re.compile(r"[a-f0-9]{64}")
+PASSWORD_MIN = 16
+PASSWORD_MAX = 128
+
+
+def valid_password(value):
+    return (isinstance(value, str) and PASSWORD_MIN <= len(value) <= PASSWORD_MAX
+            and value.isprintable() and value == value.strip())
+
+
+class PasswordBusy(Exception):
+    pass
+
+
+class InvalidPassword(Exception):
+    pass
+
+
+class PasswordChecks:
+    def __init__(self):
+        self.lock = Lock()
+        self.slots = BoundedSemaphore(2)
+        self.attempts = {}
+
+    def verify(self, value, salt, address):
+        now = monotonic()
+        with self.lock:
+            started, count = self.attempts.get(address, (now, 0))
+            if now - started >= 60:
+                started, count = now, 0
+            if address not in self.attempts and len(self.attempts) >= 1024:
+                self.attempts = {key: item for key, item in self.attempts.items() if now - item[0] < 60}
+            if (len(self.attempts) >= 1024 and address not in self.attempts) or count >= 8:
+                raise PasswordBusy
+            self.attempts[address] = started, count + 1
+        return self.hash(value, salt)
+
+    def hash(self, value, salt):
+        if not self.slots.acquire(blocking=False):
+            raise PasswordBusy
+        try:
+            return scrypt(value.encode("utf-8"), salt=salt, n=2**16, r=8, p=2, maxmem=80 * 1024**2)
+        finally:
+            self.slots.release()
 
 
 def digest(value):
@@ -70,36 +114,102 @@ def session_cookie(value, age):
 
 
 class Sessions:
-    def __init__(self, database, accounts):
+    def __init__(self, database, accounts, owner):
         self.database = database
         self.accounts = accounts
+        self.owner = owner
+        self.base_credential = accounts[owner]
+        self.passwords = PasswordChecks()
         with closing(sqlite3.connect(database)) as db, db:
             db.execute("""CREATE TABLE IF NOT EXISTS sessions (
                 id TEXT PRIMARY KEY, principal TEXT NOT NULL, credential TEXT NOT NULL, expires INTEGER NOT NULL
             )""")
+            db.execute("""CREATE TABLE IF NOT EXISTS owner_password (
+                base_credential TEXT PRIMARY KEY, version TEXT NOT NULL, salt BLOB NOT NULL, verifier BLOB NOT NULL
+            )""")
+            db.execute("DELETE FROM owner_password WHERE base_credential!=?", (self.base_credential,))
 
-    def login(self, token):
-        if not isinstance(token, str) or not TOKEN.fullmatch(token):
+    def owner_password(self, db):
+        return db.execute("SELECT version, salt, verifier FROM owner_password WHERE base_credential=?",
+                          (self.base_credential,)).fetchone()
+
+    def owner_version(self, password):
+        return password[0] if password else self.base_credential
+
+    def matches_owner(self, token, password, address):
+        if password is None:
+            return bool(isinstance(token, str) and TOKEN.fullmatch(token)
+                        and compare_digest(digest(token), self.base_credential))
+        return valid_password(token) and compare_digest(self.passwords.verify(token, password[1], address), password[2])
+
+    def login(self, token, address):
+        if not isinstance(token, str):
             return None
-        credential = digest(token)
-        principal = next((key for key, value in self.accounts.items() if compare_digest(value, credential)), None)
-        if principal is None:
-            return None
+        credential = digest(token) if TOKEN.fullmatch(token) else ""
+        visitor = next((key for key, value in self.accounts.items()
+                        if key != self.owner and compare_digest(value, credential)), None)
+        with closing(sqlite3.connect(self.database)) as db, db:
+            if visitor:
+                return self.create_session(db, visitor, credential)
+            password = self.owner_password(db)
+            if not self.matches_owner(token, password, address):
+                return None
+            db.execute("BEGIN IMMEDIATE")
+            if password == self.owner_password(db):
+                return self.create_session(db, self.owner, self.owner_version(password))
+        return None
+
+    @staticmethod
+    def create_session(db, principal, credential):
         session = token_urlsafe(32)
         now = int(time())
-        with closing(sqlite3.connect(self.database)) as db, db:
-            db.execute("DELETE FROM sessions WHERE expires <= ?", (now,))
-            db.execute("INSERT INTO sessions VALUES (?,?,?,?)", (digest(session), principal, credential, now + SESSION_AGE))
+        db.execute("DELETE FROM sessions WHERE expires <= ?", (now,))
+        db.execute("INSERT INTO sessions VALUES (?,?,?,?)", (digest(session), principal, credential, now + SESSION_AGE))
         return session
+
+    @staticmethod
+    def read_session(db, session):
+        if not TOKEN.fullmatch(session):
+            return None
+        return db.execute("SELECT principal, credential FROM sessions WHERE id=? AND expires>?",
+                          (digest(session), int(time()))).fetchone()
+
+    def change_password(self, session, current, new, address):
+        if not valid_password(new):
+            raise InvalidPassword("新口令须为 16～128 个可见字符，首尾不能有空格。")
+        if current == new:
+            raise InvalidPassword("新口令须与当前口令不同。")
+        if TOKEN.fullmatch(new) and any(compare_digest(digest(new), value) for value in self.accounts.values()):
+            raise InvalidPassword("新口令与已有凭据重复。")
+        with closing(sqlite3.connect(self.database)) as db, db:
+            password = self.owner_password(db)
+            expected = self.owner, self.owner_version(password)
+            if self.read_session(db, session) != expected or not self.matches_owner(current, password, address):
+                return None
+            salt = token_bytes(16)
+            verifier = self.passwords.hash(new, salt)
+            db.execute("BEGIN IMMEDIATE")
+            if password != self.owner_password(db) or self.read_session(db, session) != expected:
+                return None
+            version = token_hex(32)
+            db.execute("""INSERT INTO owner_password VALUES (?,?,?,?)
+                ON CONFLICT(base_credential) DO UPDATE SET
+                    version=excluded.version, salt=excluded.salt, verifier=excluded.verifier""",
+                       (self.base_credential, version, salt, verifier))
+            db.execute("DELETE FROM sessions WHERE principal=?", (self.owner,))
+            return self.create_session(db, self.owner, version)
 
     def identity(self, session):
         if not TOKEN.fullmatch(session):
             return None
-        with closing(sqlite3.connect(self.database)) as db:
-            row = db.execute("SELECT principal, credential FROM sessions WHERE id=? AND expires>?",
-                             (digest(session), int(time()))).fetchone()
-        if row and compare_digest(self.accounts.get(row[0], ""), row[1]):
-            return row[0]
+        with closing(sqlite3.connect(self.database)) as db, db:
+            row = self.read_session(db, session)
+            if row:
+                principal, version = row
+                credential = (self.owner_version(self.owner_password(db)) if principal == self.owner
+                              else self.accounts.get(principal, ""))
+                if compare_digest(credential, version):
+                    return principal
         return None
 
     def logout(self, session):

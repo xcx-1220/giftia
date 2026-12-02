@@ -17,6 +17,7 @@
         <button id="open-files" class="quiet header-button mobile-only" type="button" aria-controls="attachment-dock" aria-expanded="false" hidden>资料</button>
         <button id="open-history" class="quiet header-button" type="button" hidden>历史</button>
         <button id="push" class="quiet header-button" type="button" hidden>通知</button>
+        <button id="open-password" class="quiet header-button" type="button" hidden>口令</button>
         <button id="logout" class="quiet header-button" type="button" hidden>退出</button>
       </div>
     </header>
@@ -25,7 +26,7 @@
       <img class="login-avatar" src="/icons/icon-192.png" alt="" width="68" height="68">
       <h2>打开聊天</h2>
       <label for="token">会话凭据</label>
-      <input id="token" type="password" autocomplete="off" required>
+      <input id="token" type="password" autocomplete="current-password" required>
       <button class="primary">进入</button>
       <p id="login-error" class="error" role="alert"></p>
     </form>
@@ -76,6 +77,20 @@
       <p id="legacy-status" role="status"></p>
       <ol id="legacy-items" class="history-items"></ol>
     </section>
+  </dialog>
+  <dialog id="password-dialog" aria-labelledby="password-title">
+    <header><h2 id="password-title">修改搭档口令</h2><form method="dialog"><button class="quiet">关闭</button></form></header>
+    <form id="password-form" class="password-form">
+      <label for="current-password">当前口令</label>
+      <input id="current-password" type="password" autocomplete="current-password" required>
+      <label for="new-password">新口令</label>
+      <input id="new-password" type="password" autocomplete="new-password" aria-describedby="password-hint" required>
+      <p id="password-hint">使用 16～128 个可见字符，首尾不要留空格。</p>
+      <label for="repeat-password">确认新口令</label>
+      <input id="repeat-password" type="password" autocomplete="new-password" required>
+      <p id="password-error" class="error" role="alert"></p>
+      <button id="save-password" class="primary">更换口令</button>
+    </form>
   </dialog>
 </body>
 </html>

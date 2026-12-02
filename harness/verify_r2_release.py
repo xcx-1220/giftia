@@ -182,6 +182,55 @@ def sign_in(api, token):
     return {"Cookie": f"{COOKIE}={session.value}"}
 
 
+def verify_password_change(api, tokens, password):
+    owner = sign_in(api, tokens[OWNER])
+    other = sign_in(api, tokens[OWNER])
+    guest = sign_in(api, tokens[GUEST])
+    for headers in (owner, other, guest):
+        state, _ = api("/api/web/state", headers=headers)
+        headers["X-Conversation"] = state["conversation"]
+    path = "/api/web/partner-password"
+    change = {"current": tokens[OWNER], "password": password}
+    api(path, headers={**owner, "Origin": "https://unrelated.invalid"}, json_body=change, expected=403)
+    api(path, headers=guest, json_body=change, expected=403)
+    api(path, headers=owner, json_body={**change, "password": "short"}, expected=400)
+    api(path, headers=owner, json_body={**change, "password": tokens[GUEST]}, expected=400)
+    api(path, headers=owner, json_body={**change, "current": "wrong.password.example"}, expected=403)
+    _, cookie = api(path, headers=owner, json_body=change)
+    refreshed = {**owner, "Cookie": f"{COOKIE}={SimpleCookie(cookie)[COOKIE].value}"}
+    api("/api/web/state", headers=owner, expected=401)
+    api("/api/web/state", headers=other, expected=401)
+    api("/api/web/login", token=tokens[OWNER], expected=401)
+    state, _ = api("/api/web/state", headers=refreshed)
+    require(state["conversation"] == owner["X-Conversation"], "Changing the password changed the conversation")
+    api("/api/web/history", headers=refreshed)
+    api("/api/web/history", headers=guest)
+    require(sign_in(api, password)["Cookie"] != refreshed["Cookie"], "Login must issue a different session")
+    print("PASS password change, CSRF, visitor denial, session rotation and history continuity", flush=True)
+
+
+def browser_password(lab, origin, tokens, current, replacement):
+    cli = shutil.which("playwright-cli")
+    require(cli, "Playwright CLI is required for the Edge probe")
+    fixture = {"origin": origin, "owner": current, "guest": tokens[GUEST], "replacement": replacement}
+    code = (SOURCE / "verify_password_browser.js").read_text(encoding="utf-8")
+    path = lab.root / "password-browser.js"
+    path.write_text(code.replace("__FIXTURE__", json.dumps(fixture)), encoding="utf-8")
+    command = [cli, "-s=isla-password-https"]
+    try:
+        subprocess.run(command + ["open", "about:blank", "--browser=msedge"], cwd=lab.root, check=True)
+        run = subprocess.run(command + ["--raw", "run-code", "--filename", str(path)], cwd=lab.root,
+                             encoding="utf-8", capture_output=True)
+        require(run.returncode == 0, run.stderr or run.stdout)
+        result = json.loads(run.stdout)
+        require(all(result.values()) and len(result) == 5, "Edge password checks did not finish")
+        (lab.root / "password-browser-result.json").write_text(run.stdout, encoding="utf-8")
+        print(run.stdout.strip(), flush=True)
+    finally:
+        subprocess.run(command + ["close"], cwd=lab.root, check=False)
+        path.unlink(missing_ok=True)
+
+
 def browser_handoff(lab, origin, tokens):
     cli = shutil.which("playwright-cli")
     require(cli, "Playwright CLI is required for the Edge probe")
@@ -337,6 +386,25 @@ def test(lab, openssl, browser, assets_only, continuity):
             else:
                 raise RuntimeError("Ordinary chat did not finish behind HTTPS")
             require(len(check.requests()) == 1, "Expected one simulated model request")
+            password = "synthetic.partner." + token_urlsafe(18)
+            verify_password_change(api, tokens, password)
+            if browser:
+                replacement = "synthetic.updated." + token_urlsafe(18)
+                browser_password(lab, origin, tokens, password, replacement)
+                password = replacement
+        with run_candidate(lab, manifest, "https-password-restart", api, private_key):
+            api("/api/web/login", token=tokens[OWNER], expected=401)
+            owner = sign_in(api, password)
+            state, _ = api("/api/web/state", headers=owner)
+            require(state["role"] == "搭档" and state["canChangePassword"], "Password stopped working after restart")
+            for _ in range(6):
+                api("/api/web/login", token="synthetic.wrong.password", expected=401)
+            api("/api/web/login", token="synthetic.wrong.password", expected=429)
+            guest = sign_in(api, tokens[GUEST])
+            state, _ = api("/api/web/state", headers=guest)
+            require(state["role"] == "访客" and not state["canChangePassword"], "Guest login or capability changed")
+            require(len(check.requests()) == 1, "Changing or verifying credentials must not call the model")
+            print("PASS custom password survives restart, bounded verification and guest login", flush=True)
     print("PASS TLS authentication, three isolated accounts, old receipt recovery (0 calls), restart and ordinary chat (1 mock call)")
 
 

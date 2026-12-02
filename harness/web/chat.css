@@ -310,9 +310,12 @@ textarea::placeholder { color: #607368; }
 }
 .login-avatar { margin-bottom: 4px; }
 .login h2 { margin-bottom: 15px; }
-.login label { color: var(--quiet-ink); font-size: 14px; font-weight: 650; }
-.login input { padding: 10px 12px; border: 1px solid #becfc1; border-radius: 11px; background: #fafbf7; }
+.login label, .password-form label { color: var(--quiet-ink); font-size: 14px; font-weight: 650; }
+.login input, .password-form input { min-width: 0; padding: 10px 12px; border: 1px solid #becfc1; border-radius: 11px; background: #fafbf7; }
 .login button { margin-top: 6px; }
+.password-form { display: grid; gap: 8px; padding-top: 12px; }
+.password-form #password-hint { color: var(--muted); font-size: 13px; }
+.password-form .primary { margin-top: 6px; }
 dialog {
   width: min(630px, calc(100% - 28px));
   max-height: min(78dvh, 750px);
@@ -351,6 +354,11 @@ dialog pre:empty, #memory-source-items:empty { display: none; }
   .header-button { padding-inline: 8px; font-size: 14px; }
   .empty { margin-top: clamp(28px, 12dvh, 94px); }
   textarea { resize: none; }
+}
+
+@media (max-width: 380px) {
+  .header-actions .header-button { padding-inline: 5px; font-size: 14px; }
+  .identity { gap: 6px; }
 }
 
 @media (min-width: 840px) {

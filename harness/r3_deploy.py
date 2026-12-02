@@ -33,7 +33,7 @@ FILES = tuple(
                  "source_perspective", "store")
 ) + tuple(
     Path("harness", name + ".py")
-    for name in ("role_service", "web_gateway", "web_history", "web_state")
+    for name in ("release_config", "role_service", "web_gateway", "web_history", "web_state")
 ) + tuple(Path("harness/web", name) for name in ASSETS.values())
 
 
@@ -123,9 +123,20 @@ def checkpoint():
     return folder
 
 
+def check_password_rollback(originals):
+    original_auth = originals.get("harness/release_config.py")
+    if original_auth is not None and b"CREATE TABLE IF NOT EXISTS owner_password" in original_auth:
+        return
+    with closing(sqlite3.connect((STATE / "web-sessions.db").as_uri() + "?mode=ro", uri=True)) as db:
+        has_table = db.execute("SELECT 1 FROM sqlite_master WHERE name='owner_password'").fetchone()
+        if has_table and db.execute("SELECT 1 FROM owner_password LIMIT 1").fetchone():
+            raise RuntimeError("Rotate the partner credential with the recovery command before rolling back to older authentication")
+
+
 def restore_code(folder):
     marks = json.loads((folder / "files.json").read_text(encoding="utf-8"))
-    if set(marks) != {str(item) for item in FILES}:
+    required = {str(item) for item in FILES}
+    if set(marks) not in (required, required - {"harness/release_config.py"}):
         raise RuntimeError("Unexpected checkpoint file set")
     originals = {}
     for path, fingerprint in marks.items():
@@ -133,6 +144,7 @@ def restore_code(folder):
         if data is not None and sha256(data).hexdigest() != fingerprint:
             raise RuntimeError(f"Corrupt checkpoint entry {path}")
         originals[path] = data
+    check_password_rollback(originals)
     for path, data in originals.items():
         if data is None:
             (BASE / path).unlink(missing_ok=True)
@@ -184,8 +196,11 @@ def deploy(source, commit):
     except BaseException:
         if changed:
             systemctl("stop")
-            restore_code(folder)
-        systemctl("start")
+        try:
+            if changed:
+                restore_code(folder)
+        finally:
+            systemctl("start")
         await_health()
         log(recovered=True)
         raise

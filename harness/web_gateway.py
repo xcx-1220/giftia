@@ -5,6 +5,7 @@ from hashlib import sha256
 from http.cookies import SimpleCookie
 from http.server import HTTPServer, ThreadingHTTPServer
 import json
+from ipaddress import ip_address, ip_network
 import re
 import signal
 import sqlite3
@@ -17,7 +18,7 @@ from uuid import uuid4
 
 from legacy_web import LegacyWeb
 from pdf_pages import MAX_BYTES
-from release_config import COOKIE as RELEASE_COOKIE, SESSION_AGE, Sessions, session_cookie
+from release_config import COOKIE as RELEASE_COOKIE, InvalidPassword, PasswordBusy, SESSION_AGE, Sessions, session_cookie
 from role_gateway import ADMIN, Callbacks, REQUEST_ID, RoleRuntime, auth, body, load_tokens, model_server
 from role_service import Conflict, GenerationFailed, RoleService
 from secrets import compare_digest, token_urlsafe
@@ -313,6 +314,16 @@ class WebGateway(Gateway):
         value = SimpleCookie(raw).get(name)
         return value.value if value and value.value.isascii() else ""
 
+    def credential_address(self):
+        address = ip_address(self.client_address[0])
+        forwarded = self.headers.get_all("CF-Connecting-IP", [])
+        if address.is_loopback and len(forwarded) == 1:
+            try:
+                address = ip_address(forwarded[0])
+            except ValueError:
+                pass
+        return str(ip_network((address, 64), strict=False)) if address.version == 6 else str(address)
+
     def identity(self):
         if self.server.sessions:
             principal = self.server.sessions.identity(self.cookie_value(RELEASE_COOKIE))
@@ -386,6 +397,7 @@ class WebGateway(Gateway):
                 state = {"conversation": view, "role": "搭档" if history.owner else "访客", "items": items,
                          "historyRevision": history.revision,
                          "followups": followups(history.open_items(), items, {row["id"] for row in rows if row["unopened"]})}
+                state["canChangePassword"] = bool(self.server.sessions and principal == self.server.sessions.owner)
                 if self.worker.lab.upstream:
                     state["production"] = True
                 if push := self.worker.continuity:
@@ -451,7 +463,7 @@ class WebGateway(Gateway):
             if self.path == API + "/login":
                 token = body(self).get("token")
                 if self.server.sessions:
-                    session = self.server.sessions.login(token)
+                    session = self.server.sessions.login(token, self.credential_address())
                     if session is None:
                         self.error(401, "凭据无效。")
                     else:
@@ -478,6 +490,19 @@ class WebGateway(Gateway):
                 return
             if self.path == API + "/attachments":
                 self.upload(view)
+            elif self.path == API + "/partner-password":
+                sessions = self.server.sessions
+                if not sessions or principal != sessions.owner:
+                    self.error(403, "只有搭档可以修改口令。")
+                    return
+                change = body(self)
+                session = sessions.change_password(self.cookie_value(RELEASE_COOKIE),
+                                                   change.get("current"), change.get("password"),
+                                                   self.credential_address())
+                if session is None:
+                    self.error(403, "当前口令有误，或会话已失效。")
+                else:
+                    self.output(200, {}, cookie=session_cookie(session, SESSION_AGE))
             elif self.path == API + "/turns":
                 self.submit(principal, view)
             elif match := OPEN_RESULT.fullmatch(self.path):
@@ -500,6 +525,10 @@ class WebGateway(Gateway):
                 self.error(404, "未找到。")
         except HistoryViewChanged:
             self.error(409, "当前会话已变化，请刷新。")
+        except InvalidPassword as error:
+            self.error(400, str(error))
+        except PasswordBusy:
+            self.error(429, "验证请求较多，请稍后再试。")
         except (ValueError, KeyError, TypeError, AttributeError):
             self.error(400, "请求无效或已超过会话容量。")
         except LookupError as error:
@@ -583,7 +612,7 @@ def serve_web(lab, development, *, release=None, role_options=None, continuity=N
         gateway.tokens = tokens
         gateway.release = release
         gateway.legacy = LegacyWeb(release.legacy, release.owner, release.accounts, lab.database) if release and release.legacy else None
-        gateway.sessions = Sessions(lab.root / "web-sessions.db", release.accounts) if release else None
+        gateway.sessions = Sessions(lab.root / "web-sessions.db", release.accounts, release.owner) if release else None
         principals = tuple(release.accounts) if release else tuple(key for key in tokens if key != ADMIN)
         gateway.worker = worker = WebWorker(lab, development, principals, role_options or {}, continuity)
         thread = Thread(target=worker.run, name="isla-web-worker", daemon=True)
