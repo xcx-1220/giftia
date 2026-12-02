@@ -14,7 +14,6 @@ import subprocess
 import sys
 import tempfile
 import time
-from urllib.request import Request, urlopen
 
 from stage5_recovery import sqlite_backup
 
@@ -26,7 +25,6 @@ RELEASES = DATA / "releases"
 MANIFEST = STATE / "release.json"
 ORIGIN = "https://giftia.icu"
 LOOPBACK = "http://127.0.0.1:8111"
-HEADERS = {"Host": "giftia.icu", "X-Forwarded-Proto": "https", "Cache-Control": "no-cache"}
 ASSETS = {"/": "index.html", "/chat.css": "chat.css", "/chat.js": "chat.js", "/sw.js": "sw.js"}
 FILES = tuple(
     Path("giftia", name + ".py")
@@ -54,8 +52,10 @@ def tunnel_pid():
 
 
 def read(url):
-    with urlopen(Request(url, headers=HEADERS), timeout=5) as response:
-        return response.read()
+    command = ["curl", "--fail", "--silent", "--max-time", "8", "-H", "Cache-Control: no-cache"]
+    if url.startswith(LOOPBACK + "/"):
+        command.extend(["-H", "Host: giftia.icu", "-H", "X-Forwarded-Proto: https"])
+    return subprocess.check_output([*command, url])
 
 
 def healthy(base):
@@ -70,7 +70,7 @@ def await_health():
         try:
             healthy(LOOPBACK)
             return
-        except OSError:
+        except (OSError, subprocess.CalledProcessError):
             time.sleep(1)
     raise RuntimeError("Production Harness did not become healthy")
 
