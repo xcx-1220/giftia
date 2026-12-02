@@ -30,3 +30,9 @@ $root = 'harness/.stage1/flash-style-20261203'
 python tools/quality_selftest.py
 python harness/verify_followups.py --root "$root/production-candidate" --browser
 ```
+
+## 正式发布
+
+代码版本为 `796cde4baa2e648250f392f2c6d73fc6becb2496`，归档 SHA-256 为 `c8496b3c10047c397bee3973b486dd023a053b6bbe10560934e32cbfbec097cd`。按 [R3 发布流程](2026-12-02-r3-release.md#复现与回退) 上线，暂存目录为 `/opt/giftia-harness/r3-796cde4baa2e`，回退检查点为 `/opt/giftia/data/releases/harness-r3-_i1dpgg7`。
+
+上线前无活动任务，四份 SQLite 一致性备份通过校验。Tunnel 进程延续，服务重启计数为 0。公网健康探针、访客登录和历史通过，匿名访问受限。生产源码哈希及已加载的私聊和 PDF 采样配置通过，在生产验收中调用模型 0 次。证据为本机证据目录内的 `production.txt`、`production-style.txt`、`production-public.txt`。继续记录 R3 正常使用的自然度、事实出处和多余追问。
