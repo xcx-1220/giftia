@@ -33,7 +33,7 @@ FILES = tuple(
                  "source_perspective", "store")
 ) + tuple(
     Path("harness", name + ".py")
-    for name in ("release_config", "role_service", "web_gateway", "web_history", "web_state")
+    for name in ("release_config", "role_service", "serve_release", "web_gateway", "web_history", "web_state")
 ) + tuple(Path("harness/web", name) for name in ASSETS.values())
 
 
@@ -136,7 +136,8 @@ def check_password_rollback(originals):
 def restore_code(folder):
     marks = json.loads((folder / "files.json").read_text(encoding="utf-8"))
     required = {str(item) for item in FILES}
-    if set(marks) not in (required, required - {"harness/release_config.py"}):
+    compatible = required - {"harness/serve_release.py"}
+    if set(marks) not in (required, compatible, compatible - {"harness/release_config.py"}):
         raise RuntimeError("Unexpected checkpoint file set")
     originals = {}
     for path, fingerprint in marks.items():

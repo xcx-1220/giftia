@@ -102,11 +102,22 @@ class WebRelease:
 
     def settings(self, *, rehearsal):
         settings = load_settings(self.settings_file, self.persona_file, force_mock=rehearsal)
-        model = settings.model
-        if not rehearsal and (model.provider != "deepseek" or not model.name or model.thinking or
-                              model.base_url.rstrip("/") != "https://api.deepseek.com"):
-            raise ValueError("The effective settings must use the verified DeepSeek endpoint with thinking disabled")
+        if not rehearsal:
+            messages_base_url(settings.model)
         return settings
+
+
+def messages_base_url(model):
+    if not model.name or model.thinking:
+        raise ValueError("The release gateway requires a model ID and disabled Harness thinking")
+    base = model.base_url.rstrip("/")
+    if model.provider == "deepseek" and base == "https://api.deepseek.com":
+        return base + "/anthropic"
+    url = urlsplit(base)
+    if (model.provider == "openai-compatible" and url.scheme == "https" and url.hostname
+            and url.username is None and not url.query and not url.fragment and url.path.endswith("/v1")):
+        return base.removesuffix("/v1")
+    raise ValueError("Configure official DeepSeek or a verified HTTPS gateway serving both /v1 protocols")
 
 
 def session_cookie(value, age):

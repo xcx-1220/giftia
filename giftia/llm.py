@@ -314,15 +314,7 @@ class DeepSeekLLM(BaseLLM):
             "max_tokens": max_tokens or self.cfg.max_tokens,
             "stream": False,
         }
-        if self.cfg.thinking:
-            # 思考模式下 temperature 会被忽略，干脆不传
-            payload["thinking"] = {"type": "enabled"}
-            payload["reasoning_effort"] = self.cfg.reasoning_effort
-        else:
-            payload["thinking"] = {"type": "disabled"}
-            payload["temperature"] = (
-                self.cfg.temperature if temperature is None else temperature
-            )
+        payload.update(self.sampling_options(temperature))
 
         data = self._post(payload)
         try:
@@ -359,14 +351,7 @@ class DeepSeekLLM(BaseLLM):
             "tools": tools,
             "tool_choice": "auto",
         }
-        if self.cfg.thinking:
-            payload["thinking"] = {"type": "enabled"}
-            payload["reasoning_effort"] = self.cfg.reasoning_effort
-        else:
-            payload["thinking"] = {"type": "disabled"}
-            payload["temperature"] = (
-                self.cfg.temperature if temperature is None else temperature
-            )
+        payload.update(self.sampling_options(temperature))
         data = self._post(payload)
         try:
             message = data["choices"][0]["message"]
@@ -391,6 +376,14 @@ class DeepSeekLLM(BaseLLM):
         if not text and not calls:
             raise LLMError("模型既没说话也没调工具")
         return ChatReply(text=text, tool_calls=calls, raw_message=message)
+
+    def sampling_options(self, temperature: float | None) -> dict:
+        sampling = {"temperature": self.cfg.temperature if temperature is None else temperature}
+        if self.cfg.provider == "openai-compatible":
+            return sampling
+        if self.cfg.thinking:
+            return {"thinking": {"type": "enabled"}, "reasoning_effort": self.cfg.reasoning_effort}
+        return {**sampling, "thinking": {"type": "disabled"}}
 
     def extract_memories(
         self,

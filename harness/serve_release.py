@@ -11,11 +11,15 @@ from stage1 import GATEWAY_PORT, MODEL_PORT, Lab
 from web_gateway import serve_web
 
 
-def deepseek_upstream(model):
+def configured_upstream(model):
     key = os.environ.get(model.api_key_env, "").strip()
     if not key:
-        raise RuntimeError("The configured DeepSeek credential is missing")
-    return f"{model.base_url.rstrip('/')}/anthropic", key
+        raise RuntimeError("The configured model credential is missing")
+    if model.provider == "deepseek":
+        return f"{model.base_url.rstrip('/')}/anthropic", key
+    from release_config import messages_base_url
+
+    return messages_base_url(model), key
 
 
 def main():
@@ -34,7 +38,7 @@ def main():
         load_env_file(args.env_file)
     release = WebRelease.load(args.manifest)
     settings = release.settings(rehearsal=args.rehearse)
-    upstream = None if args.rehearse else deepseek_upstream(settings.model)
+    upstream = None if args.rehearse else configured_upstream(settings.model)
     lab = Lab(args.root, args.gateway_port, args.model_port, upstream=upstream)
     if not (lab.profile / "cordis.patch.yml").is_file():
         raise RuntimeError("Prepare the candidate Harness profile before starting the release origin")
