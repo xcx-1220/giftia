@@ -28,6 +28,7 @@ if ($LASTEXITCODE -or -not ($info -like "package: name='$package' *versionName='
     -not ($info -like "launchable-activity: name='$package.XiyinActivity'*label='$label'*")) {
     throw 'Unexpected application ID, name or launcher.'
 }
+& (Join-Path $PSScriptRoot 'Test-XiyinManifest.ps1') -Apk $unsigned -SdkRoot $SdkRoot
 $links = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../web/.well-known/assetlinks.json') -Raw | ConvertFrom-Json
 $target = @($links.target | Where-Object { $_.package_name -eq $package -and $_.namespace -eq 'android_app' })
 if ($target.Count -ne 1 -or $target[0].sha256_cert_fingerprints.Count -ne 1) { throw 'Missing unique website association.' }

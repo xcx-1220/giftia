@@ -1,12 +1,12 @@
 # 汐音 · Android
 
-独立安装版的应用名和桌面名称都是「汐音」。1.0.1 的包名为 `icu.giftia.xiyin`，版本号为 2，最低支持 Android 7.0。图标是一道海浪和两颗星。应用使用可信网页活动（TWA），由支持这一功能的浏览器打开 [giftia.icu](https://giftia.icu)。登录后沿用网站上的账号、记忆和历史。网页更新会同步到应用。
+独立安装版的应用名和桌面名称都是「汐音」。1.0.2 的包名为 `icu.giftia.xiyin`，版本号为 3，最低支持 Android 7.0。图标是一道海浪和两颗星。应用使用可信网页活动（TWA），由支持这一功能的浏览器打开 [giftia.icu](https://giftia.icu)。登录后沿用网站上的账号、记忆和历史。网页更新会同步到应用。
 
 原版 `icu.giftia.twa` 的签名材料未找回，因此另建了独立安装版，保留旧版的网站关联。两个包可以并存。即使手机还保留旧版，打开汐音时也可能要用原来的口令登录。直接安装这份 APK 不会给原版改名。[安卓签名及升级规则](https://developer.android.com/studio/publish/app-signing) · [网站关联多个应用](https://developer.android.com/training/app-links/configure-assetlinks)
 
 ## 安装和验收
 
-将本地 `android/dist/汐音-1.0.1.apk` 传到手机，用文件管理器打开。只对你用来安装的来源授权。安装后点「汐音」，确认进入正式网站，再检查登录、历史、文件选择和声音开关。先保留旧版，直到你确认新应用能用。是否订阅通知由搭档决定。
+将本地 `android/dist/汐音-1.0.2.apk` 传到手机，用文件管理器打开。旧版汐音可以直接覆盖升级，无需卸载或清空数据。只对你用来安装的来源授权。安装后点「汐音」，确认进入正式网站，再检查登录、历史、文件选择和声音开关。是否订阅通知由搭档决定。
 
 1.0.1 沿用汐音 1.0.0 的签名，可直接升级。在支持[应用快捷方式](https://developer.android.com/develop/ui/compose/system/shortcuts/creating-shortcuts)的 Android 7.1 及以上桌面，长按图标可进入「声音与表情」或「一起读」。Android 7.0 可以点图标后从网页进入。两条路径都只打开正式站的固定面板，登录信息由站点验证。访客不能打开声音设置。快捷方式不会自动朗读、发消息或更改偏好。安装包不包含账号口令。
 
@@ -14,12 +14,18 @@
 
 | 项目 | 结果 |
 |---|---|
-| 发布包 | 579,942 字节，SHA-256 为 `a7311b5906a991d2ed30aff1b7ac843de54314f12f84ac3f75a910aa9eb46304` |
+| 发布包 | 592,230 字节，SHA-256 为 `55de0a16d878143053f3515348f115c846a82d7f0a371fedf1ec4b994299aee5` |
 | 签名 | 仅一个签名者，Android SDK 的 apksigner 验证 v2、v3 签名，zipalign 对齐通过 |
 | 关联 | 两个包的[公开证书指纹](../web/.well-known/assetlinks.json)均在[正式站](https://giftia.icu/.well-known/assetlinks.json)中，公网直接返回 JSON，已比对文件指纹。[Google 网站关联查询](https://developers.google.com/digital-asset-links/reference/rest/v1/assetlinks/check)对汐音返回 `linked=true` |
 | 代码检查 | 发布构建成功，Lint 0 个错误。三项提示涉及明确指定启动项名称、构建插件有新版本，以及浏览器需要连接的通知服务。该服务使用 [AndroidX 的浏览器身份核对](https://developer.android.com/reference/androidx/browser/trusted/TrustedWebActivityService) |
 | 快捷入口 | 核对最终安装包里两条动作的目标包与启动类。浏览器隔离回放覆盖登录前后、声音关闭、切换访客、保留草稿、v13 升 v14、离线重开和联网恢复 |
-| 体验范围 | 本次未连接授权的安卓手机。旧应用的真机测试不能代表新包的冷启动、浏览器支持、通知或播放效果 |
+| 体验范围 | 在一台 Android 16 小米手机上从 1.0.1 保留数据升级，冷启动成功并进入 Chrome 承载的页面，未出现新的启动异常。未代用户登录、发送消息或验证通知和播放效果 |
+
+## 1.0.2 启动修复
+
+1.0.1 的真机崩溃栈在 `XiyinActivity` 启动时报告 `Component class p0.e does not exist`。对照同版 R8 构建映射，`p0.e` 是浏览器库的 `ManageDataLauncherActivity`。该库在启动时让 Android 启用或停用站点设置入口，旧包漏掉了这个组件的清单声明，系统因而抛出 `IllegalArgumentException`。
+
+1.0.2 参照 [Google 的应用清单模板](https://github.com/GoogleChromeLabs/bubblewrap/blob/main/packages/core/template_project/app/src/main/AndroidManifest.xml#L84-L97)注册该组件，限制外部调用，并把管理地址指向本站。[打包清单检查](Test-XiyinManifest.ps1)在签名前检查编译后的 APK，已验证它能拦下 1.0.1 并放行 1.0.2。检查现有安装包时可在仓库根目录执行 `./android/Test-XiyinManifest.ps1 -Apk 'android/dist/汐音-1.0.2.apk'`。
 
 ## 从源码构建
 
