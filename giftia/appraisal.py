@@ -9,6 +9,7 @@ from .identity import without_address
 from .inner_life import INVITE, REPAIR, TASK, feelings
 from .mood import personal_text, relieved
 from .motivation import voiced
+from .support import clears
 
 
 @dataclass(frozen=True)
@@ -140,6 +141,9 @@ def perceive(text: str, now: datetime) -> Signals:
     line = personal_text(raw, keep_negation=True).strip(" ，。！？!?、\n")
     if not line or len(line) > 800:
         return Signals(blocked=True)
+    if clears(line):
+        # 要求改变安慰方式，不等于撤销另一件正在商量的活动。
+        return Signals()
     topic = topic_of(line)
     due = due_time(line, now)
     tentative = bool(_MAYBE.search(line))

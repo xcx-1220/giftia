@@ -8,6 +8,7 @@ import json
 from .appraisal import Expression, expressed, perceive
 from .clock import timestamp_in_view
 from .psyche import Event, Mind
+from .support import observe
 
 LIMIT = 256
 STORY_LIMIT = 1024
@@ -85,8 +86,9 @@ class History:
                         original = None
                     if original and original <= now:
                         signal = perceive(a["content"], original)
-                        if signal.act in ("correct", "dismiss", "defer"):
-                            event = Event(original, (a["id"],), signal, Expression())
+                        feedback = observe(a["content"], "", signal)
+                        if signal.act in ("correct", "dismiss", "defer") or feedback.clear or feedback.feedback < 0:
+                            event = Event(original, (a["id"],), signal, Expression(), feedback)
                             mind.apply(event)
                             if autobiography:
                                 mind.story.notice(mind, event)
@@ -97,7 +99,8 @@ class History:
             stamp = (pair, at, sha256(a["content"].encode()).digest(), sha256(b["content"].encode()).digest())
             event = self._events.get(stamp)
             if event is None:
-                event = Event(at, pair, perceive(a["content"], at), expressed(b["content"]))
+                user = perceive(a["content"], at)
+                event = Event(at, pair, user, expressed(b["content"]), observe(a["content"], b["content"], user))
             cache[stamp] = event
             mind.apply(event)
             if autobiography:

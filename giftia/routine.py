@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 import re
 
+from . import margins
 from .identity import CALL, without_address
 from .library import LIBRARY, read_page, verse
 from .appraisal import TOPICS as SUBJECTS, perceive
@@ -11,7 +12,8 @@ from .workshop import finished, project_step
 
 SLOTS = ((8, 40), (12, 20), (16, 10), (19, 40), (22, 10))
 TOPICS = ("book", "tea", "story", "learn", "play")
-STOP = re.compile(r"别(?:再)?(?:主动|给我发消息|打扰我|联系我|找我聊天|发推送)|不(?:要|用|想让你)(?:再)?主动(?:联系|发|找|打扰|给)|关(?:掉|闭)主动|停止推送|勿扰模式")
+STOP = re.compile(r"别(?:再)?主动|(?:别|不要|不用|不想让你)(?:再|继续)?(?:主动(?:联系|发|找|打扰|给)|给我发消息|打扰我|联系我|找我聊天|发推送)|"
+                  r"关(?:掉|闭)主动|停止推送|(?<!解除)勿扰模式")
 ALLOW = re.compile(r"可以(?:再|恢复|继续)?主动(?:联系|发|找)|恢复(?:主动|推送)|允许(?:你)?主动(?:联系|发|找)|解除勿扰")
 ASK = re.compile(r"你.{0,7}(?:最近|这些天|今天|刚才|这几天|平时|这段时间|现在|这两天|昨天).{0,4}"
                  r"(?:做了什么|在做什么|干什么|干了什么|在干嘛|忙什么|在忙啥|在看什么|读了什么|有什么新鲜事|有什么发现|做什么呢|过得怎么样|过得如何|在读什么|写了什么|有什么爱好|在研究什么)"
@@ -90,6 +92,15 @@ def controls(text, now):
         topic = "play"
     if re.search(r"换个爱好|试试别的爱好|换一个兴趣", line):
         out.append(("interest", "change"))
+    if "页边记" in line:
+        # 可以只搁下感想，继续读书。
+        if re.search(r"先别|暂停|先停", line):
+            out.append(("margins", "pause"))
+        elif signal.act == "dismiss" or re.search(r"别再|不要|不想|别提|不用|不聊|不许|别继续", line):
+            out.append(("margins", "mute"))
+        elif re.search(r"恢复|继续|可以(?:再|继续)?(?:聊|讲|提|写)", line):
+            out.append(("margins", "resume"))
+        return out
     if topic in TOPICS or topic == "film":
         if re.search(r"别再(?:读|写|练|看|玩)|不用再(?:读|写|练|玩)|放弃(?:读|写|这本)|别(?:读|写|玩)了", line):
             out.append((topic, "abandon"))
@@ -142,22 +153,18 @@ def activity(data, slot, mind, rules, day_number, source_rows, reactions=None):
                     break
         return card
     if mind and slot.hour in (16, 19, 22) and previous.get("kind") != "reflect":
+        if margin := margins.write(data, slot, mind, rules):
+            return margin
         for moment in reversed(mind.story.moments):
-            if moment.key not in ("ending", "keepsake", "repair", "open") or moment.at > slot:
+            if moment.key not in ("keepsake", "repair", "open") or moment.at > slot:
                 continue
             if (slot - moment.at).days > 10 or moment.topic in held or rules.get(moment.topic) == "mute":
                 continue
             if any(set(r.get("sources", ())) & set(moment.sources) for r in records):
                 continue
-            if moment.key == "ending":
-                progress = data["progress"].get("lamp", {})
-                if progress.get("page") != len(LIBRARY["lamp"].pages) or progress.get("version") != LIBRARY["lamp"].version:
-                    continue
-                note = "他曾提过不想看到结尾。读完《换灯的人》后，我反倒想读完，因为最后那盏灯改变了我对站长的看法。"
-            else:
-                note = {"keepsake": "想给他珍惜的那个片刻留一枚虚拟书签，先把日期写下来。",
-                        "repair": "想了想那次说开的误会。下次没听清，我愿意先承认不确定。",
-                        "open": "我想明白了一点，给我留时间把话说完，比替我选好答案更让我安心。"}[moment.key]
+            note = {"keepsake": "想给他珍惜的那个片刻留一枚虚拟书签，先把日期写下来。",
+                    "repair": "想了想那次说开的误会。下次没听清，我愿意先承认不确定。",
+                    "open": "我想明白了一点，给我留时间把话说完，比替我选好答案更让我安心。"}[moment.key]
             return {"kind": "reflect", "topic": moment.topic or "share", "note": note,
                     "sources": list(moment.sources), "feeling": "怀念"}
     if slot.hour in (12, 16) and source_rows and "learn" not in held and rules.get("learn") != "mute":

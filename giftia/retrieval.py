@@ -3,9 +3,10 @@ from collections import Counter
 import re
 
 from .identity import CALL
-from .memory import memory_text, recall, tokenize_weighted
+from .memory import CONFIDENCE_CAUTIOUS, CONFIDENCE_CITE, memory_text, recall, tokenize_weighted
+from .recall_checks import requested
 from .associations import constrain, timeline, vector_hits
-from .semantic import dense_hits
+from .semantic import corroborates, dense_hits
 
 # 只扩展检索词，不改写摘要。上位词只单向展开，问猫不应因为同属宠物就找到狗。
 ALIASES = {
@@ -38,7 +39,7 @@ _BEVERAGE = re.compile(r"茶|咖啡|拿铁|果汁|汽水|牛奶|可乐|饮料|�
 _GENERIC = re.compile(r"喜欢|以前|记得|上次|事情|计划|安排|最近|什么|以前|想问|那只|口味|那天")
 _FILLER = re.compile(r"你还记得|记不记得|还记得|你知道|还记不记得|之前说过|上次说过|告诉过你|我家那只|我家的|叫什么|是什么|怎么样|怎么了|那件事|那个|这个|[我你他的了啊呢吗呀吧？?，,。！!\s]")
 _BRIDGE = re.compile(r"(?:那|这|哪|上|上一|前一|下一|第一)(?:回|次|个|场|天|阵|件|段|位|只|条|会儿|时候)|"
-                     r"后来|说过|来着|我们|之前|以前|最近|当时|一下|怎么|什么|哪里|谁是|哪儿|是不是|"
+                     r"后来|说过|来着|我们|之前|以前|最近|当时|一下|怎么|什么|哪里|谁是|哪儿|是不是|家里|家中|"
                      r"还是|一起|怎样|还有|知道|现在|事情|喜欢|上来|有点|时候|真的|一直")
 
 
@@ -90,11 +91,13 @@ def retrieve(memories, context, current, stage, cfg, now, *, variants=()):
 
     if skip_recall(current):
         return []
-    window = None
+    window = detail = None
     if cfg.associative_recall:
         memories, ambiguous, window = constrain(memories, current, now)
         if ambiguous or not memories:
             return []
+        detail = requested(current)
+
     clean = _FILLER.sub(" ", current).strip()
     direct = recall(clean, memories, stage, cfg, now)
     if cfg.associative_recall:
@@ -148,4 +151,54 @@ def retrieve(memories, context, current, stage, cfg, now, *, variants=()):
                 best[mid] = hit
     selected = [h.memory["id"] for h in chronological]
     selected.extend(mid for mid, _ in votes.most_common() if mid not in selected)
-    return [best[mid] for mid in selected[:stage.top_k]]
+    ranked = [best[mid] for mid in selected]
+    if detail and detail.people:
+        topic = _GENERIC.sub(" ", _BRIDGE.sub(" ", _FILLER.sub(" ", detail.without_people(current))))
+        # 名字本身不是主题。只在另有内容时核对，保留能由近义检索独立支撑的线索。
+        subject = re.sub(r"[\s是有那这哪和会过着多还一下去在第]+", "", topic)
+        keywords = tokenize_weighted(subject).keys()
+        corroborated = {h.memory["id"] for _, route in routes for h in route if h.route == "semantic"}
+        ranked = [h for h in ranked if detail.same_person(str(h.memory.get("summary") or ""), str(h.memory.get("about") or ""))
+                  and (len(subject) < 2 or h.memory["id"] in corroborated
+                       or keywords & tokenize_weighted(detail.without_people(memory_text(h.memory))).keys())]
+    if detail and detail.evidence:
+        # 先做相关性判断，再核对实际可见的文字。不要给不相干的数字增加投票。
+        supported = [h for h in ranked if detail.permits(h.text, str(h.memory.get("about") or ""))]
+        if supported:
+            ranked = supported
+        else:
+            # 只有问到的事件本身有确切重合才留下一个片段。不能用时间戳、标签或猜测补齐答案。
+            fragment = next((h for h in ranked if h in direct and grounded(current, h.text) and not h.blurred), None)
+            if fragment is None:
+                return []
+            fragment.route = "fragment"
+            if fragment.confidence == CONFIDENCE_CITE:
+                fragment.confidence = CONFIDENCE_CAUTIOUS
+            return [fragment]
+    return ranked[:stage.top_k]
+
+
+def retry_with_hint(rows, question, hint, stage, cfg, now):
+    """原问题限定人物、时间和细节。提示也必须靠正常检索找到原记录，两边都成立才关联。"""
+    if not rows or not (cfg.multi_route_recall and cfg.associative_recall) or skip_recall(question) or skip_recall(hint):
+        return []
+    narrowed, conflict, _ = constrain(rows, hint + "？", now)
+    if conflict:
+        return []
+    narrowed, conflict, _ = constrain(narrowed, question, now)
+    if conflict or not narrowed:
+        return []
+    request = requested(question)
+    clue = hint + "？"
+    hits = retrieve(narrowed, clue, clue, stage, cfg, now)
+    if not hits:
+        return []
+    hit = hits[0]
+    if (hit.route == "fragment" or hit.blurred or not request.permits(hit.text, str(hit.memory.get("about") or ""))):
+        return []
+    if not grounded(request.without_people(question), hit.text) and not corroborates(narrowed, question, hit, cfg):
+        return []
+    hit.route = "prompted"
+    if hit.confidence == CONFIDENCE_CITE:
+        hit.confidence = CONFIDENCE_CAUTIOUS
+    return [hit]

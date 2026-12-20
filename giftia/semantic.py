@@ -118,7 +118,7 @@ def load(folder):
         return None
 
 
-def dense_hits(rows, query, stage, cfg, now):
+def similarities(rows, query, cfg):
     if not cfg.neural_recall or cfg.min_raw_score > 0 or not 5 <= len(query) <= 180 or not QUESTION.search(query):
         return []
     core = FILLER.sub("", query)
@@ -135,6 +135,29 @@ def dense_hits(rows, query, stage, cfg, now):
             scores = encoder.score(selected[:2000], query, core)
     except Exception:
         return []
+    return scores
+
+
+def corroborates(rows, question, hit, cfg):
+    """新提示找到的记录也必须与原问题接近。这个弱判断不能单独发起任何召回。"""
+    scores = similarities(rows, question, cfg)
+    if not scores:
+        return False
+    for score, subject, group in scores[:4]:
+        if score < .4 or scores[0][0] - score > .05 or subject < .36:
+            continue
+        if any(entry is hit.memory for entry in group):
+            return homogeneous(group)
+    return False
+
+
+def homogeneous(group):
+    return len({(r.get("instance_no"), r.get("scope"), r.get("subject_id"),
+                 r.get("speaker_id"), r.get("about")) for r in group}) == 1
+
+
+def dense_hits(rows, query, stage, cfg, now):
+    scores = similarities(rows, query, cfg)
     if not scores:
         return []
     score, subject, entries = scores[0]
@@ -142,7 +165,7 @@ def dense_hits(rows, query, stage, cfg, now):
     # 既看问题本身，也看剥去时间和问句套话的核心。无明显领先、归属冲突时不靠联想断言。
     if (score < .51 or subject < .44 or (score < .66 and margin < .045)
             or (len(scores) == 1 and score < .60)
-            or len({(r.get("scope"), r.get("subject_id"), r.get("about")) for r in entries}) > 1):
+            or not homogeneous(entries)):
         return []
     results = ranked_memories([(score, entries[0])], stage, cfg, now, route="semantic")
     for hit in results:

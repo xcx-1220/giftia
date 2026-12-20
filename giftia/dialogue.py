@@ -13,7 +13,7 @@ class DialoguePlan:
 
 
 def plan_dialogue(*, text, recent, now, settings, state, floor, stage, bond, partner, flash, gap_hours,
-                  decision=None):
+                  decision=None, reading=None):
     inner = partner and settings.persona.inner_life
     pacing = settings.persona.conversation_pacing
     enabled = settings.memory.conversation_state_enabled
@@ -32,7 +32,7 @@ def plan_dialogue(*, text, recent, now, settings, state, floor, stage, bond, par
         if not focus and updates:
             focus = "按他刚说的改变相处方式，直接体现在回应里。当前要求优先，不把相处习惯当成定时提醒。"
         if not focus and enabled and not stage.blur and decision and settings.persona.psyche_mode == "active":
-            focus = decision.cue
+            focus = decision.cue or (reading.focus if reading else "")
         if not focus:
             interested = stage.blur == 0 and any(x["kind"] == "self_interest" for x in items)
             focus = turn_direction(text, recent, now, bond.stage.key, has_interest=interested)

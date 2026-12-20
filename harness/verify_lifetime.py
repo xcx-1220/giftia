@@ -130,7 +130,13 @@ def track(mode):
                     check("换灯的人" in choice.cue, "未能汇报已读段落")
                     check("分给了整条街" not in choice.cue, "提前剧透")
                 if active and day == 7 and kind == "重逢":
-                    check("改变了我对站长的看法" in choice.cue and bool(choice.sources),
+                    selected = next((x for x in records if x["id"] == hub._activity_id), {})
+                    checked = r.service.store.messages_by_ids(list(choice.sources)) if choice.sources else []
+                    check(choice.action == "activity" and selected.get("margin") == "end"
+                          and selected.get("reread") == "lamp" and selected["note"] in choice.cue
+                          and all(word in choice.cue for word in ("最后", "灯", "站长"))
+                          and set(choice.sources) == set(selected["sources"])
+                          and any(m["role"] == "user" and m["content"] == SPECIAL[0][0][1] for m in checked),
                           "未优先分享与此前对话相连的读后感")
                 if day % 8 == 0:
                     calls = r.calls
@@ -166,6 +172,8 @@ def track(mode):
             check(sum(x["kind"] == "lesson" for x in records) == 1, "重复处理同一条转述")
             works = [r["note"] for r in records if r["kind"] in ("write", "workshop")]
             check(len(works) == len(set(works)), "重复练习同一篇稿子")
+            notes = [(r["margin"], r["version"]) for r in records if r.get("margin")]
+            check(len(notes) == len(set(notes)), "一篇读后感写了不止一次")
             check(not any("挑电影" in p["cue"] for p in probes if p["kind"] == "回顾"), "撤回后仍声称共同完成")
         stored = r.service.db.execute("SELECT sum(length(CAST(value AS BLOB))) FROM state WHERE key LIKE 'daily:v1:%' "
                                       "OR key LIKE 'presence:v1:%' OR key LIKE 'psyche:v1:%'").fetchone()[0] or 0

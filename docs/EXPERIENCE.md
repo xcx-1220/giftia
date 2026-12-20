@@ -28,6 +28,14 @@
 4. “后来呢”“第一次”等问法触发时间线。只向同一视角、同一人物且有共同来源、明确行为键或具体标签的记录扩展一步。按问题决定先后顺序，再限制总数。时间相近本身不能证明两件事相关。
 5. 所有渠道都经过保留率、阶段阈值、模糊化与字数预算。相似线索和关联记录要核对人物和时间。群聊仍执行在场人物检查。启用严格原始关键词分数时，不允许向量或时间线单独绕过门槛。
 
+## 找到相关记录后，还要看能回答什么
+
+[细节核对](../giftia/recall_checks.py)检查用户问的是谁、哪个时间段和哪种细节。比如问“上次停电持续了几天”，记录里只有“2024 年停电，奶奶点了两根蜡烛”，年份和蜡烛数量都不能拿来回答天数。只在正文确实对上话题时，最多保留一条注明缺少所问细节的片段。时间戳和标签不能替正文回答。主动搜索工具也会说明这个限制。
+
+上一轮明确没想起或请搭档澄清，搭档在 15 分钟内紧接着说“就是……”或“给你个提示……”时，可以再找一次。提示须独立找到原记录，原问题仍限定时间、人物和所问细节。两边对不上就停。助手的猜测和新给的提示都不算过去发生过的证据。只在搭档私聊有效，撤回与换人仍按可见范围处理。
+
+新增 20 个有答案的改述问题，19 个一次找到，元旦登高一题漏查。另 20 个相似但缺答案的问题中，15 个不返回，5 个只给出不完整的片段。给泳池耗时、过山车和元旦登高三个漏查问题分别补一条提示后都找到了原记录。首次和补提示后分开统计。中文称呼、单位和指代的识别仍有遗漏，数字和单位相符也不能证明它一定属于所问事件。
+
 ## 本地中文句向量
 
 [句向量模块](../giftia/semantic.py)使用 [BGE 中文小模型](https://huggingface.co/BAAI/bge-small-zh-v1.5)的 [ONNX 量化文件](https://huggingface.co/Xenova/bge-small-zh-v1.5/tree/75c43b069aac4d136ba6bc1122f995fedcfd2781/onnx)。模型按需载入，只看这一次有权使用的摘要和问题，不向外部向量服务发送内容。模型把每段文字变成 512 个数，比较完整问句和去掉套话的问句。相似度过低、领先不够、同文归属冲突时放弃该路。
@@ -41,6 +49,7 @@
 ```powershell
 python -X utf8 harness/verify_experience.py
 python -X utf8 harness/verify_semantics.py
+python -X utf8 harness/verify_recall_checks.py
 python -X utf8 tools/retrieval_selftest.py
 ```
 
@@ -50,6 +59,6 @@ python -X utf8 tools/retrieval_selftest.py
 
 在服务器隔离进程里，首次载入及试查约 0.36 秒，编码 48 条合成摘要约 0.18 秒，后续问题约 8 毫秒，峰值常驻内存约 99 MiB。窗口内的二次查询比首次更快，以上不含联网生成耗时。另行验证了移除、改写、换人、同文归属冲突、关键词门槛和无模型回退。
 
-在 [settings.toml](../config/settings.toml) 的 `[memory]` 下，`neural_recall = false` 单独停用句向量，`associative_recall = false` 恢复第一阶段排名，`multi_route_recall = false` 保留旧关键词检索。`autobiography = false` 停止自传回顾并恢复 256 轮心理窗口。这些切换都不删除原有记录。
+在 [settings.toml](../config/settings.toml) 的 `[memory]` 下，`neural_recall = false` 停用句向量及依赖它的[语气分类](PSYCHE.md)，`associative_recall = false` 恢复第一阶段排名，`multi_route_recall = false` 保留旧关键词检索。`autobiography = false` 停止自传回顾并恢复 256 轮心理窗口。这些切换都不删除原有记录。
 
 [演进计划](ISLA_EVOLUTION.md) · [心理与关系](PSYCHE.md)

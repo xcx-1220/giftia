@@ -8,6 +8,7 @@ from .appraisal import Expression, Signals, TOPICS
 from .inner_life import UNEASY
 from .motivation import NEEDS, Motive, choose
 from .experience import Story
+from .support import Exchange, Support
 
 
 @dataclass(frozen=True)
@@ -16,6 +17,7 @@ class Event:
     sources: tuple[int, ...]
     user: Signals
     own: Expression
+    exchange: Exchange = Exchange()
 
 
 @dataclass(frozen=True)
@@ -79,6 +81,7 @@ def evidence(*parts):
 @dataclass
 class Mind:
     story: Story = field(default_factory=Story)
+    support: Support = field(default_factory=Support)
     emotions: dict[str, Trace] = field(default_factory=dict)
     wishes: dict[str, Wish] = field(default_factory=dict)
     motives: dict[str, Motive] = field(default_factory=dict)
@@ -295,6 +298,7 @@ class Mind:
 
     def apply(self, event):
         self.advance(event.at)
+        self.support.learn(self.previous, event)
         u = event.user
         if u.blocked:
             self.previous = None

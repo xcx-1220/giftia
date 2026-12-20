@@ -72,6 +72,16 @@ def _one_line(text: str) -> str:
     return flat
 
 
+def retrieval_note(record):
+    if record.route == "prompted":
+        return "（凭搭档刚补的提示才想起，核对原问题和记录。别把提示、猜测或自己的话当成原话）"
+    if record.route == "fragment":
+        return "（只记得相关经过，缺少所问细节。明说不清楚，不用别的数字或记录日期补答案）"
+    if record.route in ("semantic", "timeline"):
+        return "（仅为相关线索，核对人物与时间）"
+    return ""
+
+
 def render_memories(recalled: list[Recalled], now: datetime | None = None, *, with_sources=False) -> str:
     """用 ◆ 开头，和人格内核里的普通项目符号区分开；每条带一个置信度标记。
 
@@ -90,8 +100,8 @@ def render_memories(recalled: list[Recalled], now: datetime | None = None, *, wi
         source = memory_source(r.memory, with_sources)
         if source and origin in NON_FACTUAL | {"unknown", "external"} and r.confidence == "cite":
             mark = CONFIDENCE_MARK["cautious"]
-        if r.route in ("semantic", "timeline"):
-            source += "（仅为相关线索，核对人物与时间）"
+        if note := retrieval_note(r):
+            source += note
             if r.confidence == "cite":
                 mark = CONFIDENCE_MARK["cautious"]
         layer = {"core": "（这是关于他本人的事）", "important": ""}.get(r.layer, "")

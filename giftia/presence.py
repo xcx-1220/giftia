@@ -74,7 +74,7 @@ def keep(state, reply_id, profile):
     state.store.state_set("presence:v1:" + state.key, json.dumps(rows[-128:], separators=(",", ":")))
 
 
-def perform(text, signals, decision, mind, recent, now, state, *, daily=True):
+def perform(text, signals, decision, mind, recent, now, state, *, daily=True, reading=None):
     if signals.blocked:
         return Presence("calm", "still", "normal", fixed=True)
     history = profiles(state.store, state.key)
@@ -92,8 +92,10 @@ def perform(text, signals, decision, mind, recent, now, state, *, daily=True):
     body = rhythm(now, recent_turns, feelings)
     act, affects = decision.action, set(signals.affects)
     fixed = False
-    if signals.hurt or signals.pressure or act in ("boundary", "correct", "mend", "reconsider"):
+    if signals.hurt or signals.pressure or act in ("boundary", "correct", "mend", "reconsider", "adjust"):
         mood, fixed = ("firm" if signals.pressure or act == "boundary" else "thoughtful"), True
+    elif reading:
+        mood, fixed = reading.expression, True
     elif signals.quiet or act in ("rest", "quiet", "dismiss", "stop_contact", "pause_activity") or "失落" in affects:
         mood, fixed = "quiet", True
     elif affects.intersection(("着急", "不平", "心疼")):
@@ -116,10 +118,11 @@ def perform(text, signals, decision, mind, recent, now, state, *, daily=True):
         mood = "calm"
     pace = ("slow" if daily and body.energy < .5 else
             "quick" if daily and body.energy >= .8 and mood in ("curious", "bright") else "normal")
-    direction = STYLES[mood][-1]
+    # 回应方向已由同一判断给出，避免再叠一层情绪指令。
+    direction = "" if reading else STYLES[mood][-1]
     if signals.ask_plan or re.search(r"详细|请展开|说清楚|具体步骤|详细说|长一点|只要答案|写一篇", text):
         direction = ""
-    elif pace == "slow" and not direction:
+    elif pace == "slow" and not direction and not reading:
         direction = "这一会儿精力稍低，闲聊轻一点。需要认真解释的事照样说清楚。"
     if direction:
         direction = "这一轮的语气可以这样把握。" + direction + "让措辞承载情绪，不必写出动作或状态名称。"

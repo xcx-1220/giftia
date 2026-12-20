@@ -44,6 +44,7 @@ from .memory import (
     retention_of,
 )
 from .mood import Mood, MoodTracker, tone_of
+from .attunement import hear
 from .dialogue import plan_dialogue
 from .inner_life import CHARACTER
 from .appraisal import perceive
@@ -53,7 +54,8 @@ from .psyche_history import History, remember_turn
 from .life_journal import Journal
 from .routine import controls
 from .presence import keep as keep_presence, perform
-from .retrieval import retrieve, skip_recall
+from .retrieval import retrieve, retry_with_hint, skip_recall
+from .recall_checks import follow_up, recall_question
 from .occasions import Occasion, days_together_text, find_occasions
 from .outreach import OutreachPlan, can_send, compose as compose_outreach_text
 from .outreach import history_text as outreach_history
@@ -1160,14 +1162,18 @@ class Giftia:
         #   换人之后也检索不到前任的私事（visible_memories 里含绑定时刻遮蔽）
         memories = self.visible_memories()
         # 两路检索合并：历史+当前 / 只有当前这句（见 _recall_merged 的注释）
-        recalled = self._recall_merged(
-            memories, query, text, life.stage, now,
-        )
+        cfg = self.settings.memory
+        personal_recall = (self.is_handler and self.last_scene == "c2c" and cfg.multi_route_recall
+                           and cfg.associative_recall and not life.stage.blur)
+        pair = follow_up(recent, text, now) if personal_recall else None
+        if pair:
+            recalled = retry_with_hint(memories, *pair, life.stage, cfg, now)
+        else:
+            recalled = self._recall_merged(memories, query, text, life.stage, now)
 
         # 检索太弱时才多花一次调用去改写查询（常见情况下不增加延迟）
         self.rewritten_queries = []
-        cfg = self.settings.memory
-        skip_rewrite = cfg.multi_route_recall and skip_recall(text)
+        skip_rewrite = bool(pair) or (cfg.multi_route_recall and skip_recall(text))
         ambiguous = cfg.multi_route_recall and cfg.associative_recall and named_scope(memories, text)[1]
         skip_rewrite = skip_rewrite or ambiguous
         if cfg.rewrite_when_weak and memories and not skip_rewrite and is_weak(recalled, cfg):
@@ -1212,6 +1218,7 @@ class Giftia:
 
         # ★ 内核记忆保底：不靠关键词命中也要进提示词（README 的"她记得你是小林"）。
         #   它只影响注入文本；"被说出口"的记账口径不变（mark_injected 照旧按最终列表记）。
+        uncertain = personal_recall and not recalled and (pair or recall_question(text))
         core_guard = [] if ambiguous else self._core_memories()
         if core_guard:
             before = len(recalled)
@@ -1229,6 +1236,8 @@ class Giftia:
         self.last_decision = Decision()
         self._activity_id = 0
         self.last_presence = None
+        visible_recent = recent[-count:] if count else []
+        reading = None
         if self._psyche_enabled() and not life.stage.blur:
             signals = perceive(text, now)
             mind = Mind()
@@ -1242,16 +1251,37 @@ class Giftia:
                     self.last_decision = mind.story.answer(mind, text, signals, now, self.last_decision)
                 if journal:
                     self.last_decision, self._activity_id = journal.candidate(text, signals, mind, self.last_decision)
-            if self.settings.persona.psyche_mode == "active" and self.settings.persona.expressive_delivery:
+            active = self.settings.persona.psyche_mode == "active"
+            # 猜测只用于当下的表达。不得写进心理历史、承诺、日常活动和关系证据。
+            if active and not signals.blocked and not self.last_decision.cue and not ambiguous:
+                reading = hear(text, signals, visible_recent, now, neural=cfg.neural_recall)
+            if (not reading and not ambiguous and not pair and not signals.blocked
+                    and self.last_decision.action in ("", "uncertain") and (mind.previous or mind.support.lessons)):
+                avoid = False
+                if mind.support.lessons:
+                    items = self.conversation_state().items(now, self._context_evidence_floor())
+                    avoid = any(item["kind"] == "interaction_feedback" and item["key"] == "advice" for item in items)
+                self.last_decision = mind.support.answer(
+                    text, signals, now, mind.previous, self.last_decision, avoid_advice=avoid)
+            if active and self.settings.persona.expressive_delivery:
                 self.last_presence = perform(text, signals, self.last_decision, mind, recent, now,
-                                             self.conversation_state(), daily=self.settings.persona.daily_life)
+                                             self.conversation_state(), daily=self.settings.persona.daily_life,
+                                             reading=reading)
         plan = plan_dialogue(
-            text=text, recent=recent[-count:] if count else [], now=now, settings=self.settings,
+            text=text, recent=visible_recent, now=now, settings=self.settings, reading=reading,
             state=self.conversation_state(), floor=self._context_evidence_floor(), stage=life.stage,
             bond=bond, partner=partner, flash=private_chat_only and self.settings.flash_chat_style_enabled,
             decision=self.last_decision,
             gap_hours=_gap_hours(self.clock.iso(now), recent[-1]["ts"]) if recent else 0,
         )
+        focus = plan.focus
+        if ambiguous:
+            focus = "有同名人物，先确认他指的是谁，不要把不同人的事情拼起来。"
+        elif uncertain and (pair or not self.last_decision.cue or self.settings.persona.psyche_mode != "active"):
+            focus = ("他已经给过提示。仍对不上就坦白说不确定，别拿他的提示编成一段经历，也不用追问。" if pair else
+                     "只凭确切的原话或记录回答。实在没想起就坦白说，可以等他补个线索，不猜数字和人名。")
+        elif pair:
+            focus = "他在给刚才的问题补线索。回到原来的问题，按记录说想起了哪一点，不把猜测补成事实。"
         system = build_system_prompt(
             self.settings,
             life,
@@ -1275,7 +1305,7 @@ class Giftia:
             ),
             tool_rules=agent_tools.TOOL_RULES if agent_tools.specs(self) else "",
             conversation=plan.conversation,
-            focus="有同名人物，先确认他指的是谁，不要把不同人的事情拼起来。" if ambiguous else plan.focus,
+            focus=focus,
             user_text=text,
         )
         messages: list[dict] = [{"role": "system", "content": system}]

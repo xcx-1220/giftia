@@ -275,8 +275,9 @@ def _remember(hub: Any, args: dict) -> str:
 
 
 def _search(hub: Any, args: dict) -> str:
-    from .retrieval import grounded, meaningful_overlap, retrieve
-    from .persona import CONFIDENCE_MARK
+    from .retrieval import grounded, meaningful_overlap, retrieve, skip_recall
+    from .persona import CONFIDENCE_MARK, retrieval_note
+    from .recall_checks import requested
 
     query = str(args.get("query") or "").strip()
     if not query:
@@ -286,31 +287,46 @@ def _search(hub: Any, args: dict) -> str:
     memories = hub.visible_memories()
     if about:
         memories = [m for m in memories if str(m.get("about") or "") == about]
-    hits = retrieve(
-        memories, query, query, hub.status().stage, hub.settings.memory, hub.clock.now()
-    )
-    hits = hub._filter_by_presence(hits, hub.current_user_text)
-    if not hits:
-        supports = meaningful_overlap
-        if hub.settings.memory.multi_route_recall and hub.settings.memory.associative_recall:
-            from .associations import constrain
-            supports = grounded
-            _, ambiguous, window = constrain(memories, query, hub.clock.now())
+    now, current, cfg = hub.clock.now(), hub.current_user_text or "", hub.settings.memory
+    checks = ()
+    window = None
+    supports = meaningful_overlap
+    if cfg.multi_route_recall and cfg.associative_recall:
+        from .associations import constrain
+        supports = grounded
+        if skip_recall(query) or skip_recall(current):
+            return "（先不翻旧事。）"
+        checks = (requested(query), requested(current))
+        # 工具常把问句缩成一两个关键词，不能因此丢掉用户限定的人物或日期。
+        for line in dict.fromkeys((current, query)):
+            memories, ambiguous, bound = constrain(memories, line, now)
             if ambiguous:
                 return "有同名线索，请先确认问的是哪一个人。"
-            if window:
-                return "指定时间内没有找到可确认的记忆。"
+            window = window or bound
+    hits = retrieve(memories, query, query, hub.status().stage, cfg, now)
+    if checks:
+        hits = [h for h in hits if all(c.same_person(h.text, str(h.memory.get("about") or "")) for c in checks)]
+        for h in hits:
+            if any(c.evidence and not c.evidence.search(h.text) for c in checks):
+                h.route = "fragment"
+                if h.confidence == "cite":
+                    h.confidence = "cautious"
+    hits = hub._filter_by_presence(hits, hub.current_user_text)
+    if not hits:
+        if window:
+            return "指定时间内没有找到可确认的记忆。"
         # Only recent, same-view, non-retracted raw messages; never bypass the privacy floor.
         rows = [] if about or hub.last_scene in ("group", "guest") else [
             m for m in hub.context_history(80) if m["id"] != hub.current_user_message_id
-            and supports(query, m["content"])
+            and supports(query, m["content"][:400])
+            and all(check.permits(m["content"][:400]) for check in checks)
         ][-5:]
         if rows:
             return "近期原话（不是模糊的长期记忆）：\n" + "\n".join(
                 f"{m['ts']} {m['role']}：{m['content'][:400]}" for m in rows)
         return "（想不起来相关的事。）" if memories else "（你这里没有相关的事，别硬想。）"
     from .source_perspective import memory_source
-    lines = [f"#{h.memory['id']}　[{CONFIDENCE_MARK[h.confidence]}]{memory_source(h.memory, hub.settings.persona.source_perspective)}{h.text}"
+    lines = [f"#{h.memory['id']}　{CONFIDENCE_MARK[h.confidence]}{memory_source(h.memory, hub.settings.persona.source_perspective)}{retrieval_note(h)}{h.text}"
              for h in hits[:5]]
     return "想起来这些：\n" + "\n".join(lines)
 

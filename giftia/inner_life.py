@@ -7,7 +7,7 @@ from datetime import datetime
 
 from .identity import without_address
 from .conversation import REFUSAL, REUNION, asks_question
-from .mood import personal_text, relieved, tone_of
+from .mood import WORRY, ironic, personal_text, relieved, tone_of
 
 
 CHARACTER = """【你自己的心思】
@@ -28,7 +28,7 @@ class Feeling:
 
 # impulse 用于事情发生时。echo 只能影响后续语气，避免反复回应同一句话。
 FEELINGS = (
-    Feeling("失落", r"去世|离世|走丢|失去(?:了|我)|分手了|被裁|被拒|落选|没(?:有)?考上|停服了",
+    Feeling("失落", r"去世|离世|走丢|失去(?:了|我)|分手了|被裁|被拒|落选|没(?:有)?(?:考上|通过|被录取)|停服了|空落落|有点失落|舍不得.{0,4}(?:离开|分开|告别|散伙)",
             "留意他失去的具体东西，允许遗憾留一会儿。别急着找好处。", "语气放轻，给他留点空白。"),
     Feeling("心疼", r"不开心|高兴不起来|委屈|孤独|没人懂|(?:好|太|很|有点|真|特别)累|累死|撑不住|想哭|哭了|难过|难受|失眠|压力很大",
             "在意他最难熬的那一处，先陪他把话讲完。", "还牵挂着，少一点催促。"),
@@ -59,14 +59,11 @@ INVITE = re.compile(r"你(?:自己)?(?:想聊|想做|来选|来决定|来挑|来
 TASK = re.compile(r"帮我(?:算|查|写|改|翻译|整理|分析|创建|添加|删除)|换算|待办|算一下|这段代码|报错|总结一下|^翻译|^计算|^[\d\s.+*/()=-]+$")
 NEGATED = re.compile(r"(?:并不|不|没|没有|别|并没有|不再|不太|也没|不是|不要|不怎么|没那么|谈不上)$")
 CONTINUE = re.compile(r"^(?:嗯+|是啊|对啊|是的|对|然后呢|还有呢|唉+|真的|就是|是呀|是哦|这样啊|那你呢|……|[.。]+)[呀啊呢哦啦…。，！!?？\s]*$")
-WORRY = r"又要加班|加班到|通宵|又被骂|又失败|被拒|被放鸽子|又失眠|又搞砸|没赶上|又迟到|又丢了"
-IRONY = re.compile(r"(?:开心|高兴|太好了|好棒|幸福).{0,5}才怪|(?:真好|真棒|太好了|可太|真开心|好开心|太开心|真是幸运).{0,14}(?:"
-                   + WORRY + r")|(?:" + WORRY + r").{0,14}(?:真棒|太好了|真好|真开心|好开心|太开心|真是幸运)")
 
 
 def feelings(text: str) -> list[str]:
     line = personal_text(text)
-    if IRONY.search(line):
+    if ironic(line):
         return ["心疼"]
     found = []
     for f in FEELINGS:
@@ -103,7 +100,7 @@ def recent_dialogue(recent: list[dict], now: datetime) -> list[dict]:
 
 
 def emotional_arc(text: str, rows: list[dict], now: datetime, current: list[str]) -> str:
-    if IRONY.search(personal_text(text)):
+    if ironic(personal_text(text)):
         return "表面的开心和发生的事有点不搭，可能是在说反话。接住事情本身，不抢着庆祝，也别断定他在掩饰。"
     # 每轮衰减，时间再衰减。明确缓解会结束先前的担忧。
     traces = {}

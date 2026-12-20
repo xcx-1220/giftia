@@ -11,7 +11,8 @@ CONFIG = ("config/settings.toml", "config/persona.toml")
 PWA = ("web/.well-known/assetlinks.json", "web/manifest.json", "web/icons/icon-192.png", "web/icons/icon-512.png")
 HARNESS = ("package.json", "package-lock.json", ".npmrc", "profile.patch.yml", "document.patch.yml",
            "development.patch.yml", "stage5_cloud.sh", "stage5_live_cloud.sh", "r2_cloud.sh", "r2_cutover.sh",
-           "verify_stage4_browser.js", "native_ui_deploy.sh", "web/isla-0659c342.webp")
+           "verify_stage4_browser.js", "native_ui_deploy.sh", "web/isla-0659c342.webp",
+           "voice_sources/short.json", "attunement_examples.txt", "attunement_holdout.txt", "attunement_transfer.txt")
 
 
 def file_mode(info):
@@ -23,7 +24,7 @@ def file_mode(info):
 
 def pack(fixture, output):
     root = SOURCE.parent
-    paths = [*(root / "giftia").glob("*.py"), *SOURCE.glob("*.py")]
+    paths = [*(root / "giftia").glob("*.py"), root / "giftia/attunement_weights.json", *SOURCE.glob("*.py")]
     paths.extend(root / path for path in (*CONFIG, *PWA, "deploy/giftia-harness.service"))
     paths.extend(SOURCE / path for path in HARNESS)
     for directory in ("isla-bundle", "sample-tool-bundle", "chat-tool-bundle", "native-todo-bundle", "web"):

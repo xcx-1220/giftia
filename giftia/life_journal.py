@@ -9,7 +9,7 @@ from .appraisal import perceive, topic_of
 from .clock import timestamp_in_view
 from .inner_life import UNEASY
 from .library import LIBRARY, verified
-from . import notebook
+from . import margins, notebook
 from .outreach import OutreachPlan, in_quiet_hours
 from .psyche import Decision, HALF_LIFE
 from .routine import ASK, TOPICS, WELCOME, activity, controls, describe, due_slots, rhythm
@@ -60,12 +60,15 @@ class Journal:
                                 and isinstance(r.get("sources", []), list)
                                 and all(type(i) is int and 0 < i <= 2**63-1 for i in r.get("sources", []))
                                 and (r.get("kind") not in ("read", "practice") or verified(r))]
+        written = self.data.get("margin_versions", {})
+        self.data["margin_versions"] = {k: v for k, v in written.items() if k in margins.NOTES
+                                        and isinstance(v, str) and len(v) == 16} if isinstance(written, dict) else {}
         self.data.setdefault("projects", {})
         self.data["reactions"] = [r for r in self.data.get("reactions", [])[-24:]
                                   if isinstance(r, list) and len(r) >= 3 and r[0] in TOPICS
                                   and all(type(i) is int and 0 < i < 2**63 for i in r[1:])]
         self.data["records"] = [r for r in self.data["records"] if not r.get("reread") or (
-            r["reread"] in LIBRARY and r.get("version") == LIBRARY[r["reread"]].version)]
+            isinstance(r["reread"], str) and r["reread"] in LIBRARY and r.get("version") == LIBRARY[r["reread"]].version)]
         self._valid = self._influence = None
         self._reactions = None
 
@@ -110,11 +113,15 @@ class Journal:
                 rules[key] = source[0]
         return rules
 
-    def visible(self):
+    def visible(self, mind=None, *, retain_paused=False):
         live = self.live()
         rules = self.rules()
+        proof = (margins.evidence(mind, self.now)
+                 if mind and any(r.get("margin") for r in self.data["records"]) else None)
         return [r for r in self.data["records"] if all(i in live for i in r.get("sources", ()))
                 and rules.get(r.get("context")) not in ("mute", "abandon")
+                and (not r.get("margin") or (margins.valid(r, self.data, proof)
+                     and (retain_paused or (not margins.paused(rules) and rules.get(r.get("context")) != "pause"))))
                 and (t := parse_time(r.get("processed"), self.now)) and t <= self.now]
 
     def reactions(self, at=None):
@@ -153,7 +160,7 @@ class Journal:
         rules = self.rules()
         if rules.get("all") == "pause":
             return
-        for record in reversed(self.visible()):
+        for record in reversed(self.visible(mind)):
             key = record.get("feeling")
             if key not in HALF_LIFE or rules.get(record["topic"]) in ("pause", "mute", "abandon"):
                 continue
@@ -195,7 +202,7 @@ class Journal:
         if not start:
             return []
         data = self.data
-        data["records"] = self.visible()
+        data["records"] = self.visible(mind, retain_paused=True)
         lessons = self.lessons()
         made = []
         for slot in slots:
@@ -207,6 +214,8 @@ class Journal:
                 continue
             data["serial"] += 1
             record.update(id=data["serial"], slot=slot.isoformat(), processed=self.now.isoformat())
+            if record.get("margin"):
+                data["margin_versions"][record["margin"]] = record["version"]
             if record.get("work"):
                 data["progress"][record["work"]] = {k: record[k] for k in ("version", "page")}
             if record["kind"] == "lesson":
@@ -242,7 +251,7 @@ class Journal:
                     break
         if "改读结尾" in u.tags:
             data["records"] = [r for r in data["records"] if not (
-                r["kind"] == "reflect" and r["topic"] == "book")]
+                r["kind"] == "reflect" and r["topic"] == "book" and r.get("margin", "end") == "end")]
         if u.act == "dismiss" and not u.topic and not settings:
             previous = data.get("shared_topic")
             if previous and previous in TOPICS:
@@ -263,6 +272,8 @@ class Journal:
 
     @staticmethod
     def mentions(item, reply):
+        if item.get("margin"):
+            return margins.mentions(item, reply)
         if item.get("answer") and item.get("step") == 3:
             return notebook.contains_clue(item, reply)
         if item.get("work") in LIBRARY:
@@ -296,11 +307,15 @@ class Journal:
             return Decision("plan_activity", "可以把这件事放回接下来的打算里，不把尚未进行的事说成完成。"), 0
         if u.act in ("dismiss", "defer", "correct") or "放下" in u.tags or rules.get("all") == "pause":
             return decision, 0
-        records = self.visible()
+        records = self.visible(mind)
+        can_discuss = decision.action not in ("correct", "recall", "clarify", "complete", "mend", "boundary", "disclose")
+        if can_discuss:
+            if note := margins.answer(text, records, self.data, self.live(), self.now, rules):
+                return note
         if rules.get("play") not in ("mute", "abandon", "pause"):
             if play := notebook.puzzle(text, self.now, self.data, self.live(), records, self.can_share):
                 return play
-        if decision.action not in ("correct", "recall", "clarify", "complete", "mend", "boundary", "disclose"):
+        if can_discuss:
             if answer := notebook.reading(self.data, text, records, rules):
                 return answer
         if decision.action in ("", "uncertain") and (plan := notebook.future(self.data, text, records, rules, u)):
@@ -377,6 +392,9 @@ class Journal:
         if self.data["sent"].get("day") == self.now.date().isoformat():
             return None
         for item in reversed(self.visible()):
+            # 页边记只在搭档回来后说，不能作为离线推送的新理由。
+            if item.get("margin"):
+                continue
             if item["kind"] not in ("card", "reflect", "write", "read", "workshop") or not self.can_share(item):
                 continue
             if item.get("project") and item["step"] != 3:
