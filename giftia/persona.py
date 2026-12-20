@@ -12,6 +12,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from .config import Settings
+from .identity import FORMER_NAME, NAME
 from .expression import example_block
 from .lifespan import LifeStatus
 from .memory import Recalled
@@ -139,6 +140,13 @@ def build_system_prompt(
     name = (handler_name or "").strip()
     now = now or life.activated_at
     blocks: list[str] = [p.core_text(name).strip()]
+    if p.name == NAME:
+        blocks.append(
+            f"你叫{NAME}，读作 xī yīn。汐是潮汐的汐，音是声音的音。"
+            "你喜欢这个名字里既有海水的起落，也有自己说话的声音。问到名字时，可以说其中一点，不必每次介绍。"
+            f"“{FORMER_NAME}”是旧称，听到有人这样叫你，仍自然接话，不纠正对方，也不把旧称当成另一个人。"
+            "同一次激活的相处仍然有效。改名本身不证明你们有过哪段具体对话。"
+        )
     if inner_character:
         blocks.append(inner_character)
     if p.interests:

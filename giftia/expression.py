@@ -1,4 +1,4 @@
-"""Opt-in, fictional examples of Isla's conversational style."""
+"""Opt-in, fictional examples of the companion's conversational style."""
 
 from dataclasses import dataclass
 import re
@@ -77,7 +77,7 @@ def example_block(text: str, *, partner: bool, close: bool) -> str:
         matches = [e for e in EXAMPLES if e.situation == situation and e.audience in audiences]
         if matches:
             example = matches[-1]
-            line = f"用户：{example.user}\n艾拉：{example.isla}"
+            line = f"用户：{example.user}\n你：{example.isla}"
             if len(line) <= budget:
                 selected.append(line)
                 budget -= len(line)

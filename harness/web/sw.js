@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'ella-shell-harness-v10';
+const CACHE = 'ella-shell-harness-v11';
 const SHELL = new Set(['/', '/chat.css', '/chat.js', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png']);
 
 self.addEventListener('install', event => {
@@ -16,7 +16,7 @@ self.addEventListener('push', event => {
     const response = await fetch('/api/push/last', {credentials:'same-origin', cache:'no-store'});
     if (!response.ok) return;
     const message = await response.json();
-    if (message.text) await self.registration.showNotification(message.title || '艾拉', {
+    if (message.text) await self.registration.showNotification(message.title || '汐音', {
       body: message.text.slice(0, 120), icon: '/icons/icon-192.png', tag: 'aila-outreach',
     });
   })());

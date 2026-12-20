@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 
 from stage5_recovery import sqlite_backup
 
@@ -27,6 +28,9 @@ ORIGIN = "https://giftia.icu"
 LOOPBACK = "http://127.0.0.1:8111"
 ASSETS = {"/": "index.html", "/chat.css": "chat.css", "/chat.js": "chat.js", "/sw.js": "sw.js",
           "/isla-0659c342.webp": "isla-0659c342.webp"}
+IDENTITY_FILES = (Path("giftia/identity.py"), Path("giftia/push.py"), Path("web/manifest.json"),
+                  Path("harness/isla-bundle/index.js"))
+DEFAULTS = (Path("config/persona.toml"), Path("config/settings.toml"))
 FILES = tuple(
     Path("giftia", name + ".py")
     for name in ("agent_tools", "appraisal", "associations", "brain", "clock", "config", "conversation", "dialogue", "dream", "expression",
@@ -37,7 +41,22 @@ FILES = tuple(
     Path("harness", name + ".py")
     for name in ("release_config", "role_service", "serve_release", "voice_engine", "web_gateway",
                  "web_history", "web_state", "web_voice")
-) + tuple(Path("harness/web", name) for name in ASSETS.values())
+) + tuple(Path("harness/web", name) for name in ASSETS.values()) + IDENTITY_FILES
+
+
+def live_path(path):
+    path = Path(path)
+    return (DATA.parent if path in DEFAULTS else BASE) / path
+
+
+def check_defaults(expected):
+    """Opt in only for a known stock pair. Never replace local overrides."""
+    manifest = json.loads(MANIFEST.read_bytes())
+    for path, key, digest in zip(DEFAULTS, ("persona_file", "settings_file"), expected, strict=True):
+        live = live_path(path)
+        if (Path(manifest[key]) != live or not live.is_file() or live.resolve() != live
+                or sha256(live.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != digest):
+            raise RuntimeError(f"Unexpected path or local changes in {path}")
 
 
 def log(**fields):
@@ -95,11 +114,12 @@ def drain():
 def verify_public(*, previous_shell=False):
     payload = healthy(ORIGIN)
     hashes = {}
-    for url, name in ASSETS.items():
-        if previous_shell and name.endswith(".webp") and not (BASE / "harness/web" / name).exists():
+    for url, name in {**ASSETS, "/manifest.json": "manifest.json"}.items():
+        path = BASE / ("web" if url == "/manifest.json" else "harness/web") / name
+        if previous_shell and name.endswith(".webp") and not path.exists():
             continue
         actual = sha256(read(ORIGIN + url)).hexdigest()
-        if actual != sha256((BASE / "harness/web" / name).read_bytes()).hexdigest():
+        if actual != sha256(path.read_bytes()).hexdigest():
             raise RuntimeError(f"Unexpected public asset {url}")
         hashes[name] = actual
     log(health=payload, public_assets=hashes, active_jobs=active_jobs())
@@ -141,7 +161,9 @@ def check_password_rollback(originals):
 def restore_code(folder):
     marks = json.loads((folder / "files.json").read_text(encoding="utf-8"))
     required = {str(item) for item in FILES}
-    phase_five = required - {"harness/web/isla-0659c342.webp"}
+    with_defaults = required | {str(item) for item in DEFAULTS}
+    pre_name = required - {str(item) for item in IDENTITY_FILES}
+    phase_five = pre_name - {"harness/web/isla-0659c342.webp"}
     phase_four = phase_five - {"giftia/presence.py", "harness/web_voice.py", "harness/voice_engine.py"}
     phase_three = phase_four - {"giftia/library.py", "giftia/life_journal.py", "giftia/notebook.py",
                                 "giftia/outreach.py", "giftia/routine.py", "giftia/workshop.py"}
@@ -149,11 +171,14 @@ def restore_code(folder):
     phase_one = phase_two - {"giftia/appraisal.py", "giftia/psyche.py", "giftia/psyche_history.py", "giftia/motivation.py"}
     legacy = phase_one - {"giftia/dialogue.py", "giftia/inner_life.py", "giftia/retrieval.py"}
     compatible = legacy - {"harness/serve_release.py"}
-    if set(marks) not in (required, phase_five, phase_four, phase_three, phase_two, phase_one, legacy, compatible,
+    if set(marks) not in (required, with_defaults, pre_name, phase_five, phase_four, phase_three, phase_two,
+                          phase_one, legacy, compatible,
                           compatible - {"harness/release_config.py"}):
         raise RuntimeError("Unexpected checkpoint file set")
     originals = {}
     for path, fingerprint in marks.items():
+        if Path(path) in DEFAULTS and not fingerprint:
+            raise RuntimeError("Missing configuration backup")
         data = (folder / "source" / path).read_bytes() if fingerprint else None
         if data is not None and sha256(data).hexdigest() != fingerprint:
             raise RuntimeError(f"Corrupt checkpoint entry {path}")
@@ -161,18 +186,23 @@ def restore_code(folder):
     check_password_rollback(originals)
     for path, data in originals.items():
         if data is None:
-            (BASE / path).unlink(missing_ok=True)
+            live_path(path).unlink(missing_ok=True)
         else:
-            replace(BASE / path, data)
+            replace(live_path(path), data)
 
 
-def deploy(source, commit):
+def deploy(source, commit, expected_defaults=None):
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise ValueError("Require the reviewed commit SHA")
-    payload = {path: (source / path).read_bytes() for path in FILES}
+    paths = FILES + (DEFAULTS if expected_defaults else ())
+    if expected_defaults:
+        check_defaults(expected_defaults)
+    payload = {path: (source / path).read_bytes() for path in paths}
     for path, body in payload.items():
         if path.suffix == ".py":
             compile(body, str(path), "exec")
+        elif path in DEFAULTS:
+            tomllib.loads(body.decode("utf-8"))
     healthy(LOOPBACK)
     pid = tunnel_pid()
     if not pid.isdecimal() or int(pid) < 1:
@@ -180,8 +210,8 @@ def deploy(source, commit):
     drain()
     folder = checkpoint()
     marks = {}
-    for path in FILES:
-        live = BASE / path
+    for path in paths:
+        live = live_path(path)
         if live.is_file():
             target = folder / "source" / path
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -199,9 +229,11 @@ def deploy(source, commit):
         for database in (DATA / "giftia.db", STATE / "web.db", STATE / "web-sessions.db",
                          STATE / "web-revocations.db"):
             sqlite_backup(database, folder / database.name)
+        if expected_defaults:
+            check_defaults(expected_defaults)
         changed = True
         for path, body in payload.items():
-            replace(BASE / path, body)
+            replace(live_path(path), body)
         systemctl("start")
         await_health()
         verify_public()
@@ -276,14 +308,18 @@ def main():
     actions.add_argument("--apply", metavar="COMMIT")
     actions.add_argument("--rollback", type=Path, metavar="CHECKPOINT")
     actions.add_argument("--rotate-owner", action="store_true")
+    parser.add_argument("--refresh-defaults", nargs=2, metavar=("PERSONA_SHA256", "SETTINGS_SHA256"),
+                        help="Also update both tracked defaults if the existing LF-normalized hashes match")
     args = parser.parse_args()
+    if args.refresh_defaults and not args.apply:
+        parser.error("--refresh-defaults requires --apply")
     if os.geteuid() != 0:
         parser.error("Run as root on the existing production origin")
     os.umask(0o077)
     with (STATE / "release.lock").open("a") as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         if args.apply:
-            deploy(Path(__file__).resolve().parent.parent, args.apply)
+            deploy(Path(__file__).resolve().parent.parent, args.apply, args.refresh_defaults)
         elif args.rollback:
             rollback(args.rollback)
         else:

@@ -5,6 +5,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 
+from .identity import without_address
 from .conversation import REFUSAL, REUNION, asks_question
 from .mood import personal_text, relieved, tone_of
 
@@ -182,14 +183,14 @@ def reciprocate(text, previous):
 
 def turn_direction(text: str, recent: list[dict], now: datetime, stage: str, *, has_interest=False) -> str:
     """只返回固定的行为提示。对话原文始终留在原角色消息里。"""
-    text = text.strip()
+    text = without_address(text)
     close = stage in {"close", "irreplaceable"}
     rows = recent_dialogue(recent, now)
     own = [row["content"] for row in rows if row["role"] == "assistant"]
     line = personal_text(text)
     if TASK.search(text):
         return ""
-    if re.match(r"^(?:艾拉[，, ]*)?你(?:现在|今天|自己)?(?:的心情|心情|开心吗|怎么了|累吗|还好吗|在想什么|会不会也害怕|有没有感情|是不是不喜欢我)", text):
+    if re.match(r"^你(?:现在|今天|自己)?(?:的心情|心情|开心吗|怎么了|累吗|还好吗|在想什么|会不会也害怕|有没有感情|是不是不喜欢我)", text):
         return "他想听你自己。用眼下真实在意的事回答，分清角色里的感受和现实能力，不急着反问。"
     if not line:
         return ""

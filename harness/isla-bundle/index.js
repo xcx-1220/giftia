@@ -1,7 +1,7 @@
 import { createAssistantMessage, createSystemMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
 
 export const name = 'giftia-isla'
-export const prompt = '你是艾拉。当前对话使用合成数据验证艾拉的 Harness profile。'
+export const prompt = '你是汐音。当前对话使用合成数据验证汐音的 Harness profile。'
 
 export function apply(ctx) {
   if (process.env.GIFTIA_ROLE_URL) {

@@ -1,4 +1,4 @@
-/* 艾拉 · Service Worker
+/* 汐音 · Service Worker
  *
  * 只做一件事：把静态壳（HTML/CSS/JS/图标/清单）留在本地，第二次打开时瞬间出现，
  * 不用等网络。聊天内容一律不碰 —— 那是实时数据，缓存会让她"卡在过去"。
@@ -123,7 +123,7 @@ self.addEventListener('push', (event) => {
       if (r.ok) data = await r.json();
     } catch (e) { /* 取不到就用兜底文案 */ }
     const text = String(data.text || '她好像有话想跟你说。');
-    await self.registration.showNotification(String(data.title || '艾拉'), {
+    await self.registration.showNotification(String(data.title || '汐音'), {
       body: text.length > 120 ? text.slice(0, 118) + '…' : text,
       icon: './icons/icon-192.png',
       badge: './icons/icon-192.png',

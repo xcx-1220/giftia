@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 import re
 
+from .identity import without_address
 from .inner_life import INVITE, REPAIR, TASK, feelings
 from .mood import personal_text, relieved
 from .motivation import voiced
@@ -128,7 +129,7 @@ class Signals:
 
 
 def perceive(text: str, now: datetime) -> Signals:
-    raw = text.strip()
+    raw = without_address(text)
     # 条件性的阅读偏好可以成为思考素材，绝不能由此认定现实中发生过事件。
     if (re.fullmatch(r"(?:我.{0,8})?如果.{0,12}(?:结局|结尾).{0,10}(?:难过|悲伤|伤心|悲剧).{0,12}"
                      r"(?:不看最后一页|不读完|不看结局)[。！! ]*", raw)

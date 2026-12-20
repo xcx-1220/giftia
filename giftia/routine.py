@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 import re
 
+from .identity import CALL, without_address
 from .library import LIBRARY, read_page, verse
 from .appraisal import TOPICS as SUBJECTS, perceive
 from .mood import personal_text
@@ -12,12 +13,12 @@ SLOTS = ((8, 40), (12, 20), (16, 10), (19, 40), (22, 10))
 TOPICS = ("book", "tea", "story", "learn", "play")
 STOP = re.compile(r"别(?:再)?(?:主动|给我发消息|打扰我|联系我|找我聊天|发推送)|不(?:要|用|想让你)(?:再)?主动(?:联系|发|找|打扰|给)|关(?:掉|闭)主动|停止推送|勿扰模式")
 ALLOW = re.compile(r"可以(?:再|恢复|继续)?主动(?:联系|发|找)|恢复(?:主动|推送)|允许(?:你)?主动(?:联系|发|找)|解除勿扰")
-ASK = re.compile(r"(?:艾拉[，, ]*)?你.{0,7}(?:最近|这些天|今天|刚才|这几天|平时|这段时间|现在|这两天|昨天).{0,4}"
+ASK = re.compile(r"你.{0,7}(?:最近|这些天|今天|刚才|这几天|平时|这段时间|现在|这两天|昨天).{0,4}"
                  r"(?:做了什么|在做什么|干什么|干了什么|在干嘛|忙什么|在忙啥|在看什么|读了什么|有什么新鲜事|有什么发现|做什么呢|过得怎么样|过得如何|在读什么|写了什么|有什么爱好|在研究什么)"
                  r"|你.{0,8}(?:读到哪|看到哪|在读哪|写到哪|想分享的|有什么发现|有什么新爱好|有什么作品|还在读|读完了吗|准备了什么)"
                  r"|(?:那本书|那部小说|你的小说|那篇|你的小诗|那首诗|茶桌|练习|小卡片).{0,7}(?:读完|看完|看了|读到|进展|写好|读了|怎么样|怎样了|给我看看)"
                  r"|我不在(?:的)?时候你|说说你(?:今天|最近|的生活|的日常)|给我看看你写的|你有什么想分享")
-WELCOME = re.compile(r"^(?:艾拉[，, ]*)?(?:我回来了|忙完啦|好久不见|我回来啦|我又来啦|回来啦|回来了)[啊呀呢啦哦，。,！!… ]*$")
+WELCOME = re.compile(rf"^(?:{CALL}[，, ]*)?(?:我回来了|忙完啦|好久不见|我回来啦|我又来啦|回来啦|回来了)[啊呀呢啦哦，。,！!… ]*$")
 
 
 @dataclass(frozen=True)
@@ -64,6 +65,7 @@ def due_slots(last, now):
 
 
 def controls(text, now):
+    text = without_address(text)
     signal = perceive(text, now)
     if signal.blocked:
         return []

@@ -412,7 +412,7 @@ def main() -> int:
     check("最后一条是这次的输入",
           inj_messages[-1]["role"] == "user"
           and inj_messages[-1]["content"] == "你还记得我吗")
-    check("默认人格仍是艾拉（还没被你改过）", inj.settings.persona.name == "艾拉")
+    check("默认人物使用新名字汐音", inj.settings.persona.name == "汐音")
     preview = inj.preview_prompt("在吗")
     check("preview_prompt 能原样打印注入内容（可审计）",
           "SYSTEM（人格与状态）" in preview and "Giftia 型拟人智能体" in preview)

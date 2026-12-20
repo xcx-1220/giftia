@@ -7,6 +7,7 @@ from math import sqrt
 import re
 
 from .clock import timestamp_in_view
+from .identity import ADDRESSES
 from .memory import _prefilter, memory_text, ranked_memories
 
 
@@ -108,7 +109,7 @@ def period(query, now):
 def named_scope(rows, query):
     """同名但关系或归属不同且问题无法区分时，宁可请求澄清。"""
     names = {str(m.get("about") or "").strip() for m in rows}
-    names = [n for n in names if 1 < len(n) <= 24 and n not in {"搭档", "艾拉", "自己", "用户"} and n in query]
+    names = [n for n in names if 1 < len(n) <= 24 and n not in {"搭档", *ADDRESSES, "自己", "用户"} and n in query]
     if not names:
         return rows, False
     matches = [m for m in rows if m.get("about") in names]

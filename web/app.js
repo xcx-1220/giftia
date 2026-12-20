@@ -1,4 +1,4 @@
-/* 艾拉 · 前端逻辑（原生 JS，零依赖、零 CDN）
+/* 汐音 · 前端逻辑（原生 JS，零依赖、零 CDN）
  *
  * 后端契约（同源，cookie 自动带）：
  *   POST /api/login  {pass}  -> 200 {ok:true} | 401 {error}

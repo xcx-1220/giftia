@@ -1,7 +1,7 @@
 {
-  "name": "艾拉 · Giftia Type-07",
-  "short_name": "艾拉",
-  "description": "和艾拉说话。她会分几条消息慢慢回你。",
+  "name": "汐音 · Giftia Type-07",
+  "short_name": "汐音",
+  "description": "和汐音说话。她会分几条消息慢慢回你。",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
@@ -41,7 +41,7 @@
   ],
   "shortcuts": [
     {
-      "name": "和艾拉说话",
+      "name": "和汐音说话",
       "url": "./",
       "description": "打开她的页面"
     }

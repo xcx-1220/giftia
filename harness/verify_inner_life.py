@@ -1,4 +1,4 @@
-"""用临时数据库通过正式 RoleService 对话入口检查艾拉的相处状态。"""
+"""用临时数据库通过正式 RoleService 对话入口检查汐音的相处状态。"""
 from dataclasses import replace
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -8,7 +8,10 @@ import unittest
 from fixtures import seed
 from role_service import GenerationFailed, RoleService
 from giftia.config import load_settings
-from giftia.conversation import partner_feedback
+from giftia.conversation import flash_reply_focus, partner_feedback
+from giftia.identity import without_address
+from giftia.retrieval import skip_recall
+from giftia.routine import controls
 from giftia.inner_life import feelings, turn_direction
 from giftia.mood import tone_of
 from giftia.llm import MemoryDraft
@@ -19,6 +22,15 @@ OWNER = "synthetic-owner"
 
 
 class Behaviour(unittest.TestCase):
+    def test_new_and_familiar_addresses(self):
+        for name in ("汐音", "小汐", "艾拉", "小艾"):
+            self.assertIn("简短道别", flash_reply_focus(f"{name}，晚安。", []))
+            self.assertTrue(skip_recall(f"早安，{name}。"))
+            self.assertIn(("contact", "stop"), controls(f"{name}，以后不要再主动联系我。", NOW))
+            self.assertFalse(controls(f"{name}，你记得我说过可以恢复主动联系吗？", NOW))
+            self.assertEqual(without_address(f"《{name}》是本小说"), f"《{name}》是本小说")
+            self.assertEqual(without_address(f"{name}的名字"), f"{name}的名字")
+
     def test_mixed(self):
         for text in ("我很累，但是很开心", "我被录取了，可是又有点难过", "我好开心，却很紧张"):
             self.assertIn("同时成立", turn_direction(text, [], NOW, "partner"), text)
@@ -148,6 +160,19 @@ class Service(unittest.TestCase):
         self.assertIn("原创小故事", self.chat("我回来了"))
         self.service.retract(OWNER, "1")
         self.assertNotIn("原创小故事", self.chat("我回来了"))
+
+    def test_same_partner_after_rename(self):
+        original = "艾拉，以后我回来了你就讲一个小故事"
+        self.chat(original)
+        self.service.store.close()
+        self.start()
+        system = self.chat("汐音，我回来了")
+        self.assertIn("名字叫 汐音", system)
+        self.assertNotIn("香月", system)
+        self.assertIn("原创小故事", system)
+        self.assertIn(original, [m["content"] for m in self.service.hub.context_history()])
+        self.chat("小汐，以后我回来了不用讲故事了")
+        self.assertNotIn("原创小故事", self.chat("艾拉，我回来了"))
 
     def test_own_interest(self):
         self.chat("封面是一座灯塔。", "我很想试试给那座灯塔写一个结局。")

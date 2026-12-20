@@ -3,6 +3,7 @@
 const byId = id => document.getElementById(id);
 const api = '/api/web';
 const shell = document.querySelector('.shell');
+const speakerName = shell.querySelector('h1').textContent;
 const timeline = byId('timeline');
 const composer = byId('composer');
 const message = byId('message');
@@ -129,7 +130,7 @@ function speechControls() {
     const badge = byId('speaking-face');
     if (badge.firstChild?.dataset.expression !== expression) badge.replaceChildren(face(expression));
     dock.dataset.playing = String(!activeSpeech.loading && !activeSpeech.pausing);
-    const label = activeSpeech.loading ? '正在准备声音…' : '艾拉正在朗读';
+    const label = activeSpeech.loading ? '正在准备声音…' : speakerName + '正在朗读';
     if (byId('speech-progress').textContent !== label) byId('speech-progress').textContent = label;
   } else {
     byId('speaking-face').replaceChildren();
@@ -166,14 +167,14 @@ function localVoiceList() {
 
 function updateVoices() {
   voiceList = localVoiceList();
-  if (hostVoiceEnabled) voiceList.unshift({name: '艾拉 · 轻声', voiceURI: islandVoice});
+  if (hostVoiceEnabled) voiceList.unshift({name: speakerName + ' · 轻声', voiceURI: islandVoice});
   const menu = byId('voice-choice');
   menu.replaceChildren(...voiceList.map(voice => new Option(voice.name, voice.voiceURI)));
   if (voiceList.some(v => v.voiceURI === selectedVoice)) menu.value = selectedVoice;
   const textOnly = shell.dataset.presence === 'text';
   byId('voice-controls').hidden = textOnly || !voiceList.length;
   byId('voice-hint').textContent = textOnly ? '纯文字模式已关闭朗读。' : hostVoiceEnabled ?
-    '「艾拉 · 轻声」由本站按需合成，不另存朗读音频。' + (voiceList.length > 1 ? '也可以选择本机中文声音。' : '') : voiceList.length ?
+    '「' + speakerName + ' · 轻声」由本站按需合成，不另存朗读音频。' + (voiceList.length > 1 ? '也可以选择本机中文声音。' : '') : voiceList.length ?
     '只用设备本地中文声音。可单独朗读普通回复，也可以随时停止。' :
     '当前未找到本地中文声音。聊天与表情仍可用。';
   if (textOnly || !voiceList.length) {
@@ -551,7 +552,7 @@ async function loadLegacyHistory() {
     for (const item of history.slice(-200).reverse()) {
       if (!item || !['me', 'her'].includes(item.role) || typeof item.text !== 'string') continue;
       const row = node('li', 'history-row');
-      row.append(node('div', 'caption', item.role === 'me' ? '你' : '艾拉'), node('p', '', item.text));
+      row.append(node('div', 'caption', item.role === 'me' ? '你' : speakerName), node('p', '', item.text));
       entries.append(row);
     }
   }
@@ -586,7 +587,7 @@ async function loadHistory(at = null) {
     if (version !== historyVersion || !historyDialog.open) return;
     for (const item of page.messages) {
       const row = node('li', 'history-row');
-      row.append(node('div', 'caption', `${item.role === 'user' ? '你' : '艾拉'} · ${item.ts}`),
+      row.append(node('div', 'caption', `${item.role === 'user' ? '你' : speakerName} · ${item.ts}`),
         node('p', '', item.text));
       const links = memoryLinks(item.id, item.memorySources);
       if (links) row.append(links);
@@ -919,7 +920,7 @@ async function readMemorySource(messageId, slot) {
     byId('source-text').textContent = result.messages.length ? '' : '这条旧记忆暂时找不到原话。';
     for (const entry of result.messages) {
       const row = node('li', 'history-row');
-      row.append(node('div', 'caption', (entry.role === 'user' ? '你' : '艾拉') + ' · ' + entry.ts),
+      row.append(node('div', 'caption', (entry.role === 'user' ? '你' : speakerName) + ' · ' + entry.ts),
         node('p', '', entry.text + (entry.clipped ? '…' : '')),
         button('打开原对话', () => openHistory(entry.id)));
       byId('memory-source-items').append(row);
@@ -1131,7 +1132,7 @@ function render(followLatest = isNearLatest()) {
       for (const [label, question] of [['聊聊今天', '你今天过得怎么样？'], ['听她聊书', '你最近在读什么？']]) {
         starters.append(button(label, () => {
           if (selection) {
-            byId('notice').textContent = '先切回普通聊天，就可以和艾拉聊日常了。';
+            byId('notice').textContent = '先切回普通聊天，就可以和' + speakerName + '聊日常了。';
             return;
           }
           if (!message.value) message.value = question;
@@ -1140,7 +1141,7 @@ function render(followLatest = isNearLatest()) {
       }
     }
     starters.append(button('翻翻书架', () => byId('open-books').click(), 'starter'));
-    empty.append(avatar('welcome-avatar'), node('h2', '', '和艾拉聊聊'),
+    empty.append(avatar('welcome-avatar'), node('h2', '', '和' + speakerName + '聊聊'),
       node('p', '', '今天，想从哪里说起？'), starters);
     timeline.replaceChildren(empty);
   }

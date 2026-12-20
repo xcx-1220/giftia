@@ -1,10 +1,10 @@
-# 艾拉（Giftia）后续总计划
+# 汐音（Giftia）后续总计划
 
-更新于 2026-12-20。这里维护项目的任务状态、优先级和验收标准。继续用 DeepSeek Harness 运行对话和工具，艾拉负责人物、关系与记忆，自有网页和 Android TWA 承载体验。 [项目文档归档](archive/README.md)
+更新于 2026-12-20。这里维护项目的任务状态、优先级和验收标准。继续用 DeepSeek Harness 运行对话和工具，汐音负责人物、关系与记忆，自有网页和 Android TWA 承载体验。 [项目文档归档](archive/README.md)
 
 ## 1. 当前基线
 
-**12 月 20 日完成六阶段工程与离线验证。** 网页和本地内核共用心理与行为选择，新增自传回顾、独立日常、语义联想和可打断朗读。网页增加书架和深浅外观。详见[阶段索引](ISLA_EVOLUTION.md)、[九十天回放和最初愿景核对](LONG_TERM.md)。真实交流、设备体验和长期相处单独验收。
+**12 月 20 日完成六阶段工程与离线验证。** 人物定名为汐音。旧称继续有效，账号和历史保持不变。 网页和本地内核共用心理与行为选择，新增自传回顾、独立日常、语义联想和可打断朗读。网页增加书架和深浅外观。详见[阶段索引](ISLA_EVOLUTION.md)、[九十天回放和最初愿景核对](LONG_TERM.md)。真实交流、设备体验和长期相处单独验收。
 
 | 已完成 | 证据与范围 |
 |---|---|
@@ -84,12 +84,12 @@ F3 证据见 [R2 验收记录](archive/records/2026-11-17-harness-r2.md)。W2/W3
 
 ### G3 主动联系
 
-借鉴 `dsh-fish` 的开口条件。沿用艾拉已有的主动联系设置、安静时段、交流间隔和送达记账，将明确约定、未答问题或刚完成的任务作为可核实的理由。纯时间经过不足以触发新提醒。同一理由无人回应后降频，被明确拒绝后停止。新增的陪伴提醒采用主动开启，先在隔离候选中验证。用有新结果、没有新理由、安静时段、无人回应、拒绝和发送失败等场景检查抑制与交付。 [dsh-fish](https://github.com/ssamurias/dsh-fish#readme) · [G3 与 W1 验收](#3-任务台账)
+借鉴 `dsh-fish` 的开口条件。沿用汐音已有的主动联系设置、安静时段、交流间隔和送达记账，将明确约定、未答问题或刚完成的任务作为可核实的理由。纯时间经过不足以触发新提醒。同一理由无人回应后降频，被明确拒绝后停止。新增的陪伴提醒采用主动开启，先在隔离候选中验证。用有新结果、没有新理由、安静时段、无人回应、拒绝和发送失败等场景检查抑制与交付。 [dsh-fish](https://github.com/ssamurias/dsh-fish#readme) · [G3 与 W1 验收](#3-任务台账)
 
 | 参考项目 | 借鉴点 |
 |---|---|
 | dsh-desktop-pet、dsh-pet | 运行事件映射状态，状态台词和角色表现独立配置。 [Desktop Pet](https://github.com/sereinmono/dsh-desktop-pet) · [DSH Pet](https://github.com/zhu1090093659/dsh-pet) |
-| dsh-live2d-pets、dsh-pet-plugin | 角色动作、可关闭和静态降级。语音和形象归 X4，聊天继续使用艾拉现有的 DSH 会话。 [Live2D Pets](https://github.com/cyanfish-x/dsh-live2d-pets) · [Pet Plugin](https://github.com/zuoyunlai/dsh-pet-plugin) |
+| dsh-live2d-pets、dsh-pet-plugin | 角色动作、可关闭和静态降级。语音和形象归 X4，聊天继续使用汐音现有的 DSH 会话。 [Live2D Pets](https://github.com/cyanfish-x/dsh-live2d-pets) · [Pet Plugin](https://github.com/zuoyunlai/dsh-pet-plugin) |
 | dsh-whale-musume、dsh-whale-girl-live2d | X4 可参考按工具类别更换姿态和静态降级。采用原创 07 形象，具体素材授权与安卓性能单独验收。 [鲸鱼娘桌宠](https://github.com/Sutera-Diffusus/dsh-whale-musume#readme) · [鲸鱼娘 Live2D](https://github.com/Andersen216/dsh-whale-girl-live2d#readme) |
 | dsh-companion-memory | A2/A3 可参考按线索召回旧档，结合现有 Giftia 记忆和授权模型。 [Companion Memory](https://github.com/sutanglime/dsh-companion-memory) |
 | dsh-dafeiyu-life | C2/X5 可参考为外部经历记录来源和权限，工具取得的资料标为外部来源。涉及向外发布、私信或其他写入时需要独立授权。 [大肥鱼生活系统](https://github.com/minedalang/dsh-dafeiyu-life#readme) |

@@ -41,6 +41,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from .identity import NAME
+
 # ── P-256 曲线参数（NIST 标准，不是随便选的）────────────────────
 _P = 0xFFFFFFFF00000001000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFF
 _N = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551
@@ -288,7 +290,7 @@ class LastMessage:
         tmp.write_text(json.dumps(payload,ensure_ascii=False),encoding='utf-8')
         tmp.replace(self.path)
 
-    def set(self, text: str, *, title: str = "艾拉") -> str:
+    def set(self, text: str, *, title: str = NAME) -> str:
         token=secrets.token_hex(12)
         with self.lock:
             self._write({'id':token,'title':title,'text':text,'ts':time.strftime('%Y-%m-%dT%H:%M:%S')})
@@ -318,7 +320,7 @@ def notify_all(
     private_b64: str,
     public_b64: str,
     subject: str,
-    title: str = "艾拉",
+    title: str = NAME,
     relay_url: str = "",
     relay_secret: str = "",
 ) -> tuple[int, int]:

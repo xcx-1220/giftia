@@ -16,7 +16,7 @@ from uuid import uuid4
 from mock_model import MODEL, REPLY
 from stage1 import BUNDLE, GATEWAY_PORT, HARNESS_VERSION, HOST, PROFILE, SOURCE, Lab
 
-PROMPT = "当前对话使用合成数据验证艾拉的 Harness profile。"
+PROMPT = "当前对话使用合成数据验证汐音的 Harness profile。"
 OPENER = build_opener(ProxyHandler({}))
 
 

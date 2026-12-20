@@ -185,7 +185,7 @@ def main() -> int:
             ("/", "<html"),
             ("/app.js", "addEventListener"),
             ("/style.css", "{"),
-            ("/manifest.json", "艾拉"),
+            ("/manifest.json", "汐音"),
             ("/sw.js", "caches"),
             ("/icons/icon-192.png", None),
         ):

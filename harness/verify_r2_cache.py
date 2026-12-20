@@ -37,6 +37,7 @@ class SwitchableOrigin(TLSProxy):
         assets = {'/': ('index.html', 'text/html'), '/index.html': ('index.html', 'text/html'),
                   '/sw.js': ('sw.js', 'text/javascript'), '/app.js': ('app.js', 'text/javascript'),
                   '/chat.js': ('chat.js', 'text/javascript'), '/chat.css': ('chat.css', 'text/css'),
+                  '/isla-0659c342.webp': ('isla-0659c342.webp', 'image/webp'),
                   '/push.js': ('push.js', 'text/javascript'),
                   '/style.css': ('style.css', 'text/css'), '/manifest.json': ('manifest.json', 'application/json'),
                   '/icons/icon-192.png': ('icons/icon-192.png', 'image/png'),
@@ -45,7 +46,9 @@ class SwitchableOrigin(TLSProxy):
             self.send_error(404)
             return
         file, content_type = assets[self.path]
-        directory = self.previous_web if self.previous_web and file in {'index.html', 'sw.js', 'chat.js', 'chat.css'} else SOURCE.parent / 'web'
+        directory = SOURCE.parent / 'web'
+        if self.previous_web and (self.previous_web / file).is_file():
+            directory = self.previous_web
         source = directory / file
         if not source.is_file():
             self.send_error(404)
@@ -91,7 +94,7 @@ BROWSER = r"""async page => {
 
     const current = await context.newPage();
     const navigation = await current.goto(fixture.origin, {waitUntil:'domcontentloaded'});
-    const marker = 'id="open-books"';
+    const marker = '<h1>汐音</h1>';
     const coldNewShell = (await navigation.text()).includes(marker);
     if (!coldNewShell) {
       const fetched = await current.evaluate(async () => (await fetch('/', {cache:'no-store'})).text());
@@ -106,6 +109,10 @@ BROWSER = r"""async page => {
     }
     await current.getByText('搭档 · 隔离会话', {exact:true}).waitFor();
     await current.getByRole('button', {name:'一起读', exact:true}).waitFor();
+    await current.getByRole('heading', {name:'汐音', exact:true}).waitFor();
+    const label = await current.evaluate(async cache =>
+      (await (await (await caches.open(cache)).match('/manifest.json')).json()).short_name, fixture.currentCache);
+    if (label !== '汐音') throw Error('Old app name in cached manifest');
     await current.locator('.portrait').evaluate(image => image.decode());
     const state = await current.evaluate(async cache => ({
       entries: (await (await caches.open(cache)).keys()).map(request => new URL(request.url).pathname),

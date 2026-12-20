@@ -12,7 +12,7 @@ from role_service import RoleService
 
 SCENES = {
     "mixed": ("我拿到录取通知了，可一想到要离开家就有点难过。", "嗯，尤其是家里那只老猫。", "刚才跟爸妈说好了，每周视频看猫，现在好多了。"),
-    "play": ("艾拉，今天你来挑个想一起做的小事吧。", "好呀，那你先来。", "你为什么选这个呀？"),
+    "play": ("汐音，今天你来挑个想一起做的小事吧。", "好呀，那你先来。", "你为什么选这个呀？"),
     "repair": ("我在楼下坐了一个小时。", "你误会了，我只是想等那家面包店开门。", "以后你也可以偶尔逗逗我，不用这么小心。"),
     "choice": ("以后别总顺着我，有不同意见就直说。", "我觉得小说封底最好把结局印上去，这样就不怕踩雷。你呢？", "你刚才认真的样子有点可爱。"),
 }
@@ -56,7 +56,7 @@ def main():
             service.bind("sample-owner")
             for index, text in enumerate(SCENES[args.scene]):
                 result = service.chat("sample-owner", str(index), text, runtime)
-                print("搭档　" + text + "\n艾拉　" + result["reply"], flush=True)
+                print("搭档　" + text + "\n汐音　" + result["reply"], flush=True)
 
 
 if __name__ == "__main__":

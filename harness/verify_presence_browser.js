@@ -75,7 +75,7 @@ async page => {
   check(!calls.length, 'Loaded message autoplayed');
   await button('声音与表情').click();
   const options = await page.locator('#voice-choice option').allTextContents();
-  check(options[0].includes('艾拉') && options.includes('本地') && !options.includes('远端'), 'Voice routing');
+  check(options[0].includes('汐音') && options.includes('本地') && !options.includes('远端'), 'Voice routing');
   await page.screenshot({path: fixture.root + '/settings.png'});
   await button('试听').click();
   await wait(() => window.played === 1);

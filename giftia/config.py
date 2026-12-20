@@ -14,6 +14,8 @@ import tomllib
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
+from .identity import NAME
+
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_DIR = ROOT / "config"
 DATA_DIR = ROOT / "data"
@@ -376,7 +378,7 @@ class RuntimeConfig:
 @dataclass(frozen=True)
 class Persona:
     interests: list = field(default_factory=list)
-    name: str = "艾拉"
+    name: str = NAME
     model_code: str = "Giftia-Type-07"
     # 还不知道该怎么称呼他时，人格文本里用的兜底代词（不是称呼本身）
     handler_title: str = "他"
@@ -664,7 +666,7 @@ def _validated_runtime(rt: RuntimeConfig) -> RuntimeConfig:
     if isinstance(rt.keywords, str) or not isinstance(rt.keywords, (list, tuple)):
         raise _cfg_error(
             f"{where} keywords 必须是**字符串列表**，例如 "
-            'keywords = ["艾拉", "机器人"]；'
+            'keywords = ["汐音", "机器人"]；'
             f"现在写的是 {rt.keywords!r}（{type(rt.keywords).__name__}）。"
             "写成字符串会被逐字当成关键词，「今天晚饭吃什么」里出现「晚」也能叫醒她。"
         )

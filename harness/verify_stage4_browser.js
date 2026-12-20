@@ -100,7 +100,7 @@ async page => {
   await page.getByRole('button', { name: '退出', exact: true }).click();
   await login(fixture.guest);
   await waitText('访客 · 隔离会话');
-  await page.getByRole('heading', { name: '和艾拉聊聊' }).waitFor();
+  await page.getByRole('heading', { name: '和汐音聊聊' }).waitFor();
   if (await page.locator('.file,.turn').count()) throw new Error('Guest received private document or history');
   await page.screenshot({ path: fixture.root + '/browser-visitor.png' });
 

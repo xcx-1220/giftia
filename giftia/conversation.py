@@ -6,6 +6,7 @@ import re
 from datetime import datetime, timedelta
 
 from .clock import timestamp_in_view
+from .identity import CALL, without_address
 
 LIMITS = {"topic": 2, "open_loop": 3, "interaction_feedback": 6, "preference": 6, "self_interest": 2}
 TTL = {"topic": 72, "open_loop": 24 * 14, "self_interest": 24 * 14}
@@ -65,9 +66,9 @@ _HABITS = (
 
 # 只在明确约定的招呼出现时用。内容限于聊天中能共同做的事情。
 RITUALS = {
-    "goodnight": (r"晚安|睡前", r"^(?:艾拉[，, ]*)?晚安(?:[，, ]*艾拉)?[啊呀啦。！!…\s]*$"),
-    "return": (r"我回来了|我回来时|我回来的时候", r"^(?:艾拉[，, ]*)?我(?:又)?回来了[啊呀啦。！!…\s]*$"),
-    "morning": (r"早安|早上好", r"^(?:艾拉[，, ]*)?(?:早安|早上好)(?:[，, ]*艾拉)?[啊呀啦。！!…\s]*$"),
+    "goodnight": (r"晚安|睡前", rf"^晚安(?:[，, ]*{CALL})?[啊呀啦。！!…\s]*$"),
+    "return": (r"我回来了|我回来时|我回来的时候", rf"^我(?:又)?回来了(?:[，, ]*{CALL})?[啊呀啦。！!…\s]*$"),
+    "morning": (r"早安|早上好", rf"^(?:早安|早上好)(?:[，, ]*{CALL})?[啊呀啦。！!…\s]*$"),
 }
 RITUAL_ACTIONS = (
     (r"小诗|短诗|一句诗|两句诗|一首诗", "作一两句新的小诗"),
@@ -97,6 +98,7 @@ def ritual_change(line):
 def partner_feedback(text: str) -> list[tuple[str, str, str]]:
     """只把明确长期的说话偏好记下来，临时要求仍交给本轮。"""
     from .mood import personal_text
+    text = without_address(text)
     line = personal_text(re.sub(r'["“「](晚安|早安|早上好|我回来了)["”」]', r"\1", text), keep_negation=True)
     if not line or re.search(r"转述|引用|举个例子|例如|比如|原话|能不能记得", line):
         return []
@@ -106,7 +108,7 @@ def partner_feedback(text: str) -> list[tuple[str, str, str]]:
     standard = explicit_feedback(line, pacing=True)
     if standard:
         found[standard[0]] = standard
-    prefix = re.match(r"^(?:艾拉[，, ]*)?(?:以后|今后|从现在起|平时|往后)", line)
+    prefix = re.match(r"^(?:以后|今后|从现在起|平时|往后)", line)
     if prefix:
         ritual = ritual_change(line)
         if ritual:
@@ -174,9 +176,9 @@ def reply_focus(text: str, recent: list[dict], *, pacing=False, gap_hours=0) -> 
 
 def flash_reply_focus(text: str, recent: list[dict], *, pacing=False, gap_hours=0) -> str:
     """Keep one actionable speech cue close to the current private-chat turn."""
-    text = text.strip()
+    text = without_address(text)
     recent_users = [item["content"] for item in recent if item["role"] == "user"][-3:]
-    closing = re.match(r"^(?:晚安|拜拜|再见)(?:[，。！!\s]|艾拉|$)|^(?:我)?(?:先去忙|得去(?:忙|开会|睡)|先下了|先睡了|先聊到这|先不聊了)", text)
+    closing = re.match(rf"^(?:晚安|拜拜|再见)(?:[，。！!\s]|{CALL}|$)|^(?:我)?(?:先去忙|得去(?:忙|开会|睡)|先下了|先睡了|先聊到这|先不聊了)", text)
     feedback = r"像在演|动作太多|偏头转杯|直接.*说话|不用再采访我|像客服|(?:鱼)?八股|(?:这句|你每次都说).{0,16}(?:听腻|套话)"
     listening = r"吐槽|想骂|就想(?:说说|讲讲)|只是想说说|(?:不|别).{0,6}(?:办法|建议|安慰|教我|劝我)"
     if closing and not asks_question(text):
@@ -226,7 +228,8 @@ def finish_flash_reply(text: str, reply: str, recent: list[dict]) -> str:
     sentences = [part for part in re.split(r"(?<=[。！？!?])", reply) if part.strip()]
     if len(sentences) < 2:
         return reply
-    if re.fullmatch(r"(?:晚安|拜拜|再见)(?:[，,\s]*艾拉)?[。！!\s]*", text.strip()):
+    text = without_address(text)
+    if re.fullmatch(rf"(?:晚安|拜拜|再见)(?:[，,\s]*{CALL})?[。！!\s]*", text.strip()):
         for part in reversed(sentences):
             if re.fullmatch(r"(?:(?:嗯|好|嗯嗯)[，、,。！\s]+)?(?:晚安|拜拜|再见)[。！!…\s]*", part.strip()):
                 return part.strip()
@@ -291,7 +294,7 @@ def closing_items(items: list[dict], text: str, recent: list[dict]) -> list[dict
 
 def is_performance(text: str) -> bool:
     """Narrow historical-pattern detector; never erase the original event."""
-    return bool(re.search(r"(?:艾拉|她|Giftia).{0,40}(?:答得很快|特意.{0,12}(?:快|道别)|问.{0,12}够不够快)", text))
+    return bool(re.search(rf"(?:{CALL}|她|Giftia).{{0,40}}(?:答得很快|特意.{{0,12}}(?:快|道别)|问.{{0,12}}够不够快)", text))
 
 
 class Conversation:
@@ -380,8 +383,9 @@ class Conversation:
         return True
 
     def greeting(self, text, now, floor, *, items=None):
+        text = without_address(text)
         for key, (_, trigger) in RITUALS.items():
-            if re.fullmatch(trigger, text.strip()):
+            if re.fullmatch(trigger, text):
                 for item in self.items(now, floor) if items is None else items:
                     if item["kind"] != "interaction_feedback" or item["key"] != "ritual_" + key:
                         continue

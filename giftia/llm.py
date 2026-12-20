@@ -77,7 +77,7 @@ CONSOLIDATE_SYSTEM = """你是 Giftia 的记忆整理模块（她本人看不到
 用户的行程和经历必须有用户原话或明确确认。助手提问、猜测和建议中的时间、地点、安排，不是用户事实。
 偏好和互动反馈必须有用户原话依据；共同事件与承诺注明双方来源。
 还可以提炼少量仍在继续的话题/未完事项/你自己的持续兴趣，不为凑数生成。
-self_interest 只记艾拉自己明确表达、还想继续探索的具体兴趣，保留她为什么在意，引用她的原话编号。
+self_interest 只记你自己明确表达、还想继续探索的具体兴趣，保留她为什么在意，引用她的原话编号。
 对方的偏好、礼貌反问、即时建议、扮演和虚构情节不能替她确定兴趣。她放下兴趣时沿用原主题并标为 dismissed。
 每条新增字段 kind=event|fact|preference|interaction_feedback|topic|open_loop|self_interest|assistant_statement，
 source_ids 为稿子中实际支持此条目的 #消息编号；behavior_key 是稳定的主题名（同一偏好保持同一主题），

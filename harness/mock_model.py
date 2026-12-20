@@ -6,7 +6,7 @@ from threading import Lock
 from time import sleep
 
 MODEL = "deepseek-flash"
-REPLY = "艾拉的合成测试回复。"
+REPLY = "汐音的合成测试回复。"
 KEY = "giftia-stage1-mock"
 
 

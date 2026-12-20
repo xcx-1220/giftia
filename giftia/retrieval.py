@@ -2,6 +2,7 @@
 from collections import Counter
 import re
 
+from .identity import CALL
 from .memory import memory_text, recall, tokenize_weighted
 from .associations import constrain, timeline, vector_hits
 from .semantic import dense_hits
@@ -31,7 +32,7 @@ ALIASES = {
 _PATTERNS = {key: re.compile(pattern, re.I) for key, pattern in ALIASES.items()}
 _PET = re.compile(r"毛孩子|毛小孩|宠物")
 _CONTEXTUAL = re.compile(r"^(?:那件事|那次|这件事|这个呢|那个呢|然后|后来|上次|刚才|之前|接着|继续|还有|他|她|它|我们(?:刚才|上次)|那[他她它])")
-_SKIP = re.compile(r"^(?:艾拉[，, ]*)?(?:晚安|早安|早上好|你好|再见|拜拜|嗯+|好的?|谢谢|在吗|我回来了|换个话题|先不聊了)(?:[，, ]*艾拉)?[吧啊呀呢哦啦…，。！？!? ]*$")
+_SKIP = re.compile(rf"^(?:{CALL}[，, ]*)?(?:晚安|早安|早上好|你好|再见|拜拜|嗯+|好的?|谢谢|在吗|我回来了|换个话题|先不聊了)(?:[，, ]*{CALL})?[吧啊呀呢哦啦…，。！？!? ]*$")
 _DRINK = re.compile(r"喝什么|喝的|饮料|饮品")
 _BEVERAGE = re.compile(r"茶|咖啡|拿铁|果汁|汽水|牛奶|可乐|饮料|饮品|气泡水|豆浆|酸奶")
 _GENERIC = re.compile(r"喜欢|以前|记得|上次|事情|计划|安排|最近|什么|以前|想问|那只|口味|那天")
