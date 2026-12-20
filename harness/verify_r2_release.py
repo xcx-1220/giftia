@@ -65,7 +65,8 @@ class TLSProxy(BaseHTTPRequestHandler):
     def forward(self):
         backend = HTTPConnection(HOST, self.server.gateway_port, timeout=10)
         headers = {key: self.headers[key] for key in (
-            "Host", "Origin", "Content-Type", "Content-Length", "Cookie", "Authorization", "X-Conversation"
+            "Host", "Origin", "Content-Type", "Content-Length", "Cookie", "Authorization", "X-Conversation",
+            "X-Voice-Prepare", "X-Wait-Reply", "X-Mic-Consent"
         ) if key in self.headers}
         headers["X-Forwarded-Proto"] = "https"
         payload = self.rfile.read(int(headers.get("Content-Length", 0)))

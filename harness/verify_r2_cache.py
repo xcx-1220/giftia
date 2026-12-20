@@ -110,6 +110,14 @@ BROWSER = r"""async page => {
     await current.getByText('搭档 · 隔离会话', {exact:true}).waitFor();
     await current.getByRole('button', {name:'一起读', exact:true}).waitFor();
     await current.getByRole('heading', {name:'汐音', exact:true}).waitFor();
+    const policy = await current.evaluate(async cache => {
+      const home = await (await caches.open(cache)).match('/');
+      return ['cache-control', 'content-security-policy', 'permissions-policy'].map(name => home.headers.get(name) || '');
+    }, fixture.currentCache);
+    if (!['no-transform','no-store'].every(v => policy[0].split(/,\s*/).includes(v)) ||
+        !policy[1].includes("script-src 'self';") || !policy[2].includes('microphone=(self)')) {
+      throw Error('Unexpected cached home policy');
+    }
     const manifest = await current.evaluate(async cache =>
       (await (await caches.open(cache)).match('/manifest.json')).json(), fixture.currentCache);
     if (manifest.short_name !== '汐音') throw Error('Old app name in cached manifest');

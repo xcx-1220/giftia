@@ -289,8 +289,13 @@ class WebGateway(Gateway):
         self.send_header("Content-Type", content_type if content_type.startswith(("image/", "audio/"))
                          else f"{content_type}; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "public, max-age=31536000, immutable"
-                         if code == 200 and self.path == ARTWORK and content_type == "image/webp" else "no-store")
+        cache_policy = "no-store"
+        if code == 200 and self.path == ARTWORK and content_type == "image/webp":
+            cache_policy = "public, max-age=31536000, immutable"
+        elif content_type == "text/html":
+            # Keep the login page and offline shell identical to the reviewed file through the CDN.
+            cache_policy = "no-store, no-transform"
+        self.send_header("Cache-Control", cache_policy)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Security-Policy",
                          "default-src 'self'; script-src 'self'; style-src 'self'; media-src 'self' blob:; "
