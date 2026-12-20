@@ -5,6 +5,16 @@
   const panel = byId('room');
   const open = byId('open-room');
   const still = byId('room-still');
+  const outfit = byId('room-look');
+  try {
+    const saved = localStorage.getItem('xiyin-outfit');
+    if (Array.from(outfit.options).some(item => item.value === saved)) outfit.value = saved;
+  } catch {}
+  panel.dataset.outfit = outfit.value;
+  outfit.addEventListener('change', () => {
+    panel.dataset.outfit = outfit.value;
+    try { localStorage.setItem('xiyin-outfit', outfit.value); } catch {}
+  });
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const marks = ['bookmark', 'draft'];
   const motion = byId('window-art');
@@ -299,6 +309,11 @@
     box.append(node('h4', '', '这次改动之前'), node('p', 'study-text', step.original),
       node('h4', '', '改动之后'), node('p', 'study-text', step.text));
     const sources = (data.choices || []).filter(c => step.influence?.includes(c.reference));
+    const explanation = (data.patterns || []).find(p => sources.length && sources.every(c => p.evidence.includes(c.reference)));
+    if (explanation) {
+      box.append(node('p', 'study-line', explanation.summary),
+        node('p', 'study-hint', '现在的看法 · ' + explanation.status + '。' + explanation.maybe + explanation.next));
+    }
     if (sources.length) box.append(node('h4', '', '用到的选稿经历'));
     for (const sample of sources) box.append(compare(sample));
     card.append(studyPanel('这一行为什么变了', box));

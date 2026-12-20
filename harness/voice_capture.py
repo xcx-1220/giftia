@@ -45,10 +45,11 @@ def recognize(data, root, *, check=None):
 
     if check is None:
         check = load_check(root)
-    text, confidence = check.listen(pcm)
-    text = "".join(re.findall(r"[\u3400-\u9fff]", text))[:180]
+    raw, confidence = check.listen(pcm)
+    text = "".join(re.findall(r"[\u3400-\u9fff0-9A-Za-z]", raw))[:180]
     # Confidence is only a reason to stop. It never enables an external action.
-    return {"text": text, "uncertain": not text or confidence < .73 or len(active) < 10 or
+    incomplete = raw != text or (len(text) <= 4 and active[-1] - active[0] > 125)
+    return {"text": text, "uncertain": not text or incomplete or not confidence >= .73 or len(active) < 10 or
             float(np.mean(levels > .45)) > .1 or len(data) == MAX_BYTES}
 
 

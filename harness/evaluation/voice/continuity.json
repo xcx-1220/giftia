@@ -1,0 +1,254 @@
+{
+  "source": "original lines, synthetic voice only",
+  "clips": 240,
+  "rejected": 9,
+  "train": 152,
+  "training": [
+    {
+      "head": 0,
+      "baseline": 2.335845470428467,
+      "fitted": 2.2618415355682373,
+      "epoch": 5
+    },
+    {
+      "head": 1,
+      "baseline": 3.2617745399475098,
+      "fitted": 3.1663708686828613,
+      "epoch": 3
+    },
+    {
+      "head": 2,
+      "baseline": 3.776831865310669,
+      "fitted": 3.730109930038452,
+      "epoch": 2
+    },
+    {
+      "head": 3,
+      "baseline": 3.4878015518188477,
+      "fitted": 3.4343419075012207,
+      "epoch": 2
+    },
+    {
+      "head": 4,
+      "baseline": 4.126904010772705,
+      "fitted": 4.103518486022949,
+      "epoch": 2
+    },
+    {
+      "head": 5,
+      "baseline": 4.173773765563965,
+      "fitted": 4.129716396331787,
+      "epoch": 3
+    },
+    {
+      "head": 6,
+      "baseline": 4.401317119598389,
+      "fitted": 4.363381862640381,
+      "epoch": 2
+    },
+    {
+      "head": 7,
+      "baseline": 4.331665515899658,
+      "fitted": 4.21475076675415,
+      "epoch": 3
+    }
+  ],
+  "dev": [
+    {
+      "gain": 0,
+      "frames": 1651,
+      "examples": 39,
+      "loss": 3.736989,
+      "improved": 0
+    },
+    {
+      "gain": 0.25,
+      "frames": 1651,
+      "examples": 39,
+      "loss": 3.700773,
+      "improved": 39
+    },
+    {
+      "gain": 0.45,
+      "frames": 1651,
+      "examples": 39,
+      "loss": 3.682437,
+      "improved": 39
+    },
+    {
+      "gain": 0.65,
+      "frames": 1651,
+      "examples": 39,
+      "loss": 3.672845,
+      "improved": 39
+    },
+    {
+      "gain": 0.8,
+      "frames": 1651,
+      "examples": 39,
+      "loss": 3.671032,
+      "improved": 39
+    },
+    {
+      "gain": 1.0,
+      "frames": 1651,
+      "examples": 39,
+      "loss": 3.675504,
+      "improved": 39
+    }
+  ],
+  "sealed": [
+    {
+      "gain": 0,
+      "frames": 1587,
+      "examples": 40,
+      "loss": 3.685073,
+      "improved": 0
+    },
+    {
+      "gain": 0.8,
+      "frames": 1587,
+      "examples": 40,
+      "loss": 3.632558,
+      "improved": 39
+    }
+  ],
+  "compare": {
+    "baseline": {
+      "total": 44,
+      "firstPass": 42,
+      "usable": 44,
+      "firstMedian": 1.319,
+      "betweenDb": 0.29,
+      "peak": 0.565,
+      "gapMedian": 330.0,
+      "failures": []
+    },
+    "combined": {
+      "total": 44,
+      "firstPass": 42,
+      "usable": 43,
+      "firstMedian": 1.278,
+      "betweenDb": 0.209,
+      "peak": 0.55743,
+      "gapMedian": 310,
+      "failures": [
+        43
+      ]
+    },
+    "phrasing": {
+      "total": 44,
+      "firstPass": 42,
+      "usable": 44,
+      "firstMedian": 1.351,
+      "betweenDb": 0.165,
+      "peak": 0.53731,
+      "gapMedian": 295.0,
+      "failures": []
+    },
+    "weights": {
+      "total": 44,
+      "firstPass": 43,
+      "usable": 43,
+      "firstMedian": 1.337,
+      "betweenDb": 0.216,
+      "peak": 0.55991,
+      "gapMedian": 335.0,
+      "failures": [
+        10
+      ]
+    }
+  },
+  "blind": {
+    "baseline": {
+      "total": 32,
+      "firstPass": 29,
+      "usable": 30,
+      "firstMedian": 1.385,
+      "betweenDb": 0.473,
+      "peak": 0.60856,
+      "gapMedian": 340.0,
+      "failures": [
+        4,
+        28
+      ]
+    },
+    "combined": {
+      "total": 32,
+      "firstPass": 27,
+      "usable": 31,
+      "firstMedian": 1.338,
+      "betweenDb": 0.444,
+      "peak": 0.60044,
+      "gapMedian": 360.0,
+      "failures": [
+        4
+      ]
+    }
+  },
+  "extraTakes": [
+    {
+      "version": "baseline",
+      "line": "领结歪了很明显吗？",
+      "count": 5,
+      "checks": [
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "version": "baseline",
+      "line": "我是汐音，潮汐的汐。",
+      "count": 18,
+      "checks": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "version": "combined",
+      "line": "领结歪了很明显吗？",
+      "count": 7,
+      "checks": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    }
+  ],
+  "nameRetest": {
+    "line": "汐音记的是星期二，下午三点四十五。不是今天，也不是上午。",
+    "reads": [
+      [
+        "吸音记得是星期二下午三点四十五"
+      ],
+      [
+        "不是今天也不是上午"
+      ]
+    ],
+    "ok": true
+  }
+}

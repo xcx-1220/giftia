@@ -22,6 +22,15 @@
   let pointer = null;
   let retry = null;
   let waiting = false;
+  let nextPress = false;
+  function prepare() {
+    // Only an empty, single-use recognizer. No samples are sent and the microphone isn't opened.
+    const warm = current && !activeSpeech && speechEnabled && hostVoiceEnabled && siteVoice() &&
+      shell.dataset.presence !== 'text' && byId('auto-speak').checked;
+    const version = byId('voice-choice').value === driftVoice ? 'r4' : '1';
+    request('/mic-ready', {method: 'POST', json: {prepare: 'once'},
+      headers: warm ? {'X-Voice-Prepare': version} : {}}).catch(() => {});
+  }
   const hint = line => { byId('mic-hint').textContent = line; };
   const valid = code => code === serial && isPartner && conversation && !document.hidden && navigator.onLine && !dock.hidden;
   const playing = () => Boolean(activeSpeech && !activeSpeech.loading && !activeSpeech.pausing && !activeSpeech.held);
@@ -65,6 +74,7 @@
     const wasOpen = !dock.hidden;
     cancelCapture();
     mode = '';
+    nextPress = false;
     review = interrupted = null;
     box.value = '';
     dock.hidden = resume.hidden = preview.hidden = tools.hidden = true;
@@ -185,8 +195,8 @@
       item.node = new AudioWorkletNode(item.ctx, 'xiyin-private-utterance', {numberOfInputs: 1, numberOfOutputs: 0});
       item.node.port.onmessage = event => sample(item, event.data);
       item.input.connect(item.node);
-      // No samples are sent here. Only preload an empty one-shot recognizer after capture is authorized.
-      request('/mic-ready', {method: 'POST', json: {prepare: 'once'}}).catch(() => {});
+      nextPress = false;
+      prepare();
       item.watchdog = setTimeout(() => {
         if (!valid(code)) return;
         if (mode === 'press') finish(item);
@@ -232,8 +242,9 @@
       item.samples = item.pre;
       item.pre = [];
       item.elapsed = item.samples.length * ms;
-      if (fromSpeaker) {
-        item.fromSpeaker = true;
+      if (activeSpeech) {
+        // A delayed reply must not begin to play on top of the first words of an interruption.
+        item.fromSpeaker = fromSpeaker;
         item.echo = items.find(row => row.id === activeSpeech?.id)?.reply || '';
         interrupt();
       }
@@ -283,7 +294,7 @@
         else if (mode === 'press') hint('没有听到完整的话，这次没发出去。');
         return;
       }
-      if (item.fromSpeaker && /^(?:等下|等一下|停下|先停|先别说|我来说|我来讲|让我说)/.test(text)) {
+      if (interrupted && /^(?:等下|等一下|停下|先停|先别说|我来说|我来讲|让我说)/.test(text)) {
         stopReading();
         interrupted = null;
         resume.hidden = true;
@@ -327,7 +338,10 @@
     cancelCapture();
     review = null;
     box.value = '';
-    if (send) composer.requestSubmit();
+    if (send) {
+      nextPress = mode === 'press' && byId('auto-speak').checked;
+      composer.requestSubmit();
+    }
     if (!send) {
       close();
       message.focus();
@@ -394,7 +408,15 @@
   for (const id of ['logout', 'open-books', 'open-history', 'open-presence', 'open-files', 'attach', 'open-password']) {
     byId(id).addEventListener('click', () => { if (!dock.hidden) close(); });
   }
-  window.XiyinMic = {reset, close, update, stopped(job) {
+  window.XiyinMic = {reset, close, update,
+    busy: () => Boolean(current?.started || current?.above || controller || review),
+    firstSound() {
+    // Overlap preparation with actual playback, after a consented turn. Never hold open a stream.
+    if (nextPress && mode === 'press' && valid(serial) && !current && !review && !controller) {
+      nextPress = false;
+      prepare();
+    }
+  }, stopped(job) {
     if (interrupted === job) { interrupted = null; resume.hidden = true; }
   }};
 })();

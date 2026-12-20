@@ -80,12 +80,20 @@ def boundary(check):
     print('PASS revocable references, participant isolation, stale conversation, payload, consent and silence')
 
 
-def browser(lab, blind, rounds, browser_name):
-    wav = (blind / "combined/00.wav").resolve(strict=True)
+def browser(lab, blind, rounds, browser_name, greeting=None):
+    wav = (greeting or blind / "combined/00.wav").resolve(strict=True)
     with wave.open(str(wav)) as f:
         duration = int(f.getnframes()*1000/f.getframerate())
     fixture = {"port":lab.gateway_port, "owner":load_tokens(lab.root)[OWNER], "rounds":rounds,
-               "wav":str(wav), "long":str((blind / "combined/03.wav").resolve(strict=True)), "duration":duration}
+               "wav":str(wav), "duration":duration}
+    if greeting:
+        replies = ["我把那一页折起来了。", "窗边的纸船还在呢。", "你先挑一张明信片吧。", "我在呢。"]
+        fixture["timing"] = replies
+        actions = [{"match": "我回来了", "text": text} for text in replies * 2]
+        actions.append({"match":"一会儿我还有话说。", "text":"这段话等你说完再读。", "delay":2.1})
+        (lab.root / "mock-script.json").write_text(json.dumps({"actions":actions}), encoding="utf8")
+    else:
+        fixture["long"] = str((blind / "combined/03.wav").resolve(strict=True))
     snippet = (SOURCE / "verify_room_browser.js").read_text(encoding="utf8")
     source = lab.root / "test-room.js"
     source.write_text(snippet.replace('"__ROOM_FIXTURE__"', json.dumps(fixture)), encoding="utf8")
@@ -96,7 +104,11 @@ def browser(lab, blind, rounds, browser_name):
         run("open", f"http://127.0.0.1:{lab.gateway_port}", "--browser="+browser_name)
         run("snapshot")
         value = json.loads(run("--raw", "run-code", "--filename", source.name))
-        assert value["status"] == "PASS" and value["rounds"] == rounds and value["p95Ms"] <= 250
+        assert value["status"] == "PASS"
+        if greeting:
+            assert len(value["times"]) == 8 and value["overlapSilent"]
+        else:
+            assert value["rounds"] == rounds and value["p95Ms"] <= 250
         print(value)
         (lab.root/"browser-result.json").write_text(json.dumps(value),encoding="utf8")
     finally:
@@ -106,6 +118,7 @@ def browser(lab, blind, rounds, browser_name):
 if __name__ == "__main__":
     cli = ArgumentParser(description=__doc__)
     cli.add_argument("--blind", type=Path, help="Also run real browser with the two synthetic WAV files from study")
+    cli.add_argument("--timing", action="store_true", help="Measure release to browser playing with local scripted replies")
     cli.add_argument("--rounds", type=int, default=32)
     cli.add_argument("--browser", default="msedge")
     cli.add_argument("--gateway-port", type=int, default=19176)
@@ -116,10 +129,20 @@ if __name__ == "__main__":
     web = WebCheck(lab)
     with web.serve():
         boundary(web)
-        if args.blind:
+        if args.blind or args.timing:
             state = web.state()
             assert state["speechInput"] and state["voiceCandidate"], "Install both local voice packages"
             web.send("voice-fixture", "网页验收的普通消息。")
             web.wait("voice-fixture", "ready", timeout=40)
-            browser(lab, args.blind, args.rounds, args.browser)
-            assert not [i for i in web.state()["items"] if i["id"] != "voice-fixture"]
+            if args.blind:
+                browser(lab, args.blind, args.rounds, args.browser)
+                assert not [i for i in web.state()["items"] if i["id"] != "voice-fixture"]
+            if args.timing:
+                import web_voice
+                greeting = lab.root / "greeting.wav"
+                try:
+                    greeting.write_bytes(web_voice.synthesize("我回来了。", {"expression": "calm"}))
+                finally:
+                    web_voice.READER.close()
+                browser(lab, None, 0, args.browser, greeting)
+                assert len(web.state()["items"]) == 10

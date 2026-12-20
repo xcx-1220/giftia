@@ -97,9 +97,9 @@ class Check:
         return self.decode(features(pcm, self.np))[0]
 
     def listen(self, pcm16):
-        return self.decode(log_mel(pcm16, self.np))
+        return self.decode(log_mel(pcm16, self.np), draft=True)
 
-    def decode(self, f):
+    def decode(self, f, *, draft=False):
         np = self.np
         probs, length = self.model.run(None, {"x": f[None, :, :], "x_lens": np.asarray([len(f)], dtype=np.int64)})
         z = probs[0, :int(length[0])]
@@ -110,7 +110,9 @@ class Check:
             return "", 0.
         logits = z[keep]
         confidence = float(np.mean(1. / np.exp(logits - logits.max(axis=1, keepdims=True)).sum(axis=1)))
-        return b"".join(self.tokens[i] for i in distinct).decode("utf8", errors="ignore"), confidence
+        if draft and (distinct < 3).any():
+            confidence = 0.
+        return b"".join(self.tokens[i] for i in distinct).decode("utf8", errors="replace" if draft else "ignore"), confidence
 
     def accepts(self, text, pcm, *, strict=False):
         heard = self.transcribe(pcm)

@@ -1,0 +1,351 @@
+{
+  "environment": "Windows Edge, 390 × 844, synthetic 24 kHz 我回来了, scripted text, actual transcription and playback; all timings ms",
+  "measure": "pointerup through browser playing",
+  "timings": {
+    "timing-a": {
+      "times": [
+        {
+          "version": 3,
+          "condition": "cold",
+          "asr": 1201,
+          "reply": 719,
+          "synthesis": 5761,
+          "total": 7681
+        },
+        {
+          "version": 3,
+          "condition": "warm",
+          "asr": 1290,
+          "reply": 889,
+          "synthesis": 1386,
+          "total": 3565
+        },
+        {
+          "version": 3,
+          "condition": "warm",
+          "asr": 1341,
+          "reply": 578,
+          "synthesis": 1450,
+          "total": 3370
+        },
+        {
+          "version": 3,
+          "condition": "fixed",
+          "asr": 1484,
+          "reply": 401,
+          "synthesis": 614,
+          "total": 2498
+        },
+        {
+          "version": 4,
+          "condition": "cold",
+          "asr": 1255,
+          "reply": 388,
+          "synthesis": 7363,
+          "total": 9006
+        },
+        {
+          "version": 4,
+          "condition": "warm",
+          "asr": 1018,
+          "reply": 344,
+          "synthesis": 1355,
+          "total": 2718
+        },
+        {
+          "version": 4,
+          "condition": "warm",
+          "asr": 1075,
+          "reply": 912,
+          "synthesis": 1413,
+          "total": 3400
+        },
+        {
+          "version": 4,
+          "condition": "fixed",
+          "asr": 1188,
+          "reply": 1027,
+          "synthesis": 658,
+          "total": 2873
+        }
+      ],
+      "medianWarm": 3385.0
+    },
+    "timing-b": {
+      "times": [
+        {
+          "version": 3,
+          "condition": "cold",
+          "asr": 1174,
+          "reply": 251,
+          "synthesis": 5217,
+          "total": 6642
+        },
+        {
+          "version": 3,
+          "condition": "warm",
+          "asr": 184,
+          "reply": 269,
+          "synthesis": 1297,
+          "total": 1750
+        },
+        {
+          "version": 3,
+          "condition": "warm",
+          "asr": 188,
+          "reply": 260,
+          "synthesis": 1173,
+          "total": 1620
+        },
+        {
+          "version": 3,
+          "condition": "fixed",
+          "asr": 186,
+          "reply": 288,
+          "synthesis": 595,
+          "total": 1069
+        },
+        {
+          "version": 4,
+          "condition": "cold",
+          "asr": 192,
+          "reply": 274,
+          "synthesis": 6329,
+          "total": 6794
+        },
+        {
+          "version": 4,
+          "condition": "warm",
+          "asr": 193,
+          "reply": 334,
+          "synthesis": 1496,
+          "total": 2023
+        },
+        {
+          "version": 4,
+          "condition": "warm",
+          "asr": 182,
+          "reply": 335,
+          "synthesis": 1371,
+          "total": 1888
+        },
+        {
+          "version": 4,
+          "condition": "fixed",
+          "asr": 189,
+          "reply": 383,
+          "synthesis": 602,
+          "total": 1174
+        }
+      ],
+      "medianWarm": 1819.0
+    },
+    "timing-c": {
+      "times": [
+        {
+          "version": 3,
+          "condition": "cold",
+          "asr": 1530,
+          "reply": 232,
+          "synthesis": 2833,
+          "total": 4594
+        },
+        {
+          "version": 3,
+          "condition": "warm",
+          "asr": 170,
+          "reply": 258,
+          "synthesis": 1342,
+          "total": 1770
+        },
+        {
+          "version": 3,
+          "condition": "warm",
+          "asr": 188,
+          "reply": 285,
+          "synthesis": 1210,
+          "total": 1683
+        },
+        {
+          "version": 3,
+          "condition": "fixed",
+          "asr": 194,
+          "reply": 312,
+          "synthesis": 549,
+          "total": 1055
+        },
+        {
+          "version": 4,
+          "condition": "cold",
+          "asr": 168,
+          "reply": 283,
+          "synthesis": 4638,
+          "total": 5088
+        },
+        {
+          "version": 4,
+          "condition": "warm",
+          "asr": 184,
+          "reply": 366,
+          "synthesis": 1362,
+          "total": 1912
+        },
+        {
+          "version": 4,
+          "condition": "warm",
+          "asr": 209,
+          "reply": 312,
+          "synthesis": 1392,
+          "total": 1913
+        },
+        {
+          "version": 4,
+          "condition": "fixed",
+          "asr": 180,
+          "reply": 348,
+          "synthesis": 602,
+          "total": 1130
+        }
+      ],
+      "medianWarm": 1841.0
+    },
+    "room-integrated": {
+      "times": [
+        {
+          "version": 3,
+          "condition": "cold",
+          "asr": 1204,
+          "reply": 247,
+          "synthesis": 2751,
+          "total": 4202
+        },
+        {
+          "version": 3,
+          "condition": "warm",
+          "asr": 177,
+          "reply": 261,
+          "synthesis": 1286,
+          "total": 1725
+        },
+        {
+          "version": 3,
+          "condition": "warm",
+          "asr": 196,
+          "reply": 259,
+          "synthesis": 1172,
+          "total": 1627
+        },
+        {
+          "version": 3,
+          "condition": "fixed",
+          "asr": 198,
+          "reply": 321,
+          "synthesis": 551,
+          "total": 1070
+        },
+        {
+          "version": 4,
+          "condition": "cold",
+          "asr": 168,
+          "reply": 267,
+          "synthesis": 4671,
+          "total": 5106
+        },
+        {
+          "version": 4,
+          "condition": "warm",
+          "asr": 189,
+          "reply": 288,
+          "synthesis": 1373,
+          "total": 1851
+        },
+        {
+          "version": 4,
+          "condition": "warm",
+          "asr": 193,
+          "reply": 296,
+          "synthesis": 1440,
+          "total": 1930
+        },
+        {
+          "version": 4,
+          "condition": "fixed",
+          "asr": 196,
+          "reply": 338,
+          "synthesis": 637,
+          "total": 1171
+        }
+      ],
+      "medianWarm": 1788.0
+    }
+  },
+  "interruptions": {
+    "status": "PASS",
+    "rounds": 32,
+    "medianMs": 138.8,
+    "p95Ms": 149.9,
+    "maxMs": 150.7,
+    "recognitionMs": 220.3,
+    "actualTranscripts": 1,
+    "autoPosted": 0,
+    "pausedWithinBudget": 32
+  },
+  "overlapSilent": true,
+  "server": {
+    "environment": "Linux, separate low-priority process, 3630ms synthetic input, preloading during speech, no browser, LLM or network",
+    "beforeMiB": 1299,
+    "lowMiB": 601,
+    "totalMiB": 1935,
+    "asrMatched": 8,
+    "rows": [
+      {
+        "version": 3,
+        "state": "cold",
+        "asrMs": 260,
+        "ttsMs": 1209
+      },
+      {
+        "version": 3,
+        "state": "warm",
+        "asrMs": 248,
+        "ttsMs": 1288
+      },
+      {
+        "version": 3,
+        "state": "warm",
+        "asrMs": 252,
+        "ttsMs": 1236
+      },
+      {
+        "version": 3,
+        "state": "fixed",
+        "asrMs": 244,
+        "ttsMs": 1
+      },
+      {
+        "version": 4,
+        "state": "cold",
+        "asrMs": 265,
+        "ttsMs": 1250
+      },
+      {
+        "version": 4,
+        "state": "warm",
+        "asrMs": 276,
+        "ttsMs": 3902
+      },
+      {
+        "version": 4,
+        "state": "warm",
+        "asrMs": 269,
+        "ttsMs": 1213
+      },
+      {
+        "version": 4,
+        "state": "fixed",
+        "asrMs": 247,
+        "ttsMs": 1
+      }
+    ]
+  }
+}

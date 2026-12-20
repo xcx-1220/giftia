@@ -85,6 +85,8 @@ const expressionNames = {
 };
 const gestureNames = ['lift', 'aside', 'nod', 'settle', 'tilt', 'blink'];
 let activeSpeech = null;
+// Device-only playback progress. It cannot tell us whether a person actually heard anything.
+const playback = new Map();
 let pendingReading = null;
 let nextMotion = null;
 let voiceList = [];
@@ -122,7 +124,14 @@ function face(expression, gesture = 'still') {
 
 function speechControls() {
   for (const control of timeline.querySelectorAll('.read-reply')) {
-    const playing = activeSpeech?.id === control.dataset.read;
+    const key = control.dataset.read;
+    const playing = activeSpeech?.id === key;
+    const progress = control.closest('.reply-line')?.nextElementSibling;
+    if (progress?.classList.contains('playback-result')) {
+      const value = playing ? '' : playback.get(key) || '';
+      progress.hidden = !voiceList.length || !value;
+      if (progress.textContent !== value) progress.textContent = value;
+    }
     control.setAttribute('aria-pressed', String(playing));
     control.setAttribute('aria-label', playing ? '停止朗读' : '朗读这条回复');
     control.title = playing ? (activeSpeech.loading ? '正在合成，点此停止' : '停止朗读') : '朗读这条回复';
@@ -136,7 +145,7 @@ function speechControls() {
     const expression = items.find(row => row.id === activeSpeech.id)?.presence?.expression || 'calm';
     const badge = byId('speaking-face');
     if (badge.firstChild?.dataset.expression !== expression) badge.replaceChildren(face(expression));
-    dock.dataset.playing = String(!activeSpeech.loading && !activeSpeech.pausing);
+    dock.dataset.playing = String(!activeSpeech.loading && !activeSpeech.pausing && !activeSpeech.held);
     const label = activeSpeech.held ? '朗读已暂停，后面还没读完' :
       activeSpeech.loading ? '正在准备声音…' : speakerName + '正在朗读';
     if (byId('speech-progress').textContent !== label) byId('speech-progress').textContent = label;
@@ -147,19 +156,27 @@ function speechControls() {
   byId('voice-preview').textContent = activeSpeech ? '停止' : '试听';
 }
 
-function stopReading() {
+function stopReading(completed = false) {
   speechGeneration++;
   window.XiyinRoom?.silent();
   if (!activeSpeech) return;
   const old = activeSpeech;
   activeSpeech = null;
+  if (old.id !== 'preview' && items.some(item => item.id === old.id)) {
+    const count = old.played || 0;
+    const report = completed === true && count ? '已播放完' :
+      count ? '已播放 ' + count + ' 段，后面没播完' : old.started ? '播放中断，第一段没播完' : '尚未播放';
+    playback.delete(old.id);
+    playback.set(old.id,report);
+    if (playback.size > 36) playback.delete(playback.keys().next().value);
+  }
   window.XiyinMic?.stopped(old);
   old.continuePlayback?.();
   old.continuePlayback = null;
   clearTimeout(old.timer);
   if (old.audio) {
     old.controller.abort();
-    old.audio.onended = old.audio.onerror = null;
+    old.audio.onended = old.audio.onerror = old.audio.onplaying = null;
     old.audio.pause();
     old.audio.removeAttribute('src');
     old.audio.load();
@@ -256,17 +273,29 @@ function hostSpeech(id, profile, generation, unavailable) {
       job.played = part + 1;
       URL.revokeObjectURL(job.url);
       job.url = null;
-      if (!result.more) { stopReading(); return; }
+      if (!result.more) { stopReading(true); return; }
       job.pausing = true;
       speechControls();
       job.timer = setTimeout(() => play(part + 1, next).catch(unavailable), result.pause / speed);
     };
-    if (job.waitForResume) await new Promise(resolve => { job.continuePlayback = resolve; });
-    if (!current()) return;
-    await audio.play();
+    audio.onplaying = () => {
+      if (!current() || job.waitForResume) { audio.pause(); return; }
+      if (!job.started && id !== 'preview') window.XiyinMic?.firstSound();
+      job.started = true;
+    };
+    while (current()) {
+      if (job.waitForResume) await new Promise(resolve => { job.continuePlayback = resolve; });
+      if (!current()) return;
+      try { await audio.play(); break; }
+      catch (error) {
+        if (error.name !== 'AbortError' || !job.waitForResume) throw error;
+      }
+    }
     if (!current()) return;
     window.XiyinRoom?.sound(job, result.blob, profile.expression);
-    job.loading = job.pausing = false;
+    job.loading = false;
+    job.pausing = Boolean(job.waitForResume);
+    if (job.pausing) audio.pause();
     speechControls();
     if (result.more) next = fetchPart(part + 1).catch(() => null);
   }
@@ -277,6 +306,8 @@ function readAloud(id, text, profile = {}) {
   const toggled = activeSpeech?.id === id;
   stopReading();
   if (toggled || document.hidden || !voiceList.length) return;
+  // A late text reply may arrive while the partner is already speaking or checking a transcript.
+  if (window.XiyinMic?.busy()) return;
   const generation = speechGeneration;
   byId('voice-status').textContent = '';
   const unavailable = error => {
@@ -310,9 +341,14 @@ function readAloud(id, text, profile = {}) {
     line.lang = voice.lang;
     line.rate = Math.max(.63, Math.min(1.42, (profile.rate || 1) * speed));
     line.pitch = Math.max(.9, Math.min(1.12, profile.pitch || 1));
+    line.onstart = () => {
+      if (generation === speechGeneration) activeSpeech.started = true;
+    };
     line.onerror = unavailable;
     line.onend = () => {
       if (generation !== speechGeneration) return;
+      activeSpeech.played = (activeSpeech.played || 0) + 1;
+      if (!pieces.length) { stopReading(true); return; }
       // 设备引擎通常已在句末停顿，不再额外等一个完整的表情间隔。
       const gap = /[。！？!?]$/u.test(line.text || '') ? 0 : Math.min(140, (profile.pauseMs || 180) / 2);
       activeSpeech.timer = setTimeout(speakPart, pieces.length ? gap : 0);
@@ -363,7 +399,7 @@ function newReplies(incoming) {
   if (document.hidden || !isPartner || requested.attachmentId) return;
   nextMotion = requested.id;
   window.XiyinRoom?.respond(requested.presence);
-  if (byId('auto-speak').checked && !activeSpeech && !presenceDialog.open) {
+  if (byId('auto-speak').checked && !activeSpeech && !presenceDialog.open && !window.XiyinMic?.busy()) {
     readAloud(requested.id, requested.reply, requested.presence);
   }
 }
@@ -547,6 +583,7 @@ function setSession(connected) {
   pendingReading = nextMotion = null;
   byId('auto-speak').checked = false;
   stopReading();
+  playback.clear();
   if (presenceDialog.open) presenceDialog.close();
   byId('push').hidden = true;
   byId('open-password').hidden = true;
@@ -1078,11 +1115,11 @@ function openShortcut() {
   byId(panel === '#voice' ? 'open-presence' : 'open-books').click();
 }
 
-async function refresh() {
+async function refresh({waitFor = ''} = {}) {
   if (changingPassword) return;
   const version = ++refreshVersion;
   try {
-    const state = await request('/state');
+    const state = await request('/state', waitFor ? {headers: {'X-Wait-Reply': waitFor}} : {});
     if (version !== refreshVersion) return;
     const followLatest = conversation !== state.conversation || isNearLatest();
     if (conversation !== state.conversation) {
@@ -1106,6 +1143,7 @@ async function refresh() {
     }
     if (historyRevision !== null && historyRevision !== state.historyRevision) {
       stopReading();
+      playback.clear();
       window.XiyinMic?.close();
       window.XiyinRoom?.invalidate();
       if (openMemorySource) source.close();
@@ -1129,6 +1167,9 @@ async function refresh() {
     window.XiyinRoom?.update(isPartner, state.studioRevision);
     if (signature !== lastSnapshot) {
       items = state.items;
+      for (const id of playback.keys()) {
+        if (!items.some(item => item.id === id && item.status === 'ready')) playback.delete(id);
+      }
       if (activeSpeech && activeSpeech.id !== 'preview' && !items.some(item => item.id === activeSpeech.id)) stopReading();
       newReplies(items);
       lastSnapshot = signature;
@@ -1393,7 +1434,9 @@ function turnCard(item, documents, detailsOpen) {
     if (isPartner && !item.attachmentId && shell.dataset.presence !== 'text') {
       const line = node('div', 'reply-line');
       line.append(bubble, readButton(item));
-      content.append(line);
+      const progress = node('small', 'playback-result');
+      progress.hidden = true;
+      content.append(line, progress);
       if (item.presence) {
         const motion = nextMotion === item.id && shell.dataset.presence === 'motion';
         const signal = face(item.presence.expression, motion ? item.presence.gesture : 'still');
@@ -1553,6 +1596,11 @@ composer.addEventListener('submit', async event => {
     if (message.value.trim() === text) message.value = '';
     pending = null;
     await refresh();
+    if (warmVoice && pendingReading && version === sessionVersion && !document.hidden) {
+      clearTimeout(pollTimer);
+      ++polling;
+      pollTimer = setTimeout(poll, 80);
+    }
     timeline.scrollTop = timeline.scrollHeight;
   } catch (error) {
     if (version === sessionVersion) byId('notice').textContent = error.status ? error.message : '未确认发送，再次发送可重试。';
@@ -1646,12 +1694,15 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) poll
 async function poll() {
   clearTimeout(pollTimer);
   const ticket = ++polling;
-  if (!document.hidden && navigator.onLine) await refresh();
+  const started = performance.now();
+  const waitFor = pendingReading && byId('auto-speak').checked && siteVoice() ? pendingReading : '';
+  if (!document.hidden && navigator.onLine) await refresh({waitFor});
   else if (!navigator.onLine) {
     if (!conversation) byId('login').hidden = false;
     setConnection(true);
   }
-  if (ticket === polling) pollTimer = setTimeout(poll, document.hidden || !conversation ? 15000 : 750);
+  const interval = waitFor && pendingReading === waitFor ? Math.max(70, 750 - (performance.now() - started)) : 750;
+  if (ticket === polling) pollTimer = setTimeout(poll, document.hidden || !conversation ? 15000 : interval);
 }
 poll();
 

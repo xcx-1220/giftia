@@ -211,7 +211,7 @@ atexit.register(READER.close)
 
 
 def prepare(linked=False):
-    """搭档选择自动朗读后，只和回复生成重叠加载模型，无文本、无音频、无额外请求。"""
+    """搭档选择自动朗读后，在录音或生成回复的同时加载模型。无需接收文本或音频。"""
     if not available(linked) or not SLOT.acquire(blocking=False):
         return
     try:

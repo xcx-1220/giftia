@@ -14,7 +14,7 @@ def available_mib():
     return int(re.search(r"MemAvailable:\s+(\d+)", text).group(1)) // 1024
 
 
-def probe(voice):
+def probe(voice, *, overlap=False):
     # Synthetic input is always from the released voice, even for the new candidate.
     with wave.open(BytesIO(voice.synthesize(voice.PREVIEW, None))) as stream:
         assert stream.getsampwidth() == 2 and stream.getnchannels() == 1
@@ -41,7 +41,11 @@ def probe(voice):
                                 ("warm", "你先挑一张明信片吧。"), ("fixed", "我在呢。")):
                 if available_mib() < 540:
                     raise MemoryError("Stop before competing with chat")
-                if state != "cold" and hasattr(voice, "LISTENER"):
+                if overlap and state == "cold":
+                    voice.LISTENER.prepare()
+                    voice.prepare(linked)
+                    time.sleep(len(pcm)/32000)
+                elif state != "cold" and hasattr(voice, "LISTENER"):
                     voice.LISTENER.prepare()
                     time.sleep(len(pcm)/32000)
                 started = time.perf_counter()
@@ -65,6 +69,10 @@ def probe(voice):
 
 
 if __name__ == "__main__":
+    from argparse import ArgumentParser
+    cli = ArgumentParser(description=__doc__)
+    cli.add_argument("--overlap", action="store_true", help="Start both readers alongside the first utterance")
+    args = cli.parse_args()
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     import web_voice
-    probe(web_voice)
+    probe(web_voice, overlap=args.overlap)

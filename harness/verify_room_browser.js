@@ -83,6 +83,71 @@ async page => {
     await wait('#open-room');
     await click('#open-room');
     await wait('.read-reply');
+    if (f.timing) {
+      // Real page capture → independent recognizer → scripted offline text → synthesis → playing.
+      // No additional permission, physical mic, or requests to an external model.
+      await inject(() => {
+        const call = window.fetch;
+        window.fetch = async (...args) => {
+          const key = String(args[0]).split('/').pop();
+          if (key === 'voice') roomTest.voiceAt = performance.now();
+          const response = await call.apply(window, args);
+          if (key === 'listen') roomTest.heard = performance.now();
+          return response;
+        };
+        document.addEventListener('pointerup', e => {
+          if(e.target.closest('#mic-hold')) roomTest.release = performance.now();
+        }, true);
+      });
+      const times = [];
+      for (const index of [0, 1]) {
+        await click('#open-presence');
+        await p.locator('#voice-choice').selectOption({index});
+        await p.locator('#auto-speak').check();
+        await p.getByRole('button',{name:'关闭声音与表情设置'}).click();
+        await click('#open-mic');
+        await p.locator('#mic-quick').check();
+        await click('#mic-press-opt');
+        for (const [n, reply] of f.timing.entries()) {
+          await hold();
+          await inject(() => roomTest.say(true));
+          await p.waitForTimeout(f.duration+170);
+          await p.mouse.up();
+          const ok = await p.waitForFunction(count => roomTest.plays > count, times.length,
+            {timeout:26000}).then(()=>true,()=>false);
+          check(ok, 'No playback at '+index+'/'+n+' '+await p.locator('#mic-hint').innerText()+' '+
+            await p.locator('#notice').innerText()+' '+status.join(','));
+          const measurement = await inject(() => {
+            const {release, heard, voiceAt, audible} = roomTest;
+            return {asr:Math.round(heard-release), reply:Math.round(voiceAt-heard),
+              synthesis:Math.round(audible-voiceAt), total:Math.round(audible-release)};
+          });
+          check(measurement.total > 0 && measurement.asr > 0 && measurement.reply > 0 &&
+            measurement.synthesis > 0 && !await inject(()=>roomTest.tracks()), 'Invalid timings');
+          check(await p.getByText(reply, {exact:false}).count() > 0, 'Wrong scripted reply');
+          times.push({version:index+3, condition:['cold','warm','warm','fixed'][n],...measurement});
+          await p.locator('#speech-dock').waitFor({state:'hidden', timeout:12000});
+          await p.waitForTimeout(300);
+        }
+        await reset();
+      }
+      check(errors.length===0 && status.length===8 && status.every(s=>s===200) &&
+        posted.filter(x=>x==='/api/web/turns').length===8, 'Failed or duplicated turn');
+      const reads = () => posted.filter(x=>x==='/api/web/voice').length;
+      const before = reads();
+      await begin();
+      await p.locator('#message').fill('一会儿我还有话说。');
+      await click('#send');
+      await p.waitForFunction(()=>!document.getElementById('send').disabled);
+      await hold();
+      await p.getByText('这段话等你说完再读。',{exact:false}).first().waitFor();
+      await p.waitForTimeout(380);
+      await p.mouse.move(20,10);await p.mouse.up();
+      await p.waitForTimeout(820);
+      check(before === reads() && !await visible('#end-speech') && !errors.length, 'Late reply played over partner');
+      await reset();
+      return {status:'PASS',times,overlapSilent:true};
+    }
     await p.emulateMedia({reducedMotion:'reduce'});
     await wait('#room[data-still="true"]');
     await p.emulateMedia({reducedMotion:'no-preference'});
@@ -90,6 +155,10 @@ async page => {
     await click('#room-still'); await wait('#room[data-still="true"]');
     await click('#room-still');
     await click('#open-presence');
+    await p.locator('#room-look').selectOption('spring');
+    check(await p.locator('#room').getAttribute('data-outfit')==='spring', 'Outfit control did not apply');
+    await p.locator('#room-look').selectOption('night');
+    check(await visible('#room .night-trim')&&!await visible('#room .spring-pin'),'Outfit layers did not change');
     const choices=await p.locator('#voice-choice option').allTextContents();
     check(choices[0].includes('潮声')&&choices[1].includes('涟漪'),'Both site voices must be independently selectable');
     await p.locator('#voice-choice').selectOption({index:1});
@@ -159,6 +228,22 @@ async page => {
     const delays=(await inject(()=>roomTest.pauses.slice(-100))).sort((a,b)=>a-b);
     check(delays.length===f.rounds,'Did not measure each interruption');
     const p95=delays[Math.ceil(delays.length*.95)-1];
+    check((await p.locator('.playback-result').first().textContent()).includes('没播完'),
+      'An interrupted reading counted as complete');
+    // A response can arrive between voice detection and recognition. Keep it silent until resumed.
+    const beforeLoad=await inject(()=>roomTest.plays);
+    stall=620;
+    await click('.read-reply');
+    await wait('#end-speech');
+    await inject(()=>roomTest.say());
+    await wait('#mic-resume');
+    await p.waitForTimeout(650);
+    check(beforeLoad===await inject(()=>roomTest.plays),'Late speech over the user');
+    await click('#mic-cancel');await click('#end-speech');
+    check(await p.locator('.playback-result').first().textContent()==='尚未播放',
+      'A prepared but unplayed response was counted as played');
+    stall=0;
+    await wait(live);
     answer='嗯';
     await click('.read-reply');await wait(playback);
     await inject(()=>roomTest.say());
@@ -170,7 +255,11 @@ async page => {
     await p.locator('#speech-dock').waitFor({state:'hidden'});
     await wait(live);
     // A key time and identity stay a draft even with quick greetings enabled.
-    await reset(); await click('#open-mic');await click('#mic-quick');await click('#mic-press-opt');
+    await reset();
+    await click('.read-reply');await wait(playback);
+    await p.locator('#speech-dock').waitFor({state:'hidden',timeout:17000});
+    check(await p.locator('.playback-result').first().textContent()==='已播放完','Incomplete playback progress');
+    await click('#open-mic');await click('#mic-quick');await click('#mic-press-opt');
     answer='我叫小禾明天三点见';uncertain=false;
     await hold();await inject(()=>roomTest.say());await p.waitForTimeout(370);await p.mouse.up();
     await wait('#mic-review');

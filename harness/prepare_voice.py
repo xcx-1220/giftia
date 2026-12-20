@@ -131,6 +131,12 @@ def fourth(folder):
         for name in ("short", "python"):
             if (current / name).is_dir():
                 shutil.copytree(current / name, staging / name)
+        preview = Path(__file__).resolve().parents[1] / "docs/samples/xiyin-ripple.wav"
+        if preview.is_file():
+            from voice_lab.distribute import PREVIEW
+            if digest(preview) != PREVIEW:
+                raise ValueError("Unexpected R4 preview")
+            shutil.copyfile(preview, staging / "preview.wav")
         (staging / "files.json").write_text(json.dumps(marks, indent=1), encoding="utf8")
         staging.rename(destination)
     print(CANDIDATE, marks["q.data"])

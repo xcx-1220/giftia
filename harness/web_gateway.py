@@ -115,6 +115,7 @@ class WebWorker:
         self.started, self.wake, self.stop = Event(), Event(), Event()
         self.error = None
         self.views = {}
+        self.in_flight = None
         self.studio = StudioRequests()
 
     def publish_views(self, roles):
@@ -149,8 +150,16 @@ class WebWorker:
                                 self.studio.idle(self, roles, runtime)
                                 self.wake.wait(.5)
                             else:
-                                self.run_job(job, roles, runtime)
-                                self.publish_views(roles)
+                                # One writer, one signal. Waiters hold no locks, reply data or database snapshot.
+                                done = Event()
+                                if job["kind"] == "turn":
+                                    self.in_flight = (job["conversation"], job["id"], done)
+                                try:
+                                    self.run_job(job, roles, runtime)
+                                    self.publish_views(roles)
+                                finally:
+                                    self.in_flight = None
+                                    done.set()
                     finally:
                         runtime.close()
                 finally:
@@ -383,6 +392,18 @@ class WebGateway(Gateway):
                 value = push.last.get() if self.path == "/api/push/last" else {"publicKey": push.public}
                 self.output(200, value)
         elif self.path == API + "/state":
+            target = self.headers.get("X-Wait-Reply")
+            if target and REQUEST_ID.fullmatch(target) and self.headers.get("X-Conversation") == view:
+                job = self.worker.in_flight
+                if job and job[:2] == (view, target):
+                    # Complete this same poll on commit. Keep the normal refresh interval as the upper bound.
+                    job[2].wait(.68)
+                    if self.session_identity() != principal:
+                        self.error(401, "请先登录。")
+                        return
+                    if self.worker.views[principal] != (view, binding):
+                        self.error(409, "会话已变化，请刷新。")
+                        return
             self.snapshot(principal, view, binding)
         elif self.path == API + "/studio":
             self.worker.studio.handle(self, principal, view, binding)
@@ -538,6 +559,9 @@ class WebGateway(Gateway):
                         self.error(403, "仅允许搭档准备语音输入。")
                         return
                 web_voice.LISTENER.prepare()
+                requested = self.headers.get("X-Voice-Prepare")
+                if requested in ("1", "r4") and web_voice.input_available():
+                    web_voice.prepare(requested == "r4")
                 self.output(200, {})
             elif self.path == API + "/attachments":
                 self.upload(view)
