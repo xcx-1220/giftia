@@ -1,6 +1,8 @@
 # 汐音（Giftia）后续总计划
 
-更新于 2026-12-20。这里维护项目的任务状态、优先级和验收标准。继续用 DeepSeek Harness 运行对话和工具，汐音负责人物、关系与记忆，自有网页和 Android TWA 承载体验。 [项目文档归档](archive/README.md)
+更新于 2026-12-21。这里维护项目的任务状态、优先级和验收标准。继续用 DeepSeek Harness 运行对话和工具，汐音负责人物、关系与记忆，自有网页和 Android TWA 承载体验。 [项目文档归档](archive/README.md)
+
+**下一阶段待实施。** [汐音第七阶段演进计划书](PHASE_7.md)把最初的十一项愿景落实到八项工作。先用[一次改稿](PHASE_7.md#first-trial)验证成长与模型切换，再接入独处、关系和学习。声音与长期对照从第一批开始。详见[批次与交付条件](PHASE_7.md#delivery)和[发布与回退](PHASE_7.md#release)。
 
 ## 1. 当前基线
 
@@ -17,7 +19,7 @@
 | 现有工具和自有界面 | 计算、换算和 DSH 原生待办已上线，生产待办仅搭档可用。Android 真机通过系统文件选择、页码来源、断线、App 重开及正式域名 v2 到 v3 缓存升级。 [聊天工具](archive/records/2026-11-18-chat-tools.md) · [新版界面与发布](archive/records/2026-11-18-native-ui.md#正式发布) |
 | 人物和长期相处 | 寿命、关系、心情、分层遗忘、梦、主动联系、身份隔离和回收已有实现。B 方向已选定，表达、来源视角、关系深度及习惯的完整体验评测仍在计划内。发布前以合并个人覆盖后的有效配置核对人物版本。 [汐音设定](../config/persona.toml) · [历史人物约定](archive/guides/CHARACTER.md) · [旧人物实验](archive/2026-10-character/ISLA_CHARACTER_IMPLEMENTATION.md) |
 
-本阶段执行[自主认知、个人成长与共同生活](ISLA_EVOLUTION.md#individual-growth)。先按时钟和经历整理还在意的事，再做可修正的自我认识、可延伸的书架与作品。并行开展声音专项训练。用三个相同起点的半年对照检查选择差异、共同的性格底色和撤回后的变化。
+上一轮[自主认知、个人成长与共同生活](ISLA_EVOLUTION.md#individual-growth)已完成开发和隔离验证。[三个相同起点的半年对照](GROWTH.md#半年对照)记录了预设经历造成的选择差异。新偏好能否自然形成、真实听感和长期相处仍待验证。
 
 ## 2. 执行顺序
 
