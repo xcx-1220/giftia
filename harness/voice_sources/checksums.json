@@ -1,0 +1,18 @@
+{
+  "moss/tts/moss_tts_prefill.onnx": "d56126dcd0574c2f15d98fc6b35eda68d0386b5bd9c5e38e28548d6f2ea8f3db",
+  "moss/tts/moss_tts_decode_step.onnx": "698cbc2fc1c2feca16e5895614ed52bbb32ded10f236c076f477b2e69abf32d8",
+  "moss/tts/moss_tts_local_fixed_sampled_frame.onnx": "40cdb00efc171c450cf91468e01429caa41b0252222cd308e978f58fe354afa8",
+  "moss/tts/moss_tts_global_shared.data": "bce8312c3df6a44545302cae229b61054fe0672e0b252ba59cba47adeed831dc",
+  "moss/tts/moss_tts_local_shared.data": "bae7782032c0fb12490ab42afe009f87ae6c75a0f0596fc7b5c08e4d5ee93916",
+  "moss/tts/tokenizer.model": "c353ee1479b536bf414c1b247f5542b6607fb8ae91320e5af1781fee200fddff",
+  "moss/tts/browser_poc_manifest.json": "097d80e993dc29f0bae427590b4f77084a161cb578b50d82c29f455d5faa9eee",
+  "moss/codec/moss_audio_tokenizer_decode_step.onnx": "9527c86a29e1837edec1f74db57d5eeaadb3a715af3382703566460afed25855",
+  "moss/codec/moss_audio_tokenizer_decode_shared.data": "e69d52e0f4e84ca27850557ee54face46632d3a5a16c89bd246c7c408466dcad",
+  "moss/tts/README.md": "8c0e74cdf4adae7c9140291cd10b6e9591d47bd2594896bff6b125ced0d67cc1",
+  "moss/codec/README.md": "3c7b9e9ef1c8c5e5c829a077a1d32c1f7aea1668f2bf17ead318ff04bf1e6fe4",
+  "wheels/numpy-2.5.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": "59fda5e192b570217ec2580c96f00e9a7e12ef6866a900eb089b62c1a32545ca",
+  "wheels/onnxruntime-1.28.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": "0a83bdb70d143cede762b677789bf2a7acca54b3fb82565601d5c30695aa933c",
+  "wheels/pypinyin-0.55.0-py2.py3-none-any.whl": "d53b1e8ad2cdb815fb2cb604ed3123372f5a28c6f447571244aca36fc62a286f",
+  "wheels/sentencepiece-0.2.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": "cc3189b79c1ffda767f71b04238c27ac746f3b7abc263eab9a41c4cf46aee49e",
+  "sherpa-onnx-zipformer-ctc-small-zh-int8-2025-07-16.tar.bz2": "6a71c0cc442ba85ac1455ca23e4561e2a1ef18e55269a184a649d54e9cd0524c"
+}

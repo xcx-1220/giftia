@@ -31,6 +31,7 @@ ASSETS = {"/": "index.html", "/chat.css": "chat.css", "/chat.js": "chat.js", "/s
 IDENTITY_FILES = (Path("giftia/identity.py"), Path("giftia/push.py"), Path("web/manifest.json"),
                   Path("harness/isla-bundle/index.js"))
 DEFAULTS = (Path("config/persona.toml"), Path("config/settings.toml"))
+VOICE_FILES = tuple(Path("harness", name + ".py") for name in ("voice_break_model", "voice_guard", "voice_phrasing"))
 FILES = tuple(
     Path("giftia", name + ".py")
     for name in ("agent_tools", "appraisal", "associations", "brain", "clock", "config", "conversation", "dialogue", "dream", "expression",
@@ -41,7 +42,7 @@ FILES = tuple(
     Path("harness", name + ".py")
     for name in ("release_config", "role_service", "serve_release", "voice_engine", "web_gateway",
                  "web_history", "web_state", "web_voice")
-) + tuple(Path("harness/web", name) for name in ASSETS.values()) + IDENTITY_FILES
+) + tuple(Path("harness/web", name) for name in ASSETS.values()) + IDENTITY_FILES + VOICE_FILES
 
 
 def live_path(path):
@@ -162,7 +163,8 @@ def restore_code(folder):
     marks = json.loads((folder / "files.json").read_text(encoding="utf-8"))
     required = {str(item) for item in FILES}
     with_defaults = required | {str(item) for item in DEFAULTS}
-    pre_name = required - {str(item) for item in IDENTITY_FILES}
+    pre_voice = required - {str(item) for item in VOICE_FILES}
+    pre_name = pre_voice - {str(item) for item in IDENTITY_FILES}
     phase_five = pre_name - {"harness/web/isla-0659c342.webp"}
     phase_four = phase_five - {"giftia/presence.py", "harness/web_voice.py", "harness/voice_engine.py"}
     phase_three = phase_four - {"giftia/library.py", "giftia/life_journal.py", "giftia/notebook.py",
@@ -171,7 +173,8 @@ def restore_code(folder):
     phase_one = phase_two - {"giftia/appraisal.py", "giftia/psyche.py", "giftia/psyche_history.py", "giftia/motivation.py"}
     legacy = phase_one - {"giftia/dialogue.py", "giftia/inner_life.py", "giftia/retrieval.py"}
     compatible = legacy - {"harness/serve_release.py"}
-    if set(marks) not in (required, with_defaults, pre_name, phase_five, phase_four, phase_three, phase_two,
+    if set(marks) not in (required, with_defaults, pre_voice, pre_voice | {str(item) for item in DEFAULTS},
+                          pre_name, phase_five, phase_four, phase_three, phase_two,
                           phase_one, legacy, compatible,
                           compatible - {"harness/release_config.py"}):
         raise RuntimeError("Unexpected checkpoint file set")

@@ -1,7 +1,7 @@
-"""本机 CPU 朗读。子进程只读标准输入的已授权分句，空闲后释放模型。"""
-from array import array
+"""汐音的中文朗读子进程。仅处理已授权分句，每段检查通过才回传。"""
 from contextlib import closing
 from io import BytesIO
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -9,46 +9,190 @@ import re
 import sys
 import wave
 
-PACK = "vits-melo-tts-zh_en"
-VERSION = "melo-zh-1.0-sherpa-2.0.4-r1"
+PACK = "model"
+VERSION = "xiyin-nano-zh-ort-1.28.0-r1"
 PREVIEW = "你回来了呀。我有件小事，想说给你听。"
-IDLE_SECONDS = 45
+IDLE_SECONDS = 90
+MODELS = ("prefill.onnx", "decode_step.onnx", "local_fixed_sampled_frame.onnx", "q.data", "wave.onnx",
+          "moss_audio_tokenizer_decode_shared.data", "check.onnx", "tokens.txt", "pinyin.json",
+          "tokenizer.model", "template.json", "xiyin.json")
+
+
+FIXED = frozenset(("晚安", "好呀", "好", "我在", "嗯", "我在呢", "晚安呀", "早安", "谢谢", "我也是",
+                   "怎么啦？", "没关系", "对不起", "那就明天见", "我听着呢", "欢迎回来", "嗯？", "好啦",
+                   "你说", "知道啦", "早呀", "想你了", "没事", "好吧", "我愿意", "再见", "我知道了",
+                   "嗯嗯", "好哦", "晚安，做个好梦", "汐音"))
+
+
+def short_name(text):
+    key = text.rstrip("。！")
+    return sha256(key.encode()).hexdigest()[:24] + ".wav" if key in FIXED else None
+
+
+class Unclear(Exception):
+    """本次生成未通过校对，不把未验证的声音发给客户端。"""
+
+
+def infer(session, **feeds):
+    return dict(zip((output.name for output in session.get_outputs()), session.run(None, feeds), strict=True))
+
+
+def finish(pcm, expression, np):
+    """保留气口、压缩过长的静默、轻柔起落。保留原始音高。"""
+    if len(pcm) < 4800 or not np.isfinite(pcm).all():
+        raise Unclear()
+    width = 480  # 10 ms at 48 kHz
+    frames = pcm[:len(pcm) // width * width].reshape(-1, width)
+    level = np.sqrt(np.mean(frames * frames, axis=1))
+    reference = float(np.quantile(level, .88))
+    if reference < .003:
+        raise Unclear()
+    voiced = np.flatnonzero(level > max(.00085, reference * .026))
+    if len(voiced) < 6:
+        raise Unclear()
+    # 只在足够安静的区间中间切去静默，保留首尾辅音和轻声。
+    limit = {"quiet": 40, "shy": 37, "tender": 38, "thoughtful": 36, "bright": 24, "curious": 26}.get(expression, 31)
+    start = max(0, (voiced[0] - 3) * width)
+    stop = min(len(pcm), (voiced[-1] + 5) * width)
+    chunks = []
+    for idx in np.flatnonzero(np.diff(voiced) > limit + 5):
+        a = (voiced[idx] + limit // 2 + 1) * width
+        b = (voiced[idx + 1] - limit // 2) * width
+        piece = pcm[start:a].copy()
+        piece[-width:] *= np.linspace(1., 0., width)
+        chunks.append(piece)
+        start = b
+    chunks.append(pcm[start:stop].copy())
+    for chunk in chunks:
+        chunk[:width] *= np.linspace(0., 1., width)
+    x = np.concatenate(chunks)
+    x[-2 * width:] *= np.linspace(1., 0., 2 * width)
+    # 每段采用同一响度基准，保留句内轻重。避免安静段被放大或爆音。
+    target = {"quiet": .095, "tender": .108, "shy": .104, "bright": .135}.get(expression, .122)
+    x *= min(2.4, target / reference, .935 / max(.001, float(np.abs(x).max())))
+    # 轻收首字的音量，给媒体播放器留一点尾音，避免短回复像硬切。
+    count = min(len(x), 5760)
+    x[:count] *= np.linspace(.76, 1., count)
+    return np.pad(x, (480, 1440))
+
+
+class Voice:
+    """MOSS-TTS-Nano。前缀、逐帧生成及短块解码共用一套只读模型。"""
+    def __init__(self, base):
+        import numpy as np
+        import onnxruntime as ort
+        import sentencepiece
+        from voice_guard import Check, downsample
+
+        self.np = np
+        self.downsample = downsample
+        self.tokens = sentencepiece.SentencePieceProcessor(model_file=str(base / "tokenizer.model"))
+        self.styles = json.loads((base / "xiyin.json").read_bytes())
+        spec = json.loads((base / "template.json").read_bytes())
+        self.intro = self.rows(spec["user_prompt_prefix_token_ids"] + [6])
+        self.bridge = [7] + spec["user_prompt_after_reference_token_ids"]
+        self.end = spec["assistant_prompt_prefix_token_ids"] + [6]
+
+        def session(path):
+            options = ort.SessionOptions()
+            options.intra_op_num_threads = options.inter_op_num_threads = 1
+            options.enable_cpu_mem_arena = options.enable_mem_pattern = False
+            options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
+            options.add_session_config_entry("session.intra_op.allow_spinning", "0")
+            if path.name == "check.onnx":
+                options.add_session_config_entry("session.disable_prepacking", "1")
+            return ort.InferenceSession(str(path), sess_options=options, providers=["CPUExecutionProvider"])
+
+        self.check = Check(base, session, np)
+        self.start = session(base / "prefill.onnx")
+        self.next = session(base / "decode_step.onnx")
+        self.sample = session(base / "local_fixed_sampled_frame.onnx")
+        self.decoder = session(base / "wave.onnx")
+
+    @staticmethod
+    def rows(ids):
+        return [[token] + [1024] * 16 for token in ids]
+
+    def frames(self, text, style, seed):
+        np = self.np
+        reference = [[8] + row for row in self.styles[style]]
+        ids = self.intro + reference + self.rows(self.bridge + self.tokens.encode(text) + self.end)
+        state = infer(self.start, input_ids=np.asarray([ids], dtype=np.int32),
+                      attention_mask=np.ones((1, len(ids)), dtype=np.int32))
+        rng = np.random.default_rng(seed)
+        seen = np.zeros((1, 16, 1024), dtype=np.int32)
+        frames = []
+        count = len(re.findall(r"[\u3400-\u9fffA-Za-z]", text))
+        for _ in range(min(124, count * 5 + 19)):
+            u = np.minimum(rng.random(17).astype(np.float32), .99999994)
+            result = infer(self.sample, global_hidden=state["global_hidden"].reshape(1, -1, 768)[:, -1, :],
+                           repetition_seen_mask=seen, assistant_random_u=u[:1], audio_random_u=u[None, 1:])
+            if not result["should_continue"].flat[0]:
+                if len(frames) < max(3, count):
+                    raise Unclear()
+                return frames
+            codes = result["frame_token_ids"].reshape(16)
+            seen[0, np.arange(16), codes] = 1
+            past = {name.replace("present_", "past_"): tensor for name, tensor in state.items()
+                    if name.startswith("present_")}
+            state = infer(self.next, input_ids=np.asarray([[[9] + codes.tolist()]], dtype=np.int32),
+                          past_valid_lengths=np.asarray([len(ids) + len(frames)], dtype=np.int32), **past)
+            frames.append(codes)
+        raise Unclear()  # 到预算时还没自然收尾，绝不把截断的半句话播出去。
+
+    def decode(self, frames):
+        np = self.np
+        state = {}
+        for item in self.decoder.get_inputs()[2:]:
+            state[item.name] = np.full(item.shape, -1 if "positions" in item.name else 0,
+                                       np.float32 if item.type == "tensor(float)" else np.int32)
+        # 注意力状态只在同一段里延续。每次最多解 1.44 秒，避免长句瞬时占满内存。
+        blocks = []
+        for i in range(0, len(frames), 18):
+            block = frames[i:i + 18]
+            out = infer(self.decoder, audio_codes=np.asarray([block], dtype=np.int32),
+                        audio_code_lengths=np.asarray([len(block)], dtype=np.int32), **state)
+            blocks.append(out["audio"][0, :, :int(out["audio_lengths"].flat[0])].mean(axis=0))
+            state = {name.replace("_out_", "_"): v for name, v in out.items() if "_out_" in name}
+        return np.concatenate(blocks)
+
+    def say(self, text, expression):
+        style = {"tender": "soft", "shy": "soft", "quiet": "soft", "firm": "steady",
+                 "thoughtful": "steady"}.get(expression, "everyday")
+        # 校对失败时只换一次采样和同音色参考。
+        alternate = "everyday" if style == "soft" else "soft"
+        text = text.replace("…", "，").strip(" ，")
+        if not text or len(text) > 26:
+            raise Unclear()
+        if text[-1] not in "。！？；：":
+            text += "。"
+        # 混排时用连读较自然的短参考，保留英文名前后的中文连接词。
+        variants = (("soft", 1234), ("steady", 1225)) if re.search("[A-Za-z]", text) else (
+            (style, 1234), (alternate, 2807))
+        for key, seed in variants:
+            try:
+                pcm = finish(self.decode(self.frames(text, key, seed)), expression, self.np)
+                if self.check.accepts(text, pcm):
+                    return self.downsample(pcm, 2, self.np)
+            except Unclear:
+                continue
+        raise Unclear()
 
 
 def load(root):
     sys.path.insert(0, str(root / "python"))
-    import sherpa_onnx as s
-    base = root / PACK
-    options = s.OfflineTtsVitsModelConfig(
-        model=str(base / "model.onnx"), tokens=str(base / "tokens.txt"),
-        lexicon=str(base / "lexicon.txt"), noise_scale=.53, noise_scale_w=.56,
-    )
-    config = s.OfflineTtsConfig(
-        model=s.OfflineTtsModelConfig(vits=options, num_threads=1, provider="cpu"),
-        rule_fsts=",".join(str(base / f"{rule}.fst") for rule in ("phone", "date", "number")),
-        max_num_sentences=1, silence_scale=.32,
-    )
-    if not config.validate():
-        raise ValueError("语音材料不完整")
-    return s.OfflineTts(config)
+    return Voice(root / PACK)
 
 
-def render(engine, text, *, rate=.8, pitch=1.108):
-    if not text or len(text) > 30 or not .70 <= rate <= 1.05 or not 1.02 <= pitch <= 1.16:
-        raise ValueError("语音参数超出允许范围")
-    spoken = re.sub("嗯+", "恩", text).replace("……", "，")
-    result = engine.generate(spoken, sid=0, speed=rate * 1.06 / pitch)
-    samples = result.samples
-    if not 100 < len(samples) <= result.sample_rate * 30:
-        raise ValueError("语音长度异常")
-    pcm = array("h", (max(-32767, min(32767, round(s * 30000))) for s in samples))
-    if sys.byteorder != "little":
-        pcm.byteswap()
+def render(engine, text, expression="calm"):
+    return encode(engine.say(text, expression), engine.np)
+
+
+def encode(samples, np):
+    pcm = np.clip(samples * 32767, -32767, 32767).astype("<i2")
     out = BytesIO()
     with wave.open(out, "wb") as wav:
-        wav.setnchannels(1)
-        wav.setsampwidth(2)
-        wav.setframerate(round(result.sample_rate * pitch))
+        wav.setparams((1, 2, 24000, 0, "NONE", "NONE"))
         wav.writeframes(pcm.tobytes())
     return out.getvalue()
 
@@ -60,7 +204,8 @@ def main():
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
         resource.setrlimit(resource.RLIMIT_AS, (1152 * 1024**2, 1152 * 1024**2))
         os.nice(8)
-    # 独立的长度帧防止诊断输出混入音频。没有网络服务端口、临时音频或对话日志。
+    # -I -S 下只导入随服务安装的校对器和校验过的运行包。
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     with closing(os.fdopen(os.dup(1), "wb")) as output:
         os.dup2(2, 1)
         engine = load(Path(sys.argv[1]).resolve(strict=True))
@@ -73,7 +218,10 @@ def main():
             if sys.platform == "linux":
                 signal.alarm(21)
             request = json.loads(line)
-            data = render(engine, request["text"], rate=request["rate"], pitch=request["pitch"])
+            try:
+                data = render(engine, request["text"], request["expression"])
+            except Unclear:
+                data = b"skip"
             output.write(len(data).to_bytes(4, "big"))
             output.write(data)
             output.flush()

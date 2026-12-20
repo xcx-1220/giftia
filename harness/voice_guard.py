@@ -1,0 +1,109 @@
+"""核对生成音频里的中文。仅接触合成器的内存数组，不接收麦克风或上传的音频。"""
+from __future__ import annotations
+
+import json
+import re
+
+
+# 识别器常忽略轻声和儿化。语气词可以轻读，否定、数目不能靠总体相似度跳过。
+SOFT = frozenset("嗯唔啊啦呀噢哦嘛诶呐哎哈哇喔哟咯哪儿了")
+CRITICAL = frozenset("不没未勿别莫无非零一二两三四五六七八九十百千万亿点")
+CHARS = re.compile(r"[\u3400-\u9fff]")
+
+
+def matches(expected, heard, readings):
+    """按读音作有权编辑距离。只给短语气词和少量识别噪声留余地。"""
+    source = CHARS.findall(expected)
+    actual = CHARS.findall(heard)
+    if not source:
+        return False
+    if not actual:
+        return len(source) <= 2 and all(c in SOFT for c in source)
+    if len(actual) > len(source) + 2 or len(actual) > 40:
+        return False
+
+    def omission(c):
+        if c in CRITICAL:
+            return 12.
+        return .12 if c in SOFT else 1.
+
+    def substitute(a, b):
+        if a == b or any(p in readings.get(b, ()) for p in readings.get(a, ())):
+            return 0.
+        if a in CRITICAL or b in CRITICAL:
+            return 12.
+        return .15 if a in SOFT and b in SOFT else 1.
+
+    costs = [0.]
+    for b in actual:
+        costs.append(costs[-1] + 2 * omission(b))
+    for i, a in enumerate(source):
+        new = [costs[0] + omission(a)]
+        for j, b in enumerate(actual):
+            # 多出来的实词和开头、结尾的漏字比句中同音识别误差更值得怀疑。
+            drop = omission(a) * (2 if i in (0, len(source) - 1) else 1)
+            new.append(min(costs[j] + substitute(a, b), costs[j + 1] + drop, new[-1] + 2 * omission(b)))
+        costs = new
+    return costs[-1] <= max(.48, min(1.55, len(source) * .095))
+
+
+def features(pcm, np):
+    """48 kHz 单声道 → 16 kHz、25 ms 窗、10 ms 帧移、80 维对数梅尔滤波器组。"""
+    x = downsample(pcm, 3, np)
+    frames = np.lib.stride_tricks.sliding_window_view(np.pad(x, (120, 200), mode="symmetric"), 400)[::160]
+    frames = frames - np.mean(frames, axis=1, keepdims=True)
+    frames[:, 1:] -= .97 * frames[:, :-1]
+    frames[:, 0] *= .03
+    window = np.hanning(400).astype(np.float32) ** .85
+    spectrum = np.abs(np.fft.rfft(frames * window, n=512, axis=-1)) ** 2
+    bounds = np.linspace(np.log1p(20 / 700), np.log1p(7600 / 700), 82)
+    freq = np.log1p(np.arange(257) * (16000 / 512 / 700))
+    offsets = (freq[:, None] - bounds[1:-1]) / (bounds[1] - bounds[0])
+    filters = np.maximum(0, 1 - np.abs(offsets)).astype(np.float32)
+    return np.log(np.maximum(spectrum @ filters, np.finfo(np.float32).eps)).astype(np.float32)
+
+
+def downsample(pcm, factor, np):
+    kernel = np.sinc((np.arange(49) - 24) * (.954 / factor)) * np.hamming(49)
+    return np.convolve(pcm, np.float32(kernel / kernel.sum()), mode="same")[::factor]
+
+
+class Check:
+    def __init__(self, root, session, np):
+        self.np = np
+        self.model = session(root / "check.onnx")
+        self.readings = json.loads((root / "pinyin.json").read_bytes())
+        # 本版 Icefall 中文字节词表中出现的非 ASCII 字节区间。
+        table = {}
+        for byte, code, count in ((127, 288, 18), (145, 308, 11), (156, 321, 8), (164, 330, 53), (217, 384, 39)):
+            for i in range(count):
+                table[chr(code + i)] = byte + i
+        self.tokens = []
+        for row in (root / "tokens.txt").read_text(encoding="utf8").splitlines():
+            unit, index = row.split()
+            if int(index) != len(self.tokens):
+                raise ValueError("听写词表编号异常")
+            self.tokens.append(bytes(table[c] for c in unit if c in table))
+
+    def transcribe(self, pcm):
+        np = self.np
+        f = features(pcm, np)
+        probs, length = self.model.run(None, {"x": f[None, :, :], "x_lens": np.asarray([len(f)], dtype=np.int64)})
+        indices = probs[0, :int(length[0])].argmax(axis=-1)
+        distinct = indices[(indices != np.concatenate(([-1], indices[:-1]))) & (indices != 0)]
+        return b"".join(self.tokens[i] for i in distinct).decode("utf8", errors="ignore")
+
+    def accepts(self, text, pcm):
+        heard = self.transcribe(pcm)
+        if not heard and len(pcm) > 48000 * 1.15 and not re.search("[A-Za-z]", text):
+            return False
+        letters = re.findall(r"[A-Za-z]", text)
+        if letters:
+            # 中文听写不能核实英文拼写。核对中文部分，同时检查是否给英文留了发音时长。
+            duration = len(pcm) / 48000
+            count = len(CHARS.findall(text))
+            if duration < .105 * count + .045 * len(letters) or duration > 1 + .5 * count + .36 * len(letters):
+                return False
+            if not count:
+                return not heard
+        return matches(text, heard, self.readings)

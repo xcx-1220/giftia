@@ -5,12 +5,12 @@ import atexit
 import os
 from pathlib import Path
 import json
-import re
 import subprocess
 import sys
 from threading import BoundedSemaphore, Timer
 
-from voice_engine import IDLE_SECONDS, PACK, PREVIEW, VERSION
+from voice_engine import IDLE_SECONDS, PACK, PREVIEW, VERSION, MODELS, Unclear, short_name
+from voice_phrasing import phrases, pause_ms
 
 ROOT = Path(os.environ.get("GIFTIA_VOICE_ROOT") or "/opt/giftia-harness/voice") / VERSION
 ENGINE = Path(__file__).with_name("voice_engine.py")
@@ -23,31 +23,12 @@ class VoiceBusy(RuntimeError):
 
 def available():
     try:
-        return (ROOT.is_absolute() and (ROOT / PACK / "model.onnx").is_file()
-                and (ROOT / PACK / "lexicon.txt").is_file() and (ROOT / "python/sherpa_onnx/__init__.py").is_file()
-                and ENGINE.is_file())
+        return (ROOT.is_absolute() and ENGINE.is_file()
+                and all((ROOT / PACK / name).is_file() for name in MODELS)
+                and all((ROOT / "python" / module / "__init__.py").is_file()
+                        for module in ("numpy", "onnxruntime", "sentencepiece")))
     except OSError:
         return False
-
-
-def phrases(text):
-    # 只影响朗读副本，原文、引用和消息编号不变。
-    text = re.sub(r"\[(?:p|m)\.\d+\]|https?://\S+|[<#*_>\x60~]", "", text)
-    text = re.sub(r"\s+", " ", text).strip()
-    pieces = []
-    while text:
-        # 第一小句尽早开口，随后在播放时预取一段。
-        limit = 16 if not pieces else 24
-        stop = min(limit, len(text))
-        if len(text) > limit:
-            stops = [m.end() for m in re.finditer(r"[。！？；，、,.!?…]\s*", text[:limit]) if m.end() >= 6]
-            if stops:
-                stop = stops[-1]
-        phrase = text[:stop].strip()
-        text = text[stop:].lstrip()
-        if re.search(r"[\u3400-\u9fffA-Za-z0-9]", phrase):
-            pieces.append(phrase)
-    return pieces
 
 
 def authorized(history, value):
@@ -95,6 +76,12 @@ class Reader:
         self.process = subprocess.Popen(command, cwd=ROOT, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                         stderr=subprocess.DEVNULL)
 
+    def arm_idle_timer(self):
+        timer = Timer(IDLE_SECONDS - 2, lambda: self.expire(timer))
+        timer.daemon = True
+        self.idle = timer
+        timer.start()
+
     def read(self, request):
         if self.idle:
             self.idle.cancel()
@@ -110,20 +97,19 @@ class Reader:
             process.stdin.write(json.dumps(request).encode() + b"\n")
             process.stdin.flush()
             size = int.from_bytes(process.stdout.read(4), "big")
-            if not 100 < size < 3_000_000:
+            if size != 4 and not 100 < size < 500_000:
                 raise OSError("Voice synthesis unavailable")
             data = process.stdout.read(size)
-            if len(data) != size or data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+            if len(data) != size or (data != b"skip" and (data[:4] != b"RIFF" or data[8:12] != b"WAVE")):
                 raise OSError("Incomplete audio")
         except OSError:
             self.close()
             raise
         finally:
             watchdog.cancel()
-        timer = Timer(IDLE_SECONDS - 2, lambda: self.expire(timer))
-        timer.daemon = True
-        self.idle = timer
-        timer.start()
+        self.arm_idle_timer()
+        if data == b"skip":
+            raise Unclear()
         return data
 
 
@@ -131,16 +117,33 @@ READER = Reader()
 atexit.register(READER.close)
 
 
+def prepare():
+    """搭档选择自动朗读后，只和回复生成重叠加载模型，无文本、无音频、无额外请求。"""
+    if not available() or not SLOT.acquire(blocking=False):
+        return
+    try:
+        if READER.process is None or READER.process.poll() is not None:
+            READER.close()
+            READER.start()
+            READER.arm_idle_timer()
+    except OSError:
+        READER.close()
+    finally:
+        SLOT.release()
+
+
 def synthesize(text, profile):
     if not available():
         raise OSError("No voice package")
     if profile is None and (ROOT / "preview.wav").is_file():
         return (ROOT / "preview.wav").read_bytes()
+    if profile is not None:
+        clip = short_name(text)
+        if clip and (ROOT / "short" / clip).is_file():
+            return (ROOT / "short" / clip).read_bytes()
     if not SLOT.acquire(blocking=False):
         raise VoiceBusy()
     try:
-        style = profile or {}
-        return READER.read({"text": text, "rate": max(.72, min(.96, style.get("rate", 1.) * .82)),
-                            "pitch": max(1.055, min(1.15, style.get("pitch", 1.) * 1.108))})
+        return READER.read({"text": text, "expression": (profile or {}).get("expression", "calm")})
     finally:
         SLOT.release()

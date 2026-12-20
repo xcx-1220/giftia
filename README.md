@@ -13,7 +13,7 @@ Giftia 用 Python 和 SQLite 管理人物与记忆，DeepSeek Harness 运行正�
 | 汐音怎么接住情绪、记住相处习惯、查找回忆 | [人物与记忆检索架构、示例和本地验收](docs/INNER_LIFE.md) |
 | 她怎样形成愿望、发展关系和安排日常 | [六阶段演进计划](docs/ISLA_EVOLUTION.md) · [心理与关系](docs/PSYCHE.md) · [日常生活](docs/DAILY_LIFE.md) |
 | 不同说法为什么能想起同一件事 | [记忆、句向量与成长](docs/EXPERIENCE.md) |
-| 如何听她说话、一起读书、改变网页外观 | [语音与表情](docs/PRESENCE.md) · [试听](docs/samples/isla-soft.wav) · [界面设计](docs/DESIGN.md) |
+| 如何听她说话、一起读书、改变网页外观 | [语音与表情](docs/PRESENCE.md) · [试听](docs/samples/xiyin-voice.wav) · [界面设计](docs/DESIGN.md) |
 | 如何安装新版安卓应用、保留旧版和签名升级 | [汐音 Android 1.0.0 安装记录与构建说明](android/README.md) |
 | 离最初愿景还有多远 | [九十天模拟、失败用例与真实体验清单](docs/LONG_TERM.md) |
 | 接下来做什么、先后顺序和验收标准 | [汐音后续总计划](docs/ROADMAP.md) |

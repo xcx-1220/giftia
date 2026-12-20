@@ -72,7 +72,7 @@ const presenceDialog = byId('presence-dialog');
 const speechToggle = byId('speech-enabled');
 const speechKey = 'ella-speech';
 const voiceEngine = window.speechSynthesis;
-const islandVoice = 'isla-melo-zh';
+const islandVoice = 'xiyin-zh';
 let hostVoiceEnabled = false;
 let speechEnabled = true;
 const presentationModes = ['text', 'gentle', 'motion'];
@@ -92,7 +92,7 @@ try {
   speechEnabled = localStorage.getItem(speechKey) !== 'off';
   const saved = JSON.parse(localStorage.getItem('ella-presentation-v1') || '{}');
   if (presentationModes.includes(saved.mode)) shell.dataset.presence = saved.mode;
-  if (typeof saved.voice === 'string') selectedVoice = saved.voice;
+  if (typeof saved.voice === 'string') selectedVoice = saved.voice === 'isla-melo-zh' ? islandVoice : saved.voice;
   if (Number.isFinite(saved.speed) && saved.speed >= .7 && saved.speed <= 1.3) speed = saved.speed;
 } catch { /* Device storage is optional. */ }
 if (!shell.dataset.presence) shell.dataset.presence = 'gentle';
@@ -175,14 +175,14 @@ function updateVoices() {
   speechToggle.disabled = textOnly;
   speechToggle.checked = enabled;
   voiceList = enabled ? localVoiceList() : [];
-  if (enabled && hostVoiceEnabled) voiceList.unshift({name: speakerName + ' · 轻声', voiceURI: islandVoice});
+  if (enabled && hostVoiceEnabled) voiceList.unshift({name: speakerName + ' · 潮声', voiceURI: islandVoice});
   const menu = byId('voice-choice');
   menu.replaceChildren(...voiceList.map(voice => new Option(voice.name, voice.voiceURI)));
   if (voiceList.some(v => v.voiceURI === selectedVoice)) menu.value = selectedVoice;
   byId('voice-controls').hidden = !voiceList.length;
   byId('voice-hint').textContent = textOnly ? '纯文字模式已关闭朗读。' : !speechEnabled ?
     '已关闭朗读，保留表情和动作设置。' : hostVoiceEnabled ?
-    '「' + speakerName + ' · 轻声」由本站按需合成，不另存朗读音频。' + (voiceList.length > 1 ? '也可以选择本机中文声音。' : '') : voiceList.length ?
+    '「' + speakerName + ' · 潮声」会跟着语气调整节奏。本站合成和校对，不保存朗读音频。' + (voiceList.length > 1 ? '也可以选择本机中文声音。' : '') : voiceList.length ?
     '只用设备本地中文声音。可单独朗读普通回复，也可以随时停止。' :
     '当前未找到本地中文声音。聊天与表情仍可用。';
   if (!voiceList.length) {
@@ -196,7 +196,9 @@ function updateVoices() {
 function hostSpeech(id, profile, generation, unavailable) {
   const audio = new Audio();
   const controller = new AbortController();
-  const job = {id, audio, controller, loading: true};
+  // 声音本身保留原调。只在浏览器微调语速，避免多次升调或变速。
+  const pace = Math.max(.9, Math.min(1.06, 1 + ((profile.rate || 1) - 1) * .63));
+  const job = {id, audio, controller, pace, loading: true};
   activeSpeech = job;
   speechControls();
   const current = () => generation === speechGeneration && !controller.signal.aborted && !document.hidden;
@@ -213,8 +215,12 @@ function hostSpeech(id, profile, generation, unavailable) {
         await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
         continue;
       }
+      if (response.status === 422) return {unclear: true};
       if (!response.ok || response.headers.get('Content-Type') !== 'audio/wav') return null;
-      return {blob: await response.blob(), more: response.headers.get('X-Voice-More') === '1'};
+      const delay = response.headers.get('X-Voice-Pause-Ms');
+      const pause = delay === null ? (profile.pauseMs || 180) : Number(delay);
+      return {blob: await response.blob(), more: response.headers.get('X-Voice-More') === '1',
+              pause: Number.isFinite(pause) ? Math.min(450, Math.max(0, pause)) : 150};
     }
     return null;
   }
@@ -224,11 +230,11 @@ function hostSpeech(id, profile, generation, unavailable) {
     speechControls();
     const result = await pendingPart;
     if (!current()) return;
-    if (!result) { unavailable(); return; }
+    if (!result || result.unclear) { unavailable(result); return; }
     job.url = URL.createObjectURL(result.blob);
     audio.src = job.url;
-    audio.playbackRate = speed;
     audio.preservesPitch = true;
+    audio.playbackRate = speed * pace;
     audio.onerror = unavailable;
     let next;
     audio.onended = () => {
@@ -238,7 +244,7 @@ function hostSpeech(id, profile, generation, unavailable) {
       if (!result.more) { stopReading(); return; }
       job.pausing = true;
       speechControls();
-      job.timer = setTimeout(() => play(part + 1, next).catch(unavailable), Math.min(500, profile.pauseMs || 180));
+      job.timer = setTimeout(() => play(part + 1, next).catch(unavailable), result.pause / speed);
     };
     await audio.play();
     if (!current()) return;
@@ -259,6 +265,7 @@ function readAloud(id, text, profile = {}) {
     if (generation !== speechGeneration) return;
     stopReading();
     const info = error?.name === 'NotAllowedError' ? '浏览器阻止了自动播放，请点回复旁的喇叭朗读。' :
+      error?.unclear ? '这一段没读准，已停止朗读。可以试试本机声音。' :
       '暂时无法朗读，可以稍后重试或换个声音。';
     byId(presenceDialog.open ? 'voice-status' : 'notice').textContent = info;
   };
@@ -269,7 +276,10 @@ function readAloud(id, text, profile = {}) {
   // 再次确认声音仍属于本机，绝不让浏览器随意回退到默认网络声音。
   const voice = localVoiceList().find(v => v.voiceURI === byId('voice-choice').value);
   if (!voice) { updateVoices(); return; }
-  const pieces = String(text).replace(/\[(?:p|m)\.\d+\]/g, '').match(/[^。！？!?\n]{1,140}[。！？!?]*/gu) || [];
+  const spoken = String(text).replace(/```[\s\S]*?(?:```|$)/gu, '')
+    .replace(/!?\[([^\]\n]*)\]\((?:https?:\/\/|\/)[^)\n]*\)/gu, '$1')
+    .replace(/\[(?:p|m)\.\d+\]|https?:\/\/[^\s，。！？、；：）】」<>]+|[#*_`~]/gu, '');
+  const pieces = spoken.match(/[^。！？!?\n]{1,140}[。！？!?]*/gu) || [];
   activeSpeech = { id, timer: null };
   speechControls();
   const speakPart = () => {
@@ -284,7 +294,9 @@ function readAloud(id, text, profile = {}) {
     line.onerror = unavailable;
     line.onend = () => {
       if (generation !== speechGeneration) return;
-      activeSpeech.timer = setTimeout(speakPart, pieces.length ? Math.min(500, profile.pauseMs || 180) : 0);
+      // 设备引擎通常已在句末停顿，不再额外等一个完整的表情间隔。
+      const gap = /[。！？!?]$/u.test(line.text || '') ? 0 : Math.min(140, (profile.pauseMs || 180) / 2);
+      activeSpeech.timer = setTimeout(speakPart, pieces.length ? gap : 0);
     };
     // 保持对当前语句的引用，直到本句结束或被打断。
     activeSpeech.line = line;
@@ -371,13 +383,13 @@ byId('voice-choice').addEventListener('change', event => {
 });
 byId('voice-speed').addEventListener('input', event => {
   speed = Number(event.target.value);
-  if (activeSpeech?.audio) activeSpeech.audio.playbackRate = speed;
+  if (activeSpeech?.audio) activeSpeech.audio.playbackRate = speed * activeSpeech.pace;
   byId('voice-speed-label').textContent = speed.toFixed(1) + ' ×';
   savePresentation();
 });
 byId('voice-preview').addEventListener('click', () => {
   if (activeSpeech) stopReading();
-  else readAloud('preview', '今天想听个小故事吗？我刚想好第一句。', {rate: .95, pitch: 1.03, pauseMs: 240});
+  else readAloud('preview', '你回来了呀。我有件小事，想说给你听。', {rate: 1, pitch: 1, pauseMs: 180});
 });
 byId('end-speech').addEventListener('click', stopReading);
 byId('auto-speak').addEventListener('change', event => { if (!event.target.checked) stopReading(); });
@@ -1247,7 +1259,9 @@ composer.addEventListener('submit', async event => {
   byId('notice').textContent = '';
   render();
   try {
-    await request('/turns', { method: 'POST', json: pending });
+    const warmVoice = pendingReading && !document.hidden && speechEnabled && hostVoiceEnabled &&
+      shell.dataset.presence !== 'text' && byId('auto-speak').checked && byId('voice-choice').value === islandVoice;
+    await request('/turns', {method: 'POST', json: pending, headers: warmVoice ? {'X-Voice-Prepare': '1'} : {}});
     if (version !== sessionVersion) return;
     if (message.value.trim() === text) message.value = '';
     pending = null;

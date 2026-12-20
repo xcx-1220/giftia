@@ -2,7 +2,7 @@ async page => {
   const fixture = "__FIXTURE__";
   const base = 'http://127.0.0.1:18405';
   const errors = [], calls = [];
-  let loggedIn = false;
+  let loggedIn = false, warmup = null, unclear = false;
   const item = {
     id: 'old', kind: 'turn', status: 'ready', citations: [], text: '你看到最后一页了吗？',
     reply: '嗯。我还是想知道最后那盏灯是谁留的。',
@@ -46,6 +46,7 @@ async page => {
     ]}});
     if (path === '/api/web/turns') {
       const message = req.postDataJSON();
+      warmup = req.headers()['x-voice-prepare'];
       state.items.push({...item, id: message.requestId, text: message.text, reply: '好呀，给我留个位置。',
                         presence: {...item.presence, expression: 'bright', gesture: 'lift'}});
       return route.fulfill({json: {}});
@@ -53,8 +54,9 @@ async page => {
     if (path === '/api/web/voice') {
       const data = req.postDataJSON();
       calls.push({data, view: req.headers()['x-conversation']});
+      if (unclear) return route.fulfill({status: 422, json: {error: 'readback'}});
       return route.fulfill({path: fixture.sample, contentType: 'audio/wav',
-        headers: {'X-Voice-More': data.id === 'old' && data.part === 0 ? '1' : '0'}});
+        headers: {'X-Voice-Pause-Ms': '30', 'X-Voice-More': data.id === 'old' && data.part === 0 ? '1' : '0'}});
     }
     if (fixture.files[path]) return route.fulfill({path: fixture.files[path]});
     return route.fulfill({status: 404});
@@ -98,6 +100,8 @@ async page => {
   await button('关闭声音与表情设置').click();
   await button('朗读这条回复').click();
   await wait(() => window.played === 2);
+  check(await page.evaluate(() => window.mockAudio.preservesPitch && window.mockAudio.playbackRate < 1),
+        'Speech lost profile pacing or pitch preservation');
   await page.evaluate(() => window.mockAudio.onended());
   await wait(() => window.played === 3);
   await button('停止播放').click();
@@ -108,6 +112,7 @@ async page => {
   await wait(() => window.played === 4);
   check(calls.every(c => c.view === 'synthetic' && !('text' in c.data)), 'Unexpected payload or view');
   check(calls[3].data.id === state.items[1].id, 'Wrong auto-read target');
+  check(warmup === '1', 'Auto speech did not request text-free model preparation');
   const latest = page.locator('.reply-expression').last();
   check(await latest.getAttribute('data-gesture') === 'lift', 'New reply lost motion');
   await page.emulateMedia({reducedMotion: 'reduce'});
@@ -119,6 +124,13 @@ async page => {
   state.items.pop();
   await button('停止朗读').waitFor({state: 'hidden'});
   await wait(() => window.stopped >= 3);
+  unclear = true;
+  await button('朗读这条回复').click();
+  await wait(() => document.querySelector('#notice').textContent.includes('没读准'));
+  check(await page.evaluate(() => window.played === 4), 'Rejected audio played');
+  unclear = false;
+  check(calls.length === 5 && calls[4].data.id === item.id, 'Unexpected request after rejection');
+  const completedReads = calls.length;
   await page.setViewportSize({width: 1180, height: 760});
   await button('声音与表情').click();
   await page.locator('#voice-choice').selectOption('offline');
@@ -175,7 +187,7 @@ async page => {
   state.items = [];
   await page.getByText('访客 · 隔离会话').waitFor();
   check(await compose.inputValue() === '' && await page.locator('.book-link').count() === 0, 'Draft or bookmarks leaked');
-  check(await button('声音与表情').isDisabled() && calls.length === 4, 'Cross-session leak');
+  check(await button('声音与表情').isDisabled() && calls.length === completedReads && calls.every(c => c.view === 'synthetic'), 'Cross-session leak');
   check(errors.length === 0, errors.join('\n'));
   return {status: 'PASS', mode: 'offline fixtures', voiceRequests: calls.length};
 }

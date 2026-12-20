@@ -1,0 +1,177 @@
+"""只整理朗读副本。标点、长度和离线学到的分句倾向共同决定换气处。"""
+from __future__ import annotations
+
+import re
+import unicodedata
+
+from voice_break_model import WEIGHTS
+
+LIMIT = 26
+END = "。！？!?"
+SOFT = "，、；：,;:"
+CLOSING = "」』”’）》】)]"
+OPENING = "「『“‘（《【(["
+CHINESE = r"\u3400-\u9fff"
+READABLE = re.compile(f"[{CHINESE}A-Za-z0-9]")
+DIGITS = "零一二三四五六七八九"
+NUMERAL = DIGITS + "十百千万亿两点"
+TRANSLATE = str.maketrans("0123456789", DIGITS)
+PIVOTS = ("可是", "不过", "要是", "但是", "只是", "因为", "所以", "其实", "如果", "那就", "然后",
+          "等到", "虽然", "反而", "还是", "不然", "也许", "原来", "后来", "直到", "结果", "毕竟",
+          "有没有", "我想", "你想", "我也", "可我", "我就", "我才", "你就", "不如", "好像", "而且")
+
+
+def features(text, boundary):
+    """训练和推理共用。只看分界附近的字，不记忆整句。"""
+    left, right = text[boundary - 1], text[boundary]
+    yield "bias"
+    yield "l" + left
+    yield "r" + right
+    yield "ll" + text[max(0, boundary - 2):boundary]
+    yield "rr" + text[boundary:boundary + 2]
+    yield "lr" + left + right
+    for i, group in enumerate(("啊呀呢吗呐吧啦哎哦噢嘛呢", "的地得", "你我他她它谁", "就才先也又还再都未不别想敢能把被和跟在给",
+                               "了过着", "这那每个一两有", "前后时天晚里边上来去完", "但可而却要因如然等所")):
+        if left in group:
+            yield "<" + str(i)
+        if right in group:
+            yield ">" + str(i)
+    if left == right:
+        yield "repeat"
+    if text.startswith(PIVOTS, boundary):
+        yield "pivot"
+
+
+def number(raw):
+    if len(raw) >= 9 or (len(raw) > 1 and raw.startswith("0")):
+        return raw.translate(TRANSLATE)
+    value = int(raw)
+    if value < 10:
+        return DIGITS[value]
+    for unit, symbol in ((10000, "万"), (1000, "千"), (100, "百"), (10, "十")):
+        if value >= unit:
+            i, j = divmod(value, unit)
+            head = "" if unit == 10 and i == 1 else number(str(i))
+            tail = "" if not j else ("零" if j * 10 < unit else "") + number(str(j))
+            if i and 10 <= j <= 19 and unit > 10:
+                tail = ("零" if j * 10 < unit else "") + "一" + number(str(j))
+            return head + symbol + tail
+
+
+def clock(match):
+    hour, minute, seconds = match.groups()
+    tail = "整" if minute == "00" and not seconds else number(minute) + "分"
+    if seconds:
+        tail += number(seconds) + "秒"
+    return number(str(int(hour))) + "点" + tail
+
+
+def quantities(match):
+    sign, whole, fraction, unit = match.groups()
+    value = number(whole)
+    if fraction:
+        value += "点" + fraction.translate(TRANSLATE)
+    if unit == "%":
+        value = "百分之" + value
+    elif unit == "°C":
+        value += "摄氏度"
+    return ("负" if sign else "") + value
+
+
+def clean(raw):
+    # 不让引文编号、代码块、图片地址、表情或 Markdown 语法变成台词。
+    raw = re.sub(r"(?s)(?:```|~~~).*?(?:```|~~~|\Z)", "\n", raw)
+    raw = re.sub(r"!?\[([^\]\n]*)\]\((?:https?://|/)[^)\n]*\)", r"\1", raw)
+    raw = re.sub(r"(?i)https?://[^\s，。！？、；：）】」<>]+|[A-Z0-9_.+-]+@[A-Z0-9.-]+\.[A-Z]+", "", raw)
+    raw = re.sub(r"\[(?:p|m)\.\d+\]|`[^`\n]*(?:[=/{}<>]|::)[^`\n]*`", "", raw)
+    raw = re.sub(r"(?m)^[ \t]*(?:[-+*#>]+|\d{1,3}[.)、])[ \t]+", "", raw)
+    raw = unicodedata.normalize("NFKC", raw)
+    raw = re.sub(r"(?<![a-z])xiyin(?![a-z])", "汐音", raw, flags=re.ASCII | re.I)
+    raw = re.sub(r"(?<=\d)\s*[-—~至]\s*(?=\d{1,2}:\d\d)", "到", raw)
+    raw = re.sub(r"(?<=\d)\s*[-~]\s*(?=\d+%)", "到", raw)
+    raw = re.sub(r"(\d{1,2})月(\d{1,2})(?=[日号])",
+                 lambda m: number(str(int(m[1]))) + "月" + number(str(int(m[2]))), raw)
+    raw = re.sub(r"\b([12]\d{3})[-/.](0?[1-9]|1[0-2])[-/.](0?[1-9]|[12]\d|3[01])(?!\d)",
+                 lambda m: m[1].translate(TRANSLATE) + "年" + number(str(int(m[2]))) + "月" +
+                 number(str(int(m[3]))) + "日", raw, flags=re.ASCII)
+    raw = re.sub(r"(?<![0-9])(?:[12][0-9]{3})(?=年)", lambda m: m[0].translate(TRANSLATE), raw)
+    raw = re.sub(r"(?<!\d)([01]?[0-9]|2[0-3]):([0-5][0-9])(?::([0-5][0-9]))?(?!\d)", clock, raw)
+    raw = re.sub(r"(?<=[0-9])[,](?=[0-9]{3}(?:\D|$))", "", raw)
+    raw = re.sub(r"((?<![0-9])-)?([0-9]+)(?:\.([0-9]+))?(%|°C)?", quantities, raw)
+    raw = re.sub(r"(?<=[一二三四五六七八九零十百千万亿])[-–—](?=[一二三四五六七八九零十百千万亿])", "到", raw)
+    raw = re.sub(r"\.{2,}|…+|—+", "…", raw)
+    raw = re.sub(r"\.+", "。", raw)
+    raw = raw.translate(str.maketrans(",;:?!()", "，；：？！（）"))
+    raw = re.sub(fr"[^{CHINESE}a-zA-Z{END}{SOFT}…「」『』“”‘’（）《》【】\s]", "", raw)
+    raw = re.sub(r"([。！？；，、：…])(?:[。！？；，、：…])+", r"\1", raw)
+    lines = []
+    for line in raw.splitlines():
+        line = " ".join(line.split())
+        if not READABLE.search(line):
+            continue
+        if lines and lines[-1].rstrip(CLOSING)[-1:] not in END + SOFT + "…":
+            lines[-1] += "。"
+        lines.append(line)
+    return "".join(lines)
+
+
+def boundary_cost(text, i):
+    a, b = text[i - 1], text[i]
+    if b in END + SOFT + CLOSING + "…" or a in OPENING:
+        return 90
+    if a in END or a in CLOSING and i >= 2 and text[i - 2] in END:
+        return -5
+    if a in SOFT + "…":
+        return -2
+    if (text[max(0, i - 3):i].endswith(PIVOTS) or b in "的得地了着过"
+            or (a in "我你他她它" and text[max(0, i - 4):i - 1].endswith(PIVOTS))):
+        return 20
+    if text.startswith(PIVOTS, i):
+        return .5
+    if a.isspace() or b.isspace():
+        return 14 if text[i:].lstrip().startswith(("的", "得", "地")) else 4
+    if (a.isascii() and b.isascii()) or (a in NUMERAL and b in NUMERAL + "个年月日号秒分时度元岁"):
+        return 65
+    score = sum(WEIGHTS.get(key, 0) for key in features(text, i))
+    return 8 - max(-4, min(4, score)) * 1.8
+
+
+def phrases(text):
+    text = clean(text)
+    if not text:
+        return []
+    n = len(text)
+    # 动态规划同时看下一口气，避免把最后两三个字单独留给下一次合成。
+    cost, cut = [0.] * (n + 1), [n] * n
+    units = [0.]
+    for ch in text:
+        units.append(units[-1] + (0 if ch.isspace() else .45 if ch.isascii() else 1))
+    breaks = [0.] + [boundary_cost(text, i) for i in range(1, n)] + [0.]
+    for start in range(n - 1, -1, -1):
+        target = 15 if not start else 18
+        best = float("inf")
+        for end in range(start + 1, min(n, start + LIMIT) + 1):
+            size = units[end] - units[start]
+            loss = 11 + .14 * max(0, size - target) ** 2 + .7 * max(0, 9 - size) ** 2
+            if size > 19 and not any(c in text[start:end - 1] for c in "。！？；，：…"):
+                loss += (size - 19) * 1.6
+            loss += cost[end] + breaks[end]
+            if loss < best:
+                best, cut[start] = loss, end
+        cost[start] = best
+    start = 0
+    parts = []
+    while start < n:
+        part = text[start:cut[start]].strip()
+        if READABLE.search(part):
+            parts.append(part)
+        start = cut[start]
+    return parts
+
+
+def pause_ms(text, profile):
+    mark = text.rstrip(CLOSING)[-1:]
+    base = 270 if mark in END else 295 if mark == "…" else 130 if mark in SOFT else 65
+    adjust = min(65, max(-35, ((profile or {}).get("pauseMs", 180) - 180) * .42))
+    # 合成器首尾已留过渡和余音。
+    return max(0, round(base + adjust - 85))

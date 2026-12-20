@@ -1,77 +1,199 @@
-"""Build the optional, isolated Linux CPU voice runtime from pinned upstream archives."""
+"""Build the offline Chinese voice for Linux x86-64 CPython 3.12. No network or personal data."""
 import argparse
 from hashlib import sha256
 import io
+import json
 from pathlib import Path
+import shutil
 import tarfile
+import tempfile
+import unicodedata
 import zipfile
 
-from voice_engine import PACK, VERSION
+from voice_engine import VERSION, PACK, FIXED, load, finish, encode, short_name
 
-ARCHIVE = "e58351ed7149f290a54534538badd4077cdbe6fddc964b24d0bee870415d1514"
-WHEELS = {
-    "sherpa_onnx_core-2.0.4-py3-none-manylinux2014_x86_64.whl":
-        "085a997fd0d12f1b0dcc98c72dfeed8127be31d88399fb28122c524cb4585698",
-    "sherpa_onnx-2.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl":
-        "7b36dccf08068325026bd5424213c531620a2439b0e3486d8846e21a024d7210",
-}
-FILES = {"LICENSE", "README.md", "model.onnx", "tokens.txt", "lexicon.txt",
-         "date.fst", "number.fst", "phone.fst"}
+PROFILE = Path(__file__).with_name("voice_sources")
+INPUTS = json.loads((PROFILE / "checksums.json").read_text(encoding="utf8"))
 
 
-def check(path, expected):
-    with path.open("rb") as source:
-        digest = sha256()
-        for block in iter(lambda: source.read(2**20), b""):
-            digest.update(block)
-    if digest.hexdigest() != expected:
-        raise ValueError(f"Checksum mismatch for {path.name}")
+def digest(path):
+    sha = sha256()
+    with path.open("rb") as src:
+        for block in iter(lambda: src.read(2**20), b""):
+            sha.update(block)
+    return sha.hexdigest()
+
+
+def optimize(source, target):
+    import onnxruntime as ort
+
+    options = ort.SessionOptions()
+    options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_EXTENDED
+    options.intra_op_num_threads = options.inter_op_num_threads = 1
+    options.add_session_config_entry("session.disable_prepacking", "1")
+    options.optimized_model_filepath = str(target)
+    ort.InferenceSession(str(source), sess_options=options, providers=["CPUExecutionProvider"])
+
+
+def quantize(source, folder):
+    """Quantize dense projections + lookups once. Deduplicate prefill and decode parameters."""
+    import onnx
+    from onnx import external_data_helper as external
+    from onnxruntime.quantization import quantize_dynamic, QuantType
+
+    offsets = {}
+    with (folder / "q.data").open("wb") as out:
+        for stage in ("local_fixed_sampled_frame", "prefill", "decode_step"):
+            graph = onnx.load(source / ("moss_tts_" + stage + ".onnx"))
+            # The local transformer is unrolled. Resolve aliases so that all 16 steps use INT8.
+            aliases = {n.output[0]: n.input[0] for n in graph.graph.node if n.op_type == "Identity"}
+            for node in graph.graph.node:
+                for index, name in enumerate(node.input):
+                    while name in aliases:
+                        name = aliases[name]
+                    node.input[index] = name
+            outputs = {x.name for x in graph.graph.output}
+            kept = [n for n in graph.graph.node if n.op_type != "Identity" or n.output[0] in outputs]
+            del graph.graph.node[:]
+            graph.graph.node.extend(kept)
+            raw = folder / (stage + ".raw.onnx")
+            quantize_dynamic(graph, raw, per_channel=True, weight_type=QuantType.QInt8,
+                             op_types_to_quantize=["MatMul", "Gather"])
+            del graph
+            q = onnx.load(raw)
+            for tensor in q.graph.initializer:
+                if len(tensor.raw_data) < 1024:
+                    continue
+                key = sha256(tensor.raw_data).digest()
+                if key not in offsets:
+                    out.write(bytes((-out.tell()) % 4096))
+                    offsets[key] = out.tell()
+                    out.write(tensor.raw_data)
+                external.set_external_data(tensor, location="q.data", offset=offsets[key], length=len(tensor.raw_data))
+                tensor.ClearField("raw_data")
+            raw.write_bytes(q.SerializeToString())
+    # Windows 文件映射要求关掉共享权重的写句柄。
+    for raw in sorted(folder.glob("*.raw.onnx")):
+        optimize(raw, folder / raw.name.replace(".raw.onnx", ".onnx"))
+        raw.unlink()
+
+
+def sounds(folder, target):
+    # 仅提取带许可的单字读音表。部署时不导入拼音包，不装整套词组库。
+    name = next(k for k in INPUTS if "/pypinyin-" in k)
+    with zipfile.ZipFile(folder / name) as wheel:
+        data = json.loads(wheel.read("pypinyin/pinyin_dict.json"))
+        license_name = next(k for k in wheel.namelist() if k.endswith("/licenses/LICENSE.txt"))
+        (target / "pypinyin-LICENSE.txt").write_bytes(wheel.read(license_name))
+
+    def plain(s):
+        return "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
+
+    readings = {chr(int(k)): sorted({plain(x) for x in v.split(",")})
+                for k, v in data.items() if 0x3400 <= int(k) <= 0x9fff}
+    (target / "pinyin.json").write_text(json.dumps(readings, ensure_ascii=False, separators=(",", ":")),
+                                      encoding="utf8")
+
+
+def prepare(folder):
+    for path, signature in INPUTS.items():
+        if digest(folder / path) != signature:
+            raise ValueError(f"Unexpected input digest for {path}")
+    target = folder / VERSION / PACK
+    target.parent.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
+        out = Path(tmp)
+        speech, codec = folder / "moss/tts", folder / "moss/codec"
+        quantize(speech, out)
+        shutil.copyfile(codec / "moss_audio_tokenizer_decode_shared.data", out / "moss_audio_tokenizer_decode_shared.data")
+        optimize(codec / "moss_audio_tokenizer_decode_step.onnx", out / "wave.onnx")
+        shutil.copyfile(speech / "tokenizer.model", out / "tokenizer.model")
+        templates = json.loads((speech / "browser_poc_manifest.json").read_bytes())["prompt_templates"]
+        # No other speaker presets or interactive voice-cloning interface in the release.
+        (out / "template.json").write_text(json.dumps(templates), encoding="utf8")
+        shutil.copyfile(PROFILE / "xiyin.json", out / "xiyin.json")
+        shutil.copyfile(PROFILE / "Apache-2.0.txt", out / "Apache-2.0.txt")
+        shutil.copyfile(speech / "README.md", out / "moss-speech.md")
+        shutil.copyfile(codec / "README.md", out / "moss-codec.md")
+        archive = next(k for k in INPUTS if k.endswith(".tar.bz2"))
+        with tarfile.open(folder / archive, "r:bz2") as src:
+            for name in ("model.int8.onnx", "tokens.txt"):
+                data = src.extractfile(archive.removesuffix(".tar.bz2") + "/" + name).read()
+                (out / name).write_bytes(data)
+        optimize(out / "model.int8.onnx", out / "check.onnx")
+        (out / "model.int8.onnx").unlink()
+        sounds(folder, out)
+        marks = {p.name: digest(p) for p in sorted(out.iterdir())}
+        target.mkdir(exist_ok=True)
+        for p in out.iterdir():
+            p.replace(target / p.name)
+        (target.parent / "files.json").write_text(json.dumps(marks, indent=2), encoding="utf8")
+    print("prepared", VERSION, sum((target / f).stat().st_size for f in marks))
+
+
+def fixed_clips(base):
+    # 这些是项目自行合成并试听过的短语音码。不能按请求保存历史中的音频。
+    clips = json.loads((PROFILE / "short.json").read_bytes())
+    if clips.keys() != FIXED:
+        raise ValueError("Unexpected fixed phrase list")
+    engine = load(base)
+    for text, frames in clips.items():
+        audio = finish(engine.decode(frames), "tender", engine.np)
+        if not engine.check.accepts(text, audio):
+            raise ValueError(f"Fixed phrase failed readback: {text}")
+        yield short_name(text), encode(engine.downsample(audio, 2, engine.np), engine.np)
 
 
 def build(folder, preview):
-    check(folder / "melo.tar.bz2", ARCHIVE)
-    for name, digest in WHEELS.items():
-        check(folder / "wheels" / name, digest)
+    base = folder / VERSION
+    marks = json.loads((base / "files.json").read_bytes())
     target = folder / (VERSION + ".tgz")
     with tarfile.open(target, "w:gz", compresslevel=2) as archive:
         def add(path, data):
-            if path.startswith("/") or ".." in Path(path).parts:
-                raise ValueError("Invalid bundle path")
+            if path.startswith("/") or ".." in Path(path).parts or "\\" in path or ":" in path:
+                raise ValueError("Unsafe member name")
             entry = tarfile.TarInfo(f"{VERSION}/{path}")
             entry.mode, entry.size = 0o644, len(data)
             archive.addfile(entry, io.BytesIO(data))
 
-        found = set()
-        with tarfile.open(folder / "melo.tar.bz2", "r|bz2") as source:
-            for item in source:
-                path = Path(item.name)
-                if not item.isfile() or path.parent != Path(PACK) or path.name not in FILES:
-                    continue
-                add(f"{PACK}/{path.name}", source.extractfile(item).read())
-                found.add(path.name)
-        if found != FILES:
-            raise ValueError("Model files missing")
-        bundled = set()
-        for name in WHEELS:
-            with zipfile.ZipFile(folder / "wheels" / name) as wheel:
+        for path, signature in marks.items():
+            if Path(path).name != path:
+                raise ValueError("Unexpected model path")
+            source = base / PACK / path
+            if digest(source) != signature:
+                raise ValueError(f"Modified model file {path}")
+            add(f"{PACK}/{path}", source.read_bytes())
+        add("files.json", (base / "files.json").read_bytes())
+        for name, signature in INPUTS.items():
+            if not name.startswith("wheels/") or "/pypinyin-" in name:
+                continue
+            if digest(folder / name) != signature:
+                raise ValueError(f"Invalid wheel {name}")
+            with zipfile.ZipFile(folder / name) as wheel:
                 for member in wheel.infolist():
-                    if not member.is_dir() and (member.filename.startswith(("sherpa_onnx/", "sherpa_onnx.libs/")) or
-                                                 ".dist-info/" in member.filename):
-                        add("python/" + member.filename, wheel.read(member))
-                        bundled.add(member.filename)
-        if not any(path.startswith("sherpa_onnx.libs/libasound-") for path in bundled):
-            raise ValueError("Missing bundled ALSA dependency")
+                    path = member.filename
+                    if member.is_dir() or ".data/" in path or "/tests/" in path:
+                        continue
+                    add("python/" + path, wheel.read(member))
+        for name, data in fixed_clips(base):
+            add("short/" + name, data)
         if preview:
             wav = preview.read_bytes()
             if wav[:4] != b"RIFF" or wav[8:12] != b"WAVE" or not 1000 < len(wav) < 1_000_000:
                 raise ValueError("Invalid preview audio")
             add("preview.wav", wav)
-    print(target.name, target.stat().st_size, sha256(target.read_bytes()).hexdigest())
+    print(target.name, target.stat().st_size, digest(target))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    parser.add_argument("--preview", type=Path, help="Public sample generated with voice_engine.PREVIEW only")
+    parser.add_argument("--preview", type=Path, help="Only the fixed public sample generated with voice_engine.PREVIEW")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--prepare-only", action="store_true")
+    mode.add_argument("--bundle-only", action="store_true")
     args = parser.parse_args()
-    build(args.folder, args.preview)
+    if not args.bundle_only:
+        prepare(args.folder.resolve())
+    if not args.prepare_only:
+        build(args.folder.resolve(), args.preview)

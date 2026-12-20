@@ -269,7 +269,7 @@ class WebGateway(Gateway):
     def output(self, code, value, *, cookie=None):
         self.write(code, "application/json", json.dumps(value, ensure_ascii=False).encode(), cookie=cookie)
 
-    def write(self, code, content_type, data, *, cookie=None, voice_more=False):
+    def write(self, code, content_type, data, *, cookie=None, voice_more=False, voice_pause=0):
         self.send_response(code)
         self.send_header("Content-Type", content_type if content_type.startswith(("image/", "audio/"))
                          else f"{content_type}; charset=utf-8")
@@ -282,6 +282,7 @@ class WebGateway(Gateway):
                          "object-src 'none'; frame-ancestors 'none'")
         if voice_more:
             self.send_header("X-Voice-More", "1")
+            self.send_header("X-Voice-Pause-Ms", str(voice_pause))
         if cookie is not None:
             self.send_header("Set-Cookie", cookie)
         self.end_headers()
@@ -575,11 +576,13 @@ class WebGateway(Gateway):
             if current != principal or self.worker.views[principal][0] != view or visible() != request:
                 self.error(409, "会话或消息已变化，请刷新。")
                 return
-            self.write(200, "audio/wav", data, voice_more=more)
+            self.write(200, "audio/wav", data, voice_more=more, voice_pause=web_voice.pause_ms(text, profile))
         except HistoryViewChanged:
             self.error(409, "当前会话已变化，请刷新。")
         except PermissionError:
             self.error(403, "只有搭档可以使用朗读。")
+        except web_voice.Unclear:
+            self.error(422, "这段没读准，已停止朗读。可以改用设备声音。")
         except web_voice.VoiceBusy:
             self.error(429, "上一段语音仍在处理，请稍等。")
         except (OSError, subprocess.TimeoutExpired):
@@ -625,6 +628,9 @@ class WebGateway(Gateway):
             return
         self.worker.wake.set()
         self.output(202, {"id": value["requestId"]})
+        if (attachment_id is None and self.headers.get("X-Voice-Prepare") == "1"
+                and self.server.sessions and principal == self.server.sessions.owner):
+            web_voice.prepare()
 
     def change(self, view, kind, job_id, action):
         state = self.worker.state

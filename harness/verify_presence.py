@@ -13,6 +13,9 @@ from unittest.mock import patch
 from psyche_replay import Replay, OWNER
 from web_history import history_snapshot
 import web_voice as voice
+from voice_engine import short_name, FIXED
+from voice_guard import matches
+from voice_phrasing import clean, pause_ms
 
 
 class Presence(unittest.TestCase):
@@ -96,6 +99,54 @@ class Presence(unittest.TestCase):
         self.assertEqual("".join(parts), text)
 
 
+class Speech(unittest.TestCase):
+    def test_normalize_without_changing_sign_or_numbers(self):
+        self.assertEqual(clean("今天是2026-12-20。明天08:05，完成率75.3%。"),
+                         "今天是二零二六年十二月二十日。明天八点零五分，完成率百分之七十五点三。")
+        self.assertEqual(clean("14:00-15:30，-5℃。"), "十四点整到十五点三十分，负五摄氏度。")
+        self.assertEqual(clean("1,254,110"), "一百二十五万四千一百一十")
+        self.assertEqual(clean("Xiyin，试试 DeepSeek 和 AI。"), "汐音，试试 DeepSeek 和 AI。")
+        self.assertEqual(clean("我写了[一封信](https://example.net/a)。[p.4]"), "我写了一封信。")
+        self.assertEqual(clean("先看这段\n```py\nprint('ignore')\n```\n看完啦。"), "先看这段。看完啦。")
+
+    def test_planned_breaths(self):
+        text = "说到这个我突然想起上次看到的那封信后来我又回去读了一遍"
+        self.assertEqual(voice.phrases(text), ["说到这个我突然想起上次看到的那封信", "后来我又回去读了一遍"])
+        text = "你说要试试 DeepSeek 的 AI 语音，对吗？"
+        self.assertEqual(voice.phrases(text), [text])
+        for t in ("我要读完这个故事才能告诉你为什么我觉得结局其实很好", "这是一个无标点的长句" * 100):
+            parts = voice.phrases(t)
+            self.assertEqual("".join(parts), t)
+            self.assertTrue(all(1 <= len(p) <= 26 for p in parts))
+        self.assertLess(pause_ms("那天，", {}), pause_ms("那天。", {}))
+        self.assertLess(pause_ms("好。", {"pauseMs": 130}), pause_ms("好。", {"pauseMs": 320}))
+
+    def test_phonetic_guard(self):
+        d = {"汐": ["xi"], "吸": ["xi"], "音": ["yin"]}
+        self.assertTrue(matches("嗯，我是汐音。", "我是吸音", d))
+        self.assertTrue(matches("那我就在这儿。", "那我就在这", d))
+        self.assertFalse(matches("我不想再说。", "我想再说", d))
+        self.assertFalse(matches("我已经想了好久还是不想读完这一页。", "我已经想了好久还是想读完这一页", d))
+        self.assertFalse(matches("明天上午八点十五分见。", "明天上午八点五十分见", d))
+        self.assertFalse(matches("好。那我就在这儿，陪你安静一会儿。", "好那我就在这儿陪你安静一会儿冷静一会", d))
+        self.assertFalse(matches("晚安", "", d))
+
+    def test_fixed_clips_are_exact_and_closed(self):
+        bank = json.loads(Path(__file__).with_name("voice_sources").joinpath("short.json").read_bytes())
+        self.assertEqual(bank.keys(), FIXED)
+        self.assertNotEqual(short_name("嗯？"), short_name("嗯。"))
+        self.assertIsNone(short_name("晚安，我先回去。"))
+        self.assertIsNone(short_name("../preview"))
+        with TemporaryDirectory() as tmp, patch.object(voice, "ROOT", Path(tmp)), patch.object(voice, "available", return_value=True):
+            folder = Path(tmp) / "short"
+            folder.mkdir()
+            (folder / short_name("晚安。")).write_bytes(b"verified")
+            with voice.SLOT:
+                self.assertEqual(voice.synthesize("晚安。", {}), b"verified")
+                with self.assertRaises(voice.VoiceBusy):
+                    voice.synthesize("我在学习。", {})
+
+
 def browser():
     source = Path(__file__).resolve().parent
     root = source / ".stage1" / "isla-presence" / "output" / "playwright"
@@ -104,7 +155,7 @@ def browser():
              (("/", "index.html"), ("/chat.js", "chat.js"), ("/chat.css", "chat.css"))}
     files["/icons/icon-192.png"] = str(source.parent / "web" / "icons" / "icon-192.png")
     files["/isla-0659c342.webp"] = str(source / "web/isla-0659c342.webp")
-    fixture = {"files": files, "sample": str(source.parent / "docs/samples/isla-soft.wav"), "root": root.as_posix()}
+    fixture = {"files": files, "sample": str(source.parent / "docs/samples/xiyin-voice.wav"), "root": root.as_posix()}
     script = (source / "verify_presence_browser.js").read_text(encoding="utf-8")
     (root / "browser.js").write_text(script.replace('"__FIXTURE__"', json.dumps(fixture)), encoding="utf-8")
     command = [shutil.which("playwright-cli") or "playwright-cli", "-s=isla-presence"]
