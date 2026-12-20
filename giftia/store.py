@@ -898,6 +898,7 @@ class Store:
         extra, args = self._view_clause(view)
         return self._rows(
             "SELECT memories.*, COALESCE(a.kind,'event') quality_kind, COALESCE(o.origin,'unknown') quality_origin, "
+            "COALESCE(a.behavior_key,'') quality_key, "
             "(SELECT MIN(e.message_id) FROM memory_evidence e WHERE e.memory_id=memories.id) source_floor "
             "FROM memories "
             "LEFT JOIN memory_annotations a ON a.memory_id=memories.id "

@@ -189,6 +189,13 @@ def document(check, pdf):
         check.plan(first, {"text": first_reply})
         check.send("doc-first", first, attachment)
         result = check.wait("doc-first", "ready")
+        view = check.state()["conversation"]
+        check.api("/voice", data={"id": "doc-first", "part": 0}, view=view, code=404)
+        check.api("/voice", data={"text": "任意朗读"}, view=view, code=400)
+        check.api("/voice", data={"preview": True}, view="wrong-session", code=409)
+        guest = check.state(GUEST)
+        require(not guest["voiceEnabled"], "Voice was enabled for a visitor")
+        check.api("/voice", data={"preview": True}, identity=GUEST, view=guest["conversation"], code=403)
         require(result["reply"] == first_reply and [x["page"] for x in result["citations"]] == [1, 2],
                 "Missing page citations")
         require(not check.state(GUEST)["items"], "Guest saw owner history or attachment")
@@ -265,6 +272,8 @@ def recovery(check, _pdf):
     with check.serve("second-process"):
         check.send("restart-turn", text)
         result = check.wait("restart-turn", "ready")
+        require(set(result["presence"]) == {"expression", "gesture", "rate", "pitch", "pauseMs"},
+                "Public delivery profile should contain only five presentation fields")
         require(result["reply"] == REPLY and check.count_turn("restart-turn") == 1, "Failed exact-once recovery")
         check.send("restart-turn", "不同输入", code=409)
         statuses = [event["status"] for event in result["tools"]]

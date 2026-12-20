@@ -100,7 +100,8 @@ def tls_proxy(lab, openssl, handler=TLSProxy):
     context.load_cert_chain(certificate, key)
     with ThreadingHTTPServer((HOST, 0), handler) as proxy:
         proxy.gateway_port = lab.gateway_port
-        proxy.socket = context.wrap_socket(proxy.socket, server_side=True)
+        # 浏览器会预连空套接字。把 TLS 握手留给各自的请求线程，避免整个测试代理卡在 accept。
+        proxy.socket = context.wrap_socket(proxy.socket, server_side=True, do_handshake_on_connect=False)
         thread = Thread(target=proxy.serve_forever)
         thread.start()
         try:
@@ -259,6 +260,7 @@ def browser_handoff(lab, origin, tokens):
         await tab.locator('#legacy-history').getByText(f.expectedReply, {exact:true}).waitFor();
         if (await tab.getByText('此设备的访客旧记录', {exact:true}).count()) throw Error('Guest local text leaked');
         await tab.getByRole('button', {name:'关闭', exact:true}).click();
+        await tab.getByRole('button', {name:'更多设置', exact:true}).click();
         await tab.getByRole('button', {name:'退出', exact:true}).click();
         await login(f.guestToken);
         await tab.getByText('此设备的访客旧记录', {exact:true}).waitFor();
@@ -299,6 +301,9 @@ def verify_assets(api):
                 f"Public install asset mismatch: {path}")
     html, _ = api("/", raw=True)
     require(b'rel="manifest" href="/manifest.json"' in html, "The page does not link its manifest")
+    artwork, mime = api("/isla-c5e8e6a3.png", raw=True)
+    require(artwork == (SOURCE / "web/isla-c5e8e6a3.png").read_bytes() and mime == "image/png",
+            "Illustration is not served by the web gateway")
     print("PASS unsigned browser requests reached the TWA association, manifest and icons over TLS", flush=True)
 
 
@@ -344,10 +349,16 @@ def test(lab, openssl, browser, assets_only, continuity):
             owner = sign_in(api, tokens[OWNER])
             guest = sign_in(api, tokens[GUEST])
             visitor = sign_in(api, tokens[VISITOR])
+            api("/api/web/books", expected=401)
+            api("/api/web/books", headers={**owner, "X-Conversation": "stale"}, expected=409)
             for headers, role, pages in ((owner, "搭档", 40), (guest, "访客", 1), (visitor, "访客", 0)):
                 state, _ = api("/api/web/state", headers=headers)
                 require(state["role"] == role, "Account mapped to the wrong role")
                 headers["X-Conversation"] = state["conversation"]
+                shelf, _ = api("/api/web/books", headers=headers)
+                require(len(shelf["books"]) == 7 and all(set(book) == {"title", "pages"} and
+                        all(type(page) is str for page in book["pages"]) for book in shelf["books"]),
+                        "Books must expose public text only")
                 history, _ = api("/api/web/history", headers=headers)
                 require(len(history["messages"]) == pages, "History crossed account boundaries")
             if continuity:

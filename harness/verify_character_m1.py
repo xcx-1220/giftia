@@ -63,7 +63,8 @@ SCENARIOS = {
 
 def settings_for(group):
     base = load_settings(force_mock=True, use_local=False)
-    return replace(base, persona=replace(base.persona, flash_chat_style=False,
+    return replace(base, memory=replace(base.memory, multi_route_recall=False),
+                   persona=replace(base.persona, flash_chat_style=False, inner_life=False,
                                         **{flag: flag in GROUPS[group] for flag in FLAGS}))
 
 

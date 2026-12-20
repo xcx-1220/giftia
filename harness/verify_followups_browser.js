@@ -71,6 +71,7 @@ async page => {
       content:document.documentElement.scrollWidth }));
     if (width.viewport !== width.content) throw Error('Follow-up layout overflow');
     await page.screenshot({path: fixture.root + '/phone-followups.png'});
+    await page.getByRole('button', {name:'更多设置', exact:true}).click();
     await page.getByRole('button', {name:'退出', exact:true}).click();
     await login(page, fixture.guest);
     await page.getByText('访客 · 隔离会话', {exact:true}).waitFor();

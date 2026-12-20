@@ -7,6 +7,7 @@ import json
 
 from giftia.clock import MAX_OFFSET_HOURS, Clock
 from giftia.conversation import Conversation
+from giftia.presence import profiles
 from giftia.source_perspective import ORIGIN_LABELS
 from giftia.store import Store
 
@@ -77,8 +78,16 @@ class HistoryView:
             AND {self.allowed('r')} AND {self.allowed('u', receipt_input=True)}""",
             (self.principal, self.binding, *requested, *self.bounds, *self.bounds))
         sources = self.sources([row["id"] for row in rows])
-        return {row["request_id"]: {"reply": row["content"], "messageId": row["id"],
-                                    "memorySources": sources.get(row["id"], [])} for row in rows}
+        result = {row["request_id"]: {"reply": row["content"], "messageId": row["id"],
+                                      "memorySources": sources.get(row["id"], [])} for row in rows}
+        if self.owner and result:
+            epoch = json.dumps([self.principal, self.bound, self.bound_id])
+            state = Conversation(self.store, self.instance, self.scope, self.subject, epoch)
+            presentation = profiles(self.store, state.key)
+            for item in result.values():
+                if profile := presentation.get(item["messageId"]):
+                    item["presence"] = profile.public()
+        return result
 
     def source_rows(self, ids):
         if not self.owner or not ids or not self.db.execute(

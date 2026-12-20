@@ -98,6 +98,10 @@ min_raw_score      = 0.0
 # 候选集预筛上限：记忆超过这么多条时，先按"层级/重要性/新近"取前 N 条再打分。
 # 默认 2000，正常数据量下不改变任何行为，只是给每轮检索的开销一个上界。
 recall_prefilter   = 2000
+multi_route_recall = true       # 当前原话、上下文、日常近义词和可选的模型改写按名次合并
+associative_recall = true       # 多路检索增加本地语义向量、时间范围和同一事件的关联
+neural_recall = true            # 安装 BGE 本地文本检索包后使用句向量补充弱匹配，无包时走原有路径
+autobiography = true            # 用仍可见的搭档私聊证据回看经历与变化，依赖心理系统
 rewrite_when_weak  = true       # 首次检索太弱时，让模型改写查询再搜一次（省一次调用）
 rewrite_min_hits   = 1
 rewrite_weak_score = 0.45

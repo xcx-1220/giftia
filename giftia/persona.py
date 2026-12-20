@@ -89,6 +89,10 @@ def render_memories(recalled: list[Recalled], now: datetime | None = None, *, wi
         source = memory_source(r.memory, with_sources)
         if source and origin in NON_FACTUAL | {"unknown", "external"} and r.confidence == "cite":
             mark = CONFIDENCE_MARK["cautious"]
+        if r.route in ("semantic", "timeline"):
+            source += "（仅为相关线索，核对人物与时间）"
+            if r.confidence == "cite":
+                mark = CONFIDENCE_MARK["cautious"]
         layer = {"core": "（这是关于他本人的事）", "important": ""}.get(r.layer, "")
         about = _one_line(str(r.memory.get("about") or "").strip())
         who = f"（关于{about}）" if about and about != "搭档" else ""
@@ -105,6 +109,7 @@ def build_system_prompt(
     now: datetime | None = None,
     bond=None,
     mood=None,
+    inner_character: str = "",
     handler_name: str = "",
     scene: str = "c2c",
     people: list[tuple[str, bool]] | None = None,
@@ -134,6 +139,8 @@ def build_system_prompt(
     name = (handler_name or "").strip()
     now = now or life.activated_at
     blocks: list[str] = [p.core_text(name).strip()]
+    if inner_character:
+        blocks.append(inner_character)
     if p.interests:
         blocks.append('【你自己的小偏好】\n' + '\n'.join(_one_line(x) for x in p.interests[:2]) +
                       '\n这些是偏好，不代表你今天确实去过书店或泡了茶。只有被记录的经历才当作发生过。')

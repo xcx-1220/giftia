@@ -75,7 +75,7 @@ def tokenize_weighted(text: str) -> Counter:
 
 def tokenize(text: str) -> list[str]:
     """给调试/展示用的展开形式。"""
-    return list(tokenize_weighted(text).elements())
+    return [term for term, count in tokenize_weighted(text).items() for _ in range(int(count))]
 
 
 def overlap_evidence(query_counts: Counter, doc_counts: Counter) -> float:
@@ -247,6 +247,7 @@ class Recalled:
     blur: float = 0.0
     retention: float = 1.0
     confidence: str = CONFIDENCE_CITE
+    route: str = "lexical"
 
     @property
     def happened(self) -> str:
@@ -344,6 +345,8 @@ def recall(
     now: datetime,
     *,
     extra_queries: list[str] | None = None,
+    tokenizer=None,
+    query_tokens=None,
 ) -> list[Recalled]:
     """按当前退化阶段，从记忆里"想起"若干条（可能已经模糊）。
 
@@ -364,11 +367,11 @@ def recall(
     queries = [q for q in [query, *(extra_queries or [])] if q and q.strip()]
     if not queries:
         return []
-    qcounts_list = [tokenize_weighted(q) for q in queries]
+    qcounts_list = [query_tokens] if query_tokens is not None else [tokenize_weighted(q) for q in queries]
     gates = [min(EVIDENCE_GATE, sum(_term_weight(t) for t in qc)) for qc in qcounts_list]
 
     candidates = _prefilter(memories, cfg)
-    docs = [_doc_counts(m) for m in candidates]
+    docs = [tokenizer(memory_text(m)) if tokenizer else _doc_counts(m) for m in candidates]
     top = 0.0
     best_raw = [0.0] * len(candidates)
     passed = [False] * len(candidates)
@@ -382,17 +385,25 @@ def recall(
             if not passed[i] and overlap_evidence(qc, docs[i]) >= gate:
                 passed[i] = True
 
-    scored: list[tuple[float, dict]] = []
+    scores = []
     for i, mem in enumerate(candidates):
         if not passed[i]:
             continue
         if cfg.min_raw_score > 0 and best_raw[i] < cfg.min_raw_score:
             continue  # 绝对门槛：与候选集里别的记忆无关
         bm = (best_raw[i] / top) if top > 0 else 0.0
+        scores.append((bm, mem))
+    return ranked_memories(scores, stage, cfg, now)
+
+
+def ranked_memories(scores, stage: Stage, cfg: MemoryConfig, now: datetime, *, route="lexical"):
+    """所有途径都要经过相同的保留率、置信度、模糊化和条数预算。"""
+    scored = []
+    for relevance, mem in scores:
         importance = float(mem.get("importance") or 0.5)
         retention = retention_of(mem, cfg, now)
         layer_w = cfg.layer_weight(str(mem.get("layer") or "normal"))
-        score = bm * (
+        score = relevance * (
             cfg.w_bm25
             + cfg.w_importance * importance
             + cfg.w_recency * retention
@@ -436,6 +447,7 @@ def recall(
                 blur=round(blur, 3),
                 retention=round(retention, 4),
                 confidence=confidence_of(blur, retention, cfg),
+                route=route,
             )
         )
     return results

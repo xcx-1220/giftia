@@ -157,12 +157,14 @@ class QualityTests(unittest.TestCase):
         stored = self.brain.store.add_memory(instance_no=1, created_ts=self.brain.clock.iso(),
             happened_ts=self.brain.clock.iso(), summary='合成折页', tags='', emotion='', importance=0.8, source_session='test')
         self.brain.store.annotate_memory(stored, 'event', source)
+        self.assertIn(mid, [m["id"] for m in self.brain.context_history()])
         snapshot = self.brain.store.snapshot_memories()
         self.brain.forget_memory(stored)
         self.brain.store.restore_memories(snapshot)
         self.assertEqual(self.brain.store.active_memories(1, Store.ALL_SCOPES), [])
         self.assertEqual(scoped_pending(self.brain.store, 1, source[0]['session_id'], 'private', ''), [])
         self.assertEqual(state.items(self.brain.clock.now()), [])
+        self.assertNotIn(mid, [m["id"] for m in self.brain.context_history()])
 
     def test_activity_is_bounded_and_recent_member_is_retained(self):
         brain = self.brain

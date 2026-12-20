@@ -115,6 +115,50 @@ def dialogue(check):
         require(check.sql("SELECT count(*) FROM messages WHERE content IN (?,?)", text, answer) == [(2,)], "Duplicate message writes")
 
 
+def inner_life(check):
+    with check.serve():
+        def exchange(key, text, reply, *expected, who=OWNER):
+            before = len(check.requests())
+            check.plan(text, {"text": reply})
+            result = check.chat(key, text, who)
+            sent = check.requests()[before:]
+            require(len(sent) == 1, "Unexpected extra model call")
+            require(result["reply"] == reply, "Dialogue postprocessing dropped part of the reply")
+            includes(sent[0]["system"], *expected)
+            return sent[0]["system"]
+
+        exchange("mixed", "我被录取了，但是离开家有点难过。", "去新地方的高兴和舍不得家，都是真的。", "同时成立")
+        exchange("relief", "现在好多了。", "嗯，我也松了口气。", "悬着的心")
+        exchange("choose", "今天你来挑个话题。", "要不要一起给一本还没写的小说起名字？", "由你先开头")
+        exchange("accept", "好呀", "《一只不肯报时的钟》。我想让它睡个懒觉。", "接着做")
+        exchange("agreement", "以后每次我说晚安，你就送我一首小诗。", "好，我也想试试。")
+        exchange("ritual", "晚安", "把今夜折成一枚书签。晚安。", "作一两句新的小诗")
+        guest = exchange("guest", "晚安", "晚安。", who=GUEST)
+        excludes(guest, "作一两句新的小诗", "你自己的心思")
+        check.post("retract", {"requestId": "agreement"})
+        after = exchange("next", "晚安", "晚安。")
+        excludes(after, "作一两句新的小诗")
+
+
+def psyche(check):
+    with check.serve():
+        text = "我们明晚八点一起挑一部电影吧，约好了。"
+        check.plan(text, {"text": "好。我有点想选那部结局有争议的电影。"})
+        check.chat("film", text)
+        check.post("test-admin", {"advance": 24}, ADMIN)
+        follow = "我知道你挺期待的。你想说什么？"
+        check.plan(follow, {"text": "我想知道，那个结局怎么会让大家吵起来。"})
+        check.chat("follow", follow)
+        includes(check.requests()[-1]["system"], "有争议的结局", "不要编造等待")
+        check.chat("follow", follow)
+        require(check.count_turn("follow") == 1, "Replaying a request created a second experience")
+        check.chat("other", follow, GUEST)
+        excludes(check.requests()[-1], "有争议的结局", "挑电影")
+        check.post("retract", {"requestId": "film"})
+        check.chat("after", follow)
+        excludes(check.requests()[-1], "有争议的结局", "不要编造等待")
+
+
 def tools(check):
     text = "请记下合成试验用的三项喜好TOOLS_A"
     a, b, c = "搭档爱喝榛果茶TOOL_A", "搭档偏好海盐饼干TOOL_B", "搭档收藏赤陶盘TOOL_C"
@@ -314,7 +358,8 @@ def continuity(check):
 
 
 def main():
-    cases = {case.__name__: case for case in (dialogue, tools, privacy, forgetting, lifecycle, recovery, continuity)}
+    cases = {case.__name__: case for case in (dialogue, tools, privacy, forgetting, lifecycle, recovery,
+                                               continuity, inner_life, psyche)}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=SOURCE / ".stage1" / "stage2-validation")
     parser.add_argument("--case", choices=cases, action="append")

@@ -25,15 +25,18 @@ RELEASES = DATA / "releases"
 MANIFEST = STATE / "release.json"
 ORIGIN = "https://giftia.icu"
 LOOPBACK = "http://127.0.0.1:8111"
-ASSETS = {"/": "index.html", "/chat.css": "chat.css", "/chat.js": "chat.js", "/sw.js": "sw.js"}
+ASSETS = {"/": "index.html", "/chat.css": "chat.css", "/chat.js": "chat.js", "/sw.js": "sw.js",
+          "/isla-c5e8e6a3.png": "isla-c5e8e6a3.png"}
 FILES = tuple(
     Path("giftia", name + ".py")
-    for name in ("agent_tools", "brain", "clock", "config", "conversation", "dream", "expression",
-                 "llm", "maintenance", "memory", "mood", "occasions", "persona", "recycle",
-                 "source_perspective", "store")
+    for name in ("agent_tools", "appraisal", "associations", "brain", "clock", "config", "conversation", "dialogue", "dream", "expression",
+                 "experience", "inner_life", "library", "life_journal", "llm", "maintenance", "memory", "mood",
+                 "notebook", "occasions", "outreach", "persona", "presence", "recycle", "routine",
+                 "motivation", "psyche", "psyche_history", "retrieval", "semantic", "source_perspective", "store", "workshop")
 ) + tuple(
     Path("harness", name + ".py")
-    for name in ("release_config", "role_service", "serve_release", "web_gateway", "web_history", "web_state")
+    for name in ("release_config", "role_service", "serve_release", "voice_engine", "web_gateway",
+                 "web_history", "web_state", "web_voice")
 ) + tuple(Path("harness/web", name) for name in ASSETS.values())
 
 
@@ -89,10 +92,12 @@ def drain():
     raise RuntimeError("Production still has active jobs")
 
 
-def verify_public():
+def verify_public(*, previous_shell=False):
     payload = healthy(ORIGIN)
     hashes = {}
     for url, name in ASSETS.items():
+        if previous_shell and name.endswith(".png") and not (BASE / "harness/web" / name).exists():
+            continue
         actual = sha256(read(ORIGIN + url)).hexdigest()
         if actual != sha256((BASE / "harness/web" / name).read_bytes()).hexdigest():
             raise RuntimeError(f"Unexpected public asset {url}")
@@ -136,8 +141,16 @@ def check_password_rollback(originals):
 def restore_code(folder):
     marks = json.loads((folder / "files.json").read_text(encoding="utf-8"))
     required = {str(item) for item in FILES}
-    compatible = required - {"harness/serve_release.py"}
-    if set(marks) not in (required, compatible, compatible - {"harness/release_config.py"}):
+    phase_five = required - {"harness/web/isla-c5e8e6a3.png"}
+    phase_four = phase_five - {"giftia/presence.py", "harness/web_voice.py", "harness/voice_engine.py"}
+    phase_three = phase_four - {"giftia/library.py", "giftia/life_journal.py", "giftia/notebook.py",
+                                "giftia/outreach.py", "giftia/routine.py", "giftia/workshop.py"}
+    phase_two = phase_three - {"giftia/associations.py", "giftia/experience.py", "giftia/semantic.py"}
+    phase_one = phase_two - {"giftia/appraisal.py", "giftia/psyche.py", "giftia/psyche_history.py", "giftia/motivation.py"}
+    legacy = phase_one - {"giftia/dialogue.py", "giftia/inner_life.py", "giftia/retrieval.py"}
+    compatible = legacy - {"harness/serve_release.py"}
+    if set(marks) not in (required, phase_five, phase_four, phase_three, phase_two, phase_one, legacy, compatible,
+                          compatible - {"harness/release_config.py"}):
         raise RuntimeError("Unexpected checkpoint file set")
     originals = {}
     for path, fingerprint in marks.items():
@@ -253,7 +266,7 @@ def rollback(folder):
     finally:
         systemctl("start")
     await_health()
-    verify_public()
+    verify_public(previous_shell=True)
     log(rolled_back_code=True, current_databases_retained=True)
 
 

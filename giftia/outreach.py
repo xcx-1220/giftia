@@ -40,6 +40,7 @@ class OutreachPlan:
     # + 发送成功后 note_outreach_sent）就是靠它把梦标成"已讲"的——
     # 否则同一个梦每过 min_gap_hours 就被再讲一遍，额度也一起被吃掉（P1-19）。
     dream_id: int = 0
+    activity_id: int = 0
 
     @property
     def reason_label(self) -> str:
@@ -49,6 +50,7 @@ class OutreachPlan:
             "milestone": "今天是纪念日",
             "dream": "她做了梦，想讲给你听",
             "missing_you": "太久没见到你了",
+            "activity": "想分享一件自己的小事",
         }.get(self.reason, self.reason)
 
 

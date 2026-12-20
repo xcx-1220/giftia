@@ -71,15 +71,10 @@ class RoleGiftia(Giftia):
     def _people_for_prompt(self, group_id=None):
         return []
 
-    def _context_evidence_floor(self):
-        floor = self.store.history_cut(self.instance_no, *self.memory_scope)
-        return max(floor, super()._context_evidence_floor())
-
     def context_history(self, limit=None):
         rows = super().context_history(limit)
-        floor = self._context_evidence_floor()
         current = self.current_user_message_id if self.preparing else 0
-        return [row for row in rows if row["id"] > floor and row["id"] != current]
+        return [row for row in rows if row["id"] != current]
 
 
 @dataclass
@@ -348,7 +343,7 @@ class RoleService:
                 if question_restraint(text, self.hub.context_history()) and asks_question(reply):
                     self.refresh(turn, FEEDBACK_NUDGE)
                     reply = self.generate(turn, runtime, **options)
-                if flash_style and not (saw_tool or turn.tool_results):
+                if flash_style and not (saw_tool or turn.tool_results or self.hub.greeting_ritual(text, turn.now)):
                     self.hub.preparing = True
                     try:
                         recent = self.hub.context_history()

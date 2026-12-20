@@ -19,6 +19,15 @@ source_perspective = false
 conversation_pacing = false
 # DeepSeek Flash 非思考私聊的说话提示和采样校准，可以在 persona.local.toml 关闭。
 flash_chat_style = true
+# 搭档私聊中，按可见对话推演情绪变化、表达习惯和主动选择。
+inner_life = true
+# 心理与关系。active 用于回复，shadow 只记录并计算候选，off 回到第一阶段。
+# 只在搭档私聊生效，依赖 inner_life 和 memory.conversation_state_enabled。
+psyche_mode = "active"
+# 建立虚拟作息，阅读项目内的原创材料、写作和回想。不会额外调用模型。
+daily_life = true
+# 将同一轮的文字节奏和网页表现联系起来。朗读仍须在设备上手动开启。
+expressive_delivery = true
 
 # 首次激活时她说的第一句话。
 # 当前搭档的档案尚为空；世界观背景不等于已经与这个人相处过。

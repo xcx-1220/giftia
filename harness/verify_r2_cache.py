@@ -91,7 +91,7 @@ BROWSER = r"""async page => {
 
     const current = await context.newPage();
     const navigation = await current.goto(fixture.origin, {waitUntil:'domcontentloaded'});
-    const marker = 'id="followups"';
+    const marker = 'id="open-books"';
     const coldNewShell = (await navigation.text()).includes(marker);
     if (!coldNewShell) {
       const fetched = await current.evaluate(async () => (await fetch('/', {cache:'no-store'})).text());
@@ -105,6 +105,8 @@ BROWSER = r"""async page => {
       await current.getByRole('button', {name:'进入', exact:true}).click();
     }
     await current.getByText('搭档 · 隔离会话', {exact:true}).waitFor();
+    await current.getByRole('button', {name:'一起读', exact:true}).waitFor();
+    await current.locator('.portrait').evaluate(image => image.decode());
     const state = await current.evaluate(async cache => ({
       entries: (await (await caches.open(cache)).keys()).map(request => new URL(request.url).pathname),
       keys: await caches.keys(),

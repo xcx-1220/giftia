@@ -275,7 +275,8 @@ def _remember(hub: Any, args: dict) -> str:
 
 
 def _search(hub: Any, args: dict) -> str:
-    from giftia.memory import recall as _recall
+    from .retrieval import grounded, meaningful_overlap, retrieve
+    from .persona import CONFIDENCE_MARK
 
     query = str(args.get("query") or "").strip()
     if not query:
@@ -285,22 +286,31 @@ def _search(hub: Any, args: dict) -> str:
     memories = hub.visible_memories()
     if about:
         memories = [m for m in memories if str(m.get("about") or "") == about]
-    if not memories:
-        return "（你这里没有相关的事，别硬想。）"
-    hits = _recall(
-        query, memories, hub.status().stage, hub.settings.memory, hub.clock.now()
+    hits = retrieve(
+        memories, query, query, hub.status().stage, hub.settings.memory, hub.clock.now()
     )
+    hits = hub._filter_by_presence(hits, hub.current_user_text)
     if not hits:
+        supports = meaningful_overlap
+        if hub.settings.memory.multi_route_recall and hub.settings.memory.associative_recall:
+            from .associations import constrain
+            supports = grounded
+            _, ambiguous, window = constrain(memories, query, hub.clock.now())
+            if ambiguous:
+                return "有同名线索，请先确认问的是哪一个人。"
+            if window:
+                return "指定时间内没有找到可确认的记忆。"
         # Only recent, same-view, non-retracted raw messages; never bypass the privacy floor.
-        from .memory import tokenize
-        words = set(tokenize(query))
-        rows = [m for m in hub.context_history(80) if words & set(tokenize(m['content']))][-5:]
+        rows = [] if about or hub.last_scene in ("group", "guest") else [
+            m for m in hub.context_history(80) if m["id"] != hub.current_user_message_id
+            and supports(query, m["content"])
+        ][-5:]
         if rows:
             return "近期原话（不是模糊的长期记忆）：\n" + "\n".join(
                 f"{m['ts']} {m['role']}：{m['content'][:400]}" for m in rows)
-        return "（想不起来相关的事。）"
+        return "（想不起来相关的事。）" if memories else "（你这里没有相关的事，别硬想。）"
     from .source_perspective import memory_source
-    lines = [f"#{h.memory['id']}　{memory_source(h.memory, hub.settings.persona.source_perspective)}{h.text}"
+    lines = [f"#{h.memory['id']}　[{CONFIDENCE_MARK[h.confidence]}]{memory_source(h.memory, hub.settings.persona.source_perspective)}{h.text}"
              for h in hits[:5]]
     return "想起来这些：\n" + "\n".join(lines)
 

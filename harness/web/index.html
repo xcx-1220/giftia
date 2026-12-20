@@ -3,36 +3,76 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f6f0">
-  <title>艾拉</title>
+  <meta name="theme-color" content="#f5f9fb">
+  <title>艾拉 · Giftia</title>
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="preload" href="/isla-c5e8e6a3.png" as="image">
   <link rel="manifest" href="/manifest.json">
   <link rel="stylesheet" href="/chat.css">
   <script defer src="/chat.js"></script>
 </head>
 <body>
+  <svg class="symbols" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1.1 7-1 10 1 3-2 7-2.1 10-1V5c-3-1-7-1-10 1zm0 0v14"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 17.5v-12A1.5 1.5 0 0 1 4.5 4h5l2.5 3h7.5A1.5 1.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5zM3 10h18"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><path d="M3.5 9A9 9 0 1 1 4 16M3 4v5h5M12 7v5l3.5 2.2"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><path d="M15 15a6 6 0 1 0-6-6l.2 1L3 16v5h4v-3h3v-2l2-2z"/><circle cx="16.5" cy="7.5" r="1"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10 20q2 3 4 0M4 17c3-3 2-5 2-8a6 6 0 1 1 12 0c0 3-1 5 2 8zM12 2v1"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><path d="M11 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h6M9 12h12l-4-4m4 4-4 4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M10 3a9.1 9.1 0 1 0 11 11A8 8 0 0 1 10 3zM17 3v5m-2.5-2.5h5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12C7 3 17 3 22 12 17 21 7 21 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 32 32"><path d="M16 1Q17 15 30 16 17 17 16 31 15 17 2 16 15 15 16 1Z" stroke="none" fill="currentColor"/></symbol>
+  </svg>
   <main class="shell" data-feedback-motion="on">
+    <div class="seaside" aria-hidden="true">
+      <img class="portrait" alt="" src="/isla-c5e8e6a3.png" width="1024" height="1536" fetchpriority="high">
+      <div class="wordmark"><svg class="glyph"><use href="#i-star"/></svg>Giftia <span>07</span></div>
+      <div class="signature"><span>艾拉</span> <em>Isla</em></div>
+    </div>
     <header class="header">
-      <div class="identity"><img class="avatar" src="/icons/icon-192.png" alt="" width="44" height="44"><div><h1>艾拉</h1><p id="identity" hidden></p></div></div>
+      <div class="identity">
+        <button type="button" id="open-presence" class="presence-toggle" aria-label="声音与表情" title="声音与表情" aria-haspopup="dialog" disabled>
+          <span class="avatar" aria-hidden="true"></span>
+          <span aria-hidden="true" class="tuning-mark"><i></i><i></i><i></i></span>
+        </button>
+        <div><h1>艾拉</h1><p id="identity" hidden></p></div>
+      </div>
       <div class="header-actions">
-        <button id="open-files" class="quiet header-button mobile-only" type="button" aria-controls="attachment-dock" aria-expanded="false" hidden>资料</button>
-        <button id="open-history" class="quiet header-button" type="button" hidden>历史</button>
-        <button id="push" class="quiet header-button" type="button" hidden>通知</button>
-        <button id="open-password" class="quiet header-button" type="button" hidden>口令</button>
-        <button id="logout" class="quiet header-button" type="button" hidden>退出</button>
+        <button id="open-history" class="quiet header-button" type="button" aria-label="历史" title="历史" hidden><svg class="glyph" aria-hidden="true"><use href="#i-clock"/></svg><span>历史</span></button>
+        <button id="open-files" class="quiet header-button" type="button" aria-controls="attachment-dock" aria-label="资料" title="资料" aria-expanded="false" hidden><svg class="glyph" aria-hidden="true"><use href="#i-folder"/></svg><span>资料</span></button>
+        <button id="more" class="quiet header-button" type="button" aria-label="更多设置" title="更多设置" aria-controls="options" aria-expanded="false">
+          <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/></svg>
+        </button>
+        <div class="options" id="options" hidden>
+          <button id="panel-presence" class="quiet" type="button" hidden><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg>声音与表情</button>
+          <button id="theme" class="quiet" type="button"><svg class="glyph" aria-hidden="true"><use href="#i-moon"/></svg><span>外观</span><span id="theme-label"></span></button>
+          <button id="push" class="quiet" type="button" hidden><svg class="glyph" aria-hidden="true"><use href="#i-bell"/></svg>通知</button>
+          <button id="open-password" class="quiet" type="button" hidden><svg class="glyph" aria-hidden="true"><use href="#i-key"/></svg>口令</button>
+          <button id="logout" class="quiet" type="button" hidden><svg class="glyph" aria-hidden="true"><use href="#i-exit"/></svg>退出</button>
+        </div>
       </div>
     </header>
     <p id="connection" class="connection" role="status"></p>
     <form id="login" class="login" hidden>
-      <img class="login-avatar" src="/icons/icon-192.png" alt="" width="68" height="68">
-      <h2>打开聊天</h2>
+      <div class="letterhead" aria-hidden="true"><svg class="glyph"><use href="#i-star"/></svg></div>
+      <h2>欢迎回来</h2>
+      <p class="login-note">继续和艾拉的对话</p>
       <label for="token">会话凭据</label>
-      <input id="token" type="password" autocomplete="current-password" required>
-      <button class="primary">进入</button>
+      <div class="credential">
+        <svg class="glyph" aria-hidden="true"><use href="#i-key"/></svg>
+        <input id="token" type="password" autocomplete="current-password" placeholder="请输入你的口令" required>
+        <button class="quiet" id="reveal" aria-label="显示口令" aria-pressed="false" type="button"><svg class="glyph" aria-hidden="true"><use href="#i-eye"/></svg></button>
+      </div>
+      <button class="primary" id="enter">进入 <svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
       <p id="login-error" class="error" role="alert"></p>
+      <svg class="sea-lines" viewBox="0 0 400 68" aria-hidden="true">
+        <path d="M1 50q60-4 136 0t115-1 147 0M26 58q42-4 95 0t91-1 152 0M128 64q55 3 120-1M174 51a26 26 0 0 1 52-2M218 13q6-1 10 4 4-8 11-9m2 15q7 0 10 4 4-6 9-6"/>
+      </svg>
     </form>
     <section id="chat" class="chat" aria-label="聊天" hidden>
       <aside id="attachment-dock" class="attachment-dock" aria-label="会话资料">
-        <div class="dock-header"><h2>会话资料</h2><button id="close-files" class="quiet mobile-only" type="button">关闭</button></div>
+        <div class="dock-header"><h2>会话资料</h2><button id="close-files" class="quiet" type="button">关闭</button></div>
         <p id="file-empty" class="dock-empty">上传的 PDF 会出现在这里。</p>
         <section id="files" class="files" aria-label="会话附件" hidden></section>
       </aside>
@@ -43,18 +83,24 @@
         </section>
         <section id="timeline" class="timeline" aria-label="聊天历史" tabindex="0"></section>
         <form id="composer" class="composer">
+          <div id="speech-dock" class="speech-dock" hidden>
+            <span id="speaking-face" aria-hidden="true"></span>
+            <span id="speech-progress" role="status"></span>
+            <button type="button" class="quiet" id="end-speech">停止播放</button>
+          </div>
           <div class="composer-box">
             <div id="selection" class="selection" hidden></div>
             <label for="message" class="sr-only">消息</label>
-            <textarea id="message" rows="2" maxlength="4000" placeholder="发消息给艾拉…" required></textarea>
+            <textarea id="message" rows="1" maxlength="4000" placeholder="发消息给艾拉…" required></textarea>
             <div class="composer-actions">
               <input id="pdf" type="file" accept="application/pdf,.pdf" hidden>
               <button id="attach" class="quiet attachment-button" type="button">
                 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.6 1.6 0 0 1-2.3-2.3l7.8-7.8"/></svg>
                 添加 PDF
               </button>
+              <button id="open-books" class="quiet attachment-button" type="button" aria-haspopup="dialog"><svg aria-hidden="true" class="glyph"><use href="#i-book"/></svg>一起读</button>
               <button id="upload-control" class="quiet" type="button" hidden></button>
-              <button id="send" class="primary send" type="submit">发送 <span aria-hidden="true">↑</span></button>
+              <button id="send" class="primary send" type="submit">发送 <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M3 4 21 12 3 20l3-8zm3 8h15"/></svg></button>
             </div>
           </div>
           <p id="notice" class="notice" role="status"></p>
@@ -62,6 +108,55 @@
       </div>
     </section>
   </main>
+  <dialog id="reader" aria-labelledby="reader-title">
+    <header>
+      <h2 id="reader-title">一起读</h2>
+      <form method="dialog"><button class="quiet" aria-label="关闭书架">完成</button></form>
+    </header>
+    <div id="reader-list"></div>
+    <div id="reader-page" hidden>
+      <div class="book-nav">
+        <button id="shelf" class="quiet" type="button"><svg class="glyph" aria-hidden="true"><use href="#i-book"/></svg>书架</button>
+        <span id="page-number"></span>
+      </div>
+      <article class="paper" aria-live="polite" aria-atomic="true"><h3 id="book-title"></h3><p id="book-text"></p></article>
+      <div class="book-nav">
+        <button class="quiet" type="button" id="back-page">上一段</button>
+        <button class="primary" type="button" id="discuss">聊聊这段</button>
+        <button class="quiet" type="button" id="next-page">下一段</button>
+      </div>
+      <p class="presence-note">选中的段落会放入普通聊天草稿，由你决定是否发送。</p>
+    </div>
+    <p role="status" class="notice" id="reader-status"></p>
+  </dialog>
+  <dialog id="presence-dialog" aria-labelledby="presence-title">
+    <header>
+      <h2 id="presence-title">声音与表情</h2>
+      <form method="dialog"><button class="quiet" aria-label="关闭声音与表情设置">完成</button></form>
+    </header>
+    <fieldset class="presence-options">
+      <legend>对话表现</legend>
+      <label><input name="presence-mode" type="radio" value="text"><span class="mode-preview text-preview" aria-hidden="true">Aa</span>纯文字</label>
+      <label><input name="presence-mode" type="radio" value="gentle" checked><span class="mode-preview" data-face="tender"></span>轻表情</label>
+      <label><input name="presence-mode" type="radio" value="motion"><span class="mode-preview" data-face="bright"></span>表情与动作</label>
+    </fieldset>
+    <p class="presence-note" id="mode-hint">轻表情只显示静态神态。</p>
+    <section class="speech-settings" aria-labelledby="speech-heading">
+      <h3 id="speech-heading">朗读声音</h3>
+      <p class="presence-note" id="voice-hint">正在检查可用的中文声音。</p>
+      <div id="voice-controls" hidden>
+        <label class="voice-row" for="voice-choice">声音<select id="voice-choice"></select></label>
+        <label class="voice-row" for="voice-speed">语速<input id="voice-speed" type="range" min="0.7" max="1.3" value="1" step="0.1"><output for="voice-speed" id="voice-speed-label">1.0 ×</output></label>
+        <div class="voice-row">
+          <label class="voice-auto"><input id="auto-speak" type="checkbox">本次会话自动读新回复</label>
+          <button type="button" class="quiet" id="voice-preview">试听</button>
+        </div>
+      </div>
+      <p role="status" class="presence-note" id="voice-status"></p>
+    </section>
+    <label class="voice-row tool-motion"><span>工具处理动效</span><input id="tool-motion" type="checkbox" checked></label>
+    <p class="presence-note">新消息发送或切到后台时停止朗读。设备开启减少动态效果时，动作会自动关闭。</p>
+  </dialog>
   <dialog id="source" aria-labelledby="source-title">
     <header><h2 id="source-title">来源</h2><form method="dialog"><button class="quiet" aria-label="关闭来源">关闭</button></form></header>
     <pre id="source-text"></pre>

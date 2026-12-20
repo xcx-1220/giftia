@@ -66,6 +66,29 @@ def _negated(text: str, index: int) -> bool:
     return True
 
 
+def personal_text(text: str, *, keep_negation=False) -> str:
+    """只取可能是对方自己在说的话，保守排除引语、假设、任务材料与明确否定。"""
+    text = (text or "").strip()
+    if re.match(r"^(?:请)?(?:帮我)?(?:翻译|改写|分析这段|总结|续写|假设|假如|如果|想象|假装|写一|模拟)|^.{0,6}梦里", text):
+        return ""
+    text = re.sub(r'“[^”]*”|「[^」]*」|"[^"]*"|《[^》]*》', "", text)
+    text = re.sub(r"(?:朋友说|同事说|他说|她说|书里|小说里|电影里|剧情里|文档里|台词是|歌词是|梦里|如果)[^。！？\n]*", "", text)
+    if keep_negation:
+        return text.strip()
+    text = re.sub(r"(?:没(?:有)?什么|并非|谈不上|不是)(?:不开心|不高兴|难过|不舒服)(?:的)?", "", text)
+    text = re.sub(r"不想哭了|不想再哭了|没哭|不喜欢你这样|不喜欢这种|不喜欢这个|不喜欢吃|不喜欢喝", "", text)
+    text = re.sub(r"(?:不再|不太|没有|没那么|(?<!特)别|不|没)(?:那么|很|怎么)?(?:累|难过|紧张|焦虑|害怕|担心|疼|哭|委屈|失眠|生病|失败|难受|孤独|烦)", "", text)
+    text = re.sub(r"(?:你|他|她)(?:今天|现在|也|还|有没有|会不会|是不是|怎么|很|好|太|真|有点)*(?:开心|高兴|累|难过|紧张|焦虑|生病|害怕|喜欢|担心|烦|失眠|哭|不开心|不喜欢)", "", text)
+    return text.strip(" ，。！？!?、\n")
+
+
+RELIEF = re.compile(r"(?<!没)(?<!没有)(?<!还没)(?:好多了|好些了|没事了|不(?:再|那么)?(?:紧张|难过|担心|疼|害怕|累)了|解决了|放心了|缓过来了|虚惊一场|平安到家)")
+
+
+def relieved(text):
+    return bool(RELIEF.search(personal_text(text, keep_negation=True)))
+
+
 def tone_of(text: str) -> float:
     """粗略语气分：-1（很低落）.. 1（很开心）。
 
@@ -73,14 +96,13 @@ def tone_of(text: str) -> float:
     要处理两个中文里的经典坑（审查报告 P2）：
       · 「不开心」：`开心` 命中的同时 `不开心` 也命中，直接对消成 0 分 → 她不会担心你；
       · 「我不累」：`累` 命中 → 判成负面 → 她会担心你（其实你在说没事）。
-    所以：命中的词前面有否定词就**反向**计一分，`累` 用词边界避免"积累"误伤。
+    明确否认不适按中性处理，剩余否定结合上下文计分。
     """
-    text = text or ""
+    text = personal_text(text)
     # 完成动作中的“完了”不是灾难；保留独立的“完了”。
     text = re.sub(r"(?:吃|做|看|读|写|说|用|忙|弄|学|考|买|卖|办|洗|打|处理)完了", "完成", text)
-    # 「没什么不开心的」等明确的双重否定不代表低落，也不当作强烈正面。
-    text = re.sub(r"(?:没(?:有)?什么|并非|谈不上)(?:不开心|不高兴|难过|不舒服)(?:的)?", "", text)
-    negative_events = bool(re.search(r"停服|倒闭|去世|被裁|被拒|当空气|被忽视", text))
+    text = re.sub(r"通过(?:这个|这次|以下|这些|代码|测试用例来)|病句|毛病|麻烦你|哭笑不得|累积|累计|拖累", "", text)
+    negative_events = bool(re.search(r"(?<!没)(?<!没有)(?:停服|倒闭|去世|被裁|被拒|当空气|被忽视|没考上|落选)", text))
     pos = neg = 0
     for word in POSITIVE:
         start = 0
@@ -252,6 +274,10 @@ class MoodTracker:
 
         # 2) 你的语气
         tone = tone_of(last_user_text)
+        if (cur.key == "worried" and cur.source == "his_tone" and relieved(last_user_text)
+                and abs(tone) < self.settings.mood.tone_threshold):
+            return self._set("calm", now, instance_no, source="relief",
+                             hours=self.settings.mood.duration_hours, intensity=0.25)
         if tone <= -self.settings.mood.tone_threshold:
             cur = self.current(now, instance_no)
             if cur.key != "worried" or cur.source != "his_tone":

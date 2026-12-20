@@ -10,6 +10,23 @@ const source = byId('source');
 const historyDialog = byId('history-dialog');
 const passwordDialog = byId('password-dialog');
 const passwordForm = byId('password-form');
+const reader = byId('reader');
+const options = byId('options');
+const schemes = ['系统', '浅色', '深色'];
+const night = matchMedia('(prefers-color-scheme: dark)');
+let scheme = 0;
+try {
+  scheme = Math.max(0, schemes.indexOf(localStorage.getItem('isla-scheme')));
+} catch { /* 可以仅在当前页面使用。 */ }
+function applyTheme() {
+  const dark = scheme === 2 || (scheme === 0 && night.matches);
+  document.documentElement.dataset.theme = dark ? 'night' : 'day';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#152431' : '#f5f9fb';
+  byId('theme-label').textContent = schemes[scheme];
+  byId('theme').title = '切换到' + schemes[(scheme + 1) % schemes.length];
+}
+night.addEventListener('change', applyTheme);
+applyTheme();
 const statuses = {
   queued: '等待处理', running: '处理中', committing: '正在保存',
   ready: '已就绪', failed: '失败', cancelled: '已取消',
@@ -49,6 +66,313 @@ let openMemorySource = false;
 let isPartner = false;
 let changingPassword = false;
 
+// 语音和动作只在当前页面播放。偏好不包含消息内容，自动朗读只在本次登录有效。
+const presenceDialog = byId('presence-dialog');
+const voiceEngine = window.speechSynthesis;
+const islandVoice = 'isla-melo-zh';
+let hostVoiceEnabled = false;
+const presentationModes = ['text', 'gentle', 'motion'];
+const expressionNames = {
+  calm: '平静', bright: '高兴', tender: '温柔', shy: '害羞',
+  curious: '好奇', quiet: '安静', firm: '认真', thoughtful: '若有所思',
+};
+const gestureNames = ['lift', 'aside', 'nod', 'settle', 'tilt', 'blink'];
+let activeSpeech = null;
+let pendingReading = null;
+let nextMotion = null;
+let voiceList = [];
+let speechGeneration = 0;
+let selectedVoice = '';
+let speed = 1;
+try {
+  const saved = JSON.parse(localStorage.getItem('ella-presentation-v1') || '{}');
+  if (presentationModes.includes(saved.mode)) shell.dataset.presence = saved.mode;
+  if (typeof saved.voice === 'string') selectedVoice = saved.voice;
+  if (Number.isFinite(saved.speed) && saved.speed >= .7 && saved.speed <= 1.3) speed = saved.speed;
+} catch { /* Device storage is optional. */ }
+if (!shell.dataset.presence) shell.dataset.presence = 'gentle';
+
+function savePresentation() {
+  try {
+    localStorage.setItem('ella-presentation-v1', JSON.stringify({
+      mode: shell.dataset.presence, voice: selectedVoice, speed,
+    }));
+  } catch { /* 当前页面仍保留设置。 */ }
+}
+
+function face(expression, gesture = 'still') {
+  const label = expressionNames[expression] || expressionNames.calm;
+  const mark = node('span', 'presence-face');
+  mark.dataset.expression = expression;
+  if (gestureNames.includes(gesture)) mark.dataset.gesture = gesture;
+  mark.setAttribute('role', 'img');
+  mark.setAttribute('aria-label', label);
+  mark.title = label;
+  mark.append(node('i', 'eye left-eye'), node('i', 'eye right-eye'), node('i', 'mouth'));
+  return mark;
+}
+
+function speechControls() {
+  for (const control of timeline.querySelectorAll('.read-reply')) {
+    const playing = activeSpeech?.id === control.dataset.read;
+    control.setAttribute('aria-pressed', String(playing));
+    control.setAttribute('aria-label', playing ? '停止朗读' : '朗读这条回复');
+    control.title = playing ? (activeSpeech.loading ? '正在合成，点此停止' : '停止朗读') : '朗读这条回复';
+    control.setAttribute('aria-busy', String(playing && !!activeSpeech.loading));
+    control.hidden = !voiceList.length || shell.dataset.presence === 'text';
+  }
+  const inChat = activeSpeech && activeSpeech.id !== 'preview';
+  byId('speech-dock').hidden = !inChat;
+  if (inChat) {
+    const dock = byId('speech-dock');
+    const expression = items.find(row => row.id === activeSpeech.id)?.presence?.expression || 'calm';
+    const badge = byId('speaking-face');
+    if (badge.firstChild?.dataset.expression !== expression) badge.replaceChildren(face(expression));
+    dock.dataset.playing = String(!activeSpeech.loading && !activeSpeech.pausing);
+    const label = activeSpeech.loading ? '正在准备声音…' : '艾拉正在朗读';
+    if (byId('speech-progress').textContent !== label) byId('speech-progress').textContent = label;
+  } else {
+    byId('speaking-face').replaceChildren();
+    byId('speech-progress').textContent = '';
+  }
+  byId('voice-preview').textContent = activeSpeech ? '停止' : '试听';
+}
+
+function stopReading() {
+  speechGeneration++;
+  if (!activeSpeech) return;
+  const old = activeSpeech;
+  activeSpeech = null;
+  clearTimeout(old.timer);
+  if (old.audio) {
+    old.controller.abort();
+    old.audio.onended = old.audio.onerror = null;
+    old.audio.pause();
+    old.audio.removeAttribute('src');
+    old.audio.load();
+    if (old.url) URL.revokeObjectURL(old.url);
+  } else {
+    voiceEngine?.cancel();
+  }
+  speechControls();
+}
+
+function localVoiceList() {
+  if (!voiceEngine || typeof window.SpeechSynthesisUtterance !== 'function') return [];
+  try {
+    return voiceEngine.getVoices().filter(voice => voice.localService === true && /^(zh|cmn|yue)([-_]|$)/i.test(voice.lang));
+  } catch { return []; }
+}
+
+function updateVoices() {
+  voiceList = localVoiceList();
+  if (hostVoiceEnabled) voiceList.unshift({name: '艾拉 · 轻声', voiceURI: islandVoice});
+  const menu = byId('voice-choice');
+  menu.replaceChildren(...voiceList.map(voice => new Option(voice.name, voice.voiceURI)));
+  if (voiceList.some(v => v.voiceURI === selectedVoice)) menu.value = selectedVoice;
+  const textOnly = shell.dataset.presence === 'text';
+  byId('voice-controls').hidden = textOnly || !voiceList.length;
+  byId('voice-hint').textContent = textOnly ? '纯文字模式已关闭朗读。' : hostVoiceEnabled ?
+    '「艾拉 · 轻声」由本站按需合成，不另存朗读音频。' + (voiceList.length > 1 ? '也可以选择本机中文声音。' : '') : voiceList.length ?
+    '只用设备本地中文声音。可单独朗读普通回复，也可以随时停止。' :
+    '当前未找到本地中文声音。聊天与表情仍可用。';
+  if (textOnly || !voiceList.length) {
+    stopReading();
+    byId('auto-speak').checked = false;
+  }
+  speechControls();
+}
+
+function hostSpeech(id, profile, generation, unavailable) {
+  const audio = new Audio();
+  const controller = new AbortController();
+  const job = {id, audio, controller, loading: true};
+  activeSpeech = job;
+  speechControls();
+  const current = () => generation === speechGeneration && !controller.signal.aborted && !document.hidden;
+  // 留出最多一个分句的预取空间。退出、撤回、切换页面或新输入都会让旧任务失效。
+  async function fetchPart(part) {
+    const value = id === 'preview' ? {preview: true} : {id, part};
+    for (let attempt = 0; attempt < 4 && current(); attempt++) {
+      const response = await fetch(api + '/voice', {
+        method: 'POST', credentials: 'same-origin', cache: 'no-store',
+        headers: {'Content-Type': 'application/json', 'X-Conversation': conversation},
+        body: JSON.stringify(value), signal: AbortSignal.any([controller.signal, AbortSignal.timeout(28000)]),
+      });
+      if (response.status === 429 && attempt < 3) {
+        await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
+        continue;
+      }
+      if (!response.ok || response.headers.get('Content-Type') !== 'audio/wav') return null;
+      return {blob: await response.blob(), more: response.headers.get('X-Voice-More') === '1'};
+    }
+    return null;
+  }
+  async function play(part, pendingPart) {
+    if (!current()) return;
+    job.loading = true;
+    speechControls();
+    const result = await pendingPart;
+    if (!current()) return;
+    if (!result) { unavailable(); return; }
+    job.url = URL.createObjectURL(result.blob);
+    audio.src = job.url;
+    audio.playbackRate = speed;
+    audio.preservesPitch = true;
+    audio.onerror = unavailable;
+    let next;
+    audio.onended = () => {
+      if (!current()) return;
+      URL.revokeObjectURL(job.url);
+      job.url = null;
+      if (!result.more) { stopReading(); return; }
+      job.pausing = true;
+      speechControls();
+      job.timer = setTimeout(() => play(part + 1, next).catch(unavailable), Math.min(500, profile.pauseMs || 180));
+    };
+    await audio.play();
+    if (!current()) return;
+    job.loading = job.pausing = false;
+    speechControls();
+    if (result.more) next = fetchPart(part + 1).catch(() => null);
+  }
+  play(0, fetchPart(0)).catch(unavailable);
+}
+
+function readAloud(id, text, profile = {}) {
+  const toggled = activeSpeech?.id === id;
+  stopReading();
+  if (toggled || document.hidden || shell.dataset.presence === 'text') return;
+  const generation = speechGeneration;
+  byId('voice-status').textContent = '';
+  const unavailable = error => {
+    if (generation !== speechGeneration) return;
+    stopReading();
+    const info = error?.name === 'NotAllowedError' ? '浏览器阻止了自动播放，请点回复旁的喇叭朗读。' :
+      '暂时无法朗读，可以稍后重试或换个声音。';
+    byId(presenceDialog.open ? 'voice-status' : 'notice').textContent = info;
+  };
+  if (hostVoiceEnabled && byId('voice-choice').value === islandVoice) {
+    hostSpeech(id, profile, generation, unavailable);
+    return;
+  }
+  // 再次确认声音仍属于本机，绝不让浏览器随意回退到默认网络声音。
+  const voice = localVoiceList().find(v => v.voiceURI === byId('voice-choice').value);
+  if (!voice) { updateVoices(); return; }
+  const pieces = String(text).replace(/\[(?:p|m)\.\d+\]/g, '').match(/[^。！？!?\n]{1,140}[。！？!?]*/gu) || [];
+  activeSpeech = { id, timer: null };
+  speechControls();
+  const speakPart = () => {
+    if (generation !== speechGeneration) return;
+    if (!pieces.length || document.hidden) { stopReading(); return; }
+    if (!localVoiceList().some(v => v.voiceURI === voice.voiceURI)) { unavailable(); return; }
+    const line = new SpeechSynthesisUtterance(pieces.shift());
+    line.voice = voice;
+    line.lang = voice.lang;
+    line.rate = Math.max(.63, Math.min(1.42, (profile.rate || 1) * speed));
+    line.pitch = Math.max(.9, Math.min(1.12, profile.pitch || 1));
+    line.onerror = unavailable;
+    line.onend = () => {
+      if (generation !== speechGeneration) return;
+      activeSpeech.timer = setTimeout(speakPart, pieces.length ? Math.min(500, profile.pauseMs || 180) : 0);
+    };
+    // 保持对当前语句的引用，直到本句结束或被打断。
+    activeSpeech.line = line;
+    try { voiceEngine.speak(line); } catch { unavailable(); }
+  };
+  speakPart();
+}
+
+function readButton(item) {
+  const control = button('', () => readAloud(item.id, item.reply, item.presence), 'read-reply');
+  control.dataset.read = item.id;
+  control.dataset.control = 'speech';
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(svg.namespaceURI, 'path');
+  path.setAttribute('d', 'M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6 M19 6q6 6 0 12');
+  svg.append(path);
+  control.append(svg);
+  return control;
+}
+
+function configurePresentation() {
+  const mode = shell.dataset.presence;
+  for (const radio of document.querySelectorAll('input[name="presence-mode"]')) radio.checked = radio.value === mode;
+  byId('mode-hint').textContent = {
+    text: '只看文字与消息内容，关闭表情、动作与朗读。',
+    gentle: '回复旁显示静态的小表情，保留安静的阅读节奏。',
+    motion: '新回复可以轻轻点头、眨眼或侧目，旧消息保持静止。',
+  }[mode];
+  byId('voice-speed').value = String(speed);
+  byId('voice-speed-label').textContent = speed.toFixed(1) + ' ×';
+  byId('tool-motion').checked = shell.dataset.feedbackMotion !== 'off';
+  byId('tool-motion').disabled = mode === 'text';
+  updateVoices();
+}
+
+function newReplies(incoming) {
+  const requested = incoming.find(item => item.id === pendingReading);
+  if (!requested) return;
+  if (['cancelled', 'failed'].includes(requested.status)) pendingReading = null;
+  if (requested.status !== 'ready') return;
+  pendingReading = null;
+  if (document.hidden || !isPartner || requested.attachmentId) return;
+  nextMotion = requested.id;
+  if (byId('auto-speak').checked && !activeSpeech && !presenceDialog.open) {
+    readAloud(requested.id, requested.reply, requested.presence);
+  }
+}
+
+for (const preview of document.querySelectorAll('.mode-preview[data-face]')) preview.append(face(preview.dataset.face));
+for (const radio of document.querySelectorAll('input[name="presence-mode"]')) {
+  radio.addEventListener('change', () => {
+    shell.dataset.presence = radio.value;
+    configurePresentation();
+    savePresentation();
+    render();
+  });
+}
+byId('open-presence').addEventListener('click', () => {
+  configurePresentation();
+  presenceDialog.showModal();
+});
+presenceDialog.addEventListener('close', () => {
+  if (activeSpeech?.id === 'preview') stopReading();
+});
+byId('tool-motion').addEventListener('change', event => setFeedbackMotion(event.target.checked));
+byId('voice-choice').addEventListener('change', event => {
+  stopReading();
+  selectedVoice = event.target.value;
+  savePresentation();
+});
+byId('voice-speed').addEventListener('input', event => {
+  speed = Number(event.target.value);
+  if (activeSpeech?.audio) activeSpeech.audio.playbackRate = speed;
+  byId('voice-speed-label').textContent = speed.toFixed(1) + ' ×';
+  savePresentation();
+});
+byId('voice-preview').addEventListener('click', () => {
+  if (activeSpeech) stopReading();
+  else readAloud('preview', '今天想听个小故事吗？我刚想好第一句。', {rate: .95, pitch: 1.03, pauseMs: 240});
+});
+byId('end-speech').addEventListener('click', stopReading);
+byId('auto-speak').addEventListener('change', event => { if (!event.target.checked) stopReading(); });
+voiceEngine?.addEventListener?.('voiceschanged', updateVoices);
+window.addEventListener('pagehide', () => {
+  pendingReading = nextMotion = null;
+  byId('auto-speak').checked = false;
+  stopReading();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    pendingReading = null;
+    stopReading();
+  }
+});
+configurePresentation();
+
 function node(tag, className, text) {
   const element = document.createElement(tag);
   if (className) element.className = className;
@@ -64,18 +388,65 @@ function button(label, action, className = 'quiet') {
 }
 
 function avatar(className) {
-  const image = node('img', className);
-  image.src = '/icons/icon-192.png';
-  image.alt = '';
+  const image = node('span', className);
+  image.setAttribute('aria-hidden', 'true');
   return image;
 }
+
+function showOptions(visible) {
+  options.hidden = !visible;
+  byId('more').setAttribute('aria-expanded', String(visible));
+  if (visible) setDock(false);
+}
+
+byId('more').addEventListener('click', () => showOptions(options.hidden));
+byId('theme').addEventListener('click', () => {
+  scheme = (scheme + 1) % schemes.length;
+  applyTheme();
+  try { localStorage.setItem('isla-scheme', schemes[scheme]); } catch { /* 未开启设备存储。 */ }
+});
+byId('panel-presence').addEventListener('click', () => {
+  showOptions(false);
+  byId('open-presence').focus();
+  byId('open-presence').click();
+});
+options.addEventListener('click', event => {
+  if (!event.target.closest('#theme')) showOptions(false);
+});
+function closeOutside(event) {
+  if (!event.target.closest('#options,#more')) showOptions(false);
+  if (!event.target.closest('#attachment-dock,#open-files')) setDock(false);
+}
+document.addEventListener('pointerdown', closeOutside);
+document.addEventListener('focusin', closeOutside);
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+  if (!options.hidden) {
+    showOptions(false);
+    byId('more').focus();
+  } else if (byId('open-files').getAttribute('aria-expanded') === 'true') {
+    byId('close-files').click();
+  }
+});
+
+function revealToken(visible) {
+  byId('token').type = visible ? 'text' : 'password';
+  byId('reveal').setAttribute('aria-pressed', String(visible));
+  byId('reveal').setAttribute('aria-label', visible ? '隐藏口令' : '显示口令');
+}
+byId('reveal').addEventListener('click', () => revealToken(byId('token').type === 'password'));
+document.addEventListener('visibilitychange', () => { if (document.hidden) revealToken(false); });
 
 function setDock(open) {
   byId('attachment-dock').classList.toggle('is-open', open);
   byId('open-files').setAttribute('aria-expanded', String(open));
 }
 
-byId('open-files').addEventListener('click', () => setDock(byId('open-files').getAttribute('aria-expanded') !== 'true'));
+byId('open-files').addEventListener('click', () => {
+  const open = byId('open-files').getAttribute('aria-expanded') !== 'true';
+  setDock(open);
+  if (open) byId('close-files').focus({preventScroll: true});
+});
 byId('close-files').addEventListener('click', () => {
   setDock(false);
   byId('open-files').focus();
@@ -102,6 +473,9 @@ async function request(path, options = {}) {
 }
 
 function setSession(connected) {
+  shell.classList.toggle('signed-in', connected);
+  byId('open-presence').disabled = !connected || !isPartner;
+  byId('panel-presence').hidden = !connected || !isPartner;
   byId('login').hidden = connected;
   byId('chat').hidden = !connected;
   byId('logout').hidden = !connected;
@@ -109,11 +483,21 @@ function setSession(connected) {
   byId('open-files').hidden = !connected;
   byId('identity').hidden = !connected;
   if (connected) return;
+  showOptions(false);
+  if (reader.open) reader.close();
+  clearBooks();
+  revealToken(false);
+  pendingReading = nextMotion = null;
+  byId('auto-speak').checked = false;
+  stopReading();
+  if (presenceDialog.open) presenceDialog.close();
   byId('push').hidden = true;
   byId('open-password').hidden = true;
   if (upload) upload.abort();
   byId('identity').textContent = '';
   isPartner = false;
+  hostVoiceEnabled = false;
+  updateVoices();
   setDock(false);
   byId('notice').textContent = '';
   message.value = '';
@@ -239,16 +623,116 @@ historyDialog.addEventListener('close', clearHistory);
 
 function updateSelection(id) {
   selection = id;
-  if (conversation) sessionStorage.setItem('isla-pdf-' + conversation, id ?? '');
+  try {
+    if (conversation) sessionStorage.setItem('isla-pdf-' + conversation, id ?? '');
+  } catch { /* 仍允许本轮选择。 */ }
   render();
 }
 
 function chooseInitialAttachment() {
-  const stored = sessionStorage.getItem('isla-pdf-' + conversation);
+  let stored = null;
+  try { stored = sessionStorage.getItem('isla-pdf-' + conversation); } catch { /* 存储不可用。 */ }
   if (stored !== null) return stored || null;
   const previous = items.findLast(item => item.kind === 'turn' && item.attachmentId);
   return previous?.attachmentId ?? null;
 }
+
+// 当前标签页内的书签只属于这次登录，不向日常调度写入“已读”或“共同经历”。
+let books = [];
+let book = null;
+let libraryVersion = 0;
+const bookmarks = new Map();
+const shelf = byId('reader-list');
+const pageBox = byId('reader-page');
+const readerStatus = byId('reader-status');
+
+function clearBooks() {
+  libraryVersion++;
+  books = [];
+  book = null;
+  bookmarks.clear();
+  shelf.replaceChildren();
+  shelf.hidden = false;
+  pageBox.hidden = true;
+  readerStatus.textContent = '';
+  byId('book-title').textContent = byId('book-text').textContent = '';
+}
+
+function showShelf() {
+  book = null;
+  readerStatus.textContent = '';
+  pageBox.hidden = true;
+  shelf.hidden = false;
+  shelf.replaceChildren(...books.map((entry, i) => {
+    const card = button('', () => openPage(entry, bookmarks.get(entry) || 0), 'book-link');
+    card.append(node('span', 'book-index', String(i + 1).padStart(2, '0')),
+      node('span', 'book-name', entry.title),
+      node('span', 'book-place', bookmarks.has(entry) ?
+        '读到第 ' + (bookmarks.get(entry) + 1) + ' 段' : entry.pages.length + ' 段'));
+    return card;
+  }));
+  reader.scrollTop = 0;
+}
+
+function openPage(entry, page) {
+  if (!entry || !entry.pages[page]) return;
+  book = entry;
+  bookmarks.set(book, page);
+  shelf.hidden = true;
+  pageBox.hidden = false;
+  readerStatus.textContent = '';
+  byId('book-title').textContent = entry.title;
+  byId('book-text').textContent = entry.pages[page];
+  byId('page-number').textContent = (page + 1) + ' / ' + entry.pages.length;
+  byId('back-page').disabled = page === 0;
+  byId('next-page').disabled = page === entry.pages.length - 1;
+  byId('discuss').textContent = selection ? '切回聊天并引用' : '聊聊这段';
+  reader.scrollTop = 0;
+}
+
+byId('open-books').addEventListener('click', async () => {
+  if (!conversation) return;
+  reader.showModal();
+  if (book) return openPage(book, bookmarks.get(book));
+  if (books.length) return showShelf();
+  const version = ++libraryVersion;
+  readerStatus.textContent = '正在打开书架…';
+  try {
+    const data = await request('/books');
+    if (version !== libraryVersion) return;
+    books = data.books;
+    showShelf();
+  } catch (error) {
+    if (version === libraryVersion) readerStatus.textContent = error.status ? error.message : '书架暂时打不开，请稍后再试。';
+  }
+});
+reader.addEventListener('close', () => { libraryVersion++; });
+byId('shelf').addEventListener('click', () => {
+  const index = books.indexOf(book);
+  showShelf();
+  shelf.children[index]?.focus();
+});
+byId('back-page').addEventListener('click', () => openPage(book, bookmarks.get(book) - 1));
+byId('next-page').addEventListener('click', () => openPage(book, bookmarks.get(book) + 1));
+byId('discuss').addEventListener('click', () => {
+  if (!book || !conversation) return;
+  const quote = '《' + book.title + '》里有一段：“' + book.pages[bookmarks.get(book)] + '”';
+  const draft = message.value;
+  if (selection && draft.trim()) {
+    readerStatus.textContent = '有一条还没发出的 PDF 问题，请先处理草稿再切回普通聊天。';
+    return;
+  }
+  const next = draft ? draft + '\n' + quote : quote + '\n你读到这里，会怎么想？';
+  if (draft.includes(quote) || next.length > message.maxLength) {
+    readerStatus.textContent = draft.includes(quote) ? '这段已经在草稿里了。' : '加上这段会超出字数，请先缩短草稿。';
+    return;
+  }
+  if (selection) updateSelection(null);
+  message.value = next;
+  reader.close();
+  message.focus();
+  message.setSelectionRange(next.length, next.length);
+});
 
 function setConnection(interrupted) {
   shell.dataset.offline = String(interrupted);
@@ -300,7 +784,14 @@ async function refresh() {
       selection = chooseInitialAttachment();
     }
     isPartner = state.role === '搭档';
+    const available = isPartner && state.voiceEnabled === true && typeof Audio === 'function';
+    if (hostVoiceEnabled !== available) {
+      hostVoiceEnabled = available;
+      if (!available && activeSpeech?.audio) stopReading();
+      updateVoices();
+    }
     if (historyRevision !== null && historyRevision !== state.historyRevision) {
+      stopReading();
       if (openMemorySource) source.close();
       if (historyDialog.open) historyDialog.close();
     }
@@ -320,6 +811,8 @@ async function refresh() {
     setSession(true);
     if (signature !== lastSnapshot) {
       items = state.items;
+      if (activeSpeech && activeSpeech.id !== 'preview' && !items.some(item => item.id === activeSpeech.id)) stopReading();
+      newReplies(items);
       lastSnapshot = signature;
       if (openAttachment && !items.some(item => item.kind === 'attachment' && item.id === openAttachment)) {
         source.close();
@@ -457,7 +950,7 @@ function memoryLinks(messageId, slots) {
 
 function formattedReply(item) {
   const reply = node('p', 'reply');
-  const citations = new Map(item.citations.map(citation => [citation.page, citation]));
+  const citations = new Map((item.citations ?? []).map(citation => [citation.page, citation]));
   let cursor = 0;
   for (const match of item.reply.matchAll(/\[p\.([1-9][0-9]{0,3})\]/g)) {
     const citation = citations.get(Number(match[1]));
@@ -498,6 +991,7 @@ function turnFeedback(item, tools) {
 
 function setFeedbackMotion(enabled) {
   shell.dataset.feedbackMotion = enabled ? 'on' : 'off';
+  byId('tool-motion').checked = enabled;
   for (const input of timeline.querySelectorAll('.feedback-motion input')) input.checked = enabled;
   try { localStorage.setItem(motionKey, shell.dataset.feedbackMotion); } catch { /* Current page keeps the setting. */ }
 }
@@ -576,7 +1070,20 @@ function turnCard(item, documents, detailsOpen) {
   }
   if (tools.length || item.todos?.length || status?.tone === 'working') content.append(turnDetails(item, tools, detailsOpen));
   if (item.status === 'ready') {
-    content.append(formattedReply(item));
+    const bubble = formattedReply(item);
+    if (isPartner && !item.attachmentId && shell.dataset.presence !== 'text') {
+      const line = node('div', 'reply-line');
+      line.append(bubble, readButton(item));
+      content.append(line);
+      if (item.presence) {
+        const motion = nextMotion === item.id && shell.dataset.presence === 'motion';
+        const signal = face(item.presence.expression, motion ? item.presence.gesture : 'still');
+        signal.classList.add('reply-expression');
+        assistant.append(signal);
+      }
+    } else {
+      content.append(bubble);
+    }
     const links = memoryLinks(item.messageId, item.memorySources);
     if (links) content.append(links);
   }
@@ -606,22 +1113,35 @@ function render(followLatest = isNearLatest()) {
       .map(details => details.closest('.turn').dataset.turnId));
     const focused = document.activeElement;
     const control = focused?.dataset.control;
-    const focusedTurn = control ? focused.closest('.turn')?.dataset.turnId : null;
+    // “查看结果”的回执和定时刷新可能同时完成。替换节点时也要保留整条回复的焦点。
+    const focusedTurn = (control || focused?.matches('.turn')) ? focused.closest('.turn')?.dataset.turnId : null;
     timeline.replaceChildren(...turns.map(item => turnCard(item, documents, openDetails.has(item.id))));
+    nextMotion = null;
+    speechControls();
     if (focusedTurn) {
       const turn = [...timeline.children].find(row => row.dataset.turnId === focusedTurn);
-      turn?.querySelector(`[data-control="${control}"]`)?.focus({ preventScroll: true });
+      if (turn && !control) turn.tabIndex = -1;
+      const target = control ? turn?.querySelector(`[data-control="${control}"]`) : turn;
+      target?.focus({ preventScroll: true });
     }
   } else {
     const empty = node('div', 'empty');
     const starters = node('div', 'starters');
-    starters.append(button('读一份 PDF', () => byId('pdf').click(), 'starter'));
-    if (isPartner) starters.append(button('做个小计算', () => {
-      if (!message.value) message.value = '帮我算一下 ';
-      message.focus();
-    }, 'starter'));
+    if (isPartner) {
+      for (const [label, question] of [['聊聊今天', '你今天过得怎么样？'], ['听她聊书', '你最近在读什么？']]) {
+        starters.append(button(label, () => {
+          if (selection) {
+            byId('notice').textContent = '先切回普通聊天，就可以和艾拉聊日常了。';
+            return;
+          }
+          if (!message.value) message.value = question;
+          message.focus();
+        }, 'starter'));
+      }
+    }
+    starters.append(button('翻翻书架', () => byId('open-books').click(), 'starter'));
     empty.append(avatar('welcome-avatar'), node('h2', '', '和艾拉聊聊'),
-      node('p', '', '今天想聊些什么？'), starters);
+      node('p', '', '今天，想从哪里说起？'), starters);
     timeline.replaceChildren(empty);
   }
   const selected = documents.get(selection);
@@ -684,6 +1204,12 @@ byId('upload-control').addEventListener('click', () => {
   else if (retryFile) uploadPDF(retryFile);
 });
 
+message.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.isComposing && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault();
+    composer.requestSubmit();
+  }
+});
 composer.addEventListener('submit', async event => {
   event.preventDefault();
   const text = message.value.trim();
@@ -694,6 +1220,8 @@ composer.addEventListener('submit', async event => {
   }
   const version = sessionVersion;
   sending = true;
+  stopReading();
+  pendingReading = isPartner && !attachmentId ? pending.requestId : null;
   byId('notice').textContent = '';
   render();
   try {
@@ -707,12 +1235,16 @@ composer.addEventListener('submit', async event => {
     if (version === sessionVersion) byId('notice').textContent = error.status ? error.message : '未确认发送，再次发送可重试。';
   } finally {
     sending = false;
-    render();
+    // 快速完成的回复可能在上一次刷新就已出现。只恢复发送按钮，保留正在播放的动作。
+    byId('send').disabled = Boolean(selection && items.find(item => item.id === selection)?.status !== 'ready');
   }
 });
 
 byId('login').addEventListener('submit', async event => {
   event.preventDefault();
+  if (byId('enter').disabled) return;
+  byId('enter').disabled = true;
+  revealToken(false);
   try {
     const token = byId('token').value.trim();
     await request('/login', { method: 'POST', json: { token } });
@@ -720,7 +1252,9 @@ byId('login').addEventListener('submit', async event => {
     byId('login-error').textContent = '';
     await refresh();
   } catch (error) {
-    byId('login-error').textContent = error.message;
+    byId('login-error').textContent = error.status ? error.message : '暂时连不上服务器，请稍后再试。';
+  } finally {
+    byId('enter').disabled = false;
   }
 });
 byId('logout').addEventListener('click', async () => {

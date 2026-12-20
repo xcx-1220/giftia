@@ -13,6 +13,12 @@ async page => {
 
   await login(fixture.owner);
   await waitText('搭档 · 隔离会话');
+  await page.getByRole('button', {name: '一起读'}).click();
+  await page.locator('.book-link').first().waitFor();
+  if (await page.locator('.book-link').count() !== 7) throw Error('Unexpected bookshelf size');
+  await page.locator('.book-link').first().click();
+  await waitText('每天末班车开走');
+  await page.getByRole('button', {name: '关闭书架'}).click();
   await send('网页验收的普通消息。');
   const toolTurn = page.locator('.turn').filter({ hasText: '网页验收的普通消息。' });
   await waitText('参考资料找到了，我接着整理回复。', toolTurn);
@@ -76,8 +82,10 @@ async page => {
   await page.screenshot({ path: fixture.root + '/browser-phone.png' });
   const mobile = page.viewportSize();
   await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByRole('button', { name: '资料', exact: true }).click();
   await waitText('synthetic-reference.pdf', files);
   await page.screenshot({ path: fixture.root + '/browser-desktop.png' });
+  await files.getByRole('button', { name: '关闭', exact: true }).click();
   await page.setViewportSize(mobile);
 
   await page.getByRole('button', { name: '切回普通聊天', exact: true }).click();
@@ -88,6 +96,7 @@ async page => {
   await waitText('我停下了。', cancelled);
   if (await cancelled.locator('.reply').count()) throw new Error('Cancelled turn displayed a reply');
 
+  await page.getByRole('button', { name: '更多设置', exact: true }).click();
   await page.getByRole('button', { name: '退出', exact: true }).click();
   await login(fixture.guest);
   await waitText('访客 · 隔离会话');

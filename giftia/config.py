@@ -314,6 +314,10 @@ class MemoryConfig:
     # 候选集预筛上限：记忆超过这么多条时，先按"层级 / 重要性 / 新近"取前 N 条再打分。
     # 默认 2000 —— 正常数据量下**不改变任何行为**，只是给每轮检索的开销一个上界。
     recall_prefilter: int = 2000
+    multi_route_recall: bool = True
+    associative_recall: bool = True
+    neural_recall: bool = True
+    autobiography: bool = True
     rewrite_when_weak: bool = True
     rewrite_min_hits: int = 1
     rewrite_weak_score: float = 0.45
@@ -388,6 +392,10 @@ class Persona:
     source_perspective: bool = False
     conversation_pacing: bool = False
     flash_chat_style: bool = True
+    inner_life: bool = True
+    psyche_mode: str = "active"
+    daily_life: bool = True
+    expressive_delivery: bool = True
 
     def core_text(self, handler_title: str | None = None) -> str:
         """填好占位符。handler_title 传运行时称呼；还不知道时用兜底代词。"""
@@ -678,6 +686,11 @@ def _validated_outreach(oc: OutreachConfig) -> OutreachConfig:
 
 def _validated_memory(mc: MemoryConfig) -> MemoryConfig:
     where = "settings.toml [memory]"
+    if not isinstance(mc.multi_route_recall, bool):
+        raise _cfg_error("settings.toml [memory] multi_route_recall 必须是布尔值")
+    for key in ("associative_recall", "neural_recall", "autobiography"):
+        if type(getattr(mc, key)) is not bool:
+            raise _cfg_error(f"settings.toml [memory] {key} 必须是布尔值")
     for key, lo, hi in (
         ("context_hours", 0, 24 * 365),
         ("consolidate_every", 1, 1e6),
@@ -780,9 +793,12 @@ def load_settings(
     persona = _sub(Persona, praw, where="persona.toml", ignore={"bond", "moods"})
     if not isinstance(persona.interests, list) or any(not isinstance(x, str) for x in persona.interests):
         raise _cfg_error('persona.toml interests 必须是字符串列表')
-    for key in ("expression_examples", "source_perspective", "conversation_pacing", "flash_chat_style"):
+    for key in ("expression_examples", "source_perspective", "conversation_pacing", "flash_chat_style", "inner_life",
+                "daily_life", "expressive_delivery"):
         if type(getattr(persona, key)) is not bool:
             raise _cfg_error(f'persona.toml {key} 必须是布尔值')
+    if persona.psyche_mode not in ("off", "shadow", "active"):
+        raise _cfg_error("persona.toml psyche_mode 只支持 off、shadow、active")
 
     return Settings(
         model=model,

@@ -20,8 +20,8 @@ import sys
 import time
 from datetime import datetime
 
-from .conversation import (Conversation, flash_reply_focus, reply_focus, question_restraint, explicit_feedback,
-                           asks_question, close_signal, closing_items)
+from .conversation import (Conversation, question_restraint, explicit_feedback,
+                           asks_question, close_signal, closing_items, partner_feedback)
 from .bond import Bond, BondTracker
 from .clock import Clock
 from .config import Settings, load_settings
@@ -44,6 +44,16 @@ from .memory import (
     retention_of,
 )
 from .mood import Mood, MoodTracker, tone_of
+from .dialogue import plan_dialogue
+from .inner_life import CHARACTER
+from .appraisal import perceive
+from .associations import named_scope
+from .psyche import Decision, Mind
+from .psyche_history import History, remember_turn
+from .life_journal import Journal
+from .routine import controls
+from .presence import keep as keep_presence, perform
+from .retrieval import retrieve, skip_recall
 from .occasions import Occasion, days_together_text, find_occasions
 from .outreach import OutreachPlan, can_send, compose as compose_outreach_text
 from .outreach import history_text as outreach_history
@@ -142,6 +152,11 @@ class Giftia:
         self.rewritten_queries: list[str] = []
         self.last_bond: Bond | None = None
         self.last_mood: Mood | None = None
+        self._psyche_history = History()
+        self.last_decision = Decision()
+        self._activity_id = 0
+        self._next_daily_check = 0.
+        self.last_presence = None
         self.last_scene = "c2c"
         self.last_dream: Dream | None = None
         self.last_occasions: list[Occasion] = []
@@ -157,6 +172,8 @@ class Giftia:
         self.last_reply_id: int | None = None
         self.last_reply_text = ""
         self.current_mid = ""
+        self.current_user_message_id = 0
+        self.current_user_text = ""
         # 她这一轮自己调工具写下的记忆（用于提示与测试）
         self.tool_writes: list[str] = []
         # 最近一次"她想主动说什么"的计划（心情分享要靠它去重）
@@ -320,6 +337,9 @@ class Giftia:
     def poll_maintenance(self):
         if hasattr(self, "_maintenance"):
             self._maintenance.poll()
+        if time.monotonic() >= self._next_daily_check:
+            self._next_daily_check = time.monotonic() + 600
+            self.advance_daily_life(self.clock.now())
 
     def conversation_state(self, scope=None, subject=None):
         sc, sub = self.memory_scope if scope is None else (scope, subject or "")
@@ -327,16 +347,63 @@ class Giftia:
         return Conversation(self.store, self.instance_no, sc, sub, epoch)
 
     def _context_evidence_floor(self) -> int:
-        return self._int_meta("handler_bound_msg_id") if self.memory_scope[0] == "private" else 0
+        bound = self._int_meta("handler_bound_msg_id") if self.memory_scope[0] == "private" else 0
+        return max(bound, self.store.history_cut(self.instance_no, *self.memory_scope))
+
+    def _psyche_enabled(self) -> bool:
+        return (self.is_handler and self.last_scene == "c2c" and self.memory_scope == ("private", "")
+                and self.settings.persona.inner_life and self.settings.memory.conversation_state_enabled
+                and self.settings.persona.psyche_mode != "off"
+                and self.speaker_id == self.handler_id and bool(self.handler_id))
+
+    def psyche_at(self, now) -> Mind:
+        if not self._psyche_enabled() or self.status().stage.blur:
+            return Mind()
+        return self._owner_mind(now)
+
+    def _owner_mind(self, now):
+        state = self.conversation_state("private", "")
+        floor = max(self._int_meta("handler_bound_msg_id"), self.store.history_cut(self.instance_no, "private", ""))
+        return self._psyche_history.read(state, now, floor, self.handler_id,
+                                         lambda rows: self._since_floor(rows, private=True),
+                                         autobiography=self.settings.memory.autobiography)
+
+    def _journal(self, now):
+        p = self.settings.persona
+        if (not self.handler_id or not p.inner_life or not p.daily_life or p.psyche_mode != "active"
+                or not self.settings.memory.conversation_state_enabled):
+            return None
+        floor = max(self._int_meta("handler_bound_msg_id"), self.store.history_cut(self.instance_no, "private", ""))
+        return Journal(self.conversation_state("private", ""), self.handler_id, floor, now)
+
+    def advance_daily_life(self, now):
+        """维护线程和下一轮搭档私聊共用。按时段补进度，不生成消息、不调用模型。"""
+        journal = self._journal(now)
+        if not journal or not journal.due() or self.status().stage.blur:
+            return []
+        return journal.advance(self._owner_mind(now))
+
+    def experience_views(self, now):
+        """仅供当前搭档内核查看，不经网络输出私聊证据。"""
+        if not self._psyche_enabled() or self.status().stage.blur or not self.settings.memory.autobiography:
+            return {}
+        mind = self.psyche_at(now)
+        items = self.conversation_state().items(now, self._context_evidence_floor())
+        return mind.story.views(mind, recent=self.context_history(),
+                                memories=self.visible_memories(view=[("private", "")]), habits=items)
 
     def context_history(self, limit=None):
         scope, subject = self.memory_scope
-        if self.settings.memory.context_hours == 0:
-            return self._since_floor(self.store.recent_messages(self.session_id, limit or self.settings.memory.session_window))
-        rows = self._since_floor(self.store.context_messages(
-            self.instance_no, self.history_prefix, scope, subject,
-            limit or self.settings.memory.session_window))
-        return [m for m in rows if _gap_hours(self.clock.iso(), m['ts']) <= self.settings.memory.context_hours]
+        hours = self.settings.memory.context_hours
+        size = limit or self.settings.memory.session_window
+        rows = (self.store.recent_messages(self.session_id, size) if hours == 0 else
+                self.store.context_messages(self.instance_no, self.history_prefix, scope, subject, size))
+        floor = self._context_evidence_floor()
+        forgotten = self.store.forgotten_sources(self.instance_no, scope, subject)
+        now = self.clock.iso()
+        return [m for m in self._since_floor(rows)
+                if m["id"] > floor and m["id"] not in forgotten
+                and (hours == 0 or _gap_hours(now, m["ts"]) <= hours)]
 
     def visible_memories(self, view=None) -> list[dict]:
         """她**此刻真的能想起来**的记忆：视角闸门（view）+ 绑定时刻遮蔽（P0-3b）。
@@ -857,10 +924,14 @@ class Giftia:
         # 清掉上一条回复的记账：适配器回报送达情况时只能作用在**这一轮**的回复上
         self.last_reply_id = None
         self.last_reply_text = ""
+        self.last_decision = Decision()
+        self.last_presence = None
+        self._activity_id = 0
         self.current_user_message_id = 0
         self.current_mid = str(mid or "")   # 平台消息 id：撤回时要按它找
         self.last_scene = scene if scene in ("c2c", "group", "guest") else "c2c"
         text = (text or "").strip()
+        self.current_user_text = text
         if not text:
             return ""
 
@@ -1040,8 +1111,17 @@ class Giftia:
     def current_mood(self, now=None) -> Mood:
         return self.mood.current(now or self.clock.now(), self.instance_no)
 
+    def background_mood(self, now) -> Mood | None:
+        """语气引起的反应按可见原话重建，不当作全天底色或主动联系理由。"""
+        mood = self.current_mood(now)
+        if self.settings.persona.inner_life and mood.source == "his_tone":
+            return None
+        return mood
+
     def _tick_inner(self, text: str, now) -> None:
         """只有真的说了一句话才推进关系与心情（预览、看状态都不会）。"""
+        if self._psyche_enabled():
+            self.advance_daily_life(now)
         self.bond.decay(now, self.instance_no)
         self.last_bond = self.bond.touch(
             now,
@@ -1057,6 +1137,12 @@ class Giftia:
             self.notices.append(
                 f"[关系] 你们的关系变成了「{self.last_bond.stage.label}」"
             )
+
+    def greeting_ritual(self, text, now):
+        if (self.settings.persona.inner_life and self.settings.memory.conversation_state_enabled
+                and self.is_handler and self.last_scene == "c2c"):
+            return self.conversation_state().greeting(text, now, self._context_evidence_floor())
+        return ""
 
     def _prepare(self, text: str, *, mark: bool = True, private_chat_only: bool = False) -> tuple[list[dict], list[Recalled]]:
         """组装这一轮真正会发给模型的消息。
@@ -1080,16 +1166,20 @@ class Giftia:
 
         # 检索太弱时才多花一次调用去改写查询（常见情况下不增加延迟）
         self.rewritten_queries = []
-        if self.settings.memory.rewrite_when_weak and memories and is_weak(
-            recalled, self.settings.memory
-        ):
+        cfg = self.settings.memory
+        skip_rewrite = cfg.multi_route_recall and skip_recall(text)
+        ambiguous = cfg.multi_route_recall and cfg.associative_recall and named_scope(memories, text)[1]
+        skip_rewrite = skip_rewrite or ambiguous
+        if cfg.rewrite_when_weak and memories and not skip_rewrite and is_weak(recalled, cfg):
             variants = self._rewrite_queries(self._recall_query(recent[-6:], text))
             if variants:
                 merged = self._recall_merged(
                     memories, query, text, life.stage, now,
                     extra_queries=variants,
                 )
-                if len(merged) > len(recalled):
+                if len(merged) > len(recalled) or (
+                    cfg.multi_route_recall and merged and recalled and merged[0].score > recalled[0].score
+                ):
                     recalled, self.rewritten_queries = merged, variants
                     self.notices.append(
                         f"[查询改写] 首次检索太弱，改写成 {'／'.join(variants)} 后命中 "
@@ -1122,7 +1212,7 @@ class Giftia:
 
         # ★ 内核记忆保底：不靠关键词命中也要进提示词（README 的"她记得你是小林"）。
         #   它只影响注入文本；"被说出口"的记账口径不变（mark_injected 照旧按最终列表记）。
-        core_guard = self._core_memories()
+        core_guard = [] if ambiguous else self._core_memories()
         if core_guard:
             before = len(recalled)
             recalled = self._dedupe_recalled(recalled, core_guard)
@@ -1131,19 +1221,46 @@ class Giftia:
                     f"[内核记忆] 保底注入 {len(recalled) - before} 条（这部分她永远不会含糊）"
                 )
 
-        pacing = self.settings.persona.conversation_pacing
-        gap = _gap_hours(self.clock.iso(now), recent[-1]["ts"]) if pacing and recent else 0
-        if private_chat_only and self.settings.flash_chat_style_enabled:
-            focus = flash_reply_focus(text, recent, pacing=pacing, gap_hours=gap)
-        else:
-            focus = reply_focus(text, recent, pacing=pacing, gap_hours=gap)
+        window = self._window(recent)
+        count = sum(m["role"] in ("user", "assistant") for m in window)
+        bond = None if private_visitor else self.current_bond(now)
+        mood = None if private_visitor else self.background_mood(now)
+        partner = self.is_handler and self.last_scene == "c2c"
+        self.last_decision = Decision()
+        self._activity_id = 0
+        self.last_presence = None
+        if self._psyche_enabled() and not life.stage.blur:
+            signals = perceive(text, now)
+            mind = Mind()
+            if not signals.blocked:
+                mind = self.psyche_at(now)
+                journal = self._journal(now)
+                if journal:
+                    journal.influence(mind)
+                self.last_decision = mind.decide(signals, now)
+                if cfg.autobiography:
+                    self.last_decision = mind.story.answer(mind, text, signals, now, self.last_decision)
+                if journal:
+                    self.last_decision, self._activity_id = journal.candidate(text, signals, mind, self.last_decision)
+            if self.settings.persona.psyche_mode == "active" and self.settings.persona.expressive_delivery:
+                self.last_presence = perform(text, signals, self.last_decision, mind, recent, now,
+                                             self.conversation_state(), daily=self.settings.persona.daily_life)
+        plan = plan_dialogue(
+            text=text, recent=recent[-count:] if count else [], now=now, settings=self.settings,
+            state=self.conversation_state(), floor=self._context_evidence_floor(), stage=life.stage,
+            bond=bond, partner=partner, flash=private_chat_only and self.settings.flash_chat_style_enabled,
+            decision=self.last_decision,
+            gap_hours=_gap_hours(self.clock.iso(now), recent[-1]["ts"]) if recent else 0,
+        )
         system = build_system_prompt(
             self.settings,
             life,
             recalled,
             now=now,
-            bond=None if private_visitor else self.current_bond(now),
-            mood=None if private_visitor else self.current_mood(now),
+            bond=bond,
+            mood=mood,
+            inner_character=(plan.character + "\n" + self.last_presence.direction
+                             if self.last_presence and self.last_presence.direction else plan.character),
             handler_name="" if private_visitor else self.handler_name,
             scene=self.last_scene,
             people=[] if private_chat_only else self._people_for_prompt(),
@@ -1153,19 +1270,16 @@ class Giftia:
             is_handler=self.is_handler,
             group_chat=self._render_group_chat() if self.group_id else "",
             # P1-13：注入路径只带在场的人（私聊不设这道闸门——你本来就有权知道所有人的事）
-            impressions=self.impressions_block(
+            impressions="" if ambiguous else self.impressions_block(
                 text, present_only=self.last_scene in ("group", "guest")
             ),
             tool_rules=agent_tools.TOOL_RULES if agent_tools.specs(self) else "",
-            conversation=self.conversation_state().render(now,
-                self._context_evidence_floor(), stage=life.stage,
-                current_text=text if pacing else None, recent=recent)
-                if self.settings.memory.conversation_state_enabled else "",
-            focus=focus,
+            conversation=plan.conversation,
+            focus="有同名人物，先确认他指的是谁，不要把不同人的事情拼起来。" if ambiguous else plan.focus,
             user_text=text,
         )
         messages: list[dict] = [{"role": "system", "content": system}]
-        messages.extend(self._window(recent))
+        messages.extend(window)
         messages.append({"role": "user", "content": text})
         return messages, recalled
 
@@ -1273,18 +1387,25 @@ class Giftia:
             self.session_id, self.instance_no, "user", text, self.clock.iso(now),
             self.speaker_id, self.speaker_name, *self.memory_scope, self.current_mid,
         )
+        if self.is_handler and self.last_scene == "c2c" and self.handler_id == self.speaker_id:
+            for setting, value in controls(text, now):
+                if setting == "contact":
+                    self.store.state_set("contact_off:" + self.conversation_state().key, "1" if value == "stop" else "0")
         if not self.settings.memory.conversation_state_enabled:
             return
         pacing = self.settings.persona.conversation_pacing
-        feedback = explicit_feedback(text, pacing=pacing)
+        if self.settings.persona.inner_life and self.is_handler and self.last_scene == "c2c":
+            feedback = partner_feedback(text)
+        else:
+            single = explicit_feedback(text, pacing=pacing)
+            feedback = [single] if single else []
         status = close_signal(text) if pacing else ""
         if not (feedback or status):
             return
         from .llm import MemoryDraft
         state = self.conversation_state()
         evidence = self.store.messages_by_ids([self.current_user_message_id])
-        if feedback:
-            key, summary, feedback_status = feedback
+        for key, summary, feedback_status in feedback:
             state.update(MemoryDraft(summary=summary, kind='interaction_feedback',
                 behavior_key=key, status=feedback_status, source_ids=[self.current_user_message_id]), evidence, now)
         if status:
@@ -1300,6 +1421,15 @@ class Giftia:
             "", "", *self.memory_scope,
             self.current_mid + ":reply" if self.current_mid.startswith("web:") else "",
         )
+        self.last_reply_text = reply
+        if self._psyche_enabled() and self.current_user_message_id and reply.strip() not in FAILURE_LINES:
+            remember_turn(self.conversation_state(), self.current_user_message_id, self.last_reply_id)
+            if self.last_presence:
+                self.last_presence = self.last_presence.finish(reply)
+                keep_presence(self.conversation_state(), self.last_reply_id, self.last_presence)
+            if journal := self._journal(now):
+                journal.record_turn(self.current_user_text, self.current_user_message_id, reply,
+                                    self.last_reply_id, self._activity_id, self.last_decision.action)
 
     def _credit_turn_reply(self, recalled, reply: str, now) -> None:
         self.last_cited = mark_cited(self.store, recalled, reply, self.settings.memory, self.clock.iso(now))
@@ -1465,6 +1595,9 @@ class Giftia:
         self, *, force: bool = False, for_group: bool = False
     ) -> OutreachPlan | None:
         now = self.clock.now()
+        if not for_group and self.store.state_get("contact_off:" + self.conversation_state("private", "").key) == "1":
+            self.last_outreach_plan = None
+            return None
         bond = self.current_bond(now)
         occasions = self._find_occasions(
             now=now,
@@ -1479,11 +1612,17 @@ class Giftia:
             life=self.status(),
             occasions=occasions,
             dream=latest_untold(self.settings, self.store, self.clock, self.instance_no),
-            mood=None if for_group else self.current_mood(now),
+            mood=None if for_group else self.background_mood(now),
             instance_no=self.instance_no,
             force=force,
             for_group=for_group,
         )
+        if not for_group and (journal := self._journal(now)):
+            if self.status().stage.blur:
+                if journal.rules().get("contact") == "stop":
+                    result = None
+            else:
+                result = journal.outreach(result, self.settings, self._owner_mind(now), force=force)
         self.last_outreach_plan = result
         return result
 
@@ -1518,7 +1657,8 @@ class Giftia:
             [],
             now=now,
             bond=bond,
-            mood=self.current_mood(now),
+            mood=None if for_group else self.background_mood(now),
+            inner_character=CHARACTER if not for_group and self.settings.persona.inner_life else "",
             handler_name=self.handler_name,
             # 发群里时走 group 情境：多一段"别当众说私事"的约束
             scene="group" if for_group else "c2c",
@@ -1529,7 +1669,10 @@ class Giftia:
         if not for_group:
             recent = self._since_floor(self.store.context_messages(
                 self.instance_no, f"i{self.instance_no}-m-", "private", "", 12), private=True)
-            context = self.conversation_state('private', '').render(now, self._int_meta('handler_bound_msg_id'), stage=self.status().stage)
+            floor = max(self._int_meta('handler_bound_msg_id'), self.store.history_cut(self.instance_no, 'private', ''))
+            forgotten = self.store.forgotten_sources(self.instance_no, 'private', '')
+            recent = [m for m in recent if m["id"] > floor and m["id"] not in forgotten]
+            context = self.conversation_state('private', '').render(now, floor, stage=self.status().stage)
             # Raw recent chat is already private; do not include other visitors' messages.
             from .memory import build_transcript
             system += "\n\n【近期交流与仍在关注的事】\n" + build_transcript(recent, self.settings.persona.name)[-2200:] + "\n" + context
@@ -1541,12 +1684,7 @@ class Giftia:
             if any(similarity(text, old) >= 0.72 for old in recent_out):
                 return plan_, ""
         if text and record:
-            self.store.add_message(
-                f"i{self.instance_no}-m-{now.strftime('%Y%m%d')}", self.instance_no, "assistant", text, self.clock.iso(now)
-            )
-            record_sent(self.store, now)
-            if dream is not None and not for_group:
-                self.store.mark_dream_told(dream.id)
+            self.note_outreach_sent(text, keep_in_history=not for_group)
         return plan_, text
 
     def outreach_text(self) -> str:
@@ -1602,6 +1740,8 @@ class Giftia:
         # 心情分享一天只发一次：记下来，免得同一种心情一天里反复"分享"。
         # 用**计划里记下的**心情 key，不重新取一次——中间心情可能已经变了。
         plan_ = getattr(self, "last_outreach_plan", None)
+        if keep_in_history and (journal := self._journal(now)):
+            journal.delivered(plan_)
         if plan_ is not None and getattr(plan_, "reason", "") == "mood_share":
             self.store.state_set(
                 f"mood_shared:{now.date().isoformat()}",
@@ -1648,24 +1788,9 @@ class Giftia:
         *,
         extra_queries: list[str] | None = None,
     ) -> list[Recalled]:
-        """两路检索合并：`历史+当前` 与 `只有当前这句`。
-
-        每条记忆按**较高的那个分数**保留，这样"只被当前这句命中"的记忆不会被
-        历史词面挤掉；排序仍按最终分数降序，`top_k` 与模糊化照旧由 `recall()` 决定。
-        """
-        cfg = self.settings.memory
-        merged: dict[int, Recalled] = {}
-        for q in (query, current_text):
-            if not q or not q.strip():
-                continue
-            for hit in recall(
-                q, memories, stage, cfg, now, extra_queries=extra_queries if q == query else None
-            ):
-                mid = int(hit.memory["id"])
-                old = merged.get(mid)
-                if old is None or hit.score > old.score:
-                    merged[mid] = hit
-        return sorted(merged.values(), key=lambda r: -r.score)
+        """在当前授权范围内合并本句、短期上下文、近义词及查询改写。"""
+        return retrieve(memories, query, current_text, stage, self.settings.memory, now,
+                        variants=extra_queries or ())
 
     def _core_memories(self, limit: int | None = None) -> list[Recalled]:
         """内核记忆的**保底通道**：不靠关键词命中，也能进提示词。

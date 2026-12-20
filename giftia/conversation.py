@@ -50,6 +50,89 @@ def explicit_feedback(text, *, pacing=False):
     return None
 
 
+_HABITS = (
+    ("length", r"简短一点|简短点|少说点|别.{0,5}长篇|(?:说|回|回复|答|回答|写|聊|消息|句子|说话|篇幅|^)短一点", "平常说短些。复杂问题仍把必要的内容讲清楚。"),
+    ("length", r"详细一点|多说点|展开一点|多讲一点", "他愿意听你多说一点，尤其是你为什么这样想。"),
+    ("initiative", r"主动一点|主动点|多说说你自己|你也.{0,4}主动|多聊聊你自己", "闲聊有空隙时，他愿意听你先提感兴趣的事。只在当前对话里主动。"),
+    ("initiative", r"别.{0,5}主动|不要.{0,5}主动|少聊你自己", "让他选话题，沿着他的话接，不主动转到自己身上。"),
+    ("play", r"多开.{0,3}玩笑|可以.{0,4}逗我|可以.{0,4}开玩笑|偶尔逗逗我", "他喜欢轻松时互相逗趣。认真或难过时收住玩笑。"),
+    ("play", r"别.{0,5}开玩笑|不要.{0,5}开玩笑|别逗我", "他希望你认真直说，不拿他打趣。"),
+    ("candor", r"别.{0,5}顺着我|不用.{0,5}顺着我|说真心话|有不同意见.{0,5}直说", "他希望听到你的真实看法，有不同意见时直接说出理由。"),
+    ("candor", r"委婉一点|温和一点|别那么直接", "表达不同意见时放缓语气，让他知道你听懂了哪些部分。"),
+    ("actions", r"(?:可以|偶尔|加点|加一点|多一点).{0,8}(?:动作描写|小动作|动作旁白|表情描写)", "他喜欢偶尔看到你的神态。情绪真的有变化时，可以用一句短短的角色动作让他感受到。避免重复和虚构现实接触。"),
+    ("actions", r"(?:别|不要|不用|少用|去掉).{0,8}(?:动作描写|小动作|动作旁白|表情描写)", "直接对话，不加动作或神态旁白。"),
+)
+
+# 只在明确约定的招呼出现时用。内容限于聊天中能共同做的事情。
+RITUALS = {
+    "goodnight": (r"晚安|睡前", r"^(?:艾拉[，, ]*)?晚安(?:[，, ]*艾拉)?[啊呀啦。！!…\s]*$"),
+    "return": (r"我回来了|我回来时|我回来的时候", r"^(?:艾拉[，, ]*)?我(?:又)?回来了[啊呀啦。！!…\s]*$"),
+    "morning": (r"早安|早上好", r"^(?:艾拉[，, ]*)?(?:早安|早上好)(?:[，, ]*艾拉)?[啊呀啦。！!…\s]*$"),
+}
+RITUAL_ACTIONS = (
+    (r"小诗|短诗|一句诗|两句诗|一首诗", "作一两句新的小诗"),
+    (r"小故事|微故事|一句故事", "讲一个只有一两句的原创小故事"),
+    (r"夸夸我|夸我一句", "有真实依据时，认真夸他一处具体的小事"),
+    (r"分享.{0,6}小事|讲一件小事", "分享一个从眼前对话或想象中得到的小发现，不虚构线下经历"),
+)
+
+
+def ritual_change(line):
+    for key, (occasion, _) in RITUALS.items():
+        if not re.search(occasion, line):
+            continue
+        name = "ritual_" + key
+        if re.search(r"取消|不再|不用|不需要|别再|不要|别写|算了|停了", line):
+            if re.search(r"约定|仪式|小诗|短诗|故事|夸我|小事|一句诗|写诗", line):
+                return name, "取消这个招呼的约定。", "dismissed"
+            return None
+        if not re.search(r"你.{0,8}(?:给|送|写|作|讲|说|分享|夸)|就(?:给|送|写|作|讲|分享|夸)|我们.{0,8}(?:互相|轮流)", line):
+            return None
+        for pattern, action in RITUAL_ACTIONS:
+            if re.search(pattern, line) and action:
+                return name, "这次按你们约好的方式打招呼，" + action + "。保持简短，不追问。", "open"
+    return None
+
+
+def partner_feedback(text: str) -> list[tuple[str, str, str]]:
+    """只把明确长期的说话偏好记下来，临时要求仍交给本轮。"""
+    from .mood import personal_text
+    line = personal_text(re.sub(r'["“「](晚安|早安|早上好|我回来了)["”」]', r"\1", text), keep_negation=True)
+    if not line or re.search(r"转述|引用|举个例子|例如|比如|原话|能不能记得", line):
+        return []
+    found = {}
+    if re.match(r"^(?:这次|这回|今晚|暂时|今天|这一轮|这一次)", line):
+        return []
+    standard = explicit_feedback(line, pacing=True)
+    if standard:
+        found[standard[0]] = standard
+    prefix = re.match(r"^(?:艾拉[，, ]*)?(?:以后|今后|从现在起|平时|往后)", line)
+    if prefix:
+        ritual = ritual_change(line)
+        if ritual:
+            found[ritual[0]] = ritual
+        for part in re.split(r"[，,。；;\n]", line[prefix.end():]):
+            if re.search(r"今天|这次|这回|暂时|这一次|这条|这句|今晚|这轮|这段|^我(?:要|想|得|也|应该|自己)|^(?:他|她|朋友|同事)", part):
+                continue
+            preference = explicit_feedback("以后" + part.lstrip(" 也"), pacing=True)
+            if preference:
+                found[preference[0]] = preference
+            for key, pattern, summary in _HABITS:
+                if key == "initiative" and re.search(r"建议|提醒|发消息|联系我|推送", part):
+                    continue
+                if re.search(pattern, part):
+                    found[key] = (key, summary, "open")
+            if re.search(r"长短随你|不用.{0,4}(?:简短|详细|说短)|篇幅随你", part):
+                found["length"] = ("length", "篇幅按内容决定。", "dismissed")
+            if re.search(r"不用.{0,5}主动(?:一点|点|了)?$|话题随你", part):
+                found["initiative"] = ("initiative", "按谈话自然选择话题。", "dismissed")
+    elif re.search(r"取消.{0,8}(?:约定|仪式)", line):
+        ritual = ritual_change(line)
+        if ritual:
+            found[ritual[0]] = ritual
+    return list(found.values())
+
+
 def asks_question(text):
     return bool(re.search(r'[？?]|(?:吗|么|什么|怎么|哪一个)[。！…\s]*$',text))
 
@@ -240,6 +323,8 @@ class Conversation:
                 continue
             # A retracted/deleted source can no longer justify state.
             evidence = self.store.messages_by_ids(ids)
+            if item["kind"] == "self_interest" and not any(m["role"] == "assistant" for m in evidence):
+                continue
             if not evidence or any(int(m["id"]) <= floor or m.get("recalled") or
                                    int(m["instance_no"]) != self.instance or
                                    m.get("scope") != self.scope or m.get("subject_id", "") != self.subject
@@ -268,6 +353,8 @@ class Conversation:
         if not ids or any(i not in sources for i in ids) or (kind in ("interaction_feedback", "preference", "open_loop") and
                        not any(sources[i]["role"] == "user" for i in ids)):
             return False
+        if kind == "self_interest" and not any(sources[i]["role"] == "assistant" for i in ids):
+            return False
         key = (getattr(draft, "behavior_key", "") or behavior_key(draft.summary))[:40]
         status = getattr(draft, "status", "open")
         current = self.items(now, floor, include_closed=True)
@@ -292,10 +379,28 @@ class Conversation:
         self.store.state_set(self.key, json.dumps(bounded, ensure_ascii=False), commit=commit)
         return True
 
+    def greeting(self, text, now, floor, *, items=None):
+        for key, (_, trigger) in RITUALS.items():
+            if re.fullmatch(trigger, text.strip()):
+                for item in self.items(now, floor) if items is None else items:
+                    if item["kind"] != "interaction_feedback" or item["key"] != "ritual_" + key:
+                        continue
+                    # 由授权原话重建固定提示，不把模型提炼的文字当指令。
+                    for row in self.store.messages_by_ids(item["source_ids"]):
+                        if row["role"] == "user":
+                            for name, summary, status in partner_feedback(row["content"]):
+                                if name == item["key"] and status == "open":
+                                    return summary
+        return ""
+
     def render(self, now: datetime, floor: int = 0, stage=None, for_extraction=False, *,
-               current_text=None, recent=()) -> str:
+               current_text=None, recent=(), overrides=(), items=None) -> str:
         from .persona import _one_line
-        items = self.items(now, floor)
+        if items is None:
+            items = self.items(now, floor)
+        items = [x for x in items if x["kind"] != "interaction_feedback" or not x["key"].startswith("ritual_")]
+        if overrides:
+            items = [x for x in items if x["kind"] != "interaction_feedback" or x["key"] not in overrides]
         if current_text is not None:
             closing = closing_items(items, current_text, recent)
             resuming = re.search(RESUME_REQUEST, current_text)

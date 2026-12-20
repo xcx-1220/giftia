@@ -1,0 +1,156 @@
+async page => {
+  const fixture = "__FIXTURE__";
+  const base = 'http://127.0.0.1:18405';
+  const errors = [], calls = [];
+  let loggedIn = false;
+  const item = {
+    id: 'old', kind: 'turn', status: 'ready', citations: [], text: '你看到最后一页了吗？',
+    reply: '嗯。我还是想知道最后那盏灯是谁留的。',
+    presence: {expression: 'shy', gesture: 'aside', rate: .97, pitch: 1.03, pauseMs: 150},
+  };
+  const state = {conversation: 'synthetic', items: [item], role: '搭档', voiceEnabled: true};
+  const check = (valid, why) => { if (!valid) throw new Error(why); };
+  const button = name => page.getByRole('button', {name, exact: true});
+  const wait = query => page.waitForFunction(query, null, {timeout: 5000});
+  page.on('pageerror', e => errors.push(e.message));
+  await page.addInitScript(() => {
+    window.played = window.stopped = 0;
+    window.Audio = class {
+      async play() { window.mockAudio = this; window.played++; }
+      pause() { window.stopped++; }
+      load() {}
+      removeAttribute() {}
+    };
+    Object.defineProperty(window, 'speechSynthesis', {value: {
+      getVoices: () => [
+        {name: '远端', localService: false, voiceURI: 'network', lang: 'zh-CN'},
+        {name: '本地', localService: true, voiceURI: 'offline', lang: 'zh-CN'},
+      ],
+      cancel: () => {}, speak: () => { window.saidLocally = true; },
+    }});
+    window.SpeechSynthesisUtterance = class {};
+  });
+  await page.route('**/*', route => {
+    const req = route.request();
+    if (!req.url().startsWith(base + '/')) return route.abort();
+    const path = req.url().slice(base.length).split('?')[0];
+    if (path === '/api/web/state') return loggedIn ? route.fulfill({json: state}) :
+      route.fulfill({status: 401, json: {error: '未登录'}});
+    if (path === '/api/web/login') {
+      loggedIn = true;
+      return route.fulfill({json: {}});
+    }
+    if (path === '/api/web/books') return route.fulfill({json: {books: [
+      {title: '换灯的人', pages: ['每天末班车开走，站长就去换候车室里的灯泡。', '那盏灯还亮着。']},
+      {title: '页边的海', pages: ['还书箱里躺着一本地图册。']},
+    ]}});
+    if (path === '/api/web/turns') {
+      const message = req.postDataJSON();
+      state.items.push({...item, id: message.requestId, text: message.text, reply: '好呀，给我留个位置。',
+                        presence: {...item.presence, expression: 'bright', gesture: 'lift'}});
+      return route.fulfill({json: {}});
+    }
+    if (path === '/api/web/voice') {
+      const data = req.postDataJSON();
+      calls.push({data, view: req.headers()['x-conversation']});
+      return route.fulfill({path: fixture.sample, contentType: 'audio/wav',
+        headers: {'X-Voice-More': data.id === 'old' && data.part === 0 ? '1' : '0'}});
+    }
+    if (fixture.files[path]) return route.fulfill({path: fixture.files[path]});
+    return route.fulfill({status: 404});
+  });
+  page.setDefaultTimeout(5000);
+  await page.setViewportSize({width: 1366, height: 860});
+  await page.goto(base);
+  await button('进入').waitFor();
+  await page.locator('.portrait').evaluate(el => el.decode());
+  await page.screenshot({path: fixture.root + '/login.png'});
+  await page.setViewportSize({width: 360, height: 780});
+  await page.screenshot({path: fixture.root + '/signin.png'});
+  await page.getByLabel('会话凭据').fill('fixture-only');
+  await button('显示口令').click();
+  check(await page.locator('#token').getAttribute('type') === 'text', 'Password visibility');
+  await button('进入').click();
+  await button('朗读这条回复').waitFor();
+  check(!calls.length, 'Loaded message autoplayed');
+  await button('声音与表情').click();
+  const options = await page.locator('#voice-choice option').allTextContents();
+  check(options[0].includes('艾拉') && options.includes('本地') && !options.includes('远端'), 'Voice routing');
+  await page.screenshot({path: fixture.root + '/settings.png'});
+  await button('试听').click();
+  await wait(() => window.played === 1);
+  await button('停止').click();
+  check(calls[0].data.preview === true && Object.keys(calls[0].data).length === 1, 'Preview payload');
+  await page.getByLabel('表情与动作').check();
+  await page.getByLabel('本次会话自动读新回复').check();
+  await button('关闭声音与表情设置').click();
+  await button('朗读这条回复').click();
+  await wait(() => window.played === 2);
+  await page.evaluate(() => window.mockAudio.onended());
+  await wait(() => window.played === 3);
+  await button('停止播放').click();
+  check(!await page.locator('#speech-dock').isVisible(), 'Speech controls survived stop');
+  check(calls.length === 3 && calls[1].data.id === 'old' && calls[2].data.part === 1, 'Fragment sequence');
+  await page.getByLabel('消息', {exact: true}).fill('下次一起看吧。');
+  await button('发送').click();
+  await wait(() => window.played === 4);
+  check(calls.every(c => c.view === 'synthetic' && !('text' in c.data)), 'Unexpected payload or view');
+  check(calls[3].data.id === state.items[1].id, 'Wrong auto-read target');
+  const latest = page.locator('.reply-expression').last();
+  check(await latest.getAttribute('data-gesture') === 'lift', 'New reply lost motion');
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  check(await latest.evaluate(el => getComputedStyle(el).animationName === 'none'), 'Reduced motion ignored');
+  check(await page.locator('#speaking-face .mouth').evaluate(el => getComputedStyle(el).animationName === 'none'),
+        'Speaking motion ignored accessibility preferences');
+  check(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth), 'Phone overflow');
+  await page.screenshot({path: fixture.root + '/phone.png'});
+  state.items.pop();
+  await button('停止朗读').waitFor({state: 'hidden'});
+  await wait(() => window.stopped >= 3);
+  await page.setViewportSize({width: 1180, height: 760});
+  await button('声音与表情').click();
+  await page.locator('#voice-choice').selectOption('offline');
+  await button('试听').click();
+  await wait(() => window.saidLocally);
+  await page.getByLabel('纯文字').check();
+  await button('关闭声音与表情设置').click();
+  check(await page.locator('.read-reply,.reply-expression').count() === 0, 'Text-only mode');
+  await page.reload();
+  await page.getByText(item.reply).waitFor();
+  check(await page.locator('.read-reply,.reply-expression').count() === 0, 'Mode did not persist');
+  await button('声音与表情').click();
+  await page.getByLabel('轻表情').check();
+  check(!await page.getByLabel('本次会话自动读新回复').isChecked(), 'Autoplay persisted');
+  await button('关闭声音与表情设置').click();
+  await page.screenshot({path: fixture.root + '/desktop.png'});
+  const compose = page.getByLabel('消息', {exact: true});
+  await compose.fill('保留草稿');
+  await button('一起读').click();
+  await page.locator('.book-link').first().click();
+  await button('下一段').click();
+  await button('聊聊这段').click();
+  check((await compose.inputValue()).startsWith('保留草稿\n《换灯的人》') && state.items.length === 1, 'Lost or sent draft');
+  await button('一起读').click();
+  await page.getByText('那盏灯还亮着。', {exact: true}).waitFor();
+  await button('关闭书架').click();
+  await button('更多设置').click();
+  await page.locator('#theme').click();
+  await page.locator('#theme').click();
+  await page.keyboard.press('Escape');
+  check(await page.locator('html').getAttribute('data-theme') === 'night', 'Night mode');
+  await page.screenshot({path: fixture.root + '/night.png'});
+  for (const width of [320, 390, 740, 980]) {
+    await page.setViewportSize({width, height: width === 740 ? 360 : 740});
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
+      document.querySelector('#send').getBoundingClientRect().bottom <= innerHeight + 1), 'Layout ' + width);
+  }
+  state.conversation = 'guest';
+  state.role = '访客';
+  state.voiceEnabled = false;
+  state.items = [];
+  await page.getByText('访客 · 隔离会话').waitFor();
+  check(await compose.inputValue() === '' && await page.locator('.book-link').count() === 0, 'Draft or bookmarks leaked');
+  check(await button('声音与表情').isDisabled() && calls.length === 4, 'Cross-session leak');
+  check(errors.length === 0, errors.join('\n'));
+  return {status: 'PASS', mode: 'offline fixtures', voiceRequests: calls.length};
+}

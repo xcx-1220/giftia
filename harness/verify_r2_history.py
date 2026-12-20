@@ -31,6 +31,7 @@ async page => {
   await panel.getByText('合成旧搭档历史 01', {exact:true}).waitFor();
   if (await panel.locator('.history-row').count() !== 45) throw new Error('Owner history pagination count');
   await panel.getByRole('button', {name:'关闭', exact:true}).click();
+  await page.getByRole('button', {name:'更多设置', exact:true}).click();
   await page.getByRole('button', {name:'退出', exact:true}).click();
   await login(keys.guest);
   await page.getByRole('button', {name:'历史', exact:true}).click();

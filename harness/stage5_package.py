@@ -11,7 +11,7 @@ CONFIG = ("config/settings.toml", "config/persona.toml")
 PWA = ("web/.well-known/assetlinks.json", "web/manifest.json", "web/icons/icon-192.png", "web/icons/icon-512.png")
 HARNESS = ("package.json", "package-lock.json", ".npmrc", "profile.patch.yml", "document.patch.yml",
            "development.patch.yml", "stage5_cloud.sh", "stage5_live_cloud.sh", "r2_cloud.sh", "r2_cutover.sh",
-           "verify_stage4_browser.js", "native_ui_deploy.sh")
+           "verify_stage4_browser.js", "native_ui_deploy.sh", "web/isla-c5e8e6a3.png")
 
 
 def file_mode(info):

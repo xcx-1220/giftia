@@ -25,9 +25,13 @@ from secrets import compare_digest, token_urlsafe
 from stage1 import HARNESS_VERSION, HOST, PROFILE, SOURCE, Gateway, TurnCancelled
 from web_history import HistoryViewChanged, history_page, history_snapshot
 from web_state import ACTIVE, WebState
+from giftia.library import LIBRARY
+import web_voice
 
 COOKIE = "isla_fixture"
+ARTWORK = "/isla-c5e8e6a3.png"
 ASSETS = {"/": ("index.html", "text/html"), "/chat.js": ("chat.js", "text/javascript"),
+          ARTWORK: (ARTWORK[1:], "image/png"),
           "/chat.css": ("chat.css", "text/css"), "/sw.js": ("sw.js", "text/javascript")}
 PWA_ASSETS = {"/.well-known/assetlinks.json": "application/json",
               "/manifest.json": "application/manifest+json",
@@ -264,15 +268,19 @@ class WebGateway(Gateway):
     def output(self, code, value, *, cookie=None):
         self.write(code, "application/json", json.dumps(value, ensure_ascii=False).encode(), cookie=cookie)
 
-    def write(self, code, content_type, data, *, cookie=None):
+    def write(self, code, content_type, data, *, cookie=None, voice_more=False):
         self.send_response(code)
-        self.send_header("Content-Type", content_type if content_type.startswith("image/")
+        self.send_header("Content-Type", content_type if content_type.startswith(("image/", "audio/"))
                          else f"{content_type}; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "public, max-age=31536000, immutable"
+                         if code == 200 and self.path == ARTWORK and content_type == "image/png" else "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Security-Policy",
-                         "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none'")
+                         "default-src 'self'; script-src 'self'; style-src 'self'; media-src 'self' blob:; "
+                         "object-src 'none'; frame-ancestors 'none'")
+        if voice_more:
+            self.send_header("X-Voice-More", "1")
         if cookie is not None:
             self.send_header("Set-Cookie", cookie)
         self.end_headers()
@@ -365,6 +373,14 @@ class WebGateway(Gateway):
                 self.output(200, value)
         elif self.path == API + "/state":
             self.snapshot(principal, view, binding)
+        elif self.path == API + "/books":
+            # 只提供原创短篇的正文。翻页不调用日常调度，也不会泄露角色的读法、阅读进度或私聊。
+            if self.headers.get("X-Conversation") != view:
+                self.error(409, "当前会话已变化，请刷新。")
+                return
+            books = [{"title": work.title, "pages": [page.text for page in work.pages]}
+                     for work in LIBRARY.values() if work.topic == "book"]
+            self.finish_read(principal, view, {"books": books})
         elif match := SOURCE_PAGE.fullmatch(self.path):
             self.page(view, match[1], int(match[2]))
         elif match := MEMORY_SOURCE.fullmatch(self.path):
@@ -398,6 +414,7 @@ class WebGateway(Gateway):
                          "historyRevision": history.revision,
                          "followups": followups(history.open_items(), items, {row["id"] for row in rows if row["unopened"]})}
                 state["canChangePassword"] = bool(self.server.sessions and principal == self.server.sessions.owner)
+                state["voiceEnabled"] = history.owner and web_voice.available()
                 if self.worker.lab.upstream:
                     state["production"] = True
                 if push := self.worker.continuity:
@@ -488,7 +505,9 @@ class WebGateway(Gateway):
             if self.headers.get("X-Conversation") != view:
                 self.error(409, "当前会话已变化，请刷新。")
                 return
-            if self.path == API + "/attachments":
+            if self.path == API + "/voice":
+                self.read_voice(principal, view, binding, body(self))
+            elif self.path == API + "/attachments":
                 self.upload(view)
             elif self.path == API + "/partner-password":
                 sessions = self.server.sessions
@@ -535,6 +554,35 @@ class WebGateway(Gateway):
             self.error(404, str(error))
         except (OSError, sqlite3.OperationalError):
             self.error(503, "连接中断，请重试。")
+
+    def read_voice(self, principal, view, binding, value):
+        def visible():
+            with history_snapshot(self.worker.lab.database, principal, binding) as history:
+                return web_voice.authorized(history, value)
+
+        try:
+            request = visible()
+            if request is None:
+                self.error(404, "这条回复已不可用。")
+                return
+            text, profile, more = request
+            data = web_voice.synthesize(text, profile)
+            # 生成期间不持有数据库快照，退出、撤回和换任必须立即生效。
+            current = self.identity()
+            if not current:
+                return
+            if current != principal or self.worker.views[principal][0] != view or visible() != request:
+                self.error(409, "会话或消息已变化，请刷新。")
+                return
+            self.write(200, "audio/wav", data, voice_more=more)
+        except HistoryViewChanged:
+            self.error(409, "当前会话已变化，请刷新。")
+        except PermissionError:
+            self.error(403, "只有搭档可以使用朗读。")
+        except web_voice.VoiceBusy:
+            self.error(429, "上一段语音仍在处理，请稍等。")
+        except (OSError, subprocess.TimeoutExpired):
+            self.error(503, "语音暂时无法使用，可以切换到设备朗读。")
 
     def upload(self, view):
         size = int(self.headers.get("Content-Length", "0"))
