@@ -9,12 +9,28 @@ MIN_BYTES = 8000
 MAX_BYTES = 16_000 * 2 * 15
 
 
-def recognize(data, root):
-    if len(data) % 2 or not MIN_BYTES <= len(data) <= MAX_BYTES:
-        raise ValueError("Invalid audio range")
+def load_check(root):
     import numpy as np
     import onnxruntime as ort
     from voice_guard import Check
+
+    def session(path):
+        opts = ort.SessionOptions()
+        opts.log_severity_level = 3
+        opts.intra_op_num_threads = opts.inter_op_num_threads = 1
+        opts.enable_cpu_mem_arena = opts.enable_mem_pattern = False
+        opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
+        opts.add_session_config_entry("session.intra_op.allow_spinning", "0")
+        opts.add_session_config_entry("session.disable_prepacking", "1")
+        return ort.InferenceSession(str(path), sess_options=opts, providers=["CPUExecutionProvider"])
+
+    return Check(root, session, np)
+
+
+def recognize(data, root, *, check=None):
+    if len(data) % 2 or not MIN_BYTES <= len(data) <= MAX_BYTES:
+        raise ValueError("Invalid audio range")
+    import numpy as np
 
     pcm = np.frombuffer(data, dtype="<i2").astype(np.float32) / 32768
     pcm -= float(pcm.mean())
@@ -27,17 +43,8 @@ def recognize(data, root):
     pcm = pcm[max(0, (active[0]-10)*320): (active[-1]+12)*320]
     pcm *= min(4., .18/max(loud, .001), .98/max(.001, float(abs(pcm).max())))
 
-    def session(path):
-        opts = ort.SessionOptions()
-        opts.log_severity_level = 3
-        opts.intra_op_num_threads = opts.inter_op_num_threads = 1
-        opts.enable_cpu_mem_arena = opts.enable_mem_pattern = False
-        opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
-        opts.add_session_config_entry("session.intra_op.allow_spinning", "0")
-        opts.add_session_config_entry("session.disable_prepacking", "1")
-        return ort.InferenceSession(str(path), sess_options=opts, providers=["CPUExecutionProvider"])
-
-    check = Check(root, session, np)
+    if check is None:
+        check = load_check(root)
     text, confidence = check.listen(pcm)
     text = "".join(re.findall(r"[\u3400-\u9fff]", text))[:180]
     # Confidence is only a reason to stop. It never enables an external action.
@@ -51,11 +58,14 @@ if __name__ == "__main__":
         import signal
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
         resource.setrlimit(resource.RLIMIT_AS, (850 * 1024**2, 850 * 1024**2))
-        signal.alarm(12)
+        signal.alarm(34)
     base = Path(sys.argv[1]).resolve(strict=True)
     sys.path.insert(0, str(base / "python"))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    check = load_check(base / "model")
     chunk = sys.stdin.buffer.read(MAX_BYTES + 1)
-    result = recognize(chunk, base / "model")
+    if sys.platform == "linux":
+        signal.alarm(12)
+    result = recognize(chunk, base / "model", check=check)
     del chunk
     sys.stdout.write(json.dumps(result))

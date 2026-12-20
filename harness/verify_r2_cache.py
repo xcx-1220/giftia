@@ -146,7 +146,10 @@ BROWSER = r"""async page => {
       keys: await caches.keys(),
       prior: localStorage.getItem('ella.history.test'),
     }), fixture.currentCache);
-    if (state.entries.length !== 6 || state.entries.some(name => name.startsWith('/api')) ||
+    const shell = ['/', '/chat.css', '/chat.js', '/room.css', '/room.js', '/listening.js', '/mic-worklet.js',
+                   '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'];
+    if (state.entries.length !== shell.length || shell.some(name => !state.entries.includes(name)) ||
+        state.entries.some(name => name.startsWith('/api')) ||
         !state.keys.includes('unrelated-app-cache') || !state.prior?.includes('old browser data retained')) throw Error('Cache scope is wrong');
     await context.setOffline(true);
     await current.reload({waitUntil:'domcontentloaded'});

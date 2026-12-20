@@ -531,6 +531,14 @@ class WebGateway(Gateway):
                 self.read_voice(principal, view, binding, body(self))
             elif self.path == API + "/listen":
                 self.listen(principal, view, binding)
+            elif self.path == API + "/mic-ready":
+                value = body(self)
+                with history_snapshot(self.worker.lab.database, principal, binding) as history:
+                    if not history.owner or value != {"prepare": "once"}:
+                        self.error(403, "仅允许搭档准备语音输入。")
+                        return
+                web_voice.LISTENER.prepare()
+                self.output(200, {})
             elif self.path == API + "/attachments":
                 self.upload(view)
             elif self.path == API + "/partner-password":

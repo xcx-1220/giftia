@@ -22,3 +22,7 @@ venv/
 # 你自己的配置覆盖（部署永不碰，也不该进版本库）——
 # 模板 config/*.local.toml.example 是入库的，照它复制一份就能用。
 config/*.local.toml
+
+# 浏览器验收截图、临时日志和本机离线盲听包由各自的验收程序单独生成。
+/output/playwright/
+/output/voice/

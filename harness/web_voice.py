@@ -28,21 +28,72 @@ def input_available():
     return os.environ.get("GIFTIA_SPEECH_INPUT", "1") == "1" and CAPTURE.is_file() and available()
 
 
+class Listener:
+    """Preload one empty worker. Each utterance consumes it and terminates its address space."""
+    empty = idle = None
+
+    @staticmethod
+    def start():
+        env = {"PATH": os.defpath, "LANG": "C.UTF-8", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
+        if os.name == "nt":
+            env["SystemRoot"] = os.environ["SystemRoot"]
+        command = [sys.executable, "-I", "-B", "-S", "-X", "utf8", str(CAPTURE.resolve()), str(ROOT)]
+        return subprocess.Popen(command, env=env, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL)
+
+    def take(self):
+        if self.idle:
+            self.idle.cancel()
+        process, self.empty, self.idle = self.empty, None, None
+        return process
+
+    def clear(self, timer=None):
+        with INPUT_SLOT:
+            if self.empty and (timer is None or self.idle is timer):
+                with self.take() as process:
+                    if process.poll() is None:
+                        process.kill()
+
+    def prepare(self):
+        if not input_available() or not INPUT_SLOT.acquire(blocking=False):
+            return
+        try:
+            if self.empty:
+                return
+            self.empty = self.start()
+            timer = Timer(20, lambda: self.clear(timer))
+            self.idle = timer
+            timer.daemon = True
+            timer.start()
+        except OSError:
+            pass  # The actual upload can try again without preloading.
+        finally:
+            INPUT_SLOT.release()
+
+
+LISTENER = Listener()
+atexit.register(LISTENER.clear)
+
+
 def transcribe(pcm):
     if not input_available() or not MIN_BYTES <= len(pcm) <= MAX_BYTES or len(pcm) % 2:
         raise ValueError("无效的录音片段。")
     if not INPUT_SLOT.acquire(blocking=False):
         raise VoiceBusy()
     try:
-        env = {"PATH": os.defpath, "LANG": "C.UTF-8", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
-        if os.name == "nt":
-            env["SystemRoot"] = os.environ["SystemRoot"]
-        command = [sys.executable, "-I", "-B", "-S", "-X", "utf8", str(CAPTURE.resolve()), str(ROOT)]
-        output = subprocess.run(command, input=pcm, env=env, cwd=ROOT, stdout=subprocess.PIPE,
-                                stderr=subprocess.DEVNULL, timeout=13)
-        if output.returncode or len(output.stdout) > 2600:
+        process = LISTENER.take()
+        if process and process.poll() is not None:
+            with process:
+                process = None
+        with (process or LISTENER.start()) as worker:
+            try:
+                output, _ = worker.communicate(input=pcm, timeout=13)
+            except BaseException:
+                worker.kill()
+                raise
+        if worker.returncode or len(output) > 2600:
             raise OSError("Speech input unavailable")
-        return json.loads(output.stdout)
+        return json.loads(output)
     finally:
         INPUT_SLOT.release()
 

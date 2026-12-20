@@ -56,6 +56,10 @@ def boundary(check):
             assert step["kind"] in ("story", "poem") and step["text"]
     mic = {"Content-Type":"application/octet-stream", "X-Mic-Consent":"transcribe-once"}
     silent = bytes(MIN_BYTES)
+    warm = {"prepare": "once"}
+    check.api("/mic-ready", identity=GUEST, data=warm, view=guest["conversation"], code=403)
+    check.api("/mic-ready", data=warm, view="previous", code=409)
+    check.api("/mic-ready", data={"text": "not an utterance"}, view=view, code=403)
     check.api("/listen", identity=GUEST, data=silent, headers=mic, view=guest["conversation"], code=403)
     check.api("/listen", data=silent, headers=mic, view="previous", code=409)
     check.api("/listen", data=silent, headers={"Content-Type":mic["Content-Type"]}, view=view, code=403)
@@ -67,6 +71,7 @@ def boundary(check):
     # the Windows client socket while the HTTP 400 is still in flight.
     check.api("/listen", data=b"", headers={**mic, "Content-Length": str(MAX_BYTES+2)}, view=view, code=400)
     if state["speechInput"]:
+        assert check.api("/mic-ready", data=warm, view=view) == {}
         transcript = check.api("/listen", data=silent, headers=mic, view=view)
         assert not transcript["text"] and transcript["uncertain"]
     else:

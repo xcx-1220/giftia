@@ -185,6 +185,8 @@
       item.node = new AudioWorkletNode(item.ctx, 'xiyin-private-utterance', {numberOfInputs: 1, numberOfOutputs: 0});
       item.node.port.onmessage = event => sample(item, event.data);
       item.input.connect(item.node);
+      // No samples are sent here. Only preload an empty one-shot recognizer after capture is authorized.
+      request('/mic-ready', {method: 'POST', json: {prepare: 'once'}}).catch(() => {});
       item.watchdog = setTimeout(() => {
         if (!valid(code)) return;
         if (mode === 'press') finish(item);
