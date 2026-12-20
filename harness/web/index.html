@@ -142,7 +142,9 @@
     </fieldset>
     <p class="presence-note" id="mode-hint">轻表情只显示静态神态。</p>
     <section class="speech-settings" aria-labelledby="speech-heading">
-      <h3 id="speech-heading">朗读声音</h3>
+      <h3 id="speech-heading"><label class="speech-toggle">语音朗读
+        <input id="speech-enabled" type="checkbox" role="switch" aria-controls="voice-controls" aria-describedby="voice-hint" checked>
+      </label></h3>
       <p class="presence-note" id="voice-hint">正在检查可用的中文声音。</p>
       <div id="voice-controls" hidden>
         <label class="voice-row" for="voice-choice">声音<select id="voice-choice"></select></label>

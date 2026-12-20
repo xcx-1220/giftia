@@ -69,9 +69,12 @@ let changingPassword = false;
 
 // 语音和动作只在当前页面播放。偏好不包含消息内容，自动朗读只在本次登录有效。
 const presenceDialog = byId('presence-dialog');
+const speechToggle = byId('speech-enabled');
+const speechKey = 'ella-speech';
 const voiceEngine = window.speechSynthesis;
 const islandVoice = 'isla-melo-zh';
 let hostVoiceEnabled = false;
+let speechEnabled = true;
 const presentationModes = ['text', 'gentle', 'motion'];
 const expressionNames = {
   calm: '平静', bright: '高兴', tender: '温柔', shy: '害羞',
@@ -86,6 +89,7 @@ let speechGeneration = 0;
 let selectedVoice = '';
 let speed = 1;
 try {
+  speechEnabled = localStorage.getItem(speechKey) !== 'off';
   const saved = JSON.parse(localStorage.getItem('ella-presentation-v1') || '{}');
   if (presentationModes.includes(saved.mode)) shell.dataset.presence = saved.mode;
   if (typeof saved.voice === 'string') selectedVoice = saved.voice;
@@ -120,7 +124,7 @@ function speechControls() {
     control.setAttribute('aria-label', playing ? '停止朗读' : '朗读这条回复');
     control.title = playing ? (activeSpeech.loading ? '正在合成，点此停止' : '停止朗读') : '朗读这条回复';
     control.setAttribute('aria-busy', String(playing && !!activeSpeech.loading));
-    control.hidden = !voiceList.length || shell.dataset.presence === 'text';
+    control.hidden = !voiceList.length;
   }
   const inChat = activeSpeech && activeSpeech.id !== 'preview';
   byId('speech-dock').hidden = !inChat;
@@ -166,20 +170,25 @@ function localVoiceList() {
 }
 
 function updateVoices() {
-  voiceList = localVoiceList();
-  if (hostVoiceEnabled) voiceList.unshift({name: speakerName + ' · 轻声', voiceURI: islandVoice});
+  const textOnly = shell.dataset.presence === 'text';
+  const enabled = speechEnabled && !textOnly;
+  speechToggle.disabled = textOnly;
+  speechToggle.checked = enabled;
+  voiceList = enabled ? localVoiceList() : [];
+  if (enabled && hostVoiceEnabled) voiceList.unshift({name: speakerName + ' · 轻声', voiceURI: islandVoice});
   const menu = byId('voice-choice');
   menu.replaceChildren(...voiceList.map(voice => new Option(voice.name, voice.voiceURI)));
   if (voiceList.some(v => v.voiceURI === selectedVoice)) menu.value = selectedVoice;
-  const textOnly = shell.dataset.presence === 'text';
-  byId('voice-controls').hidden = textOnly || !voiceList.length;
-  byId('voice-hint').textContent = textOnly ? '纯文字模式已关闭朗读。' : hostVoiceEnabled ?
+  byId('voice-controls').hidden = !voiceList.length;
+  byId('voice-hint').textContent = textOnly ? '纯文字模式已关闭朗读。' : !speechEnabled ?
+    '已关闭朗读，保留表情和动作设置。' : hostVoiceEnabled ?
     '「' + speakerName + ' · 轻声」由本站按需合成，不另存朗读音频。' + (voiceList.length > 1 ? '也可以选择本机中文声音。' : '') : voiceList.length ?
     '只用设备本地中文声音。可单独朗读普通回复，也可以随时停止。' :
     '当前未找到本地中文声音。聊天与表情仍可用。';
-  if (textOnly || !voiceList.length) {
+  if (!voiceList.length) {
     stopReading();
     byId('auto-speak').checked = false;
+    byId('voice-status').textContent = '';
   }
   speechControls();
 }
@@ -243,7 +252,7 @@ function hostSpeech(id, profile, generation, unavailable) {
 function readAloud(id, text, profile = {}) {
   const toggled = activeSpeech?.id === id;
   stopReading();
-  if (toggled || document.hidden || shell.dataset.presence === 'text') return;
+  if (toggled || document.hidden || !voiceList.length) return;
   const generation = speechGeneration;
   byId('voice-status').textContent = '';
   const unavailable = error => {
@@ -343,6 +352,18 @@ presenceDialog.addEventListener('close', () => {
   if (activeSpeech?.id === 'preview') stopReading();
 });
 byId('tool-motion').addEventListener('change', event => setFeedbackMotion(event.target.checked));
+speechToggle.addEventListener('change', () => {
+  speechEnabled = speechToggle.checked;
+  updateVoices();
+  try {
+    localStorage.setItem(speechKey, speechEnabled ? 'on' : 'off');
+  } catch { /* 存储受限时仍能在当前页关闭声音。 */ }
+});
+window.addEventListener('storage', event => {
+  if (event.key !== speechKey) return;
+  speechEnabled = event.newValue !== 'off';
+  updateVoices();
+});
 byId('voice-choice').addEventListener('change', event => {
   stopReading();
   selectedVoice = event.target.value;

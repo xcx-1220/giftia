@@ -695,7 +695,21 @@ dialog pre:empty, #memory-source-items:empty { display: none; }
 .text-preview { font: 600 20px/25px Georgia, serif; }
 .presence-note { color: var(--muted); font-size: 13px; margin: 7px 0; line-height: 1.5; }
 .presence-note:empty { display: none; }
-.speech-settings { border-block: 1px solid var(--line); padding: 15px 0 10px; margin-top: 15px; }
+.speech-settings { border-block: 1px solid var(--line); padding: 5px 0 10px; margin-top: 15px; }
+#presence-dialog .speech-settings h3 { margin: 0; }
+.speech-toggle { display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; }
+.speech-toggle input {
+  appearance: none; margin: 0; padding: 3px; width: 42px; height: 24px;
+  border: 0; border-radius: 14px; background: var(--muted); cursor: inherit;
+}
+.speech-toggle input::before { content: ''; display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--paper); }
+.speech-toggle input:checked { background: var(--accent); }
+.speech-toggle input:checked::before { transform: translateX(18px); }
+.speech-toggle:has(:disabled) { opacity: .6; cursor: default; }
+@media (forced-colors: active) {
+  .speech-toggle input { appearance: auto; }
+  .speech-toggle input::before { display: none; }
+}
 .voice-row, .voice-auto { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
 .voice-row { justify-content: space-between; }
 .voice-row select { max-width: 76%; background: var(--canvas); color: var(--ink); border-radius: 8px; border: 1px solid var(--line); font: inherit; padding: 8px; }

@@ -26,7 +26,7 @@ async page => {
         {name: '远端', localService: false, voiceURI: 'network', lang: 'zh-CN'},
         {name: '本地', localService: true, voiceURI: 'offline', lang: 'zh-CN'},
       ],
-      cancel: () => {}, speak: () => { window.saidLocally = true; },
+      cancel: () => { window.localCancelled = true; }, speak: () => { window.saidLocally = true; },
     }});
     window.SpeechSynthesisUtterance = class {};
   });
@@ -74,12 +74,24 @@ async page => {
   await button('朗读这条回复').waitFor();
   check(!calls.length, 'Loaded message autoplayed');
   await button('声音与表情').click();
+  const speech = page.getByRole('switch', {name: '语音朗读'});
+  const autoplay = page.getByLabel('本次会话自动读新回复');
+  check(await speech.isChecked(), 'Voice should remain available on upgrade');
   const options = await page.locator('#voice-choice option').allTextContents();
   check(options[0].includes('汐音') && options.includes('本地') && !options.includes('远端'), 'Voice routing');
   await page.screenshot({path: fixture.root + '/settings.png'});
   await button('试听').click();
   await wait(() => window.played === 1);
-  await button('停止').click();
+  await autoplay.check();
+  await speech.uncheck();
+  await wait(() => window.stopped === 1);
+  check(!await autoplay.isChecked() && !await page.locator('#voice-controls').isVisible(), 'Voice controls still enabled');
+  await button('关闭声音与表情设置').click();
+  check(!await page.locator('.read-reply').isVisible() && await page.locator('.reply-expression').isVisible(),
+        'Muting should hide only speech');
+  await button('声音与表情').click();
+  await speech.check();
+  check(!await autoplay.isChecked(), 'Autoplay resumed after enabling voice');
   check(calls[0].data.preview === true && Object.keys(calls[0].data).length === 1, 'Preview payload');
   await page.getByLabel('表情与动作').check();
   await page.getByLabel('本次会话自动读新回复').check();
@@ -112,7 +124,17 @@ async page => {
   await page.locator('#voice-choice').selectOption('offline');
   await button('试听').click();
   await wait(() => window.saidLocally);
+  await speech.uncheck();
+  await wait(() => window.localCancelled);
+  await button('关闭声音与表情设置').click();
+  await page.reload();
+  await page.getByText(item.reply).waitFor();
+  check(!await page.locator('.read-reply').isVisible() && await page.locator('.reply-expression').isVisible(),
+        'Mute setting did not persist independently');
+  await button('声音与表情').click();
+  check(!await speech.isChecked(), 'Voice re-enabled after reload');
   await page.getByLabel('纯文字').check();
+  check(await speech.isDisabled(), 'Text mode should prevent speech');
   await button('关闭声音与表情设置').click();
   check(await page.locator('.read-reply,.reply-expression').count() === 0, 'Text-only mode');
   await page.reload();
@@ -120,6 +142,9 @@ async page => {
   check(await page.locator('.read-reply,.reply-expression').count() === 0, 'Mode did not persist');
   await button('声音与表情').click();
   await page.getByLabel('轻表情').check();
+  check(!await speech.isChecked(), 'Mode change overrode mute preference');
+  await speech.check();
+  check(await page.locator('#voice-choice').inputValue() === 'offline', 'Muted voice selection was lost');
   check(!await page.getByLabel('本次会话自动读新回复').isChecked(), 'Autoplay persisted');
   await button('关闭声音与表情设置').click();
   await page.screenshot({path: fixture.root + '/desktop.png'});
