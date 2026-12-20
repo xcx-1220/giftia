@@ -1,5 +1,7 @@
 # 第五阶段 · 说话、神态与声音
 
+当前语音使用[第三版声学后训练](VOICE.md)。试听[轻声](samples/tide-r3/xiyin-tender.wav)、[玩笑](samples/tide-r3/xiyin-playful.wav)、[改稿](samples/tide-r3/xiyin-draft.wav)和[晚安](samples/tide-r3/xiyin-quiet.wav)。以下保留第二版样例作同文比较。
+
 [试听汐音 · 潮声](samples/xiyin-voice.wav)和[旧版](samples/isla-soft.wav)读的是同一句“你回来了呀。我有件小事，想说给你听。”也可以听听[安静陪伴](samples/xiyin-tender.wav)和[自我介绍](samples/xiyin-shy.wav)。所有示例均为项目编写的台词。
 
 想听完整回应，可以比较[有点不好意思](samples/xiyin-hesitation.wav)、[逗你一下](samples/xiyin-playful.wav)、[替你高兴](samples/xiyin-celebrate.wav)、[等你讲完](samples/xiyin-rest.wav)、[想改结尾](samples/xiyin-draft.wav)和[晚安](samples/xiyin-quiet.wav)。这六段长回复和两段短回复来自服务器隔离目录的正式语音包。按一倍速保留分句间隔，网页还会应用语气和个人语速。

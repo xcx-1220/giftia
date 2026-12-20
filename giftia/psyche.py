@@ -8,6 +8,7 @@ from .appraisal import Expression, Signals, TOPICS
 from .inner_life import UNEASY
 from .motivation import NEEDS, Motive, choose
 from .experience import Story
+from .growth import Encounter, Growth
 from .support import Exchange, Support
 
 
@@ -18,6 +19,7 @@ class Event:
     user: Signals
     own: Expression
     exchange: Exchange = Exchange()
+    encounter: Encounter = Encounter()
 
 
 @dataclass(frozen=True)
@@ -81,6 +83,7 @@ def evidence(*parts):
 @dataclass
 class Mind:
     story: Story = field(default_factory=Story)
+    growth: Growth = field(default_factory=Growth)
     support: Support = field(default_factory=Support)
     emotions: dict[str, Trace] = field(default_factory=dict)
     wishes: dict[str, Wish] = field(default_factory=dict)
@@ -113,7 +116,9 @@ class Mind:
                 # 只能知道约定的时刻过去了，不能据此断言谁没来。
                 wish.status = "elapsed"
                 if wish.own and not wish.paused:
-                    self.feel("失落", wish.due + timedelta(hours=2), wish.sources, wish.topic, .64)
+                    when = wish.due + timedelta(hours=2)
+                    self.feel("失落", when, wish.sources, wish.topic, .64)
+                    self.growth.consider(wish, when)
         if self.previous and now - self.previous.at > timedelta(hours=6):
             self.busy = False
         if self.pending_repair and now - self.pending_repair.at > timedelta(days=2):
@@ -299,6 +304,7 @@ class Mind:
     def apply(self, event):
         self.advance(event.at)
         self.support.learn(self.previous, event)
+        self.growth.learn(self, event)
         u = event.user
         if u.blocked:
             self.previous = None

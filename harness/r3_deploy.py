@@ -32,6 +32,8 @@ IDENTITY_FILES = (Path("giftia/identity.py"), Path("giftia/push.py"), Path("web/
                   Path("harness/isla-bundle/index.js"))
 DEFAULTS = (Path("config/persona.toml"), Path("config/settings.toml"))
 VOICE_FILES = tuple(Path("harness", name + ".py") for name in ("voice_break_model", "voice_guard", "voice_phrasing"))
+GROWTH_FILES = (Path("giftia/growth.py"), Path("giftia/reading_room.py"), Path("giftia/studio.py"),
+                Path("harness/web_studio.py"))
 COMPANION_FILES = (Path("giftia/attunement.py"), Path("giftia/attunement_weights.json"),
                    Path("giftia/recall_checks.py"), Path("giftia/support.py"), Path("giftia/margins.py"))
 FILES = tuple(
@@ -44,7 +46,7 @@ FILES = tuple(
     Path("harness", name + ".py")
     for name in ("release_config", "role_service", "serve_release", "voice_engine", "web_gateway",
                  "web_history", "web_state", "web_voice")
-) + tuple(Path("harness/web", name) for name in ASSETS.values()) + IDENTITY_FILES + VOICE_FILES + COMPANION_FILES
+) + tuple(Path("harness/web", name) for name in ASSETS.values()) + IDENTITY_FILES + VOICE_FILES + COMPANION_FILES + GROWTH_FILES
 
 
 def live_path(path):
@@ -165,7 +167,8 @@ def restore_code(folder):
     marks = json.loads((folder / "files.json").read_text(encoding="utf-8"))
     required = {str(item) for item in FILES}
     with_defaults = required | {str(item) for item in DEFAULTS}
-    pre_companion = required - {str(item) for item in COMPANION_FILES}
+    pre_growth = required - {str(item) for item in GROWTH_FILES}
+    pre_companion = pre_growth - {str(item) for item in COMPANION_FILES}
     pre_voice = pre_companion - {str(item) for item in VOICE_FILES}
     pre_name = pre_voice - {str(item) for item in IDENTITY_FILES}
     phase_five = pre_name - {"harness/web/isla-0659c342.webp"}
@@ -176,7 +179,8 @@ def restore_code(folder):
     phase_one = phase_two - {"giftia/appraisal.py", "giftia/psyche.py", "giftia/psyche_history.py", "giftia/motivation.py"}
     legacy = phase_one - {"giftia/dialogue.py", "giftia/inner_life.py", "giftia/retrieval.py"}
     compatible = legacy - {"harness/serve_release.py"}
-    if set(marks) not in (required, with_defaults, pre_companion, pre_companion | {str(item) for item in DEFAULTS},
+    if set(marks) not in (required, with_defaults, pre_growth, pre_growth | {str(item) for item in DEFAULTS},
+                          pre_companion, pre_companion | {str(item) for item in DEFAULTS},
                           pre_voice, pre_voice | {str(item) for item in DEFAULTS},
                           pre_name, phase_five, phase_four, phase_three, phase_two,
                           phase_one, legacy, compatible,

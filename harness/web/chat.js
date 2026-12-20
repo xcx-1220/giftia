@@ -680,7 +680,227 @@ const shelf = byId('reader-list');
 const pageBox = byId('reader-page');
 const readerStatus = byId('reader-status');
 
+const studioBox = byId('studio');
+const studioTab = byId('private-studio');
+const shelfTab = byId('public-books');
+let studioVersion = 0;
+let studioData = null;
+let writing = false;
+let submission = null;
+
+function clearStudio() {
+  studioVersion++;
+  studioData = submission = null;
+  writing = false;
+  studioBox.replaceChildren();
+  studioBox.hidden = true;
+  studioTab.setAttribute('aria-pressed', 'false');
+  shelfTab.setAttribute('aria-pressed', 'true');
+}
+
+function activateStudio(active) {
+  readerStatus.textContent = '';
+  shelf.hidden = pageBox.hidden = true;
+  studioTab.setAttribute('aria-pressed', String(active));
+  shelfTab.setAttribute('aria-pressed', String(!active));
+  studioBox.hidden = !active;
+  reader.scrollTop = 0;
+}
+
+function studioNotice(info) {
+  readerStatus.textContent = info;
+  if (info) readerStatus.scrollIntoView({block: 'nearest'});
+}
+
+async function loadStudio(change, focus) {
+  if (!conversation || !isPartner || !reader.open || writing) return;
+  const ticket = ++studioVersion;
+  const who = sessionVersion;
+  const current = () => ticket === studioVersion && sessionVersion === who && isPartner && reader.open;
+  libraryVersion++;
+  activateStudio(true);
+  if (!change) studioBox.replaceChildren(node('p', 'study-hint', '正在翻开手稿…'));
+  writing = true;
+  studioBox.setAttribute('aria-busy', 'true');
+  try {
+    const options = change ? {method: 'POST', json: {...change, version: studioData.version}} : {};
+    const reply = await request('/studio', options);
+    if (!current()) return;
+    studioData = reply;
+    if (change?.action === 'add') {
+      focus = reply.items.at(-1)?.id;
+      submission = null;
+    }
+    renderStudio(focus);
+  } catch (error) {
+    if (!current()) return;
+    if (error.status === 401 || error.status === 403) {
+      clearStudio();
+      activateStudio(true);
+    }
+    if (!change) studioBox.replaceChildren();
+    if (error.status === 409 || !change || !error.status) {
+      studioBox.append(button('重新打开书房', () => loadStudio()));
+    }
+    studioNotice(error.status ? error.message : '暂时没能连上书房，请重新打开确认。');
+  } finally {
+    if (ticket === studioVersion) {
+      writing = false;
+      studioBox.removeAttribute('aria-busy');
+    }
+  }
+}
+
+function bringText() {
+  if (submission) return studioBox.replaceChildren(submission);
+  const form = node('form', 'studio-new');
+  form.autocomplete = 'off';
+  const title = node('input');
+  const story = node('textarea');
+  const allow = node('input');
+  title.type = 'text';
+  title.placeholder = '这一篇叫什么？';
+  title.maxLength = 44;
+  title.required = story.required = allow.required = true;
+  title.setAttribute('aria-label', '材料标题');
+  story.setAttribute('aria-label', '材料正文');
+  story.rows = 9;
+  story.minLength = 30;
+  story.maxLength = 3600;
+  story.placeholder = '放入你有权分享的文字，30 至 3600 字。';
+  const count = node('span', 'study-hint', '0 / 3600');
+  story.addEventListener('input', () => { count.textContent = story.value.length + ' / 3600'; });
+  allow.type = 'checkbox';
+  const agreement = node('label', 'studio-consent');
+  agreement.append(allow, node('span', '', '我有权分享这段文字，允许汐音在书房长期保存、阅读和摘句。'));
+  const actions = node('div', 'study-actions');
+  const submit = node('button', 'primary', '交给汐音');
+  submit.type = 'submit';
+  actions.append(submit, button('返回', () => renderStudio()));
+  form.append(node('h3', '', '新的一页'), title, story, count, agreement,
+    node('p', 'study-hint', '默认只在本站处理。交来的原文不会自动发到聊天、用于语音训练或发给写作模型。'), actions);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (form.checkValidity()) loadStudio({action: 'add', title: title.value, text: story.value, consent: allow.checked});
+  });
+  submission = form;
+  studioBox.replaceChildren(form);
+  reader.scrollTop = 0;
+  title.focus();
+}
+
+function studyPanel(name, body, open = false) {
+  const box = node('details', 'study-panel');
+  box.open = open;
+  box.append(node('summary', '', name), body);
+  return box;
+}
+
+function renderStudio(id) {
+  if (!studioData || !isPartner || studioBox.hidden) return;
+  reader.scrollTop = 0;
+  readerStatus.textContent = '';
+  const data = studioData;
+  const current = data.items.find(item => item.id === id);
+  const top = node('div', 'study-bar');
+  studioBox.replaceChildren(top);
+  if (!current) {
+    top.append(node('h3', '', '读过，想过，写下来'), button('刷新', () => loadStudio()));
+    const intro = node('section', 'study-lead');
+    intro.append(node('span', 'study-kicker', 'PRIVATE LIBRARY   /   ' + data.items.length + ' · ' + data.limit),
+      node('p', '', data.outlook || '把喜欢的一小段文字放在这里。等汐音读过，就可以一起翻看她留下的句子和手稿了。'));
+    if (data.outlook && data.references?.length) {
+      const titles = data.references.map(ref => data.items.find(it => it.id === ref)?.title).filter(Boolean);
+      intro.append(node('small', '', titles.map(name => '《' + name + '》').join('  ')));
+    }
+    if (data.items.length < data.limit) intro.append(button(submission ? '继续填写' : '＋ 放入新材料', bringText, 'primary'));
+    studioBox.append(intro);
+    if (!data.canRead || !data.canWrite) studioBox.append(node('p', 'study-hint', '日常里的阅读或写作已暂停，可以在对话中恢复。'));
+    for (const entry of [...data.items].reverse()) {
+      const link = button('', () => renderStudio(entry.id), 'study-book');
+      const draftCount = entry.steps.filter(step => ['poem', 'story'].includes(step.kind)).length;
+      link.append(node('span', 'study-kind', entry.status), node('strong', '', entry.title),
+        node('span', 'study-hint', '读到 ' + entry.read + ' / ' + entry.pages + ' 页 · ' + draftCount + ' 稿'));
+      studioBox.append(link);
+    }
+    studioBox.append(node('p', 'study-hint', '搭档专属。每天有空时走一步，重启不会补写错过的日子。关闭面板后，未提交的材料会清空。'));
+    return;
+  }
+  const act = (action, args = {}) => loadStudio({id, action, ...args}, action === 'remove' ? null : id);
+  top.append(button('‹ 回到书房', () => renderStudio()), button('刷新进度', () => loadStudio(null, id)));
+  studioBox.append(node('h3', 'study-title', current.title),
+    node('p', 'study-hint', current.status + ' · 第 ' + current.read + ' / ' + current.pages + ' 页'),
+    studyPanel('翻看原文', node('p', 'study-text', current.text)));
+  const controls = node('div', 'study-actions');
+  const stopped = ['pause', 'abandon', 'shelved'].includes(current.state);
+  if (stopped) controls.append(button('重新拾起', () => act('resume')));
+  else {
+    controls.append(button('再读一遍', () => act('reread')), button('暂时搁下', () => act('pause')));
+    if (current.state !== 'complete') controls.append(button('放下这篇', () => act('abandon')));
+  }
+  studioBox.append(controls);
+  const editor = node('div', 'study-editor');
+  const approved = current.approved === true;
+  const name = data.model || '暂未配置';
+  editor.append(node('p', 'study-hint', '当前模型为 ' + name + '。允许后，仅将这篇材料、选句、前稿和写作方向发给模型。每周回看，至多三稿，每篇最多尝试五次。全书房每天最多一次，可能产生接口费用。'));
+  if (current.author && !approved) editor.append(node('p', 'study-hint', '模型已变更，自动写作暂停。'));
+  if (current.result) editor.append(node('p', '', current.result));
+  if (current.author) editor.append(button('停止模型写作', () => act('author', {allow: false})));
+  if (!approved && data.model && !stopped) {
+    editor.append(button('允许用 ' + name + ' 写这篇', () => act('author', {allow: true, model: data.model, consent: true}), 'primary'));
+  }
+  studioBox.append(studyPanel(approved ? '原创短篇 · 已允许' : '原创短篇 · 默认关闭', editor));
+  const drafts = [];
+  for (let i = current.steps.length - 1; i >= 0; i--) {
+    const step = current.steps[i];
+    const draft = ['poem', 'story'].includes(step.kind);
+    const kind = {read: '初读', again: '重读', poem: '剪贴诗', story: '原创短篇'}[step.kind];
+    const title = kind + (draft ? ' · 第 ' + step.version + ' 稿' : ' · 第 ' + step.page + ' 页');
+    const card = node('article', draft ? 'study-card manuscript' : 'study-card');
+    const tag = String(i) === current.saved ? '  ·  已珍藏' : '';
+    card.append(node('div', 'study-kicker', step.at.slice(0, 10).replaceAll('-', '.') + '    ' + title + tag),
+      node(draft ? 'p' : 'blockquote', 'study-quote', draft ? step.text : step.quote),
+      node('p', 'study-line', step.note));
+    if (step.connection) card.append(node('small', '', step.connection));
+    const excerpt = draft ? step.text : step.quote;
+    card.append(button('引用到聊天草稿', () => {
+      if (!isPartner || !conversation || writing) return;
+      addQuote('书房《' + current.title + '》的' + title + '里有一段：“' + excerpt + '”');
+    }));
+    if (step.feedback) card.append(node('small', '', '这次试了「' + step.feedback + '」'));
+    if (draft) {
+      drafts.push(step);
+      const links = node('div', 'study-actions');
+      if (!tag) links.append(button('珍藏这一版', () => act('save', {index: i})));
+      const earlier = current.steps.slice(0, i).reverse().find(s => s.kind === step.kind);
+      if (earlier) card.append(studyPanel('对照上一稿', node('p', 'study-text', earlier.text)));
+      if (!stopped && drafts.length === 1) {
+        for (const [action, label] of [['shorten', '再短些'], ['reverse', '倒过来'], ['extend', '多写一点']]) {
+          links.append(button(label, () => act(action)));
+        }
+      }
+      card.append(links);
+    }
+    studioBox.append(card);
+  }
+  if (current.feedback) studioBox.insertBefore(node('p', 'study-hint', '留给下次动笔的建议已收好。'), controls);
+  if (!current.steps.length) studioBox.append(node('p', 'study-hint', '这篇已经收好。等她有精神再读，暂时没有笔记。'));
+  const remove = node('div', 'study-editor');
+  remove.append(node('p', 'study-hint', '删除这一篇的书房原文、笔记和各版手稿。已发出的聊天内容不会跟着删除。'),
+    button('确认从书房删除', () => act('remove'), 'quiet danger'));
+  studioBox.append(studyPanel('移除这篇材料', remove));
+}
+
+studioTab.addEventListener('click', () => loadStudio());
+shelfTab.addEventListener('click', () => {
+  clearStudio();
+  if (books.length) showShelf();
+  else byId('open-books').click();
+});
+
 function clearBooks() {
+  clearStudio();
+  byId('reading-tabs').hidden = true;
   libraryVersion++;
   books = [];
   book = null;
@@ -726,7 +946,9 @@ function openPage(entry, page) {
 
 byId('open-books').addEventListener('click', async () => {
   if (!conversation) return;
-  reader.showModal();
+  byId('reading-tabs').hidden = !isPartner;
+  clearStudio();
+  if (!reader.open) reader.showModal();
   if (book) return openPage(book, bookmarks.get(book));
   if (books.length) return showShelf();
   const version = ++libraryVersion;
@@ -740,7 +962,7 @@ byId('open-books').addEventListener('click', async () => {
     if (version === libraryVersion) readerStatus.textContent = error.status ? error.message : '书架暂时打不开，请稍后再试。';
   }
 });
-reader.addEventListener('close', () => { libraryVersion++; });
+reader.addEventListener('close', () => { libraryVersion++; clearStudio(); });
 byId('shelf').addEventListener('click', () => {
   const index = books.indexOf(book);
   showShelf();
@@ -750,7 +972,10 @@ byId('back-page').addEventListener('click', () => openPage(book, bookmarks.get(b
 byId('next-page').addEventListener('click', () => openPage(book, bookmarks.get(book) + 1));
 byId('discuss').addEventListener('click', () => {
   if (!book || !conversation) return;
-  const quote = '《' + book.title + '》里有一段：“' + book.pages[bookmarks.get(book)] + '”';
+  addQuote('《' + book.title + '》里有一段：“' + book.pages[bookmarks.get(book)] + '”');
+});
+
+function addQuote(quote) {
   const draft = message.value;
   if (selection && draft.trim()) {
     readerStatus.textContent = '有一条还没发出的 PDF 问题，请先处理草稿再切回普通聊天。';
@@ -766,7 +991,7 @@ byId('discuss').addEventListener('click', () => {
   reader.close();
   message.focus();
   message.setSelectionRange(next.length, next.length);
-});
+}
 
 function setConnection(interrupted) {
   shell.dataset.offline = String(interrupted);
@@ -830,6 +1055,10 @@ async function refresh() {
       conversation = state.conversation;
       items = state.items;
       selection = chooseInitialAttachment();
+    }
+    if (isPartner && state.role !== '搭档') {
+      clearBooks();
+      if (reader.open) reader.close();
     }
     isPartner = state.role === '搭档';
     const available = isPartner && state.voiceEnabled === true && typeof Audio === 'function';

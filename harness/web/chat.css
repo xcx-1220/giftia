@@ -724,3 +724,55 @@ dialog pre:empty, #memory-source-items:empty { display: none; }
   .presence-options label { font-size: 12px; }
   .voice-row { font-size: 13px; }
 }
+
+/* 书房沿用纸张与海水色。用户文字只在这里以普通文本排版。 */
+#reading-tabs:not([hidden]) {
+  display: flex; gap: 4px; padding: 4px; margin: 9px 0 14px;
+  background: var(--canvas); border: 1px solid var(--line); border-radius: 14px;
+}
+#reading-tabs button {
+  flex: 1; border: none; background: transparent; color: var(--muted); font-size: 14px;
+  border-radius: 10px; min-height: 39px; font-weight: 600;
+}
+#reading-tabs [aria-pressed="true"] { background: var(--paper); color: var(--accent-dark); box-shadow: 0 2px 8px var(--depth); }
+#studio { overflow-wrap: anywhere; font-size: 15px; }
+#studio[aria-busy=true] { opacity: .68; pointer-events: none; }
+#studio h3 { font: 600 20px/1.55 var(--serif); margin: 6px 0; color: var(--ink); }
+.study-bar, .study-actions { display: flex; align-items: center; gap: 6px; margin: 6px 0; flex-wrap: wrap; }
+.study-bar { justify-content: space-between; }
+#studio button { min-height: 40px; white-space: normal; }
+.study-lead {
+  background: radial-gradient(ellipse at top right, var(--paper), transparent 65%), var(--tint);
+  border: 1px solid var(--line); border-radius: 16px; padding: clamp(15px,4vw,22px); margin: 8px 0 14px;
+}
+.study-lead p, .study-quote { font: 17px/1.9 var(--serif); margin: 10px 0; white-space: pre-wrap; }
+.study-lead small, .study-card small { display: block; color: var(--quiet-ink); margin: 6px 0; }
+.study-lead button { margin-top: 6px; }
+.study-kicker { font: 600 12px/1.6 system-ui, sans-serif; letter-spacing: .08em; color: var(--accent-dark); white-space: pre-wrap; }
+.study-hint { color: var(--muted); font-size: 13px; line-height: 1.75; margin: 6px 0; }
+.study-book {
+  display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 2px 14px;
+  width: 100%; padding: 13px 8px; text-align: left; background: transparent;
+  color: var(--ink); border: 0; border-bottom: 1px solid var(--line);
+}
+.study-book:hover { background: var(--canvas); }
+.study-book strong { font: 600 17px/1.6 var(--serif); }
+.study-book .study-hint { margin: 0; }
+.study-kind { grid-row: span 2; padding: 12px 9px; border-radius: 3px 9px 9px 3px; background: var(--tint); color: var(--accent-dark); font-size: 13px; }
+.study-panel { border-top: 1px solid var(--line); margin: 10px 0; font-size: 14px; }
+.study-panel summary { padding: 12px 2px; cursor: pointer; color: var(--accent-dark); }
+.study-card { padding: 16px; border-radius: 16px; background: var(--canvas); margin: 14px 0; }
+.study-quote { padding-inline-start: 12px; border-inline-start: 2px solid var(--accent); }
+.manuscript { background: var(--paper); border: 1px solid var(--line); box-shadow: 0 6px 12px var(--shadow); }
+.manuscript .study-quote { padding-inline-start: 0; border: 0; }
+.study-line { font-size: 14px; margin: 8px 0; }
+.study-text { white-space: pre-wrap; font: 16px/1.9 var(--serif); }
+.studio-new { display: grid; gap: 9px; grid-template-columns: minmax(0,1fr); }
+.studio-new input[type=text], .studio-new textarea {
+  width: 100%; padding: 11px; color: var(--ink); border-radius: 12px;
+  font-size: 16px; border: 1px solid var(--line); background: var(--canvas);
+}
+.studio-new textarea { min-height: 155px; max-height: 38dvh; resize: vertical; }
+.studio-consent { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.studio-consent input { margin-top: 4px; flex: none; width: 17px; height: 17px; accent-color: var(--accent); }
+.study-editor button { margin: 6px 0; max-width: 100%; }

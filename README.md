@@ -1,5 +1,7 @@
 # Giftia · 汐音
 
+**新功能**　打开「一起读 → 汐音的书房」，交给她一篇新材料，隔几天再来对照初稿和修改稿。写作模型按篇授权，默认关闭。[使用书房与半年对照](docs/GROWTH.md) · [第三版声音和训练记录](docs/VOICE.md) · [听一段她改稿时的声音](docs/samples/tide-r3/xiyin-draft.wav)
+
 汐音（Xiyin，xī yīn）是一位喜欢小说和淡茶的 AI 伙伴。这个项目最初受《可塑性记忆》启发。寿命、记忆、遗忘、关系成长、梦、主动联系和回收换代由程序与数据库实现。
 
 Giftia 用 Python 和 SQLite 管理人物与记忆，DeepSeek Harness 运行正式聊天与工具。原生 HTML/CSS/JavaScript 网页和 Android TWA 共用同一入口。每个运行实例有一位汐音和一位搭档，访客拥有独立记忆分区。

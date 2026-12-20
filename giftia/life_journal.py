@@ -194,7 +194,7 @@ class Journal:
         last = parse_time(self.data["last"], self.now)
         return due_slots(last, self.now) if last and last < self.now else []
 
-    def advance(self, mind):
+    def advance(self, mind, *, occupied=False):
         slots = self.due()
         if not slots:
             return []
@@ -208,6 +208,9 @@ class Journal:
         for slot in slots:
             rules = self.rules(slot)
             data["last"] = slot.isoformat()
+            if occupied and slot == slots[-1]:
+                # 书房占用了这次空闲，不同时再完成一项日常。
+                continue
             number = (slot.date() - start.date()).days + 1
             record = activity(data, slot, mind, rules, number, lessons, self.reactions(slot))
             if not record:

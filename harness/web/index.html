@@ -113,6 +113,11 @@
       <h2 id="reader-title">一起读</h2>
       <form method="dialog"><button class="quiet" aria-label="关闭书架">完成</button></form>
     </header>
+    <nav id="reading-tabs" aria-label="一起读" hidden>
+      <button type="button" id="public-books" aria-pressed="true">短篇书架</button>
+      <button type="button" id="private-studio" aria-pressed="false">汐音的书房</button>
+    </nav>
+    <div id="studio" hidden></div>
     <div id="reader-list"></div>
     <div id="reader-page" hidden>
       <div class="book-nav">

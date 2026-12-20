@@ -50,6 +50,7 @@ from .inner_life import CHARACTER
 from .appraisal import perceive
 from .associations import named_scope
 from .psyche import Decision, Mind
+from .studio import Studio
 from .psyche_history import History, remember_turn
 from .life_journal import Journal
 from .routine import controls
@@ -383,7 +384,18 @@ class Giftia:
         journal = self._journal(now)
         if not journal or not journal.due() or self.status().stage.blur:
             return []
-        return journal.advance(self._owner_mind(now))
+        mind = self._owner_mind(now)
+        occupied = self.settings.memory.autobiography and Studio(journal, mind).advance()
+        return journal.advance(mind, occupied=occupied)
+
+    def studio(self, principal):
+        if not principal or principal != self.handler_id or not self.settings.memory.autobiography:
+            raise PermissionError
+        now = self.clock.now()
+        journal = self._journal(now)
+        if not journal or self.status().stage.blur:
+            raise PermissionError
+        return Studio(journal, self._owner_mind(now))
 
     def experience_views(self, now):
         """仅供当前搭档内核查看，不经网络输出私聊证据。"""
@@ -929,6 +941,7 @@ class Giftia:
         self.last_decision = Decision()
         self.last_presence = None
         self._activity_id = 0
+        self._studio_share = ""
         self.current_user_message_id = 0
         self.current_mid = str(mid or "")   # 平台消息 id：撤回时要按它找
         self.last_scene = scene if scene in ("c2c", "group", "guest") else "c2c"
@@ -1236,6 +1249,7 @@ class Giftia:
         self.last_decision = Decision()
         self._activity_id = 0
         self.last_presence = None
+        self._studio_share = ""
         visible_recent = recent[-count:] if count else []
         reading = None
         if self._psyche_enabled() and not life.stage.blur:
@@ -1249,8 +1263,14 @@ class Giftia:
                 self.last_decision = mind.decide(signals, now)
                 if cfg.autobiography:
                     self.last_decision = mind.story.answer(mind, text, signals, now, self.last_decision)
+                    self.last_decision = mind.growth.answer(text, signals, now, self.last_decision)
                 if journal:
                     self.last_decision, self._activity_id = journal.candidate(text, signals, mind, self.last_decision)
+                    if cfg.autobiography and not ambiguous and not pair:
+                        before = self.last_decision
+                        self.last_decision, self._studio_share = Studio(journal, mind).answer(text, signals, before)
+                        if self.last_decision is not before:
+                            self._activity_id = 0
             active = self.settings.persona.psyche_mode == "active"
             # 猜测只用于当下的表达。不得写进心理历史、承诺、日常活动和关系证据。
             if active and not signals.blocked and not self.last_decision.cue and not ambiguous:
@@ -1460,6 +1480,8 @@ class Giftia:
             if journal := self._journal(now):
                 journal.record_turn(self.current_user_text, self.current_user_message_id, reply,
                                     self.last_reply_id, self._activity_id, self.last_decision.action)
+                if self._studio_share:
+                    Studio(journal, self._owner_mind(now)).shared(self._studio_share, reply, self.last_reply_id)
 
     def _credit_turn_reply(self, recalled, reply: str, now) -> None:
         self.last_cited = mark_cited(self.store, recalled, reply, self.settings.memory, self.clock.iso(now))

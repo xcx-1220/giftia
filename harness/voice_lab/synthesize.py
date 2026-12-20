@@ -1,0 +1,73 @@
+"""只合成仓库中的原创对白。使用已有汐音音色，目标码不来自真人录音或聊天。"""
+from argparse import ArgumentParser
+from hashlib import sha256
+from pathlib import Path
+import time
+
+import numpy as np
+
+
+SCRIPT = Path(__file__).resolve().parents[1] / "voice_sources" / "spoken.txt"
+SPEED = {"bright": 1.17, "shy": 1.11, "curious": 1.15, "tender": 1.1, "thoughtful": 1.08,
+         "firm": 1.13, "calm": 1.12, "quiet": 1.06}
+
+
+def examples():
+    group, seen = None, set()
+    for text in SCRIPT.read_text(encoding="utf8").splitlines():
+        if text.startswith("["):
+            group = text[1:-1]
+        elif text:
+            if group not in SPEED or text in seen or len(text) > 26:
+                raise ValueError(text)
+            seen.add(text)
+            yield group, text
+
+
+def key(text):
+    return sha256(text.encode()).hexdigest()[:20]
+
+
+def make(source, output):
+    import sherpa_onnx as speech
+
+    voices = source / "voices.bin"
+    model = source / "model.onnx"
+    if sha256(voices.read_bytes()).hexdigest() != "e64a5a581d8c2a350d848f51c3121657cd83aa07ed6109172177345874a7244c":
+        raise ValueError("Wrong voice bank")
+    if sha256(model.read_bytes()).hexdigest() != "99db0bc8fd0c5033d249fe922db16768b71b4a6b26cfd93d206fbf66c76efb5f":
+        raise ValueError("Wrong teacher graph")
+    output.mkdir(parents=True, exist_ok=True)
+    bank = np.memmap(voices, dtype="<f4", mode="r").reshape(103, 510, 256)
+    target = sum(bank[i] * w for i, w in [(28, .40), (4, .21), (55, .18), (31, .21)])
+    preset = output / "synthetic.bin"
+    np.pad(target[None], ((0, 102), (0, 0), (0, 0))).tofile(preset)
+    kokoro = speech.OfflineTtsKokoroModelConfig(
+        model=str(model), voices=str(preset), tokens=str(source / "tokens.txt"), lang="zh",
+        lexicon=",".join(str(source / f"lexicon-{lang}.txt") for lang in ("zh", "us-en")),
+        data_dir=str(source / "espeak-ng-data"))
+    config = speech.OfflineTtsConfig(
+        model=speech.OfflineTtsModelConfig(kokoro=kokoro, num_threads=2, provider="cpu"),
+        rule_fsts=",".join(str(source / f"{item}-zh.fst") for item in ("phone", "date", "number")),
+        max_num_sentences=1, silence_scale=.5)
+    engine = speech.OfflineTts(config)
+    start = time.monotonic()
+    for i, (group, text) in enumerate(examples(), 1):
+        dest = output / (key(text) + ".npy")
+        if dest.is_file():
+            continue
+        audio = engine.generate(text, sid=0, speed=SPEED[group])
+        if audio.sample_rate != 24000:
+            raise ValueError("Expected 24 kHz")
+        np.save(dest, np.asarray(audio.samples, dtype=np.float32), allow_pickle=False)
+        if i % 16 == 0:
+            print("synthesized", i, round(time.monotonic() - start, 1), flush=True)
+    print("Complete", i, flush=True)
+
+
+if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("kokoro", type=Path)
+    parser.add_argument("out", type=Path)
+    args = parser.parse_args()
+    make(args.kokoro, args.out)

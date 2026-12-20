@@ -95,6 +95,17 @@ def sounds(folder, target):
                                       encoding="utf8")
 
 
+def tune(out):
+    from voice_lab.merge import merge
+
+    signature = merge(out, PROFILE / "tide.npz", gain=.45)
+    if signature != "4ca6787fed7b5f01c8e89a7759c2fb447d94a299ee446e2129e2a9cf7edb46e9":
+        raise ValueError("Unexpected merged weights. Check NumPy, architecture and input files.")
+    tones = json.loads((PROFILE / "xiyin.json").read_bytes())
+    tones.update(json.loads((PROFILE / "profiles.json").read_bytes()))
+    (out / "xiyin.json").write_text(json.dumps(tones, separators=(",", ":")), encoding="utf8")
+
+
 def prepare(folder):
     for path, signature in INPUTS.items():
         if digest(folder / path) != signature:
@@ -111,7 +122,7 @@ def prepare(folder):
         templates = json.loads((speech / "browser_poc_manifest.json").read_bytes())["prompt_templates"]
         # No other speaker presets or interactive voice-cloning interface in the release.
         (out / "template.json").write_text(json.dumps(templates), encoding="utf8")
-        shutil.copyfile(PROFILE / "xiyin.json", out / "xiyin.json")
+        tune(out)
         shutil.copyfile(PROFILE / "Apache-2.0.txt", out / "Apache-2.0.txt")
         shutil.copyfile(speech / "README.md", out / "moss-speech.md")
         shutil.copyfile(codec / "README.md", out / "moss-codec.md")

@@ -8,6 +8,7 @@ async page => {
     reply: '嗯。我还是想知道最后那盏灯是谁留的。',
     presence: {expression: 'shy', gesture: 'aside', rate: .97, pitch: 1.03, pauseMs: 150},
   };
+  const studio = {items: [], version: 'first', limit: 8, model: 'test-writer', canRead: true, canWrite: true};
   const state = {conversation: 'synthetic', items: [item], role: '搭档', voiceEnabled: true};
   const check = (valid, why) => { if (!valid) throw new Error(why); };
   const button = name => page.getByRole('button', {name, exact: true});
@@ -44,6 +45,25 @@ async page => {
       {title: '换灯的人', pages: ['每天末班车开走，站长就去换候车室里的灯泡。', '那盏灯还亮着。']},
       {title: '页边的海', pages: ['还书箱里躺着一本地图册。']},
     ]}});
+    if (path === '/api/web/studio') {
+      check(req.headers()['x-conversation'] === 'synthetic', 'Studio lost its binding');
+      if (req.method() === 'POST') {
+        const value = req.postDataJSON();
+        check(value.version === studio.version, 'Stale update');
+        if (value.action === 'add') {
+          check(value.consent && !value.author, 'Consent');
+          studio.items.push({id: 'a', title: value.title, text: value.text, read: 1, pages: 1, status: '在写',
+            state: 'active', author: false, steps: [
+              {kind: 'read', quote: '<b>月亮</b>', page: 1, at: '2026-12-20', note: '我喜欢这个开头。'},
+              {kind: 'poem', version: 1, text: '海风', at: '2026-12-21', note: '先留下这个。'},
+              {kind: 'poem', version: 2, text: '月亮', at: '2026-12-25', note: '改了。'}]});
+        } else if (value.action === 'pause') {
+          studio.items[0].state = 'pause';
+        } else throw new Error('Unexpected studio change');
+        studio.version += 'a';
+      }
+      return route.fulfill({json: studio});
+    }
     if (path === '/api/web/turns') {
       const message = req.postDataJSON();
       warmup = req.headers()['x-voice-prepare'];
@@ -167,6 +187,24 @@ async page => {
   await page.goto(base + '/#books');
   await page.locator('#reader[open]').waitFor();
   check(page.url() === base + '/', 'Books shortcut not consumed');
+  await page.locator('.book-link').first().waitFor();
+  await button('汐音的书房').click();
+  await button('＋ 放入新材料').click();
+  await page.getByLabel('材料标题').fill('<b>测试材料</b>');
+  await page.getByLabel('材料正文').fill('她在门上放了一枚小小的风铃。风从楼梯间经过，她才发现自己从来没有听见过它的声音。');
+  await page.locator('.studio-consent input').check();
+  await button('交给汐音').click();
+  await page.locator('.study-title').waitFor();
+  check(!await page.locator('#studio b').count(), 'Studio markup injection');
+  await page.getByText('对照上一稿', {exact: true}).click();
+  await page.locator('#studio .study-card details[open]').waitFor();
+  await button('暂时搁下').click();
+  await button('重新拾起').waitFor();
+  await page.setViewportSize({width: 320, height: 740});
+  check(await page.locator('#reader').evaluate(q => q.scrollWidth <= q.clientWidth + 1), 'Narrow studio');
+  await page.screenshot({path: fixture.root + '/studio.png'});
+  await button('短篇书架').click();
+  check(!await page.locator('#studio *').count(), 'Private material remains');
   await page.locator('.book-link').first().click();
   await button('下一段').click();
   await button('聊聊这段').click();
@@ -192,6 +230,11 @@ async page => {
   await page.getByText('访客 · 隔离会话').waitFor();
   check(await compose.inputValue() === '' && await page.locator('.book-link').count() === 0, 'Draft or bookmarks leaked');
   check(await button('声音与表情').isDisabled() && calls.length === completedReads && calls.every(c => c.view === 'synthetic'), 'Cross-session leak');
+  await page.goto(base + '/#books');
+  await page.locator('#reader[open]').waitFor();
+  check(!await page.locator('#private-studio').isVisible(), 'Guest studio tab');
+  await button('关闭书架').click();
+  await page.locator('#reader[open]').waitFor({state: 'detached'});
   await page.goto(base + '/#voice');
   await page.getByText('声音与表情仅向搭档开放。', {exact: true}).waitFor();
   check(!await page.locator('#presence-dialog').isVisible() && calls.length === completedReads, 'Guest shortcut');

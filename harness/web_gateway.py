@@ -27,6 +27,7 @@ from web_history import HistoryViewChanged, history_page, history_snapshot
 from web_state import ACTIVE, WebState
 from giftia.library import LIBRARY
 import web_voice
+from web_studio import StudioRequests
 
 COOKIE = "isla_fixture"
 ARTWORK = "/isla-0659c342.webp"
@@ -112,6 +113,7 @@ class WebWorker:
         self.started, self.wake, self.stop = Event(), Event(), Event()
         self.error = None
         self.views = {}
+        self.studio = StudioRequests()
 
     def publish_views(self, roles):
         views = {}
@@ -134,6 +136,7 @@ class WebWorker:
                         self.started.set()
                         while not self.stop.is_set():
                             self.wake.clear()
+                            self.studio.poll(roles)
                             job = self.state.next()
                             if self.continuity:
                                 try:
@@ -141,6 +144,7 @@ class WebWorker:
                                 except Exception as error:
                                     print(f"[giftia] Maintenance or outreach failed: {type(error).__name__}", flush=True)
                             if job is None:
+                                self.studio.idle(self, roles, runtime)
                                 self.wake.wait(.5)
                             else:
                                 self.run_job(job, roles, runtime)
@@ -334,11 +338,13 @@ class WebGateway(Gateway):
                 pass
         return str(ip_network((address, 64), strict=False)) if address.version == 6 else str(address)
 
-    def identity(self):
+    def session_identity(self):
         if self.server.sessions:
-            principal = self.server.sessions.identity(self.cookie_value(RELEASE_COOKIE))
-        else:
-            principal = self.principal(auth(self) or self.cookie_value(COOKIE))
+            return self.server.sessions.identity(self.cookie_value(RELEASE_COOKIE))
+        return self.principal(auth(self) or self.cookie_value(COOKIE))
+
+    def identity(self):
+        principal = self.session_identity()
         if principal is None:
             self.error(401, "请先登录。")
             return None
@@ -375,6 +381,8 @@ class WebGateway(Gateway):
                 self.output(200, value)
         elif self.path == API + "/state":
             self.snapshot(principal, view, binding)
+        elif self.path == API + "/studio":
+            self.worker.studio.handle(self, principal, view, binding)
         elif self.path == API + "/books":
             # 只提供原创短篇的正文。翻页不调用日常调度，也不会泄露角色的读法、阅读进度或私聊。
             if self.headers.get("X-Conversation") != view:
@@ -507,7 +515,9 @@ class WebGateway(Gateway):
             if self.headers.get("X-Conversation") != view:
                 self.error(409, "当前会话已变化，请刷新。")
                 return
-            if self.path == API + "/voice":
+            if self.path == API + "/studio":
+                self.worker.studio.handle(self, principal, view, binding, body(self))
+            elif self.path == API + "/voice":
                 self.read_voice(principal, view, binding, body(self))
             elif self.path == API + "/attachments":
                 self.upload(view)

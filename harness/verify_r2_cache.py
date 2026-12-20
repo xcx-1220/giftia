@@ -120,6 +120,27 @@ BROWSER = r"""async page => {
     await current.locator('#presence-dialog[open]').waitFor({timeout: 5000});
     await current.getByRole('button', {name:'关闭声音与表情设置'}).click();
     await current.locator('.portrait').evaluate(image => image.decode());
+    const studio = await current.evaluate(async () => {
+      const session = await (await fetch('/api/web/state')).json();
+      const call = (opts, view = session.conversation) => fetch('/api/web/studio', {
+        headers: {'Content-Type':'application/json', 'X-Conversation':view},
+        method: opts ? 'POST' : 'GET', body: opts ? JSON.stringify(opts) : undefined
+      });
+      const first = await call();
+      if (!first.ok || (await call(null, 'old')).status !== 409) return 'view-' + first.status;
+      const original = await first.json();
+      const change = {action:'add', title:'一把伞', consent:true, version:original.version,
+        text:'走廊里放着一把很大的伞。她每天都去擦一遍伞柄。等到雨真的落下来，她才发现那把伞里住了一只小猫。'};
+      const saved = await call(change);
+      if (!saved.ok || (await call(change)).status !== 409) return 'stale-' + saved.status;
+      const state = await (await call()).json();
+      const item = state.items.at(-1);
+      if (!item || item.text !== change.text || item.author) return 'consent';
+      const removed = await call({version:state.version, id:item.id, action:'remove'});
+      if (!removed.ok || (await removed.json()).items.length !== original.items.length) return 'remove';
+      return 'roundtrip';
+    });
+    if (studio !== 'roundtrip') throw Error('Studio check: ' + studio);
     const state = await current.evaluate(async cache => ({
       entries: (await (await caches.open(cache)).keys()).map(request => new URL(request.url).pathname),
       keys: await caches.keys(),
@@ -132,7 +153,7 @@ BROWSER = r"""async page => {
     await current.getByText('连接中断，正在重连', {exact:true}).waitFor();
     await context.setOffline(false);
     await current.getByText('搭档 · 隔离会话', {exact:true}).waitFor();
-    return {updatedLegacyWorker:true, previousCache:fixture.previousCache, currentCache:fixture.currentCache,
+    return {studio, updatedLegacyWorker:true, previousCache:fixture.previousCache, currentCache:fixture.currentCache,
       priorSessionRetained:fixture.previousHarness, shortcuts:true,
       coldOpen:true, coldNewShell, offlineShell:true, recoveredSession:true, cachedApiResponses:0};
   } finally {

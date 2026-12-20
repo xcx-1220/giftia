@@ -10,7 +10,7 @@ import sys
 import wave
 
 PACK = "model"
-VERSION = "xiyin-nano-zh-ort-1.28.0-r2"
+VERSION = "xiyin-nano-zh-ort-1.28.0-r3"
 PREVIEW = "你回来了呀。我有件小事，想说给你听。"
 IDLE_SECONDS = 90
 MODELS = ("prefill.onnx", "decode_step.onnx", "local_fixed_sampled_frame.onnx", "q.data", "wave.onnx",
@@ -76,6 +76,15 @@ def finish(pcm, expression, np):
     return np.pad(x, (1680, 2160))
 
 
+# 沿用同一基础音色，只改变参考中的语势。固定随机序列便于重现校对结果。
+PROFILES = {
+    "shy": ("steady", "shy", 1225), "bright": ("steady", "bright", 1225),
+    "thoughtful": ("steady", "thoughtful", 2345), "tender": ("tender", "steady", 1225),
+    "firm": ("steady", "firm", 2807), "curious": ("curious", "steady", 2807),
+    "calm": ("steady", "calm", 1225), "quiet": ("soft", "quiet", 2807),
+}
+
+
 class Voice:
     """MOSS-TTS-Nano。前缀、逐帧生成及短块解码共用一套只读模型。"""
     def __init__(self, base):
@@ -89,9 +98,10 @@ class Voice:
         self.tokens = sentencepiece.SentencePieceProcessor(model_file=str(base / "tokenizer.model"))
         self.styles = json.loads((base / "xiyin.json").read_bytes())
         # 用同一个声音的两段短参考限定音色。只拼接固定参考码，绝不延续上一条聊天的音频。
-        self.styles["warm"] = self.styles["steady"] + self.styles["soft"]
-        self.styles["close"] = self.styles["soft"] + self.styles["everyday"]
         self.styles["musing"] = self.styles["soft"] + self.styles["steady"]
+        for mood, (left, right, _) in PROFILES.items():
+            if left in self.styles and right in self.styles:
+                self.styles["mood_" + mood] = self.styles[left] + self.styles[right]
         spec = json.loads((base / "template.json").read_bytes())
         self.intro = self.rows(spec["user_prompt_prefix_token_ids"] + [6])
         self.bridge = [7] + spec["user_prompt_after_reference_token_ids"]
@@ -162,8 +172,10 @@ class Voice:
 
     def say(self, text, expression):
         # 一整条回复各段沿用同一个主参考和采样设置。校对不通过时，另取同一音色的短参考。
-        primary = (("close", 1234) if expression in ("tender", "quiet", "firm") else
-                   ("musing", 2807) if expression == "thoughtful" else ("warm", 1225))
+        mood = expression if expression in PROFILES else "calm"
+        primary = ("mood_" + mood, PROFILES[mood][2])
+        if primary[0] not in self.styles:
+            raise Unclear()
         text = text.replace("…", "，").strip(" ，")
         if not text or len(text) > 26:
             raise Unclear()
@@ -171,7 +183,7 @@ class Voice:
             text += "。"
         # 混排时用连读较自然的短参考，保留英文名前后的中文连接词。
         variants = (("soft", 1234), ("steady", 1225)) if re.search("[A-Za-z]", text) else (
-            primary, ("soft", 1234) if primary[0] == "musing" else ("musing", 2807))
+            primary, ("musing", 2807))
         for key, seed in variants:
             try:
                 pcm = finish(self.decode(self.frames(text, key, seed)), expression, self.np)

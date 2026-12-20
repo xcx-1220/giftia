@@ -2,7 +2,32 @@
 
 [试听和使用](PRESENCE.md) · [合成](../harness/voice_engine.py) · [听写校对](../harness/voice_guard.py) · [构建脚本](../harness/prepare_voice.py)
 
-## 这次实际调了什么
+## 第三版 · 声学后训练
+
+[同文试听](samples/tide-r3/xiyin-voice.wav) · [自我介绍](samples/tide-r3/xiyin-shy.wav) · [犹豫](samples/tide-r3/xiyin-hesitation.wav) · [轻声](samples/tide-r3/xiyin-tender.wav) · [玩笑](samples/tide-r3/xiyin-playful.wav) · [庆祝](samples/tide-r3/xiyin-celebrate.wav) · [安慰](samples/tide-r3/xiyin-rest.wav) · [改稿](samples/tide-r3/xiyin-draft.wav) · [晚安](samples/tide-r3/xiyin-quiet.wav)
+
+本次实际训练了 MOSS-TTS-Nano 预测声音编码的八个输出矩阵。低秩更新是用两个小矩阵学习原权重需要改变的部分，发布时直接合入原有八位量化权重。秩为 12，学习参数共 172,032 个。语义主干、音频解码器、聊天模型和检索模型均保持原样。没有训练真人音色，没有收集搭档的录音、私聊或书房材料。
+
+1. 用相同的原创合成音色生成[八组 192 句](../harness/voice_sources/spoken.txt)。经过独立的本地中文听写筛选，排除六句，154 句训练、32 句留作验证。有效训练帧 5,680，验证帧 1,204。
+2. 用目标音频的历史编码作为条件，提取冻结网络的中间结果。用 AdamW 训练每组更新，正则项约束原始分布的偏移，并按重新量化后的验证损失分别早停。八组平均交叉熵从 3.84492 降到 3.69305。该数值只衡量对目标编码的预测。[训练参考](https://github.com/OpenMOSS/MOSS-TTS-Nano/blob/main/finetuning/README.md)与本项目的[实现](../harness/voice_lab/adapt.py)各有训练范围。
+3. 比较原版、45% 和完整强度。另用 [36 句固定对白](../harness/voice_lab/compare.py)试听和校对，三者最多一次重试后均通过 36 句。完整强度在个别起音上不稳，最终选择 45%。另从训练集挑选八段参考，与基础音色组合，分开处理害羞、开心、安慰、轻声、思考、坚定、好奇和日常。参考顺序、采样和音量属于推理设置。最终组合 35 句首次通过，一句重试后通过。这批台词参与听感选择，不能用作独立盲测。轻声、短叹词和长句衔接仍有合成痕迹。
+4. Linux 隔离实测 16 句全部通过，首句 4.707 秒，预热后 12 个动态句中位数 1.752 秒，三条固定短句在计时精度内即时返回，峰值 736.3 MiB。八段连续试听用本站运行包生成。同页第二版结果供历史对照，延迟会随负载变化。
+
+### 重做训练与发布
+
+训练环境另装 PyTorch、SciPy、NumPy、ONNX、ONNX Runtime、SentencePiece 和 sherpa-onnx。`BASE` 指向未合入更新的第二版 model 目录，`WORK` 为全新的工作目录，`CODEC` 是下面列出的音频编码器目录，`KOKORO` 为解压后的中文合成器。训练数据与模型均留在本机。普通构建直接使用已经训练好的 [tide.npz](../harness/voice_sources/tide.npz) 和[参考](../harness/voice_sources/profiles.json)。
+
+```sh
+python harness/voice_lab/synthesize.py "$KOKORO" "$WORK/teacher"
+python harness/voice_lab/teacher_force.py "$BASE" "$CODEC" "$WORK"
+python harness/voice_lab/adapt.py "$BASE" "$WORK" "$WORK/candidate.npz"
+python harness/voice_lab/profiles.py "$WORK" "$WORK/profiles.json"
+python harness/voice_lab/compare.py "$R3/model" "$WORK/listen"
+```
+
+第四条命令生成复验用参考码。最后一条里的 `R3` 是下方构建完成的第三版目录。`prepare_voice.py` 合入前校验基础图和权重摘要，合入后校验目标文件。请勿对在用包原地修改。更新针对 Apache 2.0 授权的 MOSS 模型，[许可证](../harness/voice_sources/Apache-2.0.txt)随构建保留。仅在第二版、第三版并列安装后切换代码。回退使用对应版本的 `voice_engine.py` 和匹配的包，保留语音开关。
+
+## 第二版 · 音色和分句
 
 旧版对中文语音整体升调，按字数切分，网页额外加一次等待。试听时尾音、词组和气口有时断得很突然。新版本换用 [MOSS-TTS-Nano](https://github.com/OpenMOSS/MOSS-TTS-Nano) 合成，保留原调，按情境改变参考、语速和停顿。只在静音区间中部压缩过长间隔，首字从稍低的音量进入，句尾淡出并保留余音。网页和 Android 安装包共用同一站点。
 
@@ -48,6 +73,6 @@ python -X utf8 harness/prepare_voice.py $materials --bundle-only --preview docs/
 
 ## 发布边界
 
-正式目录为 `/opt/giftia-harness/voice/xiyin-nano-zh-ort-1.28.0-r2`。语音按需运行，单线程，单实例，虚拟地址空间上限 1,152 MiB，空闲约 90 秒退出。客户端不能指定任意台词、音色文件或采样参数。网页在合成前后核对搭档、会话和普通回复是否仍然可见，撤回和换人后拒绝返回。预加载只启动进程，不朗读用户输入。普通响应不进入离线缓存。
+正式目录为 `/opt/giftia-harness/voice/xiyin-nano-zh-ort-1.28.0-r3`。语音按需运行，单线程，单实例，虚拟地址空间上限 1,152 MiB，空闲约 90 秒退出。客户端不能指定任意台词、音色文件或采样参数。网页在合成前后核对搭档、会话和普通回复是否仍然可见，撤回和换人后拒绝返回。预加载只启动进程，不朗读用户输入。普通响应不进入离线缓存。
 
 回到第一版时一起恢复对应的语音代码，原版 r1 包仍在独立目录。也可将服务的 `GIFTIA_VOICE_ROOT` 指向空目录后重启，禁用本站声音。设备上随时可单独关掉「语音朗读」。
