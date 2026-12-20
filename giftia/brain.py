@@ -56,7 +56,7 @@ from .life_journal import Journal
 from .routine import controls
 from .presence import keep as keep_presence, perform
 from .retrieval import retrieve, retry_with_hint, skip_recall
-from .recall_checks import follow_up, recall_question
+from .recall_checks import follow_up, recall_question, missing_detail, no_guess
 from . import revisions
 from .occasions import Occasion, days_together_text, find_occasions
 from .outreach import OutreachPlan, can_send, compose as compose_outreach_text
@@ -152,6 +152,7 @@ class Giftia:
         self.mood = MoodTracker(self.store, settings)
         self.notices: list[str] = list(init_warnings)
         self.last_recalled: list[Recalled] = []
+        self.no_detail = False
         self.last_cited: list[int] = []
         self.rewritten_queries: list[str] = []
         self.last_bond: Bond | None = None
@@ -1327,6 +1328,11 @@ class Giftia:
         if choosing or specific:
             # 单独看这次稿子。不给上一次的答案或检索摘要，也不允许生成操作。
             focus, window, recalled = self.last_decision.cue, [], []
+        self.no_detail = bool(partner and not ambiguous and not pair and
+                              missing_detail(text, recalled, window, self.last_decision, known_name=self.handler_name))
+        if self.no_detail:
+            focus = ("现在的记录对不上他问的那个细节。直接说想不起来，不猜内容，不编一个答案反过来问他。"
+                     "如果他说想不起就算了，别追问。")
         from .inference import capabilities
         system = build_system_prompt(
             self.settings,
@@ -1341,7 +1347,7 @@ class Giftia:
             scene=self.last_scene,
             people=[] if private_chat_only else self._people_for_prompt(),
             occasions=self.last_occasions,
-            dream=None if choosing or specific else self.last_dream,
+            dream=None if choosing or specific or self.no_detail else self.last_dream,
             speaker_name=self.speaker_name,
             is_handler=self.is_handler,
             group_chat=self._render_group_chat() if self.group_id else "",
@@ -1580,6 +1586,8 @@ class Giftia:
                 self.turn_timings['feedback_retry'] = 1
             except Exception as exc:
                 self._note_error('落实少问的明确反馈', exc)
+        if self.no_detail and reply not in FAILURE_LINES:
+            reply = no_guess(text, reply)
         self.turn_timings["generation_ms"] = round((time.monotonic() - generated_at) * 1000)
         if not str(reply or "").strip():
             # 空回复不能写成一条空的 assistant 记录：她"以为自己说了句空话"（P3）

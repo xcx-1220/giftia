@@ -49,6 +49,11 @@ FILES = tuple(
     for name in ("release_config", "role_gateway", "role_service", "serve_release", "voice_engine", "voice_capture", "web_gateway",
                  "web_history", "web_state", "web_voice")
 ) + tuple(Path("harness/web", name) for name in ASSETS.values()) + IDENTITY_FILES + VOICE_FILES + COMPANION_FILES + GROWTH_FILES
+SEVENTH_ASSETS = ("room.css", "room.js", "listening.js", "mic-worklet.js")
+SEVENTH_FILES = (tuple(Path("giftia", name + ".py") for name in
+                       ("inference", "formation", "provenance", "reading_path", "relating", "revisions"))
+                 + (Path("harness/voice_capture.py"),)
+                 + tuple(Path("harness/web", name) for name in SEVENTH_ASSETS))
 
 
 def live_path(path):
@@ -123,7 +128,7 @@ def verify_public(*, previous_shell=False):
     hashes = {}
     for url, name in {**ASSETS, "/manifest.json": "manifest.json"}.items():
         path = BASE / ("web" if url == "/manifest.json" else "harness/web") / name
-        if previous_shell and name.endswith(".webp") and not path.exists():
+        if previous_shell and (name.endswith(".webp") or name in SEVENTH_ASSETS) and not path.exists():
             continue
         actual = sha256(read(ORIGIN + url)).hexdigest()
         if actual != sha256(path.read_bytes()).hexdigest():
@@ -169,7 +174,8 @@ def restore_code(folder):
     marks = json.loads((folder / "files.json").read_text(encoding="utf-8"))
     required = {str(item) for item in FILES}
     with_defaults = required | {str(item) for item in DEFAULTS}
-    pre_growth = required - {str(item) for item in GROWTH_FILES}
+    pre_seventh = required - {str(item) for item in SEVENTH_FILES}
+    pre_growth = pre_seventh - {str(item) for item in GROWTH_FILES}
     pre_companion = pre_growth - {str(item) for item in COMPANION_FILES}
     pre_voice = pre_companion - {str(item) for item in VOICE_FILES}
     pre_name = pre_voice - {str(item) for item in IDENTITY_FILES}
@@ -181,7 +187,8 @@ def restore_code(folder):
     phase_one = phase_two - {"giftia/appraisal.py", "giftia/psyche.py", "giftia/psyche_history.py", "giftia/motivation.py"}
     legacy = phase_one - {"giftia/dialogue.py", "giftia/inner_life.py", "giftia/retrieval.py"}
     compatible = legacy - {"harness/serve_release.py"}
-    if set(marks) not in (required, with_defaults, pre_growth, pre_growth | {str(item) for item in DEFAULTS},
+    if set(marks) not in (required, with_defaults, pre_seventh, pre_seventh | {str(item) for item in DEFAULTS},
+                          pre_growth, pre_growth | {str(item) for item in DEFAULTS},
                           pre_companion, pre_companion | {str(item) for item in DEFAULTS},
                           pre_voice, pre_voice | {str(item) for item in DEFAULTS},
                           pre_name, phase_five, phase_four, phase_three, phase_two,

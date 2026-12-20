@@ -99,6 +99,40 @@ def make_item(title, text, now, *, origin="", author=False):
             "attempts": 0, "lastAttempt": "", "result": "", "ready": False, "shared": 0}
 
 
+def for_storage(item):
+    """旧程序能验证原稿。偏好改动随原文保存，旧程序保存书架时不会把它当作无效稿删掉。"""
+    changes = {}
+    steps = []
+    for step in item["steps"]:
+        if step["kind"] == "poem" and step.get("influence"):
+            base = dict(step)
+            refs = base.pop("influence")
+            base["proof"] = [key for key in base["proof"] if key not in refs]
+            base["text"] = base.pop("original")
+            base["note"] = base.pop("originalNote", "这一稿用的都是原文里的句子。")
+            changes[digest([item["id"], base])] = {
+                "text": step["text"], "note": step["note"], "influence": refs,
+            }
+            steps.append(base)
+        else:
+            steps.append(step)
+    return dict(item, steps=steps, edits=changes) if changes else item
+
+
+def unpack_edits(item):
+    """只匹配同一篇未变化的稿件。恢复的证据随后与其他步骤一起核验。"""
+    changes = item.pop("edits", {})
+    if not changes:
+        return
+    for step in item["steps"]:
+        if step["kind"] != "poem":
+            continue
+        variant = changes.get(digest([item["id"], step]))
+        if variant and variant.get("influence"):
+            step.update(original=step["text"], originalNote=step["note"],
+                        proof=[*step["proof"], *variant["influence"]], **variant)
+
+
 class Studio:
     def __init__(self, journal, mind):
         self.journal, self.mind = journal, mind
@@ -114,6 +148,7 @@ class Studio:
         self.items = self.data["items"]
         # 每次使用、展示或给模型取稿前重新核验。撤回上游后丢弃依赖它的后续版本。
         for item in self.items:
+            unpack_edits(item)
             if item.get("edition", digest(item["text"])) != digest(item["text"]):
                 item.update(steps=[], ready=False, shared=0, saved="", feedback="", result="", state="pause",
                             author=False, route="", edition=digest(item["text"]))
@@ -138,7 +173,8 @@ class Studio:
     def save(self):
         if self.journal.store.state_get(self.key, "") != self.snapshot:
             raise Stale
-        self.snapshot = json.dumps(self.data, ensure_ascii=False, separators=(",", ":"))
+        stored = dict(self.data, items=[for_storage(it) for it in self.items])
+        self.snapshot = json.dumps(stored, ensure_ascii=False, separators=(",", ":"))
         self.revision = uuid4().hex
         self.journal.store.state_set(self.key, self.snapshot, commit=False)
         self.journal.store.meta_set("studio_revision", self.revision)
@@ -189,7 +225,7 @@ class Studio:
             entry["approved"] = bool(item["author"] and item["author"] == model and item.get("route", "") == self.route)
             entry["readPages"] = pages(item["text"])[:count_read(item)]
             entry.update(status=STATES[item["state"]], pages=len(pages(item["text"])), read=count_read(item),
-                         steps=[{k: v for k, v in step.items() if k != "proof"} for step in item["steps"]])
+                         steps=[{k: v for k, v in step.items() if k not in ("proof", "originalNote")} for step in item["steps"]])
             if self.links and can_work(self.rules) and (path := reading_path.view(self.items, item)):
                 entry["path"] = path
             items.append(entry)
@@ -435,7 +471,7 @@ class Studio:
             # 不挪用别篇的片段。受偏好影响的作品一律不回流成自由选稿。
             if not feedback and (revision := self.mind.notebook.revise(item["text"], text, drafts)):
                 pattern, revised = revision
-                extra = {"original": text, "influence": [r.source.token for r in pattern.origins]}
+                extra = {"original": text, "originalNote": why, "influence": [r.source.token for r in pattern.origins]}
                 proof.extend(extra["influence"])
                 text, why = revised, "我改了最后一行。想试试以前选稿时留意过的那种写法。"
             step = stamp("poem", self.now, text=text, note=why, direction=DIRECTIONS[key], proof=proof,

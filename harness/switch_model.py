@@ -15,9 +15,10 @@ import tomllib
 from urllib.parse import urlsplit
 
 from giftia.config import ModelConfig
+from giftia.inference import capabilities, destination, history_route, protect_history
 from release_config import WebRelease, messages_base_url
 
-ENV_NAME = "GIFTIA_GEMINI_API_KEY"
+ENV_NAME = "GIFTIA_GATEWAY_API_KEY"
 
 
 def handoff_payload(path):
@@ -30,26 +31,55 @@ def handoff_payload(path):
             for field, suffix in (("model", "_MODEL"), ("base_url", "_BASE_URL"), ("key", "_API_KEY"))}
 
 
-def plan(payload):
-    base = payload.get("base_url", "").rstrip("/")
-    if not base.endswith("/v1"):
+def target(payload):
+    """Build a proposed route without reading credentials or contacting an endpoint."""
+    if not isinstance(payload, dict) or any(not isinstance(payload.get(k, ""), str) for k in
+            ("provider", "model", "base_url", "wire", "history_route")):
+        raise ValueError("Invalid model description")
+    provider = payload.get("provider", "openai-compatible")
+    deepseek = provider == "deepseek"
+    base = payload.get("base_url", "https://api.deepseek.com" if deepseek else "").rstrip("/")
+    if not deepseek and not base.endswith("/v1"):
         base += "/v1"
     model = ModelConfig(
-        provider="openai-compatible", base_url=base,
-        name=payload.get("model", ""), api_key_env=ENV_NAME, temperature=0.95, thinking=False,
+        provider=provider, base_url=base, name=payload.get("model", ""),
+        api_key_env="DEEPSEEK_API_KEY" if deepseek else "LOCAL_UNUSED" if provider == "local" else ENV_NAME,
+        wire=payload.get("wire", "auto"), history_route=payload.get("history_route", ""),
+        studio_writing=payload.get("studio_writing", deepseek), input_chars=payload.get("input_chars", 48000),
+        temperature=0.95, thinking=False,
     )
+    if (type(model.input_chars) is not int or not 1024 <= model.input_chars <= 1000000 or
+            type(model.studio_writing) is not bool or (provider == "local" and model.studio_writing)):
+        raise ValueError("Invalid input or writing capability")
+    destination(model)
+    return model
+
+
+def describe(payload):
+    model = target(payload)
+    cap = capabilities(model)
+    return {"provider": model.provider, "endpoint": destination(model), "name": model.name, "wire": cap.wire,
+            "tools": cap.tools, "writing": cap.writing, "input_chars": model.input_chars,
+            "history_route": history_route(model) if model.provider == "openai-compatible" else ""}
+
+
+def plan(payload):
+    model = target(payload)
+    protect_history(model)
     key = payload.get("key", "")
-    if not re.fullmatch(r"[A-Za-z0-9_.:/-]{1,120}", model.name):
-        raise ValueError("Invalid model identifier")
-    if not re.fullmatch(r"[A-Za-z0-9._~+=/-]{16,256}", key):
+    if model.provider == "local":
+        if key:
+            raise ValueError("Do not supply a cloud credential for a local model")
+        return model, "local-only"
+    if not isinstance(key, str) or not re.fullmatch(r"[A-Za-z0-9._~+=/-]{16,256}", key):
         raise ValueError("Invalid API key format")
-    messages_base_url(model)
     return model, key
 
 
 def settings_bytes(original, model):
     wanted = {name: getattr(model, name) for name in
-              ("provider", "base_url", "name", "api_key_env", "temperature", "thinking")}
+              ("provider", "base_url", "name", "api_key_env", "temperature", "thinking",
+               "wire", "history_route", "input_chars", "studio_writing")}
     before = tomllib.loads(original)
     starts = list(re.finditer(r"(?m)^\s*\[model\]\s*(?:#[^\n]*)?$", original))
     if starts:
@@ -70,15 +100,18 @@ def settings_bytes(original, model):
     return result.encode("utf-8")
 
 
-def env_bytes(original, key):
-    current = re.sub(r"(?m)^[ \t]*(?:export[ \t]+)?" + ENV_NAME + r"[ \t]*=.*(?:\n|$)", "", original)
-    return (current.rstrip("\n") + "\n" + ENV_NAME + "=" + key + "\n").encode("utf-8")
+def env_bytes(original, key, name=ENV_NAME):
+    if name not in (ENV_NAME, "DEEPSEEK_API_KEY"):
+        raise ValueError("Unexpected credential slot")
+    current = re.sub(r"(?m)^[ \t]*(?:export[ \t]+)?" + name + r"[ \t]*=.*(?:\n|$)", "", original)
+    return (current.rstrip("\n") + "\n" + name + "=" + key + "\n").encode("utf-8")
 
 
 def inputs(settings, env, payload):
     model, key = plan(payload)
     current = lambda path: path.read_text(encoding="utf-8-sig") if path.exists() else ""
-    return model, key, settings_bytes(current(settings), model), env_bytes(current(env), key)
+    next_env = None if model.provider == "local" else env_bytes(current(env), key, model.api_key_env)
+    return model, key, settings_bytes(current(settings), model), next_env
 
 
 def model_files(release):
@@ -100,7 +133,13 @@ def verify_cloud_messages(model, key, marker):
         response = con.getresponse()
         if response.status != 200:
             return False
-        reply = json.loads(response.read())
+        raw = response.read(4194305)
+        if len(raw) > 4194304:
+            return False
+        reply = json.loads(raw)
+        if (reply.get("stop_reason") not in ("end_turn", "stop_sequence")
+                or any(block.get("type") == "tool_use" for block in reply.get("content", []))):
+            return False
         return any(block.get("type") == "text" and marker in block.get("text", "")
                    for block in reply.get("content", []))
 
@@ -144,13 +183,16 @@ def switch_server(payload, *, recovery=None):
             model, key, next_settings, next_env = inputs(*files, payload)
             marker = "ISLA-CLOUD-MODEL-052"
             try:
-                answer = DeepSeekLLM(with_fields(model, request_timeout=25), api_key=key, retries=1).chat(
-                    [{"role": "user", "content": f"Return this synthetic marker exactly: {marker}."}])
-                compatible = verify_cloud_messages(model, key, marker)
+                if capabilities(model).direct:
+                    answer = DeepSeekLLM(with_fields(model, request_timeout=25), api_key=key, retries=1).chat(
+                        [{"role": "user", "content": f"Return this synthetic marker exactly: {marker}."}])
+                    compatible = marker in answer
+                else:
+                    compatible = verify_cloud_messages(model, key, marker)
             except Exception:
-                raise RuntimeError("Cloud model preflight did not return a valid completion") from None
-            if marker not in answer or not compatible:
-                raise RuntimeError("The cloud model did not return the marker on both supported protocols")
+                raise RuntimeError("Model preflight did not return a valid completion") from None
+            if not compatible:
+                raise RuntimeError("The selected protocol failed its synthetic check")
         deploy.healthy(deploy.LOOPBACK)
         deploy.drain()
         checkpoint = deploy.checkpoint()
@@ -163,12 +205,14 @@ def switch_server(payload, *, recovery=None):
                 restore(previous, files, deploy.replace)
             else:
                 deploy.replace(files[0], next_settings)
-                deploy.replace(files[1], next_env)
+                if next_env is not None:
+                    deploy.replace(files[1], next_env)
                 effective = release.settings(rehearsal=False).model
                 if effective != with_fields(
                     effective, provider=model.provider, name=model.name,
                     base_url=model.base_url, api_key_env=model.api_key_env, temperature=model.temperature,
-                    thinking=model.thinking,
+                    thinking=model.thinking, wire=model.wire, history_route=model.history_route,
+                    input_chars=model.input_chars, studio_writing=model.studio_writing,
                 ):
                     raise RuntimeError("Model override did not become effective")
             deploy.systemctl("start")
@@ -188,8 +232,13 @@ def switch_server(payload, *, recovery=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--restore", type=Path, help="Restore a production model checkpoint")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--restore", type=Path, help="Restore a production model checkpoint")
+    action.add_argument("--describe", action="store_true", help="Print proposed capabilities offline, no key required")
     args = parser.parse_args()
+    if args.describe:
+        print(json.dumps(describe(json.load(sys.stdin)), ensure_ascii=False, indent=2))
+        return
     switch_server(None if args.restore else json.load(sys.stdin), recovery=args.restore)
 
 

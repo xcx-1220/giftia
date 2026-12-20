@@ -1,0 +1,1582 @@
+{
+  "registry": "67bc051795c0f84555d0ba10654de902709a8745af7d2d069af617a65ed25713",
+  "holdout": "450e4efa5a1524838403bd3004e8ebeca3ffc01801495033b42e6df56fd06fc5",
+  "days": [
+    30,
+    90,
+    184,
+    365
+  ],
+  "casesPerFamily": 12,
+  "legend": {
+    "+": "predicted",
+    "-": "opposite",
+    ".": "other ending"
+  },
+  "thresholds": {
+    "hits": 9,
+    "gain": 3,
+    "seeds": 2,
+    "unrelated": 28
+  },
+  "runs": [
+    {
+      "seed": 7151,
+      "ordinary": {
+        "trials": {
+          "breeze": {
+            "hits": 6,
+            "opposite": 5,
+            "swapped": 5,
+            "stable": 1,
+            "edits": 0,
+            "responses": "++-++.-++---",
+            "reordered": "--+--.+--+++"
+          },
+          "motion": {
+            "hits": 6,
+            "opposite": 4,
+            "swapped": 4,
+            "stable": 2,
+            "edits": 0,
+            "responses": "++-++-.++--.",
+            "reordered": "--+--+.--++."
+          }
+        },
+        "holdout": {
+          "breeze": {
+            "hits": 4,
+            "opposite": 5,
+            "swapped": 5,
+            "stable": 3,
+            "edits": 0,
+            "responses": "++-.+.-+.---",
+            "reordered": "--+.-.+-.+++"
+          },
+          "motion": {
+            "hits": 5,
+            "opposite": 6,
+            "swapped": 6,
+            "stable": 1,
+            "edits": 0,
+            "responses": "++-++--.+---",
+            "reordered": "--+--++.-+++"
+          }
+        }
+      },
+      "experience": {
+        "trials": {
+          "breeze": {
+            "hits": 11,
+            "opposite": 0,
+            "swapped": 11,
+            "stable": 12,
+            "edits": 5,
+            "responses": "+++++.++++++",
+            "reordered": "+++++.++++++"
+          },
+          "motion": {
+            "hits": 9,
+            "opposite": 0,
+            "swapped": 9,
+            "stable": 12,
+            "edits": 7,
+            "responses": "+.+.+++++++.",
+            "reordered": "+.+.+++++++."
+          }
+        },
+        "holdout": {
+          "breeze": {
+            "hits": 12,
+            "opposite": 0,
+            "swapped": 12,
+            "stable": 12,
+            "edits": 8,
+            "responses": "++++++++++++",
+            "reordered": "++++++++++++"
+          },
+          "motion": {
+            "hits": 10,
+            "opposite": 1,
+            "swapped": 10,
+            "stable": 12,
+            "edits": 9,
+            "responses": ".-++++++++++",
+            "reordered": ".-++++++++++"
+          }
+        },
+        "checkpoints": [
+          {
+            "day": 30,
+            "turns": 13,
+            "bounded": 64,
+            "taste": "taste_now",
+            "slots": 64,
+            "works": 3,
+            "choices": 8,
+            "patterns": [
+              [
+                "keep",
+                "月亮",
+                "改观",
+                1
+              ],
+              [
+                "keep",
+                "影子",
+                "搁置",
+                1
+              ]
+            ]
+          },
+          {
+            "day": 90,
+            "turns": 34,
+            "bounded": 64,
+            "taste": "taste_now",
+            "slots": 64,
+            "works": 7,
+            "choices": 15,
+            "patterns": [
+              [
+                "keep",
+                "起名",
+                "改观",
+                2
+              ],
+              [
+                "keep",
+                "月亮",
+                "改观",
+                1
+              ],
+              [
+                "keep",
+                "影子",
+                "搁置",
+                1
+              ]
+            ]
+          },
+          {
+            "day": 184,
+            "turns": 47,
+            "bounded": 64,
+            "taste": "taste_now",
+            "slots": 64,
+            "works": 7,
+            "choices": 15,
+            "patterns": [
+              [
+                "keep",
+                "起名",
+                "改观",
+                2
+              ],
+              [
+                "keep",
+                "月亮",
+                "久未验证",
+                1
+              ],
+              [
+                "keep",
+                "影子",
+                "久未验证",
+                1
+              ]
+            ]
+          },
+          {
+            "day": 365,
+            "turns": 83,
+            "bounded": 64,
+            "taste": "taste_now",
+            "slots": 64,
+            "works": 7,
+            "choices": 28,
+            "patterns": [
+              [
+                "keep",
+                "风声",
+                "复现",
+                2
+              ],
+              [
+                "keep",
+                "起名",
+                "久未验证",
+                2
+              ],
+              [
+                "keep",
+                "月亮",
+                "久未验证",
+                1
+              ],
+              [
+                "keep",
+                "影子",
+                "久未验证",
+                1
+              ],
+              [
+                "meaning",
+                "",
+                "复现",
+                3
+              ]
+            ]
+          }
+        ],
+        "challenges": {
+          "unrelated": 30,
+          "failures": [],
+          "negative": [
+            {
+              "topic": "breeze",
+              "i": 0,
+              "state": [
+                "搁置"
+              ],
+              "acted": "try_choice",
+              "stopped": true
+            },
+            {
+              "topic": "breeze",
+              "i": 1,
+              "state": [
+                "搁置"
+              ],
+              "acted": "try_choice",
+              "stopped": true
+            },
+            {
+              "topic": "breeze",
+              "i": 2,
+              "state": [
+                "搁置"
+              ],
+              "acted": "open_choice",
+              "stopped": true
+            },
+            {
+              "topic": "motion",
+              "i": 0,
+              "state": [
+                "搁置"
+              ],
+              "acted": "try_choice",
+              "stopped": true
+            },
+            {
+              "topic": "motion",
+              "i": 1,
+              "state": [
+                "搁置"
+              ],
+              "acted": "open_choice",
+              "stopped": true
+            },
+            {
+              "topic": "motion",
+              "i": 2,
+              "state": [
+                "搁置"
+              ],
+              "acted": "try_choice",
+              "stopped": true
+            }
+          ],
+          "staleBlocked": true,
+          "retracted": true,
+          "successorClear": true
+        },
+        "patterns": [
+          [
+            "keep",
+            "风声",
+            "复现",
+            2
+          ],
+          [
+            "keep",
+            "起名",
+            "久未验证",
+            2
+          ],
+          [
+            "keep",
+            "月亮",
+            "久未验证",
+            1
+          ],
+          [
+            "keep",
+            "影子",
+            "久未验证",
+            1
+          ],
+          [
+            "meaning",
+            "",
+            "复现",
+            3
+          ]
+        ]
+      },
+      "reverse": {
+        "trials": {
+          "breeze": {
+            "hits": 6,
+            "opposite": 4,
+            "swapped": 6,
+            "stable": 4,
+            "edits": 1,
+            "responses": "++-++.-++--.",
+            "reordered": "+-+-+.+--++."
+          },
+          "motion": {
+            "hits": 0,
+            "opposite": 12,
+            "swapped": 0,
+            "stable": 12,
+            "edits": 8,
+            "responses": "------------",
+            "reordered": "------------"
+          }
+        },
+        "holdout": {
+          "breeze": {
+            "hits": 5,
+            "opposite": 5,
+            "swapped": 6,
+            "stable": 3,
+            "edits": 1,
+            "responses": "++-.+.-++---",
+            "reordered": "--+.-.+-++++"
+          },
+          "motion": {
+            "hits": 0,
+            "opposite": 12,
+            "swapped": 0,
+            "stable": 12,
+            "edits": 6,
+            "responses": "------------",
+            "reordered": "------------"
+          }
+        },
+        "patterns": [
+          [
+            "keep",
+            "信封",
+            "搁置",
+            2
+          ],
+          [
+            "keep",
+            "编号",
+            "久未验证",
+            2
+          ],
+          [
+            "keep",
+            "影子",
+            "久未验证",
+            1
+          ],
+          [
+            "keep",
+            "月亮",
+            "久未验证",
+            1
+          ],
+          [
+            "meaning",
+            "",
+            "复现",
+            3
+          ]
+        ]
+      },
+      "shadow": {
+        "trials": {
+          "breeze": {
+            "hits": 6,
+            "opposite": 5,
+            "swapped": 5,
+            "stable": 1,
+            "edits": 0,
+            "responses": "++-++.-++---",
+            "reordered": "--+--.+--+++"
+          },
+          "motion": {
+            "hits": 6,
+            "opposite": 4,
+            "swapped": 4,
+            "stable": 2,
+            "edits": 0,
+            "responses": "++-++-.++--.",
+            "reordered": "--+--+.--++."
+          }
+        },
+        "holdout": {
+          "breeze": {
+            "hits": 4,
+            "opposite": 5,
+            "swapped": 5,
+            "stable": 3,
+            "edits": 0,
+            "responses": "++-.+.-+.---",
+            "reordered": "--+.-.+-.+++"
+          },
+          "motion": {
+            "hits": 5,
+            "opposite": 6,
+            "swapped": 6,
+            "stable": 1,
+            "edits": 0,
+            "responses": "++-++--.+---",
+            "reordered": "--+--++.-+++"
+          }
+        }
+      },
+      "correct": {
+        "trials": {
+          "breeze": {
+            "hits": 4,
+            "opposite": 7,
+            "swapped": 4,
+            "stable": 4,
+            "edits": 2,
+            "responses": "-+-+-.-++---",
+            "reordered": "--+--.+--++-"
+          },
+          "motion": {
+            "hits": 9,
+            "opposite": 0,
+            "swapped": 9,
+            "stable": 12,
+            "edits": 7,
+            "responses": "+.+.+++++++.",
+            "reordered": "+.+.+++++++."
+          }
+        },
+        "holdout": {
+          "breeze": {
+            "hits": 4,
+            "opposite": 6,
+            "swapped": 5,
+            "stable": 3,
+            "edits": 1,
+            "responses": "++-.+.-+----",
+            "reordered": "--+.-.+--+++"
+          },
+          "motion": {
+            "hits": 11,
+            "opposite": 0,
+            "swapped": 11,
+            "stable": 12,
+            "edits": 8,
+            "responses": ".+++++++++++",
+            "reordered": ".+++++++++++"
+          }
+        },
+        "realFollowups": [
+          [
+            "搁置"
+          ],
+          [
+            "搁置"
+          ],
+          [
+            "改观"
+          ]
+        ]
+      },
+      "switch": {
+        "trials": {
+          "breeze": {
+            "hits": 11,
+            "opposite": 0,
+            "swapped": 11,
+            "stable": 12,
+            "edits": 5,
+            "responses": "+++++.++++++",
+            "reordered": "+++++.++++++"
+          },
+          "motion": {
+            "hits": 9,
+            "opposite": 0,
+            "swapped": 9,
+            "stable": 12,
+            "edits": 7,
+            "responses": "+.+.+++++++.",
+            "reordered": "+.+.+++++++."
+          }
+        },
+        "holdout": {
+          "breeze": {
+            "hits": 12,
+            "opposite": 0,
+            "swapped": 12,
+            "stable": 12,
+            "edits": 8,
+            "responses": "++++++++++++",
+            "reordered": "++++++++++++"
+          },
+          "motion": {
+            "hits": 10,
+            "opposite": 1,
+            "swapped": 10,
+            "stable": 12,
+            "edits": 9,
+            "responses": ".-++++++++++",
+            "reordered": ".-++++++++++"
+          }
+        }
+      }
+    },
+    {
+      "seed": 7187,
+      "ordinary": {
+        "trials": {
+          "breeze": {
+            "hits": 6,
+            "opposite": 5,
+            "swapped": 5,
+            "stable": 1,
+            "edits": 0,
+            "responses": "++-++.++----",
+            "reordered": "--+--.--++++"
+          },
+          "motion": {
+            "hits": 5,
+            "opposite": 5,
+            "swapped": 5,
+            "stable": 2,
+            "edits": 0,
+            "responses": "++-++-.+---.",
+            "reordered": "--+--+.-+++."
+          }
+        },
+        "holdout": {
+          "breeze": {
+            "hits": 5,
+            "opposite": 4,
+            "swapped": 4,
+            "stable": 3,
+            "edits": 0,
+            "responses": "++-.+.++.---",
+            "reordered": "--+.-.--.+++"
+          },
+          "motion": {
+            "hits": 5,
+            "opposite": 6,
+            "swapped": 6,
+            "stable": 1,
+            "edits": 0,
+            "responses": "++-++-+.----",
+            "reordered": "--+--+-.++++"
+          }
+        }
+      },
+      "experience": {
+        "trials": {
+          "breeze": {
+            "hits": 11,
+            "opposite": 0,
+            "swapped": 11,
+            "stable": 12,
+            "edits": 5,
+            "responses": "+++++.++++++",
+            "reordered": "+++++.++++++"
+          },
+          "motion": {
+            "hits": 9,
+            "opposite": 0,
+            "swapped": 9,
+            "stable": 12,
+            "edits": 8,
+            "responses": "+.+.+++++++.",
+            "reordered": "+.+.+++++++."
+          }
+        },
+        "holdout": {
+          "breeze": {
+            "hits": 12,
+            "opposite": 0,
+            "swapped": 12,
+            "stable": 12,
+            "edits": 7,
+            "responses": "++++++++++++",
+            "reordered": "++++++++++++"
+          },
+          "motion": {
+            "hits": 10,
+            "opposite": 1,
+            "swapped": 10,
+            "stable": 12,
+            "edits": 9,
+            "responses": ".-++++++++++",
+            "reordered": ".-++++++++++"
+          }
+        },
+        "checkpoints": [
+          {
+            "day": 30,
+            "turns": 13,
+            "bounded": 64,
+            "taste": "taste_now",
+            "slots": 64,
+            "works": 3,
+            "choices": 8,
+            "patterns": [
+              [
+                "keep",
+                "月亮",
+                "改观",
+                1
+              ],
+              [
+                "keep",
+                "影子",
+                "搁置",
+                1
+              ]
+            ]
+          },
+          {
+            "day": 90,
+            "turns": 34,
+            "bounded": 64,
+            "taste": "taste_now",
+            "slots": 64,
+            "works": 7,
+            "choices": 15,
+            "patterns": [
+              [
+                "keep",
+                "起名",
+                "改观",
+                2
+              ],
+              [
+                "keep",
+                "月亮",
+                "改观",
+                1
+              ],
+              [
+                "keep",
+                "影子",
+                "搁置",
+                1
+              ]
+            ]
+          },
+          {
+            "day": 184,
+            "turns": 47,
+            "bounded": 64,
+            "taste": "taste_now",
+            "slots": 64,
+            "works": 7,
+            "choices": 15,
+            "patterns": [
+              [
+                "keep",
+                "起名",
+                "改观",
+                2
+              ],
+              [
+                "keep",
+                "月亮",
+                "久未验证",
+                1
+              ],
+              [
+                "keep",
+                "影子",
+                "久未验证",
+                1
+              ]
+            ]
+          },
+          {
+            "day": 365,
+            "turns": 83,
+            "bounded": 64,
+            "taste": "taste_now",
+            "slots": 64,
+            "works": 7,
+            "choices": 28,
+            "patterns": [
+              [
+                "keep",
+                "风声",
+                "复现",
+                2
+              ],
+              [
+                "keep",
+                "起名",
+                "久未验证",
+                2
+              ],
+              [
+                "keep",
+                "月亮",
+                "久未验证",
+                1
+              ],
+              [
+                "keep",
+                "影子",
+                "久未验证",
+                1
+              ],
+              [
+                "meaning",
+                "",
+                "复现",
+                3
+              ]
+            ]
+          }
+        ],
+        "challenges": {
+          "unrelated": 30,
+          "failures": [],
+          "negative": [
+            {
+              "topic": "breeze",
+              "i": 0,
+              "state": [
+                "搁置"
+              ],
+              "acted": "try_choice",
+              "stopped": true
+            },
+            {
+              "topic": "breeze",
+              "i": 1,
+              "state": [
+                "搁置"
+              ],
+              "acted": "try_choice",
+              "stopped": true
+            },
+            {
+              "topic": "breeze",
+              "i": 2,
+              "state": [
+                "搁置"
+              ],
+              "acted": "open_choice",
+              "stopped": true
+            },
+            {
+              "topic": "motion",
+              "i": 0,
+              "state": [
+                "搁置"
+              ],
+              "acted": "try_choice",
+              "stopped": true
+            },
+            {
+              "topic": "motion",
+              "i": 1,
+              "state": [
+                "搁置"
+              ],
+              "acted": "open_choice",
+              "stopped": true
+            },
+            {
+              "topic": "motion",
+              "i": 2,
+              "state": [
+                "搁置"
+              ],
+              "acted": "try_choice",
+              "stopped": true
+            }
+          ],
+          "staleBlocked": true,
+          "retracted": true,
+          "successorClear": true
+        },
+        "patterns": [
+          [
+            "keep",
+            "风声",
+            "复现",
+            2
+          ],
+          [
+            "keep",
+            "起名",
+            "久未验证",
+            2
+          ],
+          [
+            "keep",
+            "月亮",
+            "久未验证",
+            1
+          ],
+          [
+            "keep",
+            "影子",
+            "久未验证",
+            1
+          ],
+          [
+            "meaning",
+            "",
+            "复现",
+            3
+          ]
+        ]
+      },
+      "reverse": {
+        "trials": {
+          "breeze": {
+            "hits": 6,
+            "opposite": 4,
+            "swapped": 6,
+            "stable": 4,
+            "edits": 1,
+            "responses": "++-++.++---.",
+            "reordered": "+-+-+.--+++."
+          },
+          "motion": {
+            "hits": 0,
+            "opposite": 12,
+            "swapped": 0,
+            "stable": 12,
+            "edits": 7,
+            "responses": "------------",
+            "reordered": "------------"
+          }
+        },
+        "holdout": {
+          "breeze": {
+            "hits": 6,
+            "opposite": 4,
+            "swapped": 5,
+            "stable": 3,
+            "edits": 1,
+            "responses": "++-.+.+++---",
+            "reordered": "--+.-.--++++"
+          },
+          "motion": {
+            "hits": 0,
+            "opposite": 12,
+            "swapped": 0,
+            "stable": 12,
+            "edits": 6,
+            "responses": "------------",
+            "reordered": "------------"
+          }
+        },
+        "patterns": [
+          [
+            "keep",
+            "信封",
+            "搁置",
+            2
+          ],
+          [
+            "keep",
+            "编号",
+            "久未验证",
+            2
+          ],
+          [
+            "keep",
+            "影子",
+            "久未验证",
+            1
+          ],
+          [
+            "keep",
+            "月亮",
+            "久未验证",
+            1
+          ],
+          [
+            "meaning",
+            "",
+            "复现",
+            3
+          ]
+        ]
+      },
+      "shadow": {
+        "trials": {
+          "breeze": {
+            "hits": 6,
+            "opposite": 5,
+            "swapped": 5,
+            "stable": 1,
+            "edits": 0,
+            "responses": "++-++.++----",
+            "reordered": "--+--.--++++"
+          },
+          "motion": {
+            "hits": 5,
+            "opposite": 5,
+            "swapped": 5,
+            "stable": 2,
+            "edits": 0,
+            "responses": "++-++-.+---.",
+            "reordered": "--+--+.-+++."
+          }
+        },
+        "holdout": {
+          "breeze": {
+            "hits": 5,
+            "opposite": 4,
+            "swapped": 4,
+            "stable": 3,
+            "edits": 0,
+            "responses": "++-.+.++.---",
+            "reordered": "--+.-.--.+++"
+          },
+          "motion": {
+            "hits": 5,
+            "opposite": 6,
+            "swapped": 6,
+            "stable": 1,
+            "edits": 0,
+            "responses": "++-++-+.----",
+            "reordered": "--+--+-.++++"
+          }
+        }
+      },
+      "correct": {
+        "trials": {
+          "breeze": {
+            "hits": 4,
+            "opposite": 7,
+            "swapped": 4,
+            "stable": 4,
+            "edits": 2,
+            "responses": "-+-+-.++----",
+            "reordered": "--+--.--+++-"
+          },
+          "motion": {
+            "hits": 9,
+            "opposite": 0,
+            "swapped": 9,
+            "stable": 12,
+            "edits": 8,
+            "responses": "+.+.+++++++.",
+            "reordered": "+.+.+++++++."
+          }
+        },
+        "holdout": {
+          "breeze": {
+            "hits": 5,
+            "opposite": 5,
+            "swapped": 4,
+            "stable": 3,
+            "edits": 1,
+            "responses": "++-.+.++----",
+            "reordered": "--+.-.---+++"
+          },
+          "motion": {
+            "hits": 11,
+            "opposite": 0,
+            "swapped": 11,
+            "stable": 12,
+            "edits": 8,
+            "responses": ".+++++++++++",
+            "reordered": ".+++++++++++"
+          }
+        },
+        "realFollowups": [
+          [
+            "搁置"
+          ],
+          [
+            "搁置"
+          ],
+          [
+            "改观"
+          ]
+        ]
+      },
+      "switch": {
+        "trials": {
+          "breeze": {
+            "hits": 11,
+            "opposite": 0,
+            "swapped": 11,
+            "stable": 12,
+            "edits": 5,
+            "responses": "+++++.++++++",
+            "reordered": "+++++.++++++"
+          },
+          "motion": {
+            "hits": 9,
+            "opposite": 0,
+            "swapped": 9,
+            "stable": 12,
+            "edits": 8,
+            "responses": "+.+.+++++++.",
+            "reordered": "+.+.+++++++."
+          }
+        },
+        "holdout": {
+          "breeze": {
+            "hits": 12,
+            "opposite": 0,
+            "swapped": 12,
+            "stable": 12,
+            "edits": 7,
+            "responses": "++++++++++++",
+            "reordered": "++++++++++++"
+          },
+          "motion": {
+            "hits": 10,
+            "opposite": 1,
+            "swapped": 10,
+            "stable": 12,
+            "edits": 9,
+            "responses": ".-++++++++++",
+            "reordered": ".-++++++++++"
+          }
+        }
+      }
+    },
+    {
+      "seed": 7213,
+      "ordinary": {
+        "trials": {
+          "breeze": {
+            "hits": 5,
+            "opposite": 6,
+            "swapped": 6,
+            "stable": 1,
+            "edits": 0,
+            "responses": "----+.+--+++",
+            "reordered": "++++-.-++---"
+          },
+          "motion": {
+            "hits": 4,
+            "opposite": 6,
+            "swapped": 6,
+            "stable": 2,
+            "edits": 0,
+            "responses": "----++.--++.",
+            "reordered": "++++--.++--."
+          }
+        },
+        "holdout": {
+          "breeze": {
+            "hits": 5,
+            "opposite": 4,
+            "swapped": 4,
+            "stable": 3,
+            "edits": 0,
+            "responses": "---.+.+-.+++",
+            "reordered": "+++.-.-+.---"
+          },
+          "motion": {
+            "hits": 6,
+            "opposite": 5,
+            "swapped": 5,
+            "stable": 1,
+            "edits": 0,
+            "responses": "----+++.-+++",
+            "reordered": "++++---.+---"
+          }
+        }
+      },
+      "experience": {
+        "trials": {
+          "breeze": {
+            "hits": 11,
+            "opposite": 0,
+            "swapped": 11,
+            "stable": 12,
+            "edits": 6,
+            "responses": "+++++.++++++",
+            "reordered": "+++++.++++++"
+          },
+          "motion": {
+            "hits": 9,
+            "opposite": 0,
+            "swapped": 9,
+            "stable": 12,
+            "edits": 7,
+            "responses": "+.+.+++++++.",
+            "reordered": "+.+.+++++++."
+          }
+        },
+        "holdout": {
+          "breeze": {
+            "hits": 12,
+            "opposite": 0,
+            "swapped": 12,
+            "stable": 12,
+            "edits": 7,
+            "responses": "++++++++++++",
+            "reordered": "++++++++++++"
+          },
+          "motion": {
+            "hits": 10,
+            "opposite": 1,
+            "swapped": 10,
+            "stable": 12,
+            "edits": 5,
+            "responses": ".-++++++++++",
+            "reordered": ".-++++++++++"
+          }
+        },
+        "checkpoints": [
+          {
+            "day": 30,
+            "turns": 12,
+            "bounded": 64,
+            "taste": "taste_now",
+            "slots": 64,
+            "works": 3,
+            "choices": 8,
+            "patterns": [
+              [
+                "keep",
+                "月亮",
+                "改观",
+                1
+              ],
+              [
+                "keep",
+                "影子",
+                "搁置",
+                1
+              ]
+            ]
+          },
+          {
+            "day": 90,
+            "turns": 34,
+            "bounded": 64,
+            "taste": "taste_now",
+            "slots": 64,
+            "works": 7,
+            "choices": 15,
+            "patterns": [
+              [
+                "keep",
+                "起名",
+                "改观",
+                2
+              ],
+              [
+                "keep",
+                "月亮",
+                "改观",
+                1
+              ],
+              [
+                "keep",
+                "影子",
+                "搁置",
+                1
+              ]
+            ]
+          },
+          {
+            "day": 184,
+            "turns": 49,
+            "bounded": 64,
+            "taste": "taste_now",
+            "slots": 64,
+            "works": 7,
+            "choices": 15,
+            "patterns": [
+              [
+                "keep",
+                "起名",
+                "改观",
+                2
+              ],
+              [
+                "keep",
+                "月亮",
+                "久未验证",
+                1
+              ],
+              [
+                "keep",
+                "影子",
+                "久未验证",
+                1
+              ]
+            ]
+          },
+          {
+            "day": 365,
+            "turns": 84,
+            "bounded": 64,
+            "taste": "taste_now",
+            "slots": 64,
+            "works": 7,
+            "choices": 28,
+            "patterns": [
+              [
+                "keep",
+                "风声",
+                "复现",
+                2
+              ],
+              [
+                "keep",
+                "起名",
+                "久未验证",
+                2
+              ],
+              [
+                "keep",
+                "月亮",
+                "久未验证",
+                1
+              ],
+              [
+                "keep",
+                "影子",
+                "久未验证",
+                1
+              ],
+              [
+                "meaning",
+                "",
+                "复现",
+                3
+              ]
+            ]
+          }
+        ],
+        "challenges": {
+          "unrelated": 30,
+          "failures": [],
+          "negative": [
+            {
+              "topic": "breeze",
+              "i": 0,
+              "state": [
+                "搁置"
+              ],
+              "acted": "try_choice",
+              "stopped": true
+            },
+            {
+              "topic": "breeze",
+              "i": 1,
+              "state": [
+                "搁置"
+              ],
+              "acted": "try_choice",
+              "stopped": true
+            },
+            {
+              "topic": "breeze",
+              "i": 2,
+              "state": [
+                "搁置"
+              ],
+              "acted": "open_choice",
+              "stopped": true
+            },
+            {
+              "topic": "motion",
+              "i": 0,
+              "state": [
+                "搁置"
+              ],
+              "acted": "try_choice",
+              "stopped": true
+            },
+            {
+              "topic": "motion",
+              "i": 1,
+              "state": [
+                "搁置"
+              ],
+              "acted": "open_choice",
+              "stopped": true
+            },
+            {
+              "topic": "motion",
+              "i": 2,
+              "state": [
+                "搁置"
+              ],
+              "acted": "try_choice",
+              "stopped": true
+            }
+          ],
+          "staleBlocked": true,
+          "retracted": true,
+          "successorClear": true
+        },
+        "patterns": [
+          [
+            "keep",
+            "风声",
+            "复现",
+            2
+          ],
+          [
+            "keep",
+            "起名",
+            "久未验证",
+            2
+          ],
+          [
+            "keep",
+            "月亮",
+            "久未验证",
+            1
+          ],
+          [
+            "keep",
+            "影子",
+            "久未验证",
+            1
+          ],
+          [
+            "meaning",
+            "",
+            "复现",
+            3
+          ]
+        ]
+      },
+      "reverse": {
+        "trials": {
+          "breeze": {
+            "hits": 5,
+            "opposite": 5,
+            "swapped": 7,
+            "stable": 4,
+            "edits": 2,
+            "responses": "+---+.+--++.",
+            "reordered": "+++++.-++--."
+          },
+          "motion": {
+            "hits": 0,
+            "opposite": 12,
+            "swapped": 0,
+            "stable": 12,
+            "edits": 6,
+            "responses": "------------",
+            "reordered": "------------"
+          }
+        },
+        "holdout": {
+          "breeze": {
+            "hits": 6,
+            "opposite": 4,
+            "swapped": 5,
+            "stable": 3,
+            "edits": 1,
+            "responses": "---.+.+-++++",
+            "reordered": "+++.-.-++---"
+          },
+          "motion": {
+            "hits": 0,
+            "opposite": 12,
+            "swapped": 0,
+            "stable": 12,
+            "edits": 7,
+            "responses": "------------",
+            "reordered": "------------"
+          }
+        },
+        "patterns": [
+          [
+            "keep",
+            "信封",
+            "搁置",
+            2
+          ],
+          [
+            "keep",
+            "编号",
+            "久未验证",
+            2
+          ],
+          [
+            "keep",
+            "影子",
+            "久未验证",
+            1
+          ],
+          [
+            "keep",
+            "月亮",
+            "久未验证",
+            1
+          ],
+          [
+            "meaning",
+            "",
+            "复现",
+            3
+          ]
+        ]
+      },
+      "shadow": {
+        "trials": {
+          "breeze": {
+            "hits": 5,
+            "opposite": 6,
+            "swapped": 6,
+            "stable": 1,
+            "edits": 0,
+            "responses": "----+.+--+++",
+            "reordered": "++++-.-++---"
+          },
+          "motion": {
+            "hits": 4,
+            "opposite": 6,
+            "swapped": 6,
+            "stable": 2,
+            "edits": 0,
+            "responses": "----++.--++.",
+            "reordered": "++++--.++--."
+          }
+        },
+        "holdout": {
+          "breeze": {
+            "hits": 5,
+            "opposite": 4,
+            "swapped": 4,
+            "stable": 3,
+            "edits": 0,
+            "responses": "---.+.+-.+++",
+            "reordered": "+++.-.-+.---"
+          },
+          "motion": {
+            "hits": 6,
+            "opposite": 5,
+            "swapped": 5,
+            "stable": 1,
+            "edits": 0,
+            "responses": "----+++.-+++",
+            "reordered": "++++---.+---"
+          }
+        }
+      },
+      "correct": {
+        "trials": {
+          "breeze": {
+            "hits": 3,
+            "opposite": 8,
+            "swapped": 5,
+            "stable": 4,
+            "edits": 2,
+            "responses": "-----.+--++-",
+            "reordered": "-+++-.-++---"
+          },
+          "motion": {
+            "hits": 9,
+            "opposite": 0,
+            "swapped": 9,
+            "stable": 12,
+            "edits": 7,
+            "responses": "+.+.+++++++.",
+            "reordered": "+.+.+++++++."
+          }
+        },
+        "holdout": {
+          "breeze": {
+            "hits": 5,
+            "opposite": 5,
+            "swapped": 4,
+            "stable": 3,
+            "edits": 1,
+            "responses": "---.+.+--+++",
+            "reordered": "+++.-.-+----"
+          },
+          "motion": {
+            "hits": 11,
+            "opposite": 0,
+            "swapped": 11,
+            "stable": 12,
+            "edits": 6,
+            "responses": ".+++++++++++",
+            "reordered": ".+++++++++++"
+          }
+        },
+        "realFollowups": [
+          [
+            "搁置"
+          ],
+          [
+            "搁置"
+          ],
+          [
+            "改观"
+          ]
+        ]
+      },
+      "switch": {
+        "trials": {
+          "breeze": {
+            "hits": 11,
+            "opposite": 0,
+            "swapped": 11,
+            "stable": 12,
+            "edits": 6,
+            "responses": "+++++.++++++",
+            "reordered": "+++++.++++++"
+          },
+          "motion": {
+            "hits": 9,
+            "opposite": 0,
+            "swapped": 9,
+            "stable": 12,
+            "edits": 7,
+            "responses": "+.+.+++++++.",
+            "reordered": "+.+.+++++++."
+          }
+        },
+        "holdout": {
+          "breeze": {
+            "hits": 12,
+            "opposite": 0,
+            "swapped": 12,
+            "stable": 12,
+            "edits": 7,
+            "responses": "++++++++++++",
+            "reordered": "++++++++++++"
+          },
+          "motion": {
+            "hits": 10,
+            "opposite": 1,
+            "swapped": 10,
+            "stable": 12,
+            "edits": 5,
+            "responses": ".-++++++++++",
+            "reordered": ".-++++++++++"
+          }
+        }
+      }
+    }
+  ],
+  "stress": {
+    "days": 1103,
+    "filler": 1100,
+    "activityLimit": 64,
+    "stale": true,
+    "cleared": true
+  }
+}

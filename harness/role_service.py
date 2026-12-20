@@ -12,8 +12,9 @@ from uuid import uuid4
 from giftia import agent_tools
 from giftia.brain import Giftia, TOOL_LAST_ROUND_NUDGE
 from giftia.config import load_settings
-from giftia.inference import capabilities, protect_history
+from giftia.inference import bounded_context, capabilities, protect_history
 from giftia.provenance import turn_version
+from giftia.recall_checks import no_guess
 from giftia.conversation import asks_question, finish_flash_reply, question_restraint
 from giftia.persona import _one_line
 from giftia.source_perspective import SOURCE_GUIDANCE, memory_source
@@ -189,6 +190,9 @@ class RoleService:
             specs = []
             if ordinary_chat:
                 note = "本次只有文字对话，无法操作外部工具。不能声称已经执行任务。"
+        if ordinary_chat and re.search(r"朗读|播[放完了]|听(?:到哪|完|过了|见了|清楚)|麦克风|声音.{0,6}断|没听到",
+                                       self.hub.current_user_text or ""):
+            note += "你只能确认发出的文字。播放进度仅留在设备上，无法确认对方听到哪句或是否听完。以对方自己说的为准。"
         temperature = min(model.temperature, 0.95) if ordinary_chat and settings.flash_chat_style_enabled else model.temperature
         return {
             "system": messages[0]["content"], "history": messages[1:-1], "note": note,
@@ -291,6 +295,9 @@ class RoleService:
         turn.session = "isla-" + sha256(turn.binding.encode()).hexdigest()[:20] + "-" + uuid4().hex
         turn.claimed = False
         try:
+            model = self.hub.settings.model
+            if capabilities(model).wire == "messages":
+                turn.context = bounded_context(model, turn.context, turn.text, options.get("blocks"))
             reply = runtime.turn(turn.session, turn.text, **options)
         except TurnCancelled:
             raise
@@ -307,6 +314,8 @@ class RoleService:
         if self.binding(principal) != turn.binding or turn.invalidated or turn_version(hub) != turn.evidence_version:
             raise Conflict("The identity or evidence for this reply changed during generation")
         sources = {}
+        if hub.no_detail and not turn.tool_results:
+            reply = no_guess(turn.text, reply)
         if turn.cite_memories:
             for token in MEMORY_MARKER.finditer(reply):
                 slot = int(token[1])

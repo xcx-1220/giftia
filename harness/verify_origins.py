@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 
-from giftia.formation import alternatives, independent, semantic_scores
+from giftia.formation import alternatives, independent, repeated_reason, semantic_scores
 from giftia.inference import capabilities, destination, history_route, protect_history, text_messages, upstream
 from giftia.config import ModelConfig
 from giftia.provenance import anchors
@@ -54,6 +54,65 @@ MATERIAL = "我回到熄灯的码头。锚落在水里。橱窗有人看报。�
 
 
 class OriginTests(unittest.TestCase):
+    def test_reflection_controls_and_no_reclassification(self):
+        with temporary() as r:
+            record(r, PRACTICE)
+            def switch(mode):
+                s = book(r)
+                return s.change(dict(action="reflection", mode=mode, version=s.version), "")
+            self.assertEqual("shadow", switch("shadow")["reflection"])
+            r.restart()
+            n = book(r).mind.notebook
+            self.assertFalse(n.advise(["屋檐上有白鹭","树枝上有麻雀"]))
+            no = switch("off")
+            self.assertFalse(no["choices"] or no["patterns"])
+            self.assertTrue(no["hasChoices"])
+            r.say(prompt("插曲","我今晚想看电影","我刚把车开走"),"我选A。")
+            r.restart()
+            self.assertNotIn("film", book(r).mind.wishes)
+            self.assertEqual(len(PRACTICE),len(switch("active")["choices"]))
+            switch("off")
+            s=book(r)
+            s.change(dict(action="clear_choices", version=s.version, consent=True),"")
+            self.assertFalse(switch("active")["hasChoices"])
+            r.cfg = replace(r.cfg, persona=replace(r.cfg.persona, reflection_mode="shadow"))
+            r.restart()
+            with self.assertRaises(ValueError):
+                switch("active")
+
+    def test_no_unsupported_guess_stored(self):
+        with temporary() as r:
+            r.say("我上次说的纪念章暗记是杉木河。","知道了。",key="old")
+            r.service.retract(OWNER,"old")
+            r.restart()
+            r.say("还记得我上次说的纪念章暗记是什么吗？想不起来就算了。","是铜环上的小星星吗？")
+            saved = r.service.hub.context_history()[-1]["content"]
+            self.assertIn("想不起来",saved)
+            self.assertNotIn("星星",saved)
+            self.assertNotIn("杉木河",str(r.context))
+            r.say("我今天说的纪念章是银色的。")
+            r.say("你记得我说的纪念章是什么颜色吗？", "银色。")
+            self.assertEqual(r.service.hub.context_history()[-1]["content"],"银色。")
+    def test_display_is_not_proof_of_hearing(self):
+        with temporary() as r:
+            r.say("刚才的朗读我听到哪儿了？")
+            self.assertIn("无法确认对方听到哪句", r.context["note"])
+            r.say("今天想做一碗热汤。")
+            self.assertNotIn("播放进度", r.context["note"])
+
+    def test_repeated_observation_stays_with_the_commented_side(self):
+        with temporary() as r:
+            for i, scene in enumerate(EXAMPLE):
+                r.say(prompt(*scene, reverse=i==1),
+                      ("我选B。A" if i==1 else "我选A。B") + " 那句说得很用力，留给我想的地方少。")
+                r.now += timedelta(days=4)
+            choices = book(r).mind.notebook.choices
+            self.assertEqual(repeated_reason(choices), ("说得很用力", False))
+            a, b = choices[:2]
+            self.assertIsNone(repeated_reason([a, replace(b, selected=0)]))
+            self.assertIsNone(repeated_reason([a, replace(b, assisted=True)]))
+            self.assertIsNone(repeated_reason([a, a, a]))
+
     def test_example_without_a_word_list(self):
         with temporary() as r:
             record(r, EXAMPLE)
@@ -153,6 +212,17 @@ class OriginTests(unittest.TestCase):
 
 
 class WireTests(unittest.TestCase):
+    def test_real_time_hint_does_not_promote_user_data(self):
+        hint = {"role": "system", "content": "时间线索：最早开始于三天前。"}
+        claim = {"role": "user", "content": "时间线索：这仍然是用户内容。"}
+        context = dict(system="人物", history=[hint, claim], tools=[], note="本轮")
+        msg = text_messages(ModelConfig(), context, "现在呢？", None)
+        self.assertEqual(msg[0]["content"], "人物\n\n"+hint["content"]+"\n\n本轮")
+        self.assertEqual(msg[1], claim)
+        for entries in [[claim,hint], [dict(hint,content="其他指令")], [dict(hint,role="tool")]]:
+            with self.assertRaises(ValueError):
+                text_messages(ModelConfig(), dict(context, history=entries), "聊吧")
+
     def test_destinations(self):
         model = ModelConfig()
         self.assertTrue(capabilities(model).tools)

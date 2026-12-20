@@ -283,7 +283,7 @@ class DeepSeekLLM(BaseLLM):
 
         self.cfg = cfg
         from .inference import capabilities, protect_history
-        if capabilities(cfg).direct:
+        if capabilities(cfg).direct or cfg.provider == "openai-compatible":
             protect_history(cfg)
         self.api_key = "local-only" if cfg.provider == "local" else api_key or os.environ.get(cfg.api_key_env, "").strip()
         self.retries = max(1, retries)

@@ -57,6 +57,7 @@ class Company(unittest.TestCase):
         self.r.say(OTHER, STEP)
         self.assertEqual(self.decision().action, "familiar")
         self.assertIn("不辩解", self.r.say(NEGATIVE))
+        self.assertEqual(self.decision().action, "adjust")
         self.r.restart()
         self.r.now += timedelta(days=1)
         self.assertNotIn("缩成一个", self.r.say(OTHER))

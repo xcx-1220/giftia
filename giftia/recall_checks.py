@@ -115,3 +115,45 @@ def follow_up(recent, text, now):
 def recall_question(text):
     return bool(_RECALL.search(text) and _ASK.search(text) and not _DECLINE.search(text)
                 and re.search(r"几|哪个|哪儿|哪一|哪里|哪位|什么|谁|多少|多久|多长|怎么|来着|记得吗", text))
+
+
+_LEAVE_IT = re.compile(r"[,，。、；;！!？? ]*(?:如果|要是)?(?:想不起来|不记得|记不清|没印象|不知道)"
+                       r"(?:的话|也)?(?:就|了)?(?:算了|不用猜|别猜|没事|不用找了)[吧啦哦啊。!！ ]*$")
+_DETAIL = re.compile(r"(?:我|我们|咱们|我家).{0,12}(?:说|告诉|提|聊|做|约|写|交给|给你看|给你讲|取名|选|叫)"
+                     r"|(?:我|咱们|我们)(?:那次|上次|那天|之前|以前|原来)")
+_GENERIC = re.compile(r"你还记得|记不记得|还记得|记得|之前|以前|那天|那次|那回|上次|咱们|我们|告诉过你|"
+                      r"提起过|说过|提过|我说的|我说|那个|这件|那件|什么|来着|是多少|请问|想得起")
+
+
+def missing_detail(text, recalled, window, decision, *, known_name=""):
+    """Guard a specific personal recollection. A polite opt-out doesn't license a made-up answer."""
+    query = _LEAVE_IT.sub("", text.strip())
+    if (not recall_question(query) or not _DETAIL.search(query) or len(query)>140
+            or any(k in query for k in ("写个","想象","编个","猜猜","续写","玩个游戏","假设"))
+            or decision.sources or decision.action not in ("", "uncertain", "clarify", "motive")
+            or known_name and re.search("我叫|名字|姓名|称呼|昵称",query)):
+        return False
+    # Check exact searchable details as well as recent original statements. Earlier questions and
+    # guesses by the assistant are never evidence that the event actually happened.
+    words = _GENERIC.sub(" ",query)
+    keys = {w[i:i+2] for w in re.findall(r"[\u3400-\u9fffA-Za-z0-9]{2,}",words) for i in range(len(w)-1)
+            if w[i:i+2] not in ("的是","哪个","哪天","你的","我的","怎么","那时","知道","你说","多少")}
+    if not keys:
+        return False
+    sources = [str(item.memory.get("summary", "")) for item in recalled]
+    sources.extend(row["content"] for row in window if row["role"]=="user" and
+                   not re.search(r"[?？]|是什么|还记得|记不记得",row["content"]))
+    return not any(k in raw for raw in sources for k in keys)
+
+
+def no_guess(text, answer):
+    """Do not let a speculative concrete answer get stored as delivered dialogue."""
+    if not answer or not answer.strip():
+        return answer
+    quiet = _LEAVE_IT.search(text.strip())
+    if (_UNSURE.search(answer) and len(answer) <= 48 and
+            not re.search(r"是不是|会不会|可能是|好像|应该是|猜|大概是|似乎|记得是|不过|但是|[「」“”『』0-9]", answer)
+            and (not quiet or not re.search(r"[?？]|提示|线索", answer))
+            and not re.search(r"(?:是|叫|在|有|拿了|去了).{1,16}(?:吗|吧|呢|呀|对不对)", answer)):
+        return answer
+    return "这件事……我想不起来了。" if quiet else "我有点记不清了。能再给我一点线索吗？"

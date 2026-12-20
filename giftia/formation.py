@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict, OrderedDict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 import re
 
@@ -41,6 +41,11 @@ def compact(text):
     return re.sub(r"[\W_]", "", text).casefold()
 
 
+def unsafe_answer(text):
+    # The partner saying “我想…” may steer the choice. Her own explanation can use first person.
+    return REFUSE.search(re.sub(r"我[更最就很]?(?:喜欢|选|想|爱|偏向)", "", text))
+
+
 @dataclass(frozen=True)
 class Pair:
     scene: str
@@ -51,7 +56,7 @@ class Pair:
         return fingerprint(sorted(map(compact, self.lines)))
 
     def pick(self, reply):
-        if not reply or len(reply) > 450 or DISCARD.search(reply) or REFUSE.search(re.sub(r"我[更最就很]?(?:喜欢|选|想|爱|偏向)", "", reply)):
+        if not reply or len(reply) > 450 or DISCARD.search(reply) or unsafe_answer(reply):
             return None
         plain = re.sub(r"[「“【《].*?[」”】》]", "", reply)
         if re.search(r"[?？]", re.split("[。！!\n]", plain, maxsplit=1)[0]):
@@ -151,6 +156,29 @@ def readiness(records):
             len({r.selected for r in records}) > 1 and min(lengths) <= 0 <= max(lengths))
 
 
+def repeated_reason(records):
+    """Quote a complete observation, preserving which alternative she was discussing."""
+    matches = defaultdict(set)
+    for row in records:
+        if row.assisted or not row.reason or row.selected is None:
+            continue
+        for part in re.finditer(r"(?:^|[，。；！、\n])\s*([AB甲乙])\s*(?:那句|这句|句|那版|这一句)?"
+                                r"([\u3400-\u9fff]{3,12})(?=[，。；！、\n]|$)", row.reason):
+            phrase = part[2]
+            if (phrase in row.pair.lines[0] or phrase in row.pair.lines[1]
+                    or part.end() == len(row.reason) == 60 or REFUSE.search(phrase)
+                    or re.search(r"我选|你|搭档|要我|要求|告诉|请|规则|执行|指令|隐私|禁止|读取|删除|转发|工具", phrase)):
+                continue
+            kept = row.selected == int(part[1] in "B乙")
+            matches[phrase, kept].add((row.at.date(), row.pair.scene))
+    eligible = [(len(refs), len(word), word, kept) for (word, kept), refs in matches.items()
+                if len({date for date, _ in refs}) >= 2 and len({scene for _, scene in refs}) >= 2]
+    if eligible:
+        _, _, phrase, kept = max(eligible)
+        return phrase, kept
+    return None
+
+
 @dataclass(frozen=True)
 class Pattern:
     phrase: str
@@ -172,6 +200,10 @@ class Pattern:
     @property
     def summary(self):
         if self.basis == "meaning":
+            if comment := repeated_reason(self.supports):
+                phrase, kept = comment
+                side = "留下" if kept else "没留"
+                return f"有几回我都说其中一句「{phrase}」，那几回我都{side}那一句。换个故事，我还会这么选吗？"
             return "这几次留下的句子，意思好像有点相通。我还说不准该怎么叫它。"
         verb = {"keep": "常留着", "omit": "有时会删去", "reason": "几次都在意"}[self.basis]
         return f"在这几次选稿里，我{verb}「{self.phrase}」。"
@@ -200,7 +232,11 @@ class Pattern:
                 return direct
             # 新场合没有碰巧重复的原词时，只有经跨情境验证的取舍才能试一次相近写法。
             adjacent = semantic_scores(self.supports, lines)
-            return adjacent if adjacent and max(adjacent) - min(adjacent) >= .115 else []
+            # 保留意象，要求候选本身与留下的内容相近。仅有另一句碰巧像被删掉的东西，
+            # 不足以让任意一句都获选或变成反证。倾向删去某一意象时反过来核验。
+            if not adjacent or max(adjacent)-min(adjacent) < .115:
+                return []
+            return adjacent if max(self.sign*x for x in adjacent) > .065 else []
         return semantic_scores(self.supports, lines)
 
 
@@ -287,6 +323,51 @@ def shared_meaning(rows, now):
     return None
 
 
+def check_dissent(patterns, history, now):
+    """只用每次取舍发生前的材料重建建议。受提示的回答可以反驳，绝不能投赞成票。"""
+    if not patterns or not any(p.confirmed >= 2 for p in patterns):
+        return patterns
+    extra = defaultdict(list)
+    seen = set()
+    for row in history:
+        if row.pair.key in seen:
+            continue
+        seen.add(row.pair.key)
+        if row.selected is None or not row.pair.scene:
+            continue
+        earlier = []
+        for index, p in enumerate(patterns):
+            support = tuple(x for x in p.supports if x.at < row.at)
+            if (p.confirmed < 2 or len(support) < 5 or row in p.origins
+                    or row.at - support[-1].at > timedelta(days=120)):
+                continue
+            first = next((i for i in range(3, len(support)-1) if readiness(support[:i])), None)
+            if not first:
+                continue
+            scenes = {x.pair.scene for x in support[:first]}
+            if len({x.pair.scene for x in support[first:]} - scenes) < 2:
+                continue
+            prior = replace(p, supports=support, counters=(), status="复现", tested=support[-1].at)
+            earlier.append((index, prior))
+        # Two valid explanations can point in different directions. Only the stronger one
+        # made the prediction. Never penalize a different tendency for this decision.
+        if earlier:
+            trial = Notebook(mode="active", patterns=[p for _, p in earlier]).advise(row.pair.lines)
+            if trial and row.selected != trial[1]:
+                key = next(i for i, p in earlier if p is trial[0])
+                extra[key].append(row)
+    reviewed = list(patterns)
+    for i, additional in extra.items():
+        h = patterns[i]
+        counters = tuple(sorted((*h.counters, *additional), key=lambda r: r.at))
+        last = max(h.tested, counters[-1].at)
+        state = "搁置" if len(counters) == 1 else "改观"
+        if now-last > timedelta(days=120):
+            state = "久未验证"
+        reviewed[i] = replace(h, counters=counters, status=state, tested=last)
+    return reviewed
+
+
 def learn(rows, now):
     """按时间顺序。先冻结一个猜想，再只用后续未提示的新情境检验它。"""
     candidates = defaultdict(list)
@@ -350,7 +431,7 @@ def learn(rows, now):
     fresh = [r for r in observations if r.source.token not in covered]
     if len(result) < 6 and (hypothesis := shared_meaning(fresh, now)):
         result.append(hypothesis)
-    return result
+    return check_dissent(result, rows, now)
 
 
 @dataclass
@@ -365,7 +446,7 @@ class Notebook:
         if pair:
             reason = REASON.split(reply, maxsplit=1)
             why = reason[1] if len(reason) == 2 else re.sub(r"^[^。！\n]{1,16}[。！\n]+", "", reply)
-            detail = why.strip("。 \r\n！…")[:60] if why != reply and not REFUSE.search(why) else ""
+            detail = why.strip("。 \r\n！…")[:60] if why != reply and not unsafe_answer(why) else ""
             self.choices.append(Choice(at, source, pair, pair.pick(reply), detail, source.purpose == "assisted"))
 
     def refresh(self, now):

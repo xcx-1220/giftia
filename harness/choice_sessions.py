@@ -119,11 +119,11 @@ class Official(DeepSeekLLM):
         return self.chat(messages, temperature=.56, max_tokens=175)
 
 
-def dispatch(r, client, key, text):
+def dispatch(r, client, key, text, *, who=OWNER):
     client.roles = roles = r.service
     roles.hub.settings = replace(r.cfg, model=client.cfg)
     try:
-        result = roles.chat(OWNER, key, text, client)
+        result = roles.chat(who, key, text, client)
     except Exception as exc:
         err = exc.__cause__ or exc
         return {"error": type(err).__name__, "calls": len(client.usage)}

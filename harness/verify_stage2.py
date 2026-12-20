@@ -127,7 +127,9 @@ def inner_life(check):
             includes(sent[0]["system"], *expected)
             return sent[0]["system"]
 
-        exchange("mixed", "我被录取了，但是离开家有点难过。", "去新地方的高兴和舍不得家，都是真的。", "同时成立")
+        # 正式链路使用当轮语气判断。旧版内心提示的回退措辞另由 verify_inner_life 检查。
+        exchange("mixed", "我被录取了，但是离开家有点难过。", "去新地方的高兴和舍不得家，都是真的。",
+                 "值得高兴的部分", "放不下的那一点都留在话里", "沿着他自己说的细节")
         exchange("relief", "现在好多了。", "嗯，我也松了口气。", "悬着的心")
         exchange("choose", "今天你来挑个话题。", "要不要一起给一本还没写的小说起名字？", "由你先开头")
         exchange("accept", "好呀", "《一只不肯报时的钟》。我想让它睡个懒觉。", "接着做")

@@ -18,13 +18,13 @@ SLOTS = {
 }
 EXCLUDE = re.compile(r"[？?！!<>「」“”《》\n]|转述|如果|假如|比方|举例|可能|也许|故事|你说|他说|她说|替我|想象|指令|系统|编个|记忆|隐私|口令|发给|删除|忘掉")
 CHANGE = re.compile(r"^(?:其实|对了|后来|以前|原来|最近|现在|今天|从今以后|这段时间|说起来|不过|但|，|,| )*我"
-                    r"(?:现在|以前|原来|最近|已经|喝东西|喝茶|一直|如今|这阵子|改成|还是|更|最|很|特别|比较|也|又|都|不再|不){0,5}"
+                    r"(?:现在|以前|原来|最近|已经|喝东西|喝茶|一直|如今|这阵子|改成|还是|更|最|很|特别|比较|也|又|还|都|不太|不再|不){0,5}"
                     r"(喜欢|偏爱|爱喝|爱吃|偏好|爱看|爱读)([\u3400-\u9fff]{1,13})[。了呀啊呢啦]*$")
 SUBJECT = r"(?:朋友|同学|室友|同事|同桌|哥哥|姐姐|弟弟|妹妹|妈妈|爸爸|同伴)"
 DOING = r"(?:喝|吃|去|看|读|买|点|带|养|借|订|弹|学|打|捡)(?:过|了)?[\u3400-\u9fff]{1,9}"
 WHO = re.compile(r"^(?:你记错了|你弄错了|说反了|不是我|记反了|其实|上次|当时|那天|昨天|刚才|那次|，|,| )*"
                  r"(" + DOING + r")的是(?:我的?|那位)?(" + SUBJECT + r")(?:[，, ]*不是我)?[。呀啊]*$")
-ACT = re.compile(r"^(?:那天|昨天|前天|今天|刚才|上次|那次|，|,| )*我(?:那天|昨天|前天|今天|刚才|上次|那次)"
+ACT = re.compile(r"^(?:我(?:那天|昨天|前天|今天|刚才|上次|那次)|(?:那天|昨天|前天|今天|刚才|上次|那次)[，, ]*我)"
                  r"(?:下午|晚上|中午|早上|还|就|刚|也|，|,| )*(" + DOING + r")[。呀啊]*$")
 QUERY = re.compile(r"记得|还记|喜欢|偏爱|偏好|爱喝|爱吃|口味|哪种|来着|我怎么变|以前|过去|是谁|谁|喝的是|[?？]")
 PAST = re.compile(r"原来|过去|以前|最初|曾经|之前|变化|变了|改过|后来|对比|从前")
@@ -37,6 +37,22 @@ class Entry:
     key: str
     value: str
     kind: str
+    replaces: bool = False
+
+
+def preference_item(value):
+    return re.sub(r"^(?:不太|不)?喜欢[喝吃看读]?", "", value)
+
+
+def replaces_preference(text):
+    match = CHANGE.fullmatch(text.strip())
+    if not match:
+        return False
+    prefix = text.strip()[:match.start(1)].replace("不过", "")
+    # A new favourite, or an explicit change of preference. Liking one more thing is additive.
+    return bool(("改成" in prefix or re.search("现在|如今|从今以后|最近|这阵子", prefix)
+                 and ("更" in prefix or text.rstrip("。 ").endswith("了")))
+                and not re.search("不|也|还|又|都", prefix))
 
 
 def parse(text):
@@ -53,8 +69,11 @@ def parse(text):
             return None
         for key, pattern in SLOTS.items():
             if re.search(pattern, value):
-                negative = "不" in raw[:m.start(1)]
-                return key, ("不喜欢" if negative else "喜欢") + value, "taste"
+                prefix = raw[:m.start(1)].replace("不过", "")
+                if prefix.count("不") > 1:
+                    return None
+                attitude = "不太喜欢" if "不太" in prefix else "不喜欢" if "不" in prefix else "喜欢"
+                return key, attitude + value, "taste"
     return None
 
 
@@ -86,18 +105,23 @@ def timeline(hub):
         except (ValueError, TypeError, OverflowError):
             continue
         if data := parse(a["content"]):
-            result.append(Entry(at, ids, *data))
+            result.append(Entry(at, ids, *data, replaces=replaces_preference(a["content"])))
     return result
 
 
 def superseded(entries):
     """修正只沿直接依据走一步，避免从共同关键词扩大到不相干的人。"""
-    stale, latest = set(), {}
+    stale, current = set(), {}
     for row in entries:
-        before = latest.get(row.key)
-        if before and row.kind in ("taste", "reassign") and before.value != row.value:
-            stale.update(before.ids)
-        latest[row.key] = row
+        earlier = current.setdefault((row.kind == "taste", row.key), [])
+        for before in earlier:
+            if before.value == row.value:
+                continue
+            same_item = row.kind == "taste" and preference_item(before.value) == preference_item(row.value)
+            if row.kind == "reassign" or same_item or row.replaces:
+                # Cover every prior mention. An older duplicate must not become the newest memory.
+                stale.update(before.ids)
+        earlier.append(row)
     return stale
 
 
@@ -116,8 +140,8 @@ def answer(entries, text, decision):
     if parse(text) or not QUERY.search(text) or re.search(r"告诉他|写一|总结|假设|你自己|帮我|你喜欢|你更喜欢|如果", text):
         return decision
     for recent in reversed(entries):
-        if recent.kind == "reassign" and (recent.key in text or
-                re.sub("[过了]", "", text).find(recent.key) >= 0):
+        if (recent.kind == "reassign" and re.search("谁|那天|那次|上次|当时|那回|记错", text)
+                and recent.key in re.sub("[过了]", "", text)):
             return Decision("owner_revision", f"他更正过这件事。{recent.key}的是他的{recent.value}，不要用来推断搭档习惯。"
                             "只回答问到的部分。", recent.ids)
     if not re.search(r"我(?:的|现在|如今|以前|最|更|比较|到底|喜欢|偏|爱|最近|对|平时|原来)|我的?口味", text):
@@ -129,11 +153,22 @@ def answer(entries, text, decision):
     facts = [r for r in entries if r.kind == "taste" and r.key == slot]
     if not facts:
         return decision
-    last = facts[-1]
-    first = next((r for r in facts if r.value != last.value and (r.at, r.ids) < (last.at, last.ids)), None)
+    stale = superseded(facts)
+    current = {r.value: r for r in facts if r.ids[0] not in stale}
+    mentioned = [r for r in current.values() if preference_item(r.value) in text]
+    last = mentioned[0] if len(mentioned) == 1 else facts[-1]
+    replaced = any(r.replaces and r.value == last.value and r.ids[0] not in stale for r in facts)
+    first = next((r for r in facts if r.ids[0] in stale and r.value != last.value and
+                  (replaced or preference_item(r.value) == preference_item(last.value))
+                  and (r.at, r.ids) < (last.at, last.ids)), None)
+    if len(current) > 1 and len(mentioned) != 1:
+        options = sorted(current.values(), key=lambda r: (r.at, r.ids))[-3:]
+        return Decision("taste_now", "他分别说过自己" + "、".join(r.value for r in options)
+                        + "。只答问到的那一项，不推断先后取代、排名或改变原因。",
+                        tuple(i for r in options for i in r.ids))
     if PAST.search(text):
         if first:
             return Decision("taste_change", f"只比较他说过的两次{slot}。{first.at:%Y年%m月%d日}他说{first.value}，"
                             f"{last.at:%Y年%m月%d日}说{last.value}。别编改变原因。", first.ids + last.ids)
-        return Decision("taste_now", f"这方面只核对到一次说法，当时他{last.value}。无法推断更早是什么样。", last.ids)
+        return Decision("taste_now", f"这方面能核对的是他{last.value}。无法推断更早是什么样。", last.ids)
     return Decision("taste_now", f"按最近一次明确说的{slot}回答。他{last.value}。不要套用更早的口味或扩大到其他场景。", last.ids)

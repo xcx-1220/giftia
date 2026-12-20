@@ -87,26 +87,47 @@ def upstream(model):
     return endpoint, key
 
 
+def bounded_context(model, context, text, blocks=()):
+    """Budget initial text on both transports. Retain trusted instructions and whole user turns."""
+    blocks = tuple(blocks or ())
+    if any(not isinstance(b, dict) or b.get("type") != "text" or not isinstance(b.get("text"), str)
+           for b in blocks):
+        raise ValueError("Unsupported document block")
+    history = list(context.get("history", ()))
+    if any(not isinstance(row, dict) or not isinstance(row.get("content"), str) for row in history):
+        raise ValueError("Invalid dialogue history")
+    prefix = []
+    if history and history[0].get("role") == "system" and history[0]["content"].startswith("时间线索："):
+        prefix.append(history.pop(0))
+    if any(row.get("role") not in ("user", "assistant") for row in history):
+        raise ValueError("Unexpected history")
+    lines = [context["system"], *(row["content"] for row in prefix)]
+    lines.extend(context[k] for k in ("lastRound", "note") if context.get(k))
+    base = len("\n\n".join(lines)) + len("\n\n".join([text, *(b["text"] for b in blocks)]))
+    ceiling = getattr(model, "input_chars", 48000)
+    if base > ceiling:
+        raise ValueError("A complete request cannot fit this model")
+    size = base + sum(len(row["content"]) for row in history)
+    while size > ceiling and history:
+        size -= len(history.pop(0)["content"])
+        while history and history[0]["role"] == "assistant":
+            size -= len(history.pop(0)["content"])
+    return {**context, "history": prefix + history}
+
+
 def text_messages(model, context, text, blocks=()):
     """Input for a non-tool adapter. A document is data, nested in the user message."""
     blocks = tuple(blocks or ())
-    if context.get("tools") or any(not isinstance(b, dict) or b.get("type") != "text"
-                                   or not isinstance(b.get("text"), str) for b in blocks):
-        raise ValueError("The text adapter cannot execute tools or use binary data")
+    if context.get("tools"):
+        raise ValueError("The text adapter cannot execute tools")
+    history = bounded_context(model, context, text, blocks)["history"]
     note = context.get("note", "")
-    system = context["system"] + ("\n\n" + note if note else "")
+    # The trusted context builder can prepend a time hint. Match rolePrompt in the DSH adapter
+    # without promoting user content, PDF blocks, tool messages or inline role labels.
+    hints = [history[0]["content"]] if history and history[0]["role"] == "system" else []
+    system = "\n\n".join([context["system"], *hints, *([note] if note else [])])
     messages = [{"role": "system", "content": system}]
-    for row in context.get("history", ()):
-        if row.get("role") not in ("assistant", "user") or not isinstance(row.get("content"), str):
-            raise ValueError("Invalid dialogue history")
+    for row in history[len(hints):]:
         messages.append({"role": row["role"], "content": row["content"]})
     messages.append({"role": "user", "content": "\n\n".join([b["text"] for b in blocks] + [text])})
-    ceiling = getattr(model, "input_chars", 48000)
-    if sum(len(m["content"]) for m in (messages[0], messages[-1])) > ceiling:
-        raise ValueError("A complete request cannot fit this model")
-    size = sum(len(m["content"]) for m in messages)
-    while size > ceiling and len(messages) > 2:
-        size -= len(messages.pop(1)["content"])
-        while len(messages) > 2 and messages[1]["role"] == "assistant":
-            size -= len(messages.pop(1)["content"])
     return messages

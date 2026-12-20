@@ -110,6 +110,29 @@ class DailyCases(unittest.TestCase):
             self.assertFalse(revisions.timeline(r.service.hub))
             self.assertNotIn("清淡", r.say("我的口味有变化吗？"))
 
+    def test_coexisting_likes_and_repeated_old_values(self):
+        self.assertEqual(("饮品", "喜欢红茶", "taste"), revisions.parse("不过，我喜欢红茶。"))
+        self.assertEqual(("饮品", "不太喜欢红茶", "taste"), revisions.parse("我不太喜欢红茶了。"))
+        self.assertIsNone(revisions.parse("我不是不喜欢红茶。"))
+        self.assertEqual(revisions.parse("那天，我喝了茶。"), revisions.parse("我那天喝了茶。"))
+        with temporary() as r:
+            r.say("我喜欢红茶。")
+            r.say("不过我喜欢红茶。")
+            r.say("我现在也喜欢咖啡了。")
+            history = revisions.timeline(r.service.hub)
+            self.assertEqual(3, len(history))
+            self.assertFalse(revisions.superseded(history))
+            both = r.say("你还记得我喜欢哪种饮品吗？")
+            self.assertIn("红茶", both)
+            self.assertIn("咖啡", both)
+            r.say("我不再喜欢红茶了。")
+            r.restart()
+            self.assertIn("不喜欢红茶", r.say("你记得我喜欢红茶吗？"))
+            old = revisions.superseded(revisions.timeline(r.service.hub))
+            self.assertEqual({*history[0].ids, *history[1].ids}, old)
+            self.assertIn("喜欢咖啡", r.say("你记得我喜欢咖啡吗？"))
+            self.assertFalse(old.intersection(row["id"] for row in r.service.hub.context_history()))
+
     def test_ambiguity_and_boundaries(self):
         with temporary() as r:
             r.say("太好了，又加班。")

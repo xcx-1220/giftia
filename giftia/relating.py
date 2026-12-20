@@ -31,6 +31,9 @@ def respond(mind, text, user, now, decision):
     if user.quiet or "只想安静" in tags:
         return Decision("rest", "他现在想安静。用一个很短的回应就停住。别追问、再约时间、开玩笑或换话题。",
                         decision.sources if decision.action == "rest" else ())
+    # 对刚才那种陪伴的明确反馈，比笼统的误会或夸奖信号更具体。
+    if decision.action in ("adjust", "received"):
+        return decision
     if user.hurt or "理解错了" in tags:
         if mind.pending_repair and mind.previous and mind.previous.own.apologize:
             return Decision("listen_again", "你已道过歉。听清他刚补充的区别，直接改掉理解，不辩解，不求他安慰。",

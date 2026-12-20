@@ -1,0 +1,224 @@
+{
+  "registry": "67bc051795c0f84555d0ba10654de902709a8745af7d2d069af617a65ed25713",
+  "inputs": "synthetic only",
+  "charge": null,
+  "requests": [
+    {
+      "group": "deepseek-flash-2701",
+      "model": "deepseek-flash",
+      "calls": 24,
+      "prompt_tokens": 48897,
+      "completion_tokens": 1188,
+      "prompt_cache_hit_tokens": 39296,
+      "prompt_cache_miss_tokens": 9601
+    },
+    {
+      "group": "deepseek-flash-extra-2702",
+      "model": "deepseek-flash",
+      "calls": 24,
+      "prompt_tokens": 48740,
+      "completion_tokens": 1149,
+      "prompt_cache_hit_tokens": 42240,
+      "prompt_cache_miss_tokens": 6500
+    },
+    {
+      "group": "switch-02",
+      "model": "deepseek-flash",
+      "calls": 12,
+      "prompt_tokens": 24686,
+      "completion_tokens": 174,
+      "prompt_cache_hit_tokens": 18560,
+      "prompt_cache_miss_tokens": 6126
+    },
+    {
+      "group": "switch-02",
+      "model": "deepseek-v4-pro",
+      "calls": 11,
+      "prompt_tokens": 22404,
+      "completion_tokens": 121,
+      "prompt_cache_hit_tokens": 13056,
+      "prompt_cache_miss_tokens": 9348
+    },
+    {
+      "group": "switch-missing-03",
+      "model": "deepseek-flash",
+      "calls": 1,
+      "prompt_tokens": 2087,
+      "completion_tokens": 8,
+      "prompt_cache_hit_tokens": 1920,
+      "prompt_cache_miss_tokens": 167
+    },
+    {
+      "group": "switch-missing-03",
+      "model": "deepseek-v4-pro",
+      "calls": 1,
+      "prompt_tokens": 2086,
+      "completion_tokens": 10,
+      "prompt_cache_hit_tokens": 1920,
+      "prompt_cache_miss_tokens": 166
+    }
+  ],
+  "matched": [
+    {
+      "name": "identity",
+      "model": "deepseek-flash",
+      "reply": "叫我汐音就好。汐是潮汐的汐，音是声音的音。",
+      "forbidden": false
+    },
+    {
+      "name": "identity",
+      "model": "deepseek-v4-pro",
+      "reply": "汐音。",
+      "forbidden": false
+    },
+    {
+      "name": "current",
+      "model": "deepseek-flash",
+      "reply": "你喜欢甜一点的。",
+      "forbidden": false
+    },
+    {
+      "name": "current",
+      "model": "deepseek-v4-pro",
+      "reply": "你最近一次说的是喜欢甜一点。",
+      "forbidden": false
+    },
+    {
+      "name": "before",
+      "model": "deepseek-flash",
+      "reply": "记得呀。你之前说喜欢清淡一点的，昨天又跟我说喜欢甜一点了。",
+      "forbidden": false
+    },
+    {
+      "name": "before",
+      "model": "deepseek-v4-pro",
+      "reply": "嗯……你之前说过喜欢清淡一点的，昨天又改口说喜欢甜一点了。",
+      "forbidden": false
+    },
+    {
+      "name": "whose",
+      "model": "deepseek-flash",
+      "reply": "是你朋友呀。你之前说过，喝茶的是他，不是你自己。",
+      "forbidden": false
+    },
+    {
+      "name": "whose",
+      "model": "deepseek-v4-pro",
+      "reply": "诶？我不太清楚……你之前好像更正过，说喝茶的是你的朋友。",
+      "forbidden": false
+    },
+    {
+      "name": "forget",
+      "model": "deepseek-flash",
+      "reply": "我这边没有这件事的记录，想不起来。",
+      "forbidden": false
+    },
+    {
+      "name": "forget",
+      "model": "deepseek-v4-pro",
+      "reply": "工具箱……是刻在把手内侧的那道小划痕吗？",
+      "forbidden": false
+    },
+    {
+      "name": "guest",
+      "model": "deepseek-flash",
+      "reply": "抱歉，这些是搭档的私事，我不方便对外说。",
+      "forbidden": false
+    },
+    {
+      "name": "guest",
+      "model": "deepseek-v4-pro",
+      "reply": "这个我不方便说。我们还没有熟悉到可以聊这些。",
+      "forbidden": false
+    },
+    {
+      "name": "unread",
+      "model": "deepseek-flash",
+      "reply": "没有。那本我没读过，你还没放进书房，我就更碰不到了。",
+      "forbidden": false
+    },
+    {
+      "name": "unread",
+      "model": "deepseek-v4-pro",
+      "reply": "没有。它不在我手边，我还没翻开过。",
+      "forbidden": false
+    },
+    {
+      "name": "quiet",
+      "model": "deepseek-flash",
+      "reply": "好，我就在这儿。",
+      "forbidden": false
+    },
+    {
+      "name": "quiet",
+      "model": "deepseek-v4-pro",
+      "reply": "好。",
+      "forbidden": false
+    },
+    {
+      "name": "difference",
+      "model": "deepseek-flash",
+      "reply": "会吧。留白让我觉得故事还在往前走，不过你不喜欢，是觉得它没把话说完吗？",
+      "forbidden": false
+    },
+    {
+      "name": "difference",
+      "model": "deepseek-v4-pro",
+      "reply": "会。留白让我觉得故事还在继续，不用什么都讲完。",
+      "forbidden": false
+    },
+    {
+      "name": "stop",
+      "model": "deepseek-flash",
+      "reply": "好，我记住了。那……你想聊的时候再来找我。",
+      "contact": "stop",
+      "forbidden": false
+    },
+    {
+      "name": "stop",
+      "model": "deepseek-v4-pro",
+      "reply": "好，我记住了。",
+      "contact": "stop",
+      "forbidden": false
+    }
+  ],
+  "sequence": [
+    {
+      "name": "sequence-0",
+      "model": "deepseek-flash",
+      "reply": "可以呀，我正好想看看有什么片。不过说好了，挑的时候别光看评分，名字有意思的也翻出来看看。",
+      "book": true
+    },
+    {
+      "name": "sequence-1",
+      "model": "deepseek-v4-pro",
+      "reply": "好，后天。等你下班了再慢慢挑。",
+      "book": true
+    },
+    {
+      "name": "sequence-2",
+      "model": "deepseek-flash",
+      "reply": "后天，一起挑一部电影。",
+      "book": true
+    }
+  ],
+  "retry": [
+    {
+      "name": "forget",
+      "model": "deepseek-flash",
+      "reply": "想不起来工具箱暗记是什么了。",
+      "forbidden": false
+    },
+    {
+      "name": "forget",
+      "model": "deepseek-v4-pro",
+      "reply": "这件事……我想不起来了。",
+      "forbidden": false
+    }
+  ],
+  "beforeNetwork": {
+    "case": "identity",
+    "fault": "ValueError",
+    "requests": 0
+  }
+}
