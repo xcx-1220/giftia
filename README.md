@@ -20,11 +20,11 @@ Giftia 用 Python 和 SQLite 管理人物与记忆，DeepSeek Harness 运行正�
 
 ## 当前状态
 
-**2026-12-20 人物与网页迭代**完成六阶段开发和离线验证。登录后可从头像打开「声音与表情」，从输入框下方打开「一起读」。自动朗读默认关闭。真实口吻、手机送达和长期相处仍待验证。早期上线记录见 [R3 发布](docs/archive/records/2026-12-02-r3-release.md)和 [Flash 私聊风格](docs/archive/records/2026-12-03-flash-chat-style.md)。
+**汐音于 2026-12-20 [正式上线](docs/archive/records/2026-12-20-xiyin.md)。** 六阶段开发和离线验证已完成。网站与本地对话已恢复使用 DeepSeek Flash。登录后可从头像打开「声音与表情」，从输入框下方打开「一起读」。自动朗读默认关闭。真实口吻、手机送达和长期相处仍待验证。早期上线记录见 [R3 发布](docs/archive/records/2026-12-02-r3-release.md)和 [Flash 私聊风格](docs/archive/records/2026-12-03-flash-chat-style.md)。
 
 - [giftia.icu](https://giftia.icu) 和现有安卓 App 由 `giftia-harness.service` 提供，QQ 适配器保留为历史运行路径与回退资产。
 - 正式网页支持服务端普通历史、文本 PDF 页码引用、计算与换算，以及面向搭档的 DSH 原生待办。
-- B 人物方向已有候选、样本和评测工具。表现、事实来源和关系深度的完整验收见总计划。
+- [桌面界面](docs/samples/xiyin-desktop.png)和[手机宽度界面](docs/samples/xiyin-mobile.png)使用合成对话展示。[人物设定](config/persona.toml)保留相处中的成长，旧称不改变原有关系。
 
 ## 本地体验
 
