@@ -33,11 +33,11 @@ python harness/voice_lab/compare.py "$R3/model" "$WORK/listen"
 
 - **音色。** 比较过不同的中文合成器和七组参考。最终将 [Kokoro v1.1 中文](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) 的四种音色向量按 40%、21%、18%、21% 混合，对应 [Sherpa 发布包](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_1.tar.bz2) 中的 28、4、55、31 号。用同一组向量合成三个不同语气的片段，由 [MOSS 音频编码器](https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX) 转成[短参考码](../harness/voice_sources/xiyin.json)。线上没有参考录音上传接口。没有使用演员、特定角色、用户的语音或聊天记录。
 - **分句训练。** [训练脚本](../harness/fit_voice_breaks.py)用 44 句新写的日常对白及项目书架七篇短篇的正文和读后感，去掉标点预测可换气的位置。使用带正则化的逻辑回归，按类别平衡正负例，保留常见的左右字、词和字类特征。2,270 个候选位置中有 179 个标注换气点。另留出 16 句未参与拟合的对白，按中间位置切分准确命中 3 句，加入模型评分后命中 12 句。允许相差一字时分别为 11 和 14 句。这只评价单一换气位置，标注带有主观性。实际播放还会考虑标点、语义连接词、数字、长度和下一段。运行时只用[固定权重](../harness/voice_break_model.py)。
-- **模型处理。** MOSS 的矩阵和查表权重做了训练后八位量化，减少运行时内存。前缀和续写图共用一份整理过的权重，解码每块最多 18 帧，跨块保留当前句的注意力状态。没有更新 MOSS 声学模型或 DeepSeek 的参数。没有足量授权录音和搭档偏好标注，因此先把能测量的断句、读准和音量问题单独处理。
+- **模型处理。** MOSS 的矩阵和查表权重做了训练后八位量化，减少运行时内存。前缀和续写图共用一份整理过的权重，解码每块最多 18 帧，跨块保留当前句的注意力状态。当时的第二版保留了 MOSS 声学模型和 DeepSeek 的原始参数。没有足量授权录音和搭档偏好标注，因此先把能测量的断句、读准和音量问题单独处理。
 - **校对。** [Zipformer 中文听写模型](https://k2-fsa.github.io/sherpa/onnx/pretrained_models/offline-ctc/icefall/zipformer.html)在同一子进程处理生成波形。将非空、去重后的字节标记按 [Icefall 编码约定](https://github.com/k2-fsa/icefall/blob/master/icefall/byte_utils.py)还原，用 [pypinyin 单字表](https://pypi.org/project/pypinyin/0.55.0/)允许同音字。实际遇到过句尾又多读“冷静一会”的情况，现已列为拒绝用例。校对有局限，尤其是多音字、轻声、语气词、数字和英文。无法确认时停止，保留文字和本机语音选项。
 - **短句。** 将“晚安”等 31 个常用短句逐条合成、校对、试听，保存[固定音频码](../harness/voice_sources/short.json)。构建时解码校对后装入包内。只对名单内匹配的回复使用，不从会话写入缓存。
 
-## 连续说话时的音色
+## 第二版的连续语句对照
 
 第一次上线后，几段较长的试音暴露出另一个问题。短参考遇到感叹句和陈述句相接时，可能突然变调或把几个字拆开。第二版在本地比较九种参考组合，再把五组候选参数各自应用到 14 段、28 个分句。逐段听声线、语速和衔接，核对听写，辅助观察相邻分句的基频变化。试验中有一次漏掉了“我在这里呢”，听写拦截了这一段。这样筛选能排除已知问题，无法保证新台词都自然。
 
