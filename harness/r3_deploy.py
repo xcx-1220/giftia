@@ -26,7 +26,7 @@ MANIFEST = STATE / "release.json"
 ORIGIN = "https://giftia.icu"
 LOOPBACK = "http://127.0.0.1:8111"
 ASSETS = {"/": "index.html", "/chat.css": "chat.css", "/chat.js": "chat.js", "/sw.js": "sw.js",
-          "/isla-c5e8e6a3.png": "isla-c5e8e6a3.png"}
+          "/isla-0659c342.webp": "isla-0659c342.webp"}
 FILES = tuple(
     Path("giftia", name + ".py")
     for name in ("agent_tools", "appraisal", "associations", "brain", "clock", "config", "conversation", "dialogue", "dream", "expression",
@@ -55,7 +55,7 @@ def tunnel_pid():
 
 
 def read(url):
-    command = ["curl", "--fail", "--silent", "--max-time", "8", "-H", "Cache-Control: no-cache"]
+    command = ["curl", "--fail", "--silent", "--max-time", "25" if url.endswith(".webp") else "8", "-H", "Cache-Control: no-cache"]
     if url.startswith(LOOPBACK + "/"):
         command.extend(["-H", "Host: giftia.icu", "-H", "X-Forwarded-Proto: https"])
     return subprocess.check_output([*command, url])
@@ -96,7 +96,7 @@ def verify_public(*, previous_shell=False):
     payload = healthy(ORIGIN)
     hashes = {}
     for url, name in ASSETS.items():
-        if previous_shell and name.endswith(".png") and not (BASE / "harness/web" / name).exists():
+        if previous_shell and name.endswith(".webp") and not (BASE / "harness/web" / name).exists():
             continue
         actual = sha256(read(ORIGIN + url)).hexdigest()
         if actual != sha256((BASE / "harness/web" / name).read_bytes()).hexdigest():
@@ -141,7 +141,7 @@ def check_password_rollback(originals):
 def restore_code(folder):
     marks = json.loads((folder / "files.json").read_text(encoding="utf-8"))
     required = {str(item) for item in FILES}
-    phase_five = required - {"harness/web/isla-c5e8e6a3.png"}
+    phase_five = required - {"harness/web/isla-0659c342.webp"}
     phase_four = phase_five - {"giftia/presence.py", "harness/web_voice.py", "harness/voice_engine.py"}
     phase_three = phase_four - {"giftia/library.py", "giftia/life_journal.py", "giftia/notebook.py",
                                 "giftia/outreach.py", "giftia/routine.py", "giftia/workshop.py"}

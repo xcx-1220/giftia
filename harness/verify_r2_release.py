@@ -301,8 +301,8 @@ def verify_assets(api):
                 f"Public install asset mismatch: {path}")
     html, _ = api("/", raw=True)
     require(b'rel="manifest" href="/manifest.json"' in html, "The page does not link its manifest")
-    artwork, mime = api("/isla-c5e8e6a3.png", raw=True)
-    require(artwork == (SOURCE / "web/isla-c5e8e6a3.png").read_bytes() and mime == "image/png",
+    artwork, mime = api("/isla-0659c342.webp", raw=True)
+    require(artwork == (SOURCE / "web/isla-0659c342.webp").read_bytes() and mime == "image/webp",
             "Illustration is not served by the web gateway")
     print("PASS unsigned browser requests reached the TWA association, manifest and icons over TLS", flush=True)
 

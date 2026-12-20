@@ -29,9 +29,9 @@ from giftia.library import LIBRARY
 import web_voice
 
 COOKIE = "isla_fixture"
-ARTWORK = "/isla-c5e8e6a3.png"
+ARTWORK = "/isla-0659c342.webp"
 ASSETS = {"/": ("index.html", "text/html"), "/chat.js": ("chat.js", "text/javascript"),
-          ARTWORK: (ARTWORK[1:], "image/png"),
+          ARTWORK: (ARTWORK[1:], "image/webp"),
           "/chat.css": ("chat.css", "text/css"), "/sw.js": ("sw.js", "text/javascript")}
 PWA_ASSETS = {"/.well-known/assetlinks.json": "application/json",
               "/manifest.json": "application/manifest+json",
@@ -274,7 +274,7 @@ class WebGateway(Gateway):
                          else f"{content_type}; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "public, max-age=31536000, immutable"
-                         if code == 200 and self.path == ARTWORK and content_type == "image/png" else "no-store")
+                         if code == 200 and self.path == ARTWORK and content_type == "image/webp" else "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Security-Policy",
                          "default-src 'self'; script-src 'self'; style-src 'self'; media-src 'self' blob:; "

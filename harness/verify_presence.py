@@ -103,7 +103,7 @@ def browser():
     files = {path: str(source / "web" / name) for path, name in
              (("/", "index.html"), ("/chat.js", "chat.js"), ("/chat.css", "chat.css"))}
     files["/icons/icon-192.png"] = str(source.parent / "web" / "icons" / "icon-192.png")
-    files["/isla-c5e8e6a3.png"] = str(source / "web/isla-c5e8e6a3.png")
+    files["/isla-0659c342.webp"] = str(source / "web/isla-0659c342.webp")
     fixture = {"files": files, "sample": str(source.parent / "docs/samples/isla-soft.wav"), "root": root.as_posix()}
     script = (source / "verify_presence_browser.js").read_text(encoding="utf-8")
     (root / "browser.js").write_text(script.replace('"__FIXTURE__"', json.dumps(fixture)), encoding="utf-8")
