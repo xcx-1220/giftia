@@ -10,7 +10,7 @@ import sys
 import wave
 
 PACK = "model"
-VERSION = "xiyin-nano-zh-ort-1.28.0-r1"
+VERSION = "xiyin-nano-zh-ort-1.28.0-r2"
 PREVIEW = "你回来了呀。我有件小事，想说给你听。"
 IDLE_SECONDS = 90
 MODELS = ("prefill.onnx", "decode_step.onnx", "local_fixed_sampled_frame.onnx", "q.data", "wave.onnx",
@@ -52,8 +52,8 @@ def finish(pcm, expression, np):
         raise Unclear()
     # 只在足够安静的区间中间切去静默，保留首尾辅音和轻声。
     limit = {"quiet": 40, "shy": 37, "tender": 38, "thoughtful": 36, "bright": 24, "curious": 26}.get(expression, 31)
-    start = max(0, (voiced[0] - 3) * width)
-    stop = min(len(pcm), (voiced[-1] + 5) * width)
+    start = max(0, (voiced[0] - 5) * width)
+    stop = min(len(pcm), (voiced[-1] + 7) * width)
     chunks = []
     for idx in np.flatnonzero(np.diff(voiced) > limit + 5):
         a = (voiced[idx] + limit // 2 + 1) * width
@@ -68,12 +68,12 @@ def finish(pcm, expression, np):
     x = np.concatenate(chunks)
     x[-2 * width:] *= np.linspace(1., 0., 2 * width)
     # 每段采用同一响度基准，保留句内轻重。避免安静段被放大或爆音。
-    target = {"quiet": .095, "tender": .108, "shy": .104, "bright": .135}.get(expression, .122)
+    target = {"quiet": .095, "tender": .108, "shy": .104, "bright": .125}.get(expression, .116)
     x *= min(2.4, target / reference, .935 / max(.001, float(np.abs(x).max())))
     # 轻收首字的音量，给媒体播放器留一点尾音，避免短回复像硬切。
     count = min(len(x), 5760)
     x[:count] *= np.linspace(.76, 1., count)
-    return np.pad(x, (480, 1440))
+    return np.pad(x, (1680, 2160))
 
 
 class Voice:
@@ -88,6 +88,10 @@ class Voice:
         self.downsample = downsample
         self.tokens = sentencepiece.SentencePieceProcessor(model_file=str(base / "tokenizer.model"))
         self.styles = json.loads((base / "xiyin.json").read_bytes())
+        # 用同一个声音的两段短参考限定音色。只拼接固定参考码，绝不延续上一条聊天的音频。
+        self.styles["warm"] = self.styles["steady"] + self.styles["soft"]
+        self.styles["close"] = self.styles["soft"] + self.styles["everyday"]
+        self.styles["musing"] = self.styles["soft"] + self.styles["steady"]
         spec = json.loads((base / "template.json").read_bytes())
         self.intro = self.rows(spec["user_prompt_prefix_token_ids"] + [6])
         self.bridge = [7] + spec["user_prompt_after_reference_token_ids"]
@@ -157,10 +161,9 @@ class Voice:
         return np.concatenate(blocks)
 
     def say(self, text, expression):
-        style = {"tender": "soft", "shy": "soft", "quiet": "soft", "firm": "steady",
-                 "thoughtful": "steady"}.get(expression, "everyday")
-        # 校对失败时只换一次采样和同音色参考。
-        alternate = "everyday" if style == "soft" else "soft"
+        # 一整条回复各段沿用同一个主参考和采样设置。校对不通过时，另取同一音色的短参考。
+        primary = (("close", 1234) if expression in ("tender", "quiet", "firm") else
+                   ("musing", 2807) if expression == "thoughtful" else ("warm", 1225))
         text = text.replace("…", "，").strip(" ，")
         if not text or len(text) > 26:
             raise Unclear()
@@ -168,7 +171,7 @@ class Voice:
             text += "。"
         # 混排时用连读较自然的短参考，保留英文名前后的中文连接词。
         variants = (("soft", 1234), ("steady", 1225)) if re.search("[A-Za-z]", text) else (
-            (style, 1234), (alternate, 2807))
+            primary, ("soft", 1234) if primary[0] == "musing" else ("musing", 2807))
         for key, seed in variants:
             try:
                 pcm = finish(self.decode(self.frames(text, key, seed)), expression, self.np)

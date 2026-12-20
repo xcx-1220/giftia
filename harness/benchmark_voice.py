@@ -1,8 +1,11 @@
 """Measure a fresh isolated voice runtime. Fixed original lines only, no network, recordings or accounts."""
+import argparse
+from io import BytesIO
 import json
 from pathlib import Path
 from statistics import median
 from time import monotonic
+import wave
 
 import web_voice as voice
 from voice_engine import short_name, Unclear
@@ -23,6 +26,40 @@ CASES = (
     ("calm", "明天是2026年12月20日。"),
     ("calm", "我要慢慢想一想，不急着回答你。"),
 )
+
+
+# 多段试音在隔离服务器按真实分句合成。这里按 1 倍速串联，网页还会使用选定语速和语气。
+LISTEN = (
+    ("hesitation", "shy", 265, "我刚刚想了一下，还是有点不好意思说。你要是愿意听的话，我就讲给你听。"),
+    ("celebrate", "bright", 130, "呀，真的成功啦！你今天居然一口气把它弹完了。特别是最后那一段，我都替你开心。"),
+    ("playful", "curious", 150, "诶，等一下。你刚才是不是偷偷笑了？我可全都听见啦。"),
+    ("quiet", "quiet", 320, "今天辛苦啦。剩下的事情，可以等你睡醒再说。晚安，做个好梦。"),
+    ("rest", "tender", 235, "不想说也没关系的。你今天已经做了很多事情，先在我这儿歇一歇吧。"),
+    ("draft", "thoughtful", 260, "后来我把那段结尾改了三遍。怎么写都不太对，也许留在这里刚好。"),
+    ("shy", "shy", 265, CASES[0][1]),
+    ("tender", "tender", 235, CASES[1][1]),
+)
+
+
+def listen(folder):
+    folder.mkdir(parents=True, exist_ok=False)
+    try:
+        for name, expression, pause, line in LISTEN:
+            profile = {"expression": expression, "pauseMs": pause}
+            gap, parts = 0, []
+            for phrase in voice.phrases(line):
+                data = voice.synthesize(phrase, profile)
+                with wave.open(BytesIO(data)) as clip:
+                    if (clip.getframerate(), clip.getsampwidth(), clip.getnchannels()) != (24000, 2, 1):
+                        raise ValueError("音频格式异常")
+                    parts.append(bytes(gap * 48) + clip.readframes(clip.getnframes()))
+                gap = voice.pause_ms(phrase, profile)
+            with wave.open(str(folder / f"xiyin-{name}.wav"), "wb") as wav:
+                wav.setparams((1, 2, 24000, 0, "NONE", "NONE"))
+                wav.writeframes(b"".join(parts))
+            print(name, len(parts), flush=True)
+    finally:
+        voice.READER.close()
 
 
 def run():
@@ -63,4 +100,10 @@ def run():
 
 
 if __name__ == "__main__":
-    run()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--samples", type=Path, help="合成八段试听到新建目录，不运行计时。")
+    opts = parser.parse_args()
+    if opts.samples:
+        listen(opts.samples)
+    else:
+        run()

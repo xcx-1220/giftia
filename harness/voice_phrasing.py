@@ -174,4 +174,4 @@ def pause_ms(text, profile):
     base = 270 if mark in END else 295 if mark == "…" else 130 if mark in SOFT else 65
     adjust = min(65, max(-35, ((profile or {}).get("pauseMs", 180) - 180) * .42))
     # 合成器首尾已留过渡和余音。
-    return max(0, round(base + adjust - 85))
+    return max(0, round(base + adjust - 125))
