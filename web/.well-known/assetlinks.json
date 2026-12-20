@@ -10,5 +10,17 @@
         "32:43:1C:4F:D6:76:18:2C:13:06:19:41:BE:50:39:E2:85:0F:04:01:AC:B4:8E:27:0F:25:17:3B:34:A0:EC:6B"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "icu.giftia.xiyin",
+      "sha256_cert_fingerprints": [
+        "D4:58:6F:A4:AC:2B:0E:41:05:6A:7C:95:62:DB:2F:D7:27:9F:03:22:AF:12:82:35:DF:A9:7F:61:DB:51:FE:6A"
+      ]
+    }
   }
 ]
