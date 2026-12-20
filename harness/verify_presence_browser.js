@@ -63,8 +63,9 @@ async page => {
   });
   page.setDefaultTimeout(5000);
   await page.setViewportSize({width: 1366, height: 860});
-  await page.goto(base);
+  await page.goto(base + '/#voice');
   await button('进入').waitFor();
+  check(!await page.locator('#presence-dialog').isVisible(), 'Shortcut before sign-in');
   await page.locator('.portrait').evaluate(el => el.decode());
   await page.screenshot({path: fixture.root + '/login.png'});
   await page.setViewportSize({width: 360, height: 780});
@@ -75,7 +76,8 @@ async page => {
   await button('进入').click();
   await button('朗读这条回复').waitFor();
   check(!calls.length, 'Loaded message autoplayed');
-  await button('声音与表情').click();
+  await page.locator('#presence-dialog[open]').waitFor();
+  check(page.url() === base + '/', 'Voice shortcut not consumed');
   const speech = page.getByRole('switch', {name: '语音朗读'});
   const autoplay = page.getByLabel('本次会话自动读新回复');
   check(await speech.isChecked(), 'Voice should remain available on upgrade');
@@ -162,7 +164,9 @@ async page => {
   await page.screenshot({path: fixture.root + '/desktop.png'});
   const compose = page.getByLabel('消息', {exact: true});
   await compose.fill('保留草稿');
-  await button('一起读').click();
+  await page.goto(base + '/#books');
+  await page.locator('#reader[open]').waitFor();
+  check(page.url() === base + '/', 'Books shortcut not consumed');
   await page.locator('.book-link').first().click();
   await button('下一段').click();
   await button('聊聊这段').click();
@@ -188,6 +192,12 @@ async page => {
   await page.getByText('访客 · 隔离会话').waitFor();
   check(await compose.inputValue() === '' && await page.locator('.book-link').count() === 0, 'Draft or bookmarks leaked');
   check(await button('声音与表情').isDisabled() && calls.length === completedReads && calls.every(c => c.view === 'synthetic'), 'Cross-session leak');
+  await page.goto(base + '/#voice');
+  await page.getByText('声音与表情仅向搭档开放。', {exact: true}).waitFor();
+  check(!await page.locator('#presence-dialog').isVisible() && calls.length === completedReads, 'Guest shortcut');
+  await page.goto(base + '/#voice?autoplay=1');
+  await page.waitForFunction(() => window.location.hash === '#voice?autoplay=1');
+  check(!await page.locator('dialog[open]').count() && calls.length === completedReads, 'Unknown shortcut');
   check(errors.length === 0, errors.join('\n'));
   return {status: 'PASS', mode: 'offline fixtures', voiceRequests: calls.length};
 }

@@ -120,6 +120,25 @@ class ReadTogether(unittest.TestCase):
         self.r.say("我现在想看完最后一页。")
         self.assertNotIn("留的那一盏", self.r.say("你有新页边记吗？"))
 
+    def test_appreciation_new_replay_and_which_time(self):
+        self.lamp()
+        self.share()
+        focus = self.r.say("我很喜欢你写的这篇页边记。")
+        self.assertIn("回应他对这篇感想", focus)
+        self.assertNotIn("留的那一盏", focus)
+        self.r.restart()
+        for ask in ("有新页边记吗？", "还有别的吗？"):
+            self.assertIn("还没有新的", self.r.say(ask))
+        focus = self.r.say("再讲一遍刚才那篇。", "我想，少了最后那盏灯，我就一直误会站长了。")
+        self.assertIn("留的那一盏", focus)
+        self.assertIn("重讲", focus)
+        focus = self.r.say("你说的是哪次？")
+        self.assertIn(f"{START.month}月{START.day}日", focus)
+        self.assertNotIn("第5段的原文", focus)
+        self.share()
+        self.assertNotIn("留的那一盏", self.r.say("想再听一遍那首歌。"))
+        self.assertNotIn("留的那一盏", self.r.say("还有别的吗？"))
+
     def test_private_scope_and_priority(self):
         self.lamp()
         self.assertNotIn("留的那一盏", self.r.say("有新页边记吗？", who="guest"))

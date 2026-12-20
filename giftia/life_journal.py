@@ -241,6 +241,10 @@ class Journal:
         settings = controls(text, self.now)
         u = perceive(text, self.now)
         prior = data.pop("last_shared", 0)
+        # 一句感想或询问有没有新篇，不会把刚刚说过的篇目换掉。原回复仍须可见且在半小时内。
+        anchor = data.pop("margin_follow", 0)
+        if action in ("note_response", "no_new_note") and (prior or anchor):
+            data["margin_follow"] = prior or anchor
         if prior and not u.blocked and (INTEREST.search(text) or DISINTEREST.search(text)):
             for row in self.visible():
                 if row["id"] != prior or row["topic"] not in TOPICS:

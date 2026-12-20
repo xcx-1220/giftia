@@ -804,6 +804,20 @@ function updateFollowups(followups) {
   }));
 }
 
+// 桌面快捷方式只在会话确认后打开面板。既不接收凭证、台词或网址，也不代替用户操作开关。
+function openShortcut() {
+  const panel = window.location.hash;
+  if (!conversation || (panel !== '#voice' && panel !== '#books')) return;
+  window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+  if (document.querySelector('dialog[open]')) return;
+  if (panel === '#voice' && !isPartner) {
+    byId('notice').textContent = '声音与表情仅向搭档开放。';
+    return;
+  }
+  showOptions(false);
+  byId(panel === '#voice' ? 'open-presence' : 'open-books').click();
+}
+
 async function refresh() {
   if (changingPassword) return;
   const version = ++refreshVersion;
@@ -859,6 +873,7 @@ async function refresh() {
       }
       render(followLatest);
     }
+    openShortcut();
   } catch (error) {
     if (version !== refreshVersion) return;
     if (error.status === 401) {
@@ -1351,6 +1366,7 @@ byId('push').addEventListener('click', async () => {
 });
 
 window.addEventListener('online', refresh);
+window.addEventListener('hashchange', refresh);
 window.addEventListener('offline', () => setConnection(true));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 async function poll() {

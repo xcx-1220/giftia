@@ -44,6 +44,16 @@
       "name": "和汐音说话",
       "url": "./",
       "description": "打开她的页面"
+    },
+    {
+      "name": "声音与表情",
+      "url": "./#voice",
+      "description": "试听声音，调整朗读和表情"
+    },
+    {
+      "name": "一起读",
+      "url": "./#books",
+      "description": "打开汐音的短篇书架"
     }
   ],
   "dir": "ltr"

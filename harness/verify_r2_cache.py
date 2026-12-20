@@ -110,9 +110,15 @@ BROWSER = r"""async page => {
     await current.getByText('搭档 · 隔离会话', {exact:true}).waitFor();
     await current.getByRole('button', {name:'一起读', exact:true}).waitFor();
     await current.getByRole('heading', {name:'汐音', exact:true}).waitFor();
-    const label = await current.evaluate(async cache =>
-      (await (await (await caches.open(cache)).match('/manifest.json')).json()).short_name, fixture.currentCache);
-    if (label !== '汐音') throw Error('Old app name in cached manifest');
+    const manifest = await current.evaluate(async cache =>
+      (await (await caches.open(cache)).match('/manifest.json')).json(), fixture.currentCache);
+    if (manifest.short_name !== '汐音') throw Error('Old app name in cached manifest');
+    for (const url of ['./#voice', './#books']) {
+      if (!manifest.shortcuts?.some(entry => entry.url === url)) throw Error('Missing shortcut ' + url);
+    }
+    await current.goto(fixture.origin + '/#voice');
+    await current.locator('#presence-dialog[open]').waitFor({timeout: 5000});
+    await current.getByRole('button', {name:'关闭声音与表情设置'}).click();
     await current.locator('.portrait').evaluate(image => image.decode());
     const state = await current.evaluate(async cache => ({
       entries: (await (await caches.open(cache)).keys()).map(request => new URL(request.url).pathname),
@@ -127,7 +133,7 @@ BROWSER = r"""async page => {
     await context.setOffline(false);
     await current.getByText('搭档 · 隔离会话', {exact:true}).waitFor();
     return {updatedLegacyWorker:true, previousCache:fixture.previousCache, currentCache:fixture.currentCache,
-      priorSessionRetained:fixture.previousHarness,
+      priorSessionRetained:fixture.previousHarness, shortcuts:true,
       coldOpen:true, coldNewShell, offlineShell:true, recoveredSession:true, cachedApiResponses:0};
   } finally {
     await context.close();

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">汐音</string>
+    <string name="voice_shortcut" translatable="false">声音与表情</string>
+    <string name="books_shortcut" translatable="false">一起读</string>
     <string name="start_url" translatable="false">https://giftia.icu/</string>
     <string name="site_relationship" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://giftia.icu\"}}]</string>
     <color name="day">#F5F9FB</color>

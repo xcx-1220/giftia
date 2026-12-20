@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="voice" android:enabled="true"
+        android:shortcutShortLabel="@string/voice_shortcut" android:icon="@drawable/ic_voice">
+        <intent android:action="icu.giftia.xiyin.OPEN_VOICE"
+            android:targetPackage="icu.giftia.xiyin" android:targetClass="icu.giftia.xiyin.XiyinActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="books" android:enabled="true"
+        android:shortcutShortLabel="@string/books_shortcut" android:icon="@drawable/ic_books">
+        <intent android:action="icu.giftia.xiyin.OPEN_BOOKS"
+            android:targetPackage="icu.giftia.xiyin" android:targetClass="icu.giftia.xiyin.XiyinActivity" />
+    </shortcut>
+</shortcuts>
