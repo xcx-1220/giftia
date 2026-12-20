@@ -1,6 +1,54 @@
-# 汐音 · 潮声的构建和复验
+# 汐音的声音构建和复验
 
 [试听和使用](PRESENCE.md) · [合成](../harness/voice_engine.py) · [听写校对](../harness/voice_guard.py) · [构建脚本](../harness/prepare_voice.py)
+
+## 第四版 · 涟漪
+
+搭档可以在「声音与表情」里选择第四版，随时切回第三版。两版用相同的试听台词。[听潮声](samples/tide-r3/xiyin-voice.wav) · [听涟漪](samples/xiyin-ripple.wav) · [训练、首次合成与失败记录](../harness/evaluation/voice/continuity.json)
+
+这次主要处理连说两三句时的音量起伏、前后语气、气口和停顿。声线仍来自原有的中文合成器混合音色。人名、数字、否定和部分关键信息采用更严格的读音校对。音频同音识别仍会出错。读不准时允许停下，不把漏读算作成功。
+
+### 实际训练
+
+[240 条新台本](../harness/voice_sources/continuity.txt)分为八组，每组 30 条。沿用第三版的 Kokoro 合成器、四个预置音色及混合比例。校对器挡下 9 条合成音频，按从零起算的生成顺序为 3、5、12、13、72、105、157、164、210。保留 152 条训练、39 条选参数、40 条作最后检查。没有用搭档聊天、录音、书房资料或动画音频训练。
+
+从第三版量化权重继续学习八组输出矩阵，每组低秩更新的秩为 12，共 172,032 个参数。其余网络冻结。比较合入强度 0、0.25、0.45、0.65、0.8 和 1，选用 0.8。开发集交叉熵从 3.736989 降到 3.671032。交叉熵衡量网络预测目标声音编码的误差。独立检查从 3.685073 降到 3.632558，40 条里 39 条变小。这项指标不能判断她听起来是否更自然。
+
+| 44 条开发对白 | 首次通过 | 含常规重试后可用 | 相邻片段音量差中位数 | 片段间隔中位数 |
+|---|---:|---:|---:|---:|
+| 第三版 | 42 | 44 | 0.290 dB | 330 毫秒 |
+| 只换语气和断句 | 42 | 44 | 0.165 dB | 295 毫秒 |
+| 只换权重 | 43 | 43 | 0.216 dB | 335 毫秒 |
+| 合并两项 | 42 | 43 | 0.209 dB | 310 毫秒 |
+
+音量差以两段有效发声的均方根幅度比计算。只换断句在这一项上最稳。合并方案曾没读准「汐音记的是星期二，下午三点四十五」。调整名字读法后仅复测该句，转写得到「吸音」这个同音词，实际读音仍需人听。表中保留原始失败。
+
+### 盲听怎样判断
+
+[独立题](../harness/voice_lab/listening.py)包括日常、羞涩、好奇、玩笑、安慰、疲倦、分歧和准确朗读。每类两句短答、两段连读。第三版首次 29/32，常规重试后 30/32。第四版首次 27/32，常规重试后 31/32。两版都曾卡在「领结歪了很明显吗」，第三版还有一句自我介绍没通过。为了能听完全部 32 对，只对这三条单独补录，分别尝试 5、7、18 次。补录不改变原始通过率，也不能据此估算在线成功率。
+
+[离线页面](../harness/voice_lab/listen_offline.html)的生成器会统一每对音量、交换版本顺序、隐藏答案，提供分段试听、记录和结果导出。完整页面由下面的脚本在本机生成，不随网站自动下载。试听结果只留在打开页面的浏览器，实际保存能力取决于浏览器对本地文件的支持。建议听到一半先导出一次。
+
+按[原计划](PHASE_7.md#voice)，第四版至少获选 20/32、连读至少 10/16，关键人名、数字、否定零错读，才考虑替换默认版。相当和都不自然保留在分母。实际得票待搭档试听。有补录的三条另看，尤其留意反复起音、停顿过长和漏字。听过的材料若用于改参数，下次验收另换新题。
+
+### 复现第四版
+
+沿用下文第三版的工具和环境。`R3` 和 `R4` 是各自的运行包目录，`ROOT` 是它们的上一级。使用独立的空 `WORK`。第三版需先完成构建。仓库保留了[第四版更新](../harness/voice_sources/continuity.npz)，仅安装可直接执行 `prepare_voice.py` 这一行。每次重新训练使用单独的候选路径，核对权重后才考虑替换已有更新。
+
+```sh
+python harness/voice_lab/synthesize.py "$KOKORO" "$WORK/teacher" --fourth
+python harness/voice_lab/teacher_force.py "$R3/model" "$CODEC" "$WORK" --fourth
+python harness/voice_lab/adapt.py "$R3/model" "$WORK" "$WORK/continuity.npz" --fourth
+python harness/voice_lab/validate.py "$R3/model" "$WORK" "$WORK/continuity.npz"
+python harness/voice_lab/validate.py "$R3/model" "$WORK" "$WORK/continuity.npz" --check 0.8
+python harness/prepare_voice.py "$ROOT" --fourth
+python harness/voice_lab/study.py "$R3/model" "$R4/model" "$WORK/compare"
+python harness/voice_lab/study.py "$R3/model" "$R4/model" "$WORK/blind" --blind
+python harness/voice_lab/supplement.py "$R3/model" "$R4/model" "$WORK/blind" "$WORK/supplement"
+python harness/voice_lab/package_listening.py "$WORK/blind" "$WORK/supplement" "$WORK/listen.html"
+```
+
+更新文件 SHA-256 为 `aee50558d18df04acb2d5ff973d290d7a87f38059fb8e37830356591c29fb665`，合入后 `model/q.data` 为 `0d1841d8e97315bd1565c3f1889a794da541666fadeba2c71dfc585abaa462c8`。本次安装用[差分工具](../harness/voice_lab/distribute.py)从已校验的第三版创建并列目录，保留原有模型许可证、固定短句和校对器。开发机与服务器上一次只运行一套动态合成器。
 
 ## 第三版 · 声学后训练
 
@@ -73,6 +121,6 @@ python -X utf8 harness/prepare_voice.py $materials --bundle-only --preview docs/
 
 ## 发布边界
 
-正式目录为 `/opt/giftia-harness/voice/xiyin-nano-zh-ort-1.28.0-r3`。语音按需运行，单线程，单实例，虚拟地址空间上限 1,152 MiB，空闲约 90 秒退出。客户端不能指定任意台词、音色文件或采样参数。网页在合成前后核对搭档、会话和普通回复是否仍然可见，撤回和换人后拒绝返回。预加载只启动进程，不朗读用户输入。普通响应不进入离线缓存。
+默认目录为 `/opt/giftia-harness/voice/xiyin-nano-zh-ort-1.28.0-r3`，试用目录以 `-r4` 结尾。语音按需运行，单线程，单实例，虚拟地址空间上限 1,152 MiB，空闲约 90 秒退出。客户端不能指定任意台词、音色文件或采样参数。网页在合成前后核对搭档、会话和普通回复是否仍然可见，撤回和换人后拒绝返回。预加载只启动进程，不朗读用户输入。普通响应不进入离线缓存。
 
 回到第一版时一起恢复对应的语音代码，原版 r1 包仍在独立目录。也可将服务的 `GIFTIA_VOICE_ROOT` 指向空目录后重启，禁用本站声音。设备上随时可单独关掉「语音朗读」。
