@@ -147,6 +147,9 @@ class WebWorker:
                                 except Exception as error:
                                     print(f"[giftia] Maintenance or outreach failed: {type(error).__name__}", flush=True)
                             if job is None:
+                                if not self.wake.is_set() and not self.stop.is_set() and runtime.recycle_if_due():
+                                    # Check the queue again before any optional writing or waiting.
+                                    continue
                                 self.studio.idle(self, roles, runtime)
                                 self.wake.wait(.5)
                             else:

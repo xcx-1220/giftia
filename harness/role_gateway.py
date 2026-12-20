@@ -160,6 +160,8 @@ class RoleGateway(Gateway):
 class RoleRuntime:
     """The SDK holds all its agent handles until shutdown. Cap each process's lifetime."""
 
+    MAX_ATTEMPTS = 32
+
     def __init__(self, lab, development, callbacks, model, *, startup_timeout=20, patches=()):
         self.lab, self.development, self.callbacks, self.model = lab, development, callbacks, model
         self.runtime = None
@@ -196,6 +198,18 @@ class RoleRuntime:
             raise
         self.attempts = 0
 
+    def recycle_if_due(self):
+        """Use the gap after a committed turn to replace an exhausted SDK process."""
+        if self.runtime is None or self.attempts < self.MAX_ATTEMPTS:
+            return False
+        try:
+            # Close before starting the replacement. Never run two chat workers or send a prompt.
+            self.start()
+        except Exception as error:
+            # Leave the process absent. Only an actual turn should retry a failed startup.
+            print(f"[giftia] Idle Harness restart failed: {type(error).__name__}", flush=True)
+        return True
+
     def turn(self, session, text, **options):
         if self.capabilities.direct:
             cancelled = options.get("cancelled") or (lambda: False)
@@ -208,7 +222,7 @@ class RoleRuntime:
             if cancelled() or roles.context_invalidated(session):
                 raise TurnCancelled
             return answer
-        if self.runtime is None or self.process.poll() is not None or self.attempts == 32:
+        if self.runtime is None or self.process.poll() is not None or self.attempts >= self.MAX_ATTEMPTS:
             self.start()
         self.attempts += 1
         try:
@@ -220,8 +234,8 @@ class RoleRuntime:
     def close(self):
         self.plain = None
         if self.runtime is not None:
-            self.runtime.close()
-            self.runtime = None
+            current, self.runtime = self.runtime, None
+            current.close()
 
 
 @contextmanager

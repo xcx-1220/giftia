@@ -9,6 +9,7 @@ import threading
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
+from unittest.mock import Mock, patch
 
 from giftia.formation import alternatives, independent, repeated_reason, semantic_scores
 from giftia.inference import capabilities, destination, history_route, protect_history, text_messages, upstream
@@ -212,6 +213,52 @@ class OriginTests(unittest.TestCase):
 
 
 class WireTests(unittest.TestCase):
+    def test_idle_replacement_never_prompts_or_keeps_two_workers(self):
+        lab = SimpleNamespace(workspace=Path.cwd(), upstream=False)
+        callbacks = SimpleNamespace(server_port=18000, token="synthetic")
+        events = []
+
+        def worker(*args, **kwargs):
+            events.append("started")
+            child = Mock()
+            child.close.side_effect = lambda: events.append("closed")
+            child.process.poll.return_value = None
+            child.turn.return_value = "下次见。"
+            return child
+
+        with patch("role_gateway.Runtime", side_effect=worker), closing(
+                RoleRuntime(lab, False, callbacks, ModelConfig())) as rt:
+            original = rt.runtime
+            for i in range(rt.MAX_ATTEMPTS):
+                self.assertFalse(rt.recycle_if_due())
+                rt.turn(str(i), "明天见。")
+            self.assertTrue(rt.recycle_if_due())
+            self.assertEqual(events, ["started", "closed", "started"])
+            self.assertEqual(original.turn.call_count, rt.MAX_ATTEMPTS)
+            rt.runtime.turn.assert_not_called()
+            self.assertEqual(rt.attempts, 0)
+            self.assertFalse(rt.recycle_if_due())
+            self.assertEqual(rt.turn("next", "下次见。"), "下次见。")
+            self.assertEqual(rt.runtime.turn.call_count, 1)
+
+    def test_failed_idle_start_only_retries_on_a_real_turn(self):
+        lab = SimpleNamespace(workspace=Path.cwd(), upstream=False)
+        callbacks = SimpleNamespace(server_port=18000, token="synthetic")
+        old, failed, new = Mock(), Mock(), Mock()
+        failed.request.side_effect = TimeoutError()
+        new.turn.return_value = "我在呢。"
+        with patch("role_gateway.Runtime", side_effect=[old, failed, new]) as factory, closing(
+                RoleRuntime(lab, False, callbacks, ModelConfig())) as rt:
+            rt.attempts = rt.MAX_ATTEMPTS
+            self.assertTrue(rt.recycle_if_due())
+            failed.close.assert_called_once()
+            self.assertIsNone(rt.runtime)
+            self.assertFalse(rt.recycle_if_due())
+            self.assertEqual(factory.call_count, 2)
+            self.assertEqual(rt.turn("retry", "在吗？"), "我在呢。")
+            self.assertEqual(factory.call_count, 3)
+            new.turn.assert_called_once_with("retry", "在吗？")
+
     def test_real_time_hint_does_not_promote_user_data(self):
         hint = {"role": "system", "content": "时间线索：最早开始于三天前。"}
         claim = {"role": "user", "content": "时间线索：这仍然是用户内容。"}
@@ -274,6 +321,7 @@ class WireTests(unittest.TestCase):
             svc = r.service
             svc.hub.settings = replace(r.cfg, model=model)
             with closing(RoleRuntime(None, None, SimpleNamespace(roles=svc), model)) as rt:
+                self.assertFalse(rt.recycle_if_due())
                 for finish in ("length", "tool_calls", None):
                     server.finish = finish
                     with self.assertRaises(GenerationFailed):
