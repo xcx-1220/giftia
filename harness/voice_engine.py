@@ -11,6 +11,7 @@ import wave
 
 PACK = "model"
 VERSION = "xiyin-nano-zh-ort-1.28.0-r3"
+CANDIDATE = "xiyin-nano-zh-ort-1.28.0-r4"
 PREVIEW = "你回来了呀。我有件小事，想说给你听。"
 IDLE_SECONDS = 90
 MODELS = ("prefill.onnx", "decode_step.onnx", "local_fixed_sampled_frame.onnx", "q.data", "wave.onnx",
@@ -37,7 +38,7 @@ def infer(session, **feeds):
     return dict(zip((output.name for output in session.get_outputs()), session.run(None, feeds), strict=True))
 
 
-def finish(pcm, expression, np):
+def finish(pcm, expression, np, *, linked=False, more=False, continuation=False):
     """保留气口、压缩过长的静默、轻柔起落。保留原始音高。"""
     if len(pcm) < 4800 or not np.isfinite(pcm).all():
         raise Unclear()
@@ -52,8 +53,8 @@ def finish(pcm, expression, np):
         raise Unclear()
     # 只在足够安静的区间中间切去静默，保留首尾辅音和轻声。
     limit = {"quiet": 40, "shy": 37, "tender": 38, "thoughtful": 36, "bright": 24, "curious": 26}.get(expression, 31)
-    start = max(0, (voiced[0] - 5) * width)
-    stop = min(len(pcm), (voiced[-1] + 7) * width)
+    start = max(0, (voiced[0] - (3 if linked and continuation else 5)) * width)
+    stop = min(len(pcm), (voiced[-1] + (5 if linked and more else 7)) * width)
     chunks = []
     for idx in np.flatnonzero(np.diff(voiced) > limit + 5):
         a = (voiced[idx] + limit // 2 + 1) * width
@@ -67,6 +68,31 @@ def finish(pcm, expression, np):
         chunk[:width] *= np.linspace(0., 1., width)
     x = np.concatenate(chunks)
     x[-2 * width:] *= np.linspace(1., 0., 2 * width)
+    if linked:
+        # 先在有声片段里估计典型音量，不让整句因中间犹豫或大段停顿突然放大。
+        # 平滑调节过强音节，保留句内轻重和辅音。不拉伸、不移调，也不拿上一句话的声音续写。
+        width = 480
+        blocks = x[:len(x) // width * width].reshape(-1, width)
+        rms = np.sqrt((blocks * blocks).mean(axis=1) + 1e-10)
+        active = rms[rms > max(.00085, reference * .065)]
+        if not len(active):
+            raise Unclear()
+        typical = float(np.quantile(active, .78))
+        target = {"quiet": .094, "tender": .101, "shy": .100, "bright": .114, "firm": .109}.get(expression, .105)
+        gain = min(2.25, target / typical)
+        window = np.hanning(19)
+        smooth = np.convolve(np.pad(rms, (9, 9), "edge"), window / window.sum(), mode="valid")
+        coeff = gain * np.maximum(1., smooth / (typical * 1.32)) ** -.42
+        x *= np.interp(np.arange(len(x)), (np.arange(len(coeff)) + .5) * width, coeff)
+        # 仅软限幅波峰，首字和尾部的过渡跟随实际语流位置。
+        peak = np.abs(x)
+        over = peak > .72
+        x[over] = np.sign(x[over]) * (.72 + .225 * np.tanh((peak[over] - .72) / .225))
+        count = min(len(x)//3, 3600 if continuation else 6624)
+        x[:count] *= np.linspace(.93 if continuation else .74, 1., count)
+        tail = min(len(x)//4, 6240)
+        x[-tail:] *= np.linspace(1., .93 if more else .82, tail)
+        return np.pad(x, (480 if continuation else 1200, 672 if more else 1968))
     # 每段采用同一响度基准，保留句内轻重。避免安静段被放大或爆音。
     target = {"quiet": .095, "tender": .108, "shy": .104, "bright": .125}.get(expression, .116)
     x *= min(2.4, target / reference, .935 / max(.001, float(np.abs(x).max())))
@@ -170,7 +196,7 @@ class Voice:
             state = {name.replace("_out_", "_"): v for name, v in out.items() if "_out_" in name}
         return np.concatenate(blocks)
 
-    def say(self, text, expression):
+    def say(self, text, expression, *, linked=False, more=False, continuation=False):
         # 一整条回复各段沿用同一个主参考和采样设置。校对不通过时，另取同一音色的短参考。
         mood = expression if expression in PROFILES else "calm"
         primary = ("mood_" + mood, PROFILES[mood][2])
@@ -180,14 +206,19 @@ class Voice:
         if not text or len(text) > 26:
             raise Unclear()
         if text[-1] not in "。！？；：":
-            text += "。"
+            text += "，" if linked and more else "。"
         # 混排时用连读较自然的短参考，保留英文名前后的中文连接词。
         variants = (("soft", 1234), ("steady", 1225)) if re.search("[A-Za-z]", text) else (
             primary, ("musing", 2807))
+        if linked and not re.search("[A-Za-z]", text):
+            variants = (primary, (primary[0], 2807 if primary[1] != 2807 else 1225), ("musing", 2807))
+            if "汐音" in text:
+                variants = (("steady", 1225), primary, ("musing", 2807))
         for key, seed in variants:
             try:
-                pcm = finish(self.decode(self.frames(text, key, seed)), expression, self.np)
-                if self.check.accepts(text, pcm):
+                pcm = finish(self.decode(self.frames(text, key, seed)), expression, self.np,
+                             linked=linked, more=more, continuation=continuation)
+                if self.check.accepts(text, pcm, **({"strict": True} if linked else {})):
                     return self.downsample(pcm, 2, self.np)
             except Unclear:
                 continue
@@ -199,8 +230,8 @@ def load(root):
     return Voice(root / PACK)
 
 
-def render(engine, text, expression="calm"):
-    return encode(engine.say(text, expression), engine.np)
+def render(engine, text, expression="calm", **options):
+    return encode(engine.say(text, expression, **options), engine.np)
 
 
 def encode(samples, np):
@@ -234,7 +265,8 @@ def main():
                 signal.alarm(21)
             request = json.loads(line)
             try:
-                data = render(engine, request["text"], request["expression"])
+                data = render(engine, request["text"], request["expression"], linked=bool(request.get("linked")),
+                              more=bool(request.get("more")), continuation=bool(request.get("continuation")))
             except Unclear:
                 data = b"skip"
             output.write(len(data).to_bytes(4, "big"))

@@ -9,7 +9,10 @@
   <link rel="preload" href="/isla-0659c342.webp" as="image">
   <link rel="manifest" href="/manifest.json">
   <link rel="stylesheet" href="/chat.css">
+  <link rel="stylesheet" href="/room.css">
   <script defer src="/chat.js"></script>
+  <script defer src="/room.js"></script>
+  <script defer src="/listening.js"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
@@ -30,6 +33,134 @@
       <div class="wordmark"><svg class="glyph"><use href="#i-star"/></svg>Giftia <span>07</span></div>
       <div class="signature"><span>汐音</span> <em>Xiyin</em></div>
     </div>
+    <aside id="room" class="window-seat" hidden aria-label="窗边的书房">
+      <div class="view-sky" aria-hidden="true"><i></i><b></b></div>
+      <div id="room-drawing" aria-hidden="true">
+<svg id="window-art" viewBox="0 0 500 640" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<defs>
+  <linearGradient id="pale-lock" x2=".5" y2="1"><stop stop-color="#fff9ee"/><stop offset=".38" stop-color="#eee3e0"/><stop offset=".78" stop-color="#c5bfc8"/><stop offset="1" stop-color="#8e94ae"/></linearGradient>
+  <linearGradient id="ear-light" x2=".35" y2="1"><stop stop-color="#f2d699"/><stop offset=".5" stop-color="#bb7841"/><stop offset="1" stop-color="#f4c880"/></linearGradient>
+  <linearGradient id="satin" x1=".15" y1=".15" x2=".86" y2=".86"><stop stop-color="#123b55"/><stop offset=".46" stop-color="#278998"/><stop offset="1" stop-color="#0c3751"/></linearGradient>
+  <linearGradient id="porcelain" x1=".2" x2=".9" y2="1"><stop stop-color="#ffccba"/><stop offset=".38" stop-color="#ffe7d4"/><stop offset=".8" stop-color="#ffe6d3"/><stop offset="1" stop-color="#f5b5a5"/></linearGradient>
+  <linearGradient id="mulberry" x2=".18" y2="1"><stop stop-color="#351f32"/><stop offset=".44" stop-color="#944559"/><stop offset=".8" stop-color="#e88c82"/><stop offset="1" stop-color="#ffca8e"/></linearGradient>
+  <linearGradient id="linen" x1=".2" x2="1" y2="1"><stop stop-color="#fffbec"/><stop offset=".55" stop-color="#faedde"/><stop offset="1" stop-color="#bcb5c2"/></linearGradient>
+  <radialGradient id="blush-roses"><stop stop-color="#f78986" stop-opacity=".52"/><stop offset="1" stop-color="#fb8675" stop-opacity="0"/></radialGradient>
+  <linearGradient id="water-blue" x2="0" y2="1"><stop stop-color="#58b6c8"/><stop offset=".56" stop-color="#287e9a"/><stop offset="1" stop-color="#195a73"/></linearGradient>
+  <linearGradient id="desk-wood" x2=".8" y2=".9"><stop stop-color="#6c504c"/><stop offset=".5" stop-color="#a76e55"/><stop offset="1" stop-color="#523e48"/></linearGradient>
+  <radialGradient id="lantern"><stop stop-color="#ffe394" stop-opacity=".96"/><stop offset=".4" stop-color="#ffbc6f" stop-opacity=".46"/><stop offset="1" stop-color="#ed8f59" stop-opacity="0"/></radialGradient>
+  <g id="ribbon-loop" fill="url(#satin)" stroke="#164b64" stroke-width="2">
+    <path d="M0 0Q-47-46-67-24Q-70-5-44 10Q-22 7 0 0M0 0Q-30 7-44 38Q-37 44-24 43Q-3 35 0 0"/>
+    <path d="M-4 2Q-10 37-45 66Q-74 97-55 128L-46 115L-31 123Q-45 99-22 70Q9 27-4 2"/>
+    <path d="M-3 0Q20 57-11 89L6 86L16 93Q36 55-3 0"/>
+    <path d="M-58-17Q-26-17-6-2M-6 8Q-9 39-40 69M-4 9Q-16 31-39 33" fill="none" stroke="#6fd0c7" opacity=".72"/>
+    <circle cx="-2" cy="2" r="8" fill="url(#ear-light)"/>
+  </g>
+  <g id="side-tail" fill="url(#pale-lock)" stroke="#948998" stroke-linejoin="round">
+    <path d="M0 0C-40 22-74 64-50 119C-40 154-72 169-85 162C-64 191-24 170-25 146C-10 181-43 219-68 217C-16 246 27 166 9 125C31 161 27 180 13 196C62 177 16 87 24 58Z"/>
+    <path d="M-8 22Q-59 70-38 110Q-20 155-58 179M-20 41C-48 114 19 147-35 205M-14 25C15 79 14 163-8 176" fill="none"/>
+    <path d="M-13 26C-78 110-5 124-48 158" fill="none" stroke="#fff1de" stroke-width="5"/>
+  </g>
+  <g id="chin-eye">
+    <path d="M-36 1Q-17-29 10-22Q28-18 33-3Q28 24 1 24Q-21 24-36 1" fill="#fff6ed"/>
+    <g class="pupil">
+      <ellipse cx="-1" cy="1" rx="21" ry="24" fill="url(#mulberry)" stroke="#793944" stroke-width="1.8"/>
+      <ellipse cx="-1" cy="-2" rx="10.5" ry="15" fill="#3b2638"/>
+      <path d="M-16 10Q-10 20 5 19Q-6 25-16 10" fill="#ffeead"/>
+      <circle cx="7" cy="-10" r="6.7" fill="#fffdf8"/><circle cx="-11" cy="4" r="2.7" fill="#ffece5"/>
+      <path d="M12 7v10m-5-5h10" stroke="#fff6ca" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <path d="M-45-11L-33-9Q-16-30 6-27Q27-25 36-3Q20-22 2-19Q-21-16-32 5Q-38 6-45-11" fill="#482d3e"/>
+    <path d="M-31-8l-8-11m17 4-6-9m-1 41q7 6 17 6" stroke="#643845" fill="none" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+  <g id="rose-pin"><path d="M0-12Q1-2 10 0Q1 1 0 12Q-1 1-10 0Q-1-2 0-12" fill="#fff3bf"/></g>
+</defs>
+<g class="outside">
+  <g fill="#fffdf4" opacity=".76">
+    <path d="M-83 119q27-56 83-37 29-46 77-9 39-10 50 27 36-5 60 17z"/>
+    <path d="M295 155q20-23 58-23 24-50 69-25 29-67 103-59l24 101z"/>
+    <path d="M-30 244q38-67 78-44 19-32 43-20 45-66 92 22l131 67-330 4z"/>
+  </g>
+  <path d="M0 305L0 267L50 232L76 244L166 188L274 243L385 202L406 210L474 166L500 182V314" fill="#6c99af"/>
+  <path d="M0 277L64 243L112 260L181 231L271 280L398 231L444 214L483 221L500 205V315H0" fill="#508394"/>
+  <path d="M306 304L414 251L464 243L500 230V326H306" fill="#41746b"/>
+  <path d="M424 273v-53h13v53M399 272v-19h20v19M444 262v-25h20v25M466 269v-38h25v38M459 293v-19h22v19" fill="#fff3d2"/>
+  <path d="M421 220l10-14 10 14m-44 33 12-11 13 11m20-16 12-12 12 12m-3-6 16-13 15 13m-38 43 14-11 14 11" fill="#d57558"/>
+  <path d="M-30 310H547V504H-30z" fill="url(#water-blue)"/>
+  <g class="glints" fill="none" stroke="#ffedc9" stroke-width="2" opacity=".9" stroke-linecap="round">
+    <path d="M27 335h52m-64 13h32m33-21h14m-25 25h18m-47 12h20m-36 6h10m22 12h32m296-54h53m-10-5h23m-33 12h14m13 0h14m-35 11h42m-21 7h24m-21 19h40m-60 20h78"/>
+    <use href="#rose-pin" x="41" y="350"/><use href="#rose-pin" x="458" y="368"/>
+  </g>
+  <g stroke="#fdf6d5" stroke-width="3.4" fill="none" stroke-linecap="round"><path d="M332 83q10-4 15 5 2-12 14-13M361 62q7-1 11 4 3-8 10-9M63 174q8-3 13 5 3-9 9-11"/></g>
+</g>
+<path fill="#674740" d="M0 0h19v375l481 48v19L18 394v120H0ZM500 0h-15v441h15z"/>
+<path fill="#d3966d" d="M19 0h5v373l462 46v7L19 380Z"/>
+<g fill="#6e5749"><path d="M68-5h4v107h-4z"/><path d="M50 108q19-47 41 0l17 22q-42 12-77 0z"/></g>
+<ellipse cx="70" cy="130" rx="33" ry="7" fill="#fff3c4"/>
+<circle class="lamp-glow" cx="70" cy="133" r="98" fill="url(#lantern)"/>
+<path d="M26 640v-183q0-75 75-75h114q59 0 59 60v198Z" fill="#234c61" stroke="#d6a975" stroke-width="4"/>
+<g class="sitter">
+  <g class="room-hair">
+    <use href="#side-tail" transform="translate(123 334) rotate(2)"/>
+    <use href="#side-tail" transform="translate(375 340) scale(-1 1) rotate(-4)"/>
+    <use href="#ribbon-loop" transform="translate(116 361) scale(.74)"/>
+    <use href="#ribbon-loop" transform="translate(379 362) scale(-.73 .73)"/>
+  </g>
+  <path d="M189 376l39-19h42l43 19 47 19q30 18 38 52l18 81H77l11-70q9-49 53-62z" fill="url(#linen)" stroke="#745a60" stroke-width="3"/>
+  <path d="M229 325h41v57l19 10-35 59-40-58 15-19z" fill="url(#porcelain)" stroke="#b97565" stroke-width="2"/>
+  <path d="M219 366q-63-4-92 39l55 15 70 46 70-48 49-16q-42-38-92-34l-29 66z" fill="#1d354e" stroke="#333048" stroke-width="3"/>
+  <path d="M215 377q-52-6-72 22l40 11 67 43 68-45 37-11q-22-24-75-21" stroke="#f5e1cc" fill="none" stroke-width="3.6"/>
+  <path d="M216 361l-17 33 46 34 6-17M272 361l21 33-39 34-4-17" stroke="#bc9182" fill="url(#linen)" stroke-width="2"/>
+  <path d="M250 432q-22 5-39 48l-9-26q-7-38 48-22q46-17 41 20l-6 26q-19-33-35-46M244 437l-24 76 18-9 12-59 16 61 22 13-32-82" fill="url(#satin)" stroke="#386172" stroke-width="2"/>
+  <circle cx="250" cy="430" r="11" fill="url(#ear-light)" stroke="#765033" stroke-width="2"/>
+  <use href="#rose-pin" transform="translate(250 430) scale(.6)"/>
+  <g class="room-head">
+    <path d="M105 322C66 237 76 145 159 110C207 86 242 94 262 109C368 78 452 200 406 298Q383 353 365 371L318 340L133 365Z" fill="url(#pale-lock)" stroke="#827789" stroke-width="3"/>
+    <path d="M155 250c-17-41-42-25-35 6q5 38 45 41m180-47c17-41 42-25 35 6q-5 38-45 41" fill="#f8c5ad" stroke="#ae746c" stroke-width="3"/>
+    <path d="M130 247Q123 148 247 153Q369 151 370 248Q370 320 311 349Q270 370 252 370Q222 369 180 345Q127 317 130 247" fill="url(#porcelain)" stroke="#925e64" stroke-width="3"/>
+    <g class="red-cheeks" fill="url(#blush-roses)"><ellipse cx="180" cy="299" rx="45" ry="22"/><ellipse cx="323" cy="298" rx="45" ry="22"/></g>
+    <path d="M160 291l-4 8m14-8-3 7m14-8-3 8m140-7-3 7m14-8-3 7m14-7-3 7" stroke="#ce7d78" stroke-linecap="round" stroke-width="2" opacity=".53"/>
+    <g class="room-brows" stroke="#8c6060" stroke-width="3" fill="none" stroke-linecap="round"><path d="M159 219q25-10 53-3M291 216q21-7 51 3"/></g>
+    <g transform="translate(193 263)"><g class="eyelids"><use href="#chin-eye"/></g></g>
+    <g transform="translate(309 263) scale(-1 1)"><g class="eyelids mirror"><use href="#chin-eye"/></g></g>
+    <path d="M249 291l3 3" stroke="#cb8e77" stroke-width="2" stroke-linecap="round"/>
+    <path d="M238 318q11 9 26 0" id="soft-smile" stroke="#984e50" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <g transform="translate(251 322)"><g id="lip-sync"><ellipse rx="11" ry="12" fill="#873f4b" stroke="#773846" stroke-width="1.3"/><path d="M-8 6Q0-1 8 6Q2 14-8 6" fill="#fa9a8d"/></g></g>
+    <g fill="url(#pale-lock)" stroke="#958393" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M180 132C77 160 104 265 134 310Q124 280 154 246Q142 288 182 319C163 283 171 230 196 199C196 223 181 234 170 239C216 228 226 184 227 157Q231 215 261 242Q259 210 272 188Q305 243 341 236Q319 222 314 197Q329 228 368 248L361 302Q404 244 384 185C363 108 254 94 180 132Z"/>
+      <path d="M212 117Q111 145 153 219Q151 183 211 140C228 174 241 216 223 245Q271 224 251 145Q262 191 288 199L282 167Q287 198 342 215Q333 188 324 176" />
+      <path d="M131 191Q133 138 204 113Q240 101 261 111Q329 109 359 149" fill="none" stroke="#fffcf5" stroke-width="6" opacity=".85"/>
+      <path d="M264 106Q215 77 174 97Q201 68 259 100Q279 79 315 87Q272 88 264 106Z" fill="#fdf0df"/>
+    </g>
+    <g fill="none" stroke="#fff7dc" stroke-linecap="round"><path d="M174 158l-13 16M188 149l-11 19m32-25 7 11m72-9 25 20m14-11 16 15" stroke-width="7" opacity=".85"/><path d="M239 121Q267 185 239 223M138 182Q109 254 132 301M261 112Q308 98 362 154" stroke-width="2"/></g>
+    <g fill="url(#ear-light)" stroke="#765839" stroke-width="1.6"><rect x="109" y="260" width="16" height="33" rx="7" transform="rotate(-15 117 275)"/><circle cx="131" cy="305" r="5"/><circle cx="131" cy="319" r="10" fill="none" stroke-width="3.6"/></g>
+    <use href="#rose-pin" transform="translate(127 270) scale(.65)"/>
+  </g>
+</g>
+<path d="M-40 520H532V675H-40Z" fill="url(#desk-wood)"/><path d="M0 526h500m-410 11h180m-280 45h184m144-39h233" stroke="#ffd598" stroke-width="3" opacity=".6"/>
+<ellipse cx="244" cy="538" rx="165" ry="13" fill="#302a38" opacity=".35"/>
+<path d="M110 437q-48 26-14 83l65 17 9-50-28-15m248-34q37 46 13 84l-58 18-13-49 25-19" stroke="#b48776" fill="url(#linen)" stroke-width="3"/>
+<g class="paper-book">
+  <path d="M131 463Q188 430 250 470Q302 427 378 464L358 539Q286 519 248 544Q196 521 147 538Z" fill="#19445b" stroke="#15384b" stroke-width="4"/>
+  <path d="M136 450Q200 430 250 464Q308 424 372 453L367 463Q301 435 251 474Q197 443 139 464Z" fill="#fff3cf" stroke="#875f46" stroke-width="2"/>
+  <path d="M251 476v63M135 475q54-28 105 3m17 0q51-30 105-4" stroke="#c7a16d" fill="none" stroke-width="2"/>
+  <use href="#rose-pin" transform="translate(312 494) scale(.89)"/>
+  <path d="M206 532v27l8-6 8 6v-24" fill="#cc6263"/>
+  <path d="M136 495q11-26 27-19 14 4-4 13 27 0 22 10l-7 4q15 7 0 12-3 15-29 5zm231 0q-12-26-28-19-14 4 4 13-27 0-22 10l7 4q-15 7 0 12 3 15 29 5z" fill="#ffd8bf" stroke="#ae7062" stroke-width="2"/>
+</g>
+<g transform="translate(410 502)"><ellipse cy="41" rx="43" ry="10" fill="#b8c8cd"/><path d="M21 5q35-9 14 17l-15 4" stroke="#e8c99f" fill="none" stroke-width="7"/><path d="M-30 1q1 46 30 40Q25 43 30 0Z" fill="url(#linen)" stroke="#c39a76" stroke-width="2"/><ellipse cy="1" rx="29" ry="6" fill="#bc7852" stroke="#fff3c7" stroke-width="3"/><path class="cup-steam" d="M-8-13c-10-10 10-11 0-23m13 27q14-11 4-20" fill="none" stroke="#fff8dc" stroke-width="3.5" stroke-linecap="round"/></g>
+</svg>
+      </div>
+      <div class="room-brow"><span><svg class="glyph"><use href="#i-star"/></svg>窗边 · <span id="room-phase">汐音</span></span>
+        <button type="button" id="room-still" aria-pressed="false">静态</button>
+      </div>
+      <div class="room-desk">
+        <button id="room-bookmark" type="button" hidden><svg class="glyph"><use href="#i-book"/></svg>
+          <span><b></b><small></small></span></button>
+        <button id="room-draft" type="button" hidden><svg class="glyph"><use href="#i-folder"/></svg>
+          <span><b></b><small></small></span></button>
+        <button id="room-shelf" type="button">去书房 <span aria-hidden="true">↗</span></button>
+      </div>
+    </aside>
     <header class="header">
       <div class="identity">
         <button type="button" id="open-presence" class="presence-toggle" aria-label="声音与表情" title="声音与表情" aria-haspopup="dialog" disabled>
@@ -39,6 +170,9 @@
         <div><h1>汐音</h1><p id="identity" hidden></p></div>
       </div>
       <div class="header-actions">
+        <button id="open-room" type="button" class="quiet header-button" aria-label="窗边的书房" title="窗边的书房" aria-controls="room" aria-pressed="false" hidden>
+          <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10a8 8 0 1 1 16 0v10M2 20h20M12 2v18M4 11h16M7 8l2-2m6 10 2-2"/></svg><span>窗边</span>
+        </button>
         <button id="open-history" class="quiet header-button" type="button" aria-label="历史" title="历史" hidden><svg class="glyph" aria-hidden="true"><use href="#i-clock"/></svg><span>历史</span></button>
         <button id="open-files" class="quiet header-button" type="button" aria-controls="attachment-dock" aria-label="资料" title="资料" aria-expanded="false" hidden><svg class="glyph" aria-hidden="true"><use href="#i-folder"/></svg><span>资料</span></button>
         <button id="more" class="quiet header-button" type="button" aria-label="更多设置" title="更多设置" aria-controls="options" aria-expanded="false">
@@ -88,6 +222,29 @@
             <span id="speech-progress" role="status"></span>
             <button type="button" class="quiet" id="end-speech">停止播放</button>
           </div>
+          <div id="mic-dock" class="mic-dock" hidden>
+            <div class="mic-line"><span class="mic-light" aria-hidden="true"></span><span id="mic-hint" role="status"></span>
+              <button id="mic-end" type="button" class="quiet">关闭</button></div>
+            <div id="mic-consent">
+              <p>只在你同意后打开麦克风。每次最多 15 秒，录音发送到汐音本站，在内存中转成中文后丢弃。确认发送的文字才会进入聊天并交给对话模型。</p>
+              <label><input id="mic-quick" type="checkbox"> 松手即发送简单问候，其他内容仍先确认</label>
+              <div class="mic-row"><button type="button" id="mic-press-opt" class="primary">同意并按住说</button>
+                <button id="mic-turn-opt" class="quiet" type="button">同意并轮流说</button></div>
+              <small>轮流说会持续聆听，可插话，建议戴耳机。关掉面板或切到后台即停止。</small>
+            </div>
+            <div class="mic-row" id="mic-tools" hidden>
+              <button id="mic-hold" type="button" class="primary">按住说话</button>
+              <button id="mic-cancel" class="quiet" type="button">取消这段</button>
+              <button id="mic-resume" class="quiet" type="button" hidden>继续听汐音读</button>
+            </div>
+            <div id="mic-review" hidden>
+              <label class="sr-only" for="mic-text">确认听写内容</label>
+              <textarea id="mic-text" rows="2" maxlength="400" placeholder="可以先改字"></textarea>
+              <div class="mic-row"><button id="mic-discard" class="quiet" type="button">丢弃</button>
+                <button id="mic-keep" class="quiet" type="button">放入草稿</button>
+                <button id="mic-submit" type="button" class="primary">确认发送</button></div>
+            </div>
+          </div>
           <div class="composer-box">
             <div id="selection" class="selection" hidden></div>
             <label for="message" class="sr-only">消息</label>
@@ -99,6 +256,9 @@
                 添加 PDF
               </button>
               <button id="open-books" class="quiet attachment-button" type="button" aria-haspopup="dialog"><svg aria-hidden="true" class="glyph"><use href="#i-book"/></svg>一起读</button>
+              <button id="open-mic" class="quiet attachment-button" type="button" aria-label="语音输入" title="语音输入" aria-controls="mic-dock" aria-expanded="false" hidden>
+                <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span>说话</span>
+              </button>
               <button id="upload-control" class="quiet" type="button" hidden></button>
               <button id="send" class="primary send" type="submit">发送 <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><path d="M3 4 21 12 3 20l3-8zm3 8h15"/></svg></button>
             </div>

@@ -85,7 +85,8 @@ def notice(text, reply, user, own):
     if "收回" in user.tags or re.search(r"别据此判断|别拿那次做例子|那次不算|我收回.*(?:鼓励|说法)", line):
         limits.extend(EXPERIENCE)
     resolved = ""
-    if re.search(r"我(?:昨天|那天|昨晚|刚才|之前|当时|上次|那晚)?.{0,3}(?:在加班|加班了|临时有事|有事没|没赶上|没能来|有急事|忙忘了|耽搁了|来晚了|睡着了|忘了时间|迟到了)", line):
+    if (re.search(r"我(?:昨天|那天|昨晚|刚才|之前|当时|上次|那晚)?.{0,3}(?:在加班|加班了|临时有事|有事没|没赶上|没能来|有急事|忙忘了|耽搁了|来晚了|睡着了|忘了时间|迟到了)", line)
+            or re.match(r"^(?:昨晚|刚才|当时|临时|突然|那天|之前|今天){0,2}(?:加班了|有急事|有事没赶上|忙忘了|没能来)[，,。 !！]*(?:刚|才|现在|$)", line)):
         if not re.search(r"没(?:有)?加班|并不|并非|不是|不是我|是不是|[?？]", text):
             resolved = "他后来提到自己当时有事或没赶上"
     if (user.pressure or user.hurt or user.act in ("correct", "dismiss", "defer") or user.quiet
@@ -154,7 +155,7 @@ class Growth:
                 if wish and wish.status == "elapsed":
                     item.resolved, item.settled = marks.explanation, at
                     item.sources += event.sources
-                    for key in ("失落", "期待"):
+                    for key in ("失落", "期待", "担心"):
                         if key in mind.emotions and mind.emotions[key].cause == item.topic:
                             mind.emotions.pop(key)
                     mind.feel("安心", at, item.sources, item.topic, .56)

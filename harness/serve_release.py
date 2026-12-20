@@ -6,20 +6,14 @@ from pathlib import Path
 
 from continuity import Continuity
 from giftia.config import load_env_file
+from giftia.inference import upstream
 from release_config import WebRelease
 from stage1 import GATEWAY_PORT, MODEL_PORT, Lab
 from web_gateway import serve_web
 
 
 def configured_upstream(model):
-    key = os.environ.get(model.api_key_env, "").strip()
-    if not key:
-        raise RuntimeError("The configured model credential is missing")
-    if model.provider == "deepseek":
-        return f"{model.base_url.rstrip('/')}/anthropic", key
-    from release_config import messages_base_url
-
-    return messages_base_url(model), key
+    return upstream(model)
 
 
 def main():

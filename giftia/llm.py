@@ -270,6 +270,11 @@ class BaseLLM:
 
 
 # ── 真实实现 ──────────────────────────────────────────────────────
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
 class DeepSeekLLM(BaseLLM):
     label = "deepseek"
 
@@ -277,7 +282,10 @@ class DeepSeekLLM(BaseLLM):
         import os
 
         self.cfg = cfg
-        self.api_key = api_key or os.environ.get(cfg.api_key_env, "").strip()
+        from .inference import capabilities, protect_history
+        if capabilities(cfg).direct:
+            protect_history(cfg)
+        self.api_key = "local-only" if cfg.provider == "local" else api_key or os.environ.get(cfg.api_key_env, "").strip()
         self.retries = max(1, retries)
         if not self.api_key:
             raise LLMError(
@@ -295,11 +303,21 @@ class DeepSeekLLM(BaseLLM):
             req.add_header("Content-Type", "application/json")
             req.add_header("Authorization", f"Bearer {self.api_key}")
             try:
-                with urllib.request.urlopen(req, timeout=self.cfg.request_timeout) as resp:
-                    return json.loads(resp.read().decode("utf-8"))
+                from .inference import capabilities
+                if capabilities(self.cfg).direct or self.cfg.provider == "openai-compatible":
+                    handlers = [_NoRedirect()]
+                    if self.cfg.provider == "local":
+                        handlers.append(urllib.request.ProxyHandler({}))
+                    open_request = urllib.request.build_opener(*handlers).open
+                else:
+                    open_request = urllib.request.urlopen
+                with open_request(req, timeout=self.cfg.request_timeout) as resp:
+                    raw = resp.read(4_194_305)
+                    if len(raw) > 4_194_304:
+                        raise LLMError("响应过长")
+                    return json.loads(raw.decode("utf-8"))
             except urllib.error.HTTPError as exc:
-                detail = exc.read().decode("utf-8", "replace")[:400]
-                last = LLMError(f"HTTP {exc.code}：{detail}")
+                last = LLMError(f"模型服务返回 HTTP {exc.code}")
                 if exc.code in (400, 401, 403, 404, 422):  # 重试没意义
                     break
             except Exception as exc:  # 超时、断网、DNS……
@@ -324,7 +342,14 @@ class DeepSeekLLM(BaseLLM):
             content = data["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:
             raise LLMError(f"返回结构异常：{str(data)[:300]}") from exc
-        text = (content or "").strip()
+        choice = data["choices"][0]
+        from .inference import capabilities
+        if (choice.get("finish_reason") not in ("stop", "end_turn") and
+                (capabilities(self.cfg).direct or choice.get("finish_reason") is not None)
+                or choice["message"].get("tool_calls") or choice["message"].get("function_call")
+                or not isinstance(content, str)):
+            raise LLMError("文字回复不完整")
+        text = content.strip()
         if not text:
             raise LLMError("模型返回了空内容")
         return text
@@ -342,7 +367,8 @@ class DeepSeekLLM(BaseLLM):
         没有工具时直接走 `chat()`；**带工具时必须另走一条**——那条路有
         "空内容就算错"的检查，而带工具时内容为空是正常的（模型这一轮只想调工具）。
         """
-        if not tools:
+        from .inference import capabilities
+        if not tools or not capabilities(self.cfg).tools:
             return ChatReply(
                 text=self.chat(messages, temperature=temperature, max_tokens=max_tokens)
             )
@@ -382,7 +408,7 @@ class DeepSeekLLM(BaseLLM):
 
     def sampling_options(self, temperature: float | None) -> dict:
         sampling = {"temperature": self.cfg.temperature if temperature is None else temperature}
-        if self.cfg.provider == "openai-compatible":
+        if self.cfg.provider in ("openai-compatible", "local"):
             return sampling
         if self.cfg.thinking:
             return {"thinking": {"type": "enabled"}, "reasoning_effort": self.cfg.reasoning_effort}

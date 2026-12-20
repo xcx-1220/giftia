@@ -10,7 +10,7 @@ import tempfile
 import unicodedata
 import zipfile
 
-from voice_engine import VERSION, PACK, FIXED, load, finish, encode, short_name
+from voice_engine import VERSION, CANDIDATE, PACK, FIXED, load, finish, encode, short_name
 
 PROFILE = Path(__file__).with_name("voice_sources")
 INPUTS = json.loads((PROFILE / "checksums.json").read_text(encoding="utf8"))
@@ -104,6 +104,36 @@ def tune(out):
     tones = json.loads((PROFILE / "xiyin.json").read_bytes())
     tones.update(json.loads((PROFILE / "profiles.json").read_bytes()))
     (out / "xiyin.json").write_text(json.dumps(tones, separators=(",", ":")), encoding="utf8")
+
+
+def fourth(folder):
+    """Only derive an unpublished sibling from a verified R3, never edit a live package."""
+    from voice_lab.merge import merge
+    adapter = PROFILE / "continuity.npz"
+    if digest(adapter) != "aee50558d18df04acb2d5ff973d290d7a87f38059fb8e37830356591c29fb665":
+        raise ValueError("Unexpected R4 adapter")
+    current = folder / VERSION
+    destination = folder / CANDIDATE
+    if destination.exists() or destination.is_symlink():
+        raise FileExistsError(destination)
+    marks = json.loads((current / "files.json").read_bytes())
+    with tempfile.TemporaryDirectory(dir=folder) as tmp:
+        staging = Path(tmp) / CANDIDATE
+        out = staging / PACK
+        out.mkdir(parents=True)
+        for name, signature in marks.items():
+            if name != Path(name).name or digest(current / PACK / name) != signature:
+                raise ValueError("Invalid reference package")
+            shutil.copyfile(current / PACK / name, out / name)
+        marks["q.data"] = merge(out, adapter, gain=.8)
+        if marks["q.data"] != "0d1841d8e97315bd1565c3f1889a794da541666fadeba2c71dfc585abaa462c8":
+            raise ValueError("Unexpected R4 weights")
+        for name in ("short", "python"):
+            if (current / name).is_dir():
+                shutil.copytree(current / name, staging / name)
+        (staging / "files.json").write_text(json.dumps(marks, indent=1), encoding="utf8")
+        staging.rename(destination)
+    print(CANDIDATE, marks["q.data"])
 
 
 def prepare(folder):
@@ -203,7 +233,11 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--prepare-only", action="store_true")
     mode.add_argument("--bundle-only", action="store_true")
+    mode.add_argument("--fourth", action="store_true", help="Derive an opt-in sibling of a completed R3 installation")
     args = parser.parse_args()
+    if args.fourth:
+        fourth(args.folder.resolve())
+        raise SystemExit()
     if not args.bundle_only:
         prepare(args.folder.resolve())
     if not args.prepare_only:

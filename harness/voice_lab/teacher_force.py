@@ -16,7 +16,7 @@ import sentencepiece
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import voice_engine as voice
 from voice_guard import Check
-from synthesize import examples, key
+from synthesize import examples, key, SCRIPT, FOURTH, partition
 
 from merge import HEADS, LOCAL, heads
 
@@ -98,7 +98,7 @@ def encode(model, pcm):
     return frames[0, :int(lengths[0])]
 
 
-def collect(base, codec, work, smoke=False):
+def collect(base, codec, work, smoke=False, script=SCRIPT):
     teacher = work / "teacher"
     target = work / "frozen"
     target.mkdir(exist_ok=True)
@@ -108,7 +108,7 @@ def collect(base, codec, work, smoke=False):
     encoder = session(codec / "moss_audio_tokenizer_encode.onnx")
     start = time.monotonic()
     used, missing = [], 0
-    for index, (label, line) in enumerate(examples()):
+    for index, (label, line) in enumerate(examples(script)):
         name = key(line)
         path = teacher / (name + ".npy")
         record = target / (name + ".npz")
@@ -122,13 +122,15 @@ def collect(base, codec, work, smoke=False):
                 continue
             frames = encode(encoder, pcm)
             hidden = states(global_state(label, line, frames), frames)
-            np.savez(record, frames=frames, hidden=hidden.astype(np.float16), validation=(index % 6 == 5))
+            np.savez(record, frames=frames, hidden=hidden.astype(np.float16), validation=(index % 6 == 5),
+                     split=partition(script, index))
         used.append(index)
         if smoke or len(used) % 12 == 0:
             print("encoded", len(used), "index", index, "time", round(time.monotonic()-start, 1), flush=True)
         if smoke:
             return
-    print("usable", len(used), "validation", sum(i % 6 == 5 for i in used), "missing", missing, flush=True)
+    print("usable", len(used), "split", {s: sum(partition(script, i) == s for i in used)
+                                         for s in ('train', 'dev', 'check')}, "missing", missing, flush=True)
     if missing:
         raise SystemExit("Complete target synthesis before final training.")
 
@@ -139,5 +141,6 @@ if __name__ == "__main__":
     parser.add_argument("codec", type=Path)
     parser.add_argument("work", type=Path)
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--fourth", action="store_true")
     args = parser.parse_args()
-    collect(args.base, args.codec, args.work, args.smoke)
+    collect(args.base, args.codec, args.work, args.smoke, FOURTH if args.fourth else SCRIPT)

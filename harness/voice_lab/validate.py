@@ -1,0 +1,64 @@
+"""Check frozen R4 examples after actual INT8 rounding. Read the holdout only at the locked gain."""
+import argparse
+from pathlib import Path
+import json
+
+import numpy as np
+import torch
+from torch.nn.functional import cross_entropy
+
+from synthesize import examples, key, FOURTH, partition
+from merge import projections, HEADS, array_hash, LOCAL
+
+
+def bank(folder, split):
+    result = []
+    for i, (_, text) in enumerate(examples(FOURTH)):
+        if partition(FOURTH, i) != split:
+            continue
+        p = folder / "frozen" / (key(text) + ".npz")
+        if not p.exists():
+            continue
+        with np.load(p, allow_pickle=False) as z:
+            if str(z["split"]) != split:
+                raise ValueError("Invalid split")
+            result.append((z["hidden"], z["frames"][:, :HEADS]))
+    if len(result) < 32:
+        raise ValueError("Not enough held-out examples")
+    x, y = zip(*result)
+    return np.concatenate(x).astype(np.float32), np.concatenate(y).astype(np.int64), list(map(len, y))
+
+
+def score(base, work, adapter, split, gains):
+    torch.set_num_threads(3)
+    x, y, counts = bank(work, split)
+    with np.load(adapter, allow_pickle=False) as p:
+        if str(p["weights"]) != array_hash(base / "q.data") or str(p["graph"]) != array_hash(base / LOCAL):
+            raise ValueError("Unexpected weights")
+        a, b = [p[k].astype(np.float32) for k in ("left", "right")]
+    scores = {g: [] for g in gains}
+    for h, (_, q, scale) in enumerate(projections(base)):
+        v = torch.from_numpy(x[:, h].copy())
+        z = torch.from_numpy(y[:, h].copy())
+        delta = a[h] @ b[h]
+        for g in gains:
+            w = np.clip(np.rint(q + g * delta / scale), -127, 127) * scale
+            scores[g].append(cross_entropy(v @ torch.from_numpy(w), z, reduction="none").numpy())
+    losses = {g: np.mean(np.stack(val), 0) for g, val in scores.items()}
+    def per_utterance(arr):
+        return np.array([part.mean() for part in np.split(arr, np.cumsum(counts)[:-1])])
+    rows = [{"gain": g, "frames": len(y), "examples": len(counts), "loss": round(float(val.mean()), 6),
+             "improved": int((per_utterance(val) < per_utterance(losses[0])).sum())} for g, val in losses.items()]
+    print(json.dumps({split: rows}, ensure_ascii=False))
+    (work / ("evaluation-" + split + ".json")).write_text(json.dumps(rows, indent=2), encoding="utf8")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("base", type=Path)
+    parser.add_argument("work", type=Path)
+    parser.add_argument("adapter", type=Path)
+    parser.add_argument("--check", type=float)
+    args = parser.parse_args()
+    score(args.base, args.work, args.adapter, "check" if args.check else "dev",
+          [0, args.check] if args.check else [0, .25, .45, .65, .8, 1.0])

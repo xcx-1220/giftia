@@ -127,6 +127,7 @@ class Signals:
     resolved: bool = False
     affects: tuple[str, ...] = ()
     tags: tuple[str, ...] = ()
+    corrected_day: str = ""
 
 
 def perceive(text: str, now: datetime) -> Signals:
@@ -173,6 +174,33 @@ def perceive(text: str, now: datetime) -> Signals:
     else:
         act = ""
     tags = []
+    correction = re.search(r"(?:约的(?:时间)?是|约好的是|说好的是|时间记错了|记错了[，, ]+是|说的是|约在).{0,4}?"
+                           r"(今天|今晚|明天|明晚|后天)", line)
+    corrected_day = ""
+    if (correction and not re.search(r"如果|好像|是不是|也许|可能|要不|改成|吗|[?？]", raw)
+            and not re.search(r"不是$|并非$", line[:correction.start()])
+            and (due or not re.search(r"说的是", line) or re.search(r"时间|约|记错", line))):
+        act = "correct"
+        delta = {"今天": 0, "今晚": 0, "明天": 1, "明晚": 1, "后天": 2}[correction[1]]
+        corrected_day = (now.date() + timedelta(days=delta)).isoformat()
+    if re.search(r"(?:我|现在|今天|暂时|先).{0,6}(?:安静|静一静|静静|别说话)|让我一个人待", line):
+        tags.append("只想安静")
+    if re.search(r"(?:不想|别|不要|不喜欢|不许).{0,12}(?:开玩笑|打趣|逗我|调侃|逗了|开涮)", line):
+        tags.append("玩笑边界")
+        if act == "dismiss" and not re.search(r"别提|不约|不看|取消|不聊|不要联系", line):
+            act = ""
+    elif positive(r"(?:可以|喜欢|欢迎).{0,8}(?:开玩笑|打趣|逗我|调侃)", line):
+        tags.append("允许玩笑")
+    if re.search(r"(?:我|还是).{0,6}(?:不喜欢|不同意|不赞成|不认同).{0,6}(?:结尾|结局)", line):
+        tags.append("谈结尾")
+    if re.search(r"你.{0,12}(?:听错|弄错|理解错|说反|认错|记反|猜错|误解|记错)", line) and not ask_plan:
+        tags.append("理解错了")
+    if re.search(r"(?:好极了|太好了|真好|开心死了|真棒).{0,8}(?:又|还要|还得).{0,8}(?:加班|熬夜|挨骂|扣钱|迟到|通宵|下雨|生病)", line):
+        tags.append("反话未明")
+    if re.search(r"想留.{0,6}纪念|能不能.{0,6}留.{0,5}纪念|想留住这|想珍藏", line):
+        tags.append("想留纪念")
+    if positive(r"你.{0,6}(?:写|画|读|唱).{0,6}(?:真好|真棒|很漂亮|真美|好听|好看)", line):
+        tags.append("夸作品")
     for key, pattern in (
         ("怀念", r"好怀念|好想念|想起以前|还记得我们第一次|记得那次我们"),
         ("满足", r"真满足|这样就很好|这样就够了|很知足|一起安静"),
@@ -196,7 +224,7 @@ def perceive(text: str, now: datetime) -> Signals:
         if positive(pattern, line):
             tags.append(key)
     return Signals(
-        topic=topic, act=act, due=due, joint=joint, definite=definite, tentative=tentative,
+        topic=topic, act=act, due=due, joint=joint, definite=definite, tentative=tentative, corrected_day=corrected_day,
         invited=bool(INVITE.search(line) and not _NEGATIVE.search(line)),
         vulnerable=bool(positive(r"我.{0,6}(?:不敢说|有点怕|很害怕|很难过|很委屈|有点担心)", line)),
         listening=positive(r"我愿意听|我会听你说|你慢慢说|慢慢讲|我在听|你可以告诉我|我陪你|有我在|没关系.{0,4}说吧", line),
@@ -212,7 +240,8 @@ def perceive(text: str, now: datetime) -> Signals:
         ask_taste=bool(re.search(r"你(?:自己|现在|到底|一般|通常|最|比较|平时|一直|更|都|有什么){0,5}(?:爱好|偏好|喜欢什么|喜欢哪种|最喜欢的|喜欢怎样|有什么喜好|偏爱什么|喜欢的东西|有什么兴趣)", line)),
         ask_feeling=bool(re.search(r"你.{0,8}(?:想说什么|想告诉我什么|怎么想的|有什么心事|有什么感受|是不是有点失落|心情怎么样|心情如何|还在想|挺期待|有什么想说|在想什么|在意什么)|说说你的心情", line)),
         ask_plan=ask_plan, ask_opinion=bool(re.search(r"你呢$|你怎么看|你觉得|你的意见|你会选|你想选|你更喜欢|你喜欢哪|你说实话|你怎么选", line)),
-        quiet=quiet, resolved=relieved(line), affects=tuple(feelings(line)), tags=tuple(tags),
+        quiet=quiet or "只想安静" in tags, resolved=relieved(line),
+        affects=() if "谈结尾" in tags or "反话未明" in tags else tuple(feelings(line)), tags=tuple(tags),
     )
 
 

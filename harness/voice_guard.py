@@ -1,4 +1,4 @@
-"""核对生成音频里的中文。仅接触合成器的内存数组，不接收麦克风或上传的音频。"""
+"""本机中文校读。授权的语音输入在独立进程调用 listen，不进入合成器和训练。"""
 from __future__ import annotations
 
 import json
@@ -11,7 +11,7 @@ CRITICAL = frozenset("不没未勿别莫无非零一二两三四五六七八九�
 CHARS = re.compile(r"[\u3400-\u9fff]")
 
 
-def matches(expected, heard, readings):
+def matches(expected, heard, readings, *, strict=False):
     """按读音作有权编辑距离。只给短语气词和少量识别噪声留余地。"""
     source = CHARS.findall(expected)
     actual = CHARS.findall(heard)
@@ -22,15 +22,20 @@ def matches(expected, heard, readings):
     if len(actual) > len(source) + 2 or len(actual) > 40:
         return False
 
+    protected = CRITICAL | frozenset("汐音分秒页年号元块停拒") if strict else CRITICAL
+
     def omission(c):
-        if c in CRITICAL:
+        if c in protected:
             return 12.
         return .12 if c in SOFT else 1.
 
     def substitute(a, b):
-        if a == b or any(p in readings.get(b, ()) for p in readings.get(a, ())):
+        target = readings.get(b, ())
+        if strict and a in protected:
+            target = target[:1]
+        if a == b or any(p in target for p in readings.get(a, ())):
             return 0.
-        if a in CRITICAL or b in CRITICAL:
+        if a in protected or b in protected:
             return 12.
         return .15 if a in SOFT and b in SOFT else 1.
 
@@ -49,7 +54,10 @@ def matches(expected, heard, readings):
 
 def features(pcm, np):
     """48 kHz 单声道 → 16 kHz、25 ms 窗、10 ms 帧移、80 维对数梅尔滤波器组。"""
-    x = downsample(pcm, 3, np)
+    return log_mel(downsample(pcm, 3, np), np)
+
+
+def log_mel(x, np):
     frames = np.lib.stride_tricks.sliding_window_view(np.pad(x, (120, 200), mode="symmetric"), 400)[::160]
     frames = frames - np.mean(frames, axis=1, keepdims=True)
     frames[:, 1:] -= .97 * frames[:, :-1]
@@ -86,14 +94,25 @@ class Check:
             self.tokens.append(bytes(table[c] for c in unit if c in table))
 
     def transcribe(self, pcm):
-        np = self.np
-        f = features(pcm, np)
-        probs, length = self.model.run(None, {"x": f[None, :, :], "x_lens": np.asarray([len(f)], dtype=np.int64)})
-        indices = probs[0, :int(length[0])].argmax(axis=-1)
-        distinct = indices[(indices != np.concatenate(([-1], indices[:-1]))) & (indices != 0)]
-        return b"".join(self.tokens[i] for i in distinct).decode("utf8", errors="ignore")
+        return self.decode(features(pcm, self.np))[0]
 
-    def accepts(self, text, pcm):
+    def listen(self, pcm16):
+        return self.decode(log_mel(pcm16, self.np))
+
+    def decode(self, f):
+        np = self.np
+        probs, length = self.model.run(None, {"x": f[None, :, :], "x_lens": np.asarray([len(f)], dtype=np.int64)})
+        z = probs[0, :int(length[0])]
+        indices = z.argmax(axis=-1)
+        keep = (indices != np.concatenate(([-1], indices[:-1]))) & (indices != 0)
+        distinct = indices[keep]
+        if not len(distinct):
+            return "", 0.
+        logits = z[keep]
+        confidence = float(np.mean(1. / np.exp(logits - logits.max(axis=1, keepdims=True)).sum(axis=1)))
+        return b"".join(self.tokens[i] for i in distinct).decode("utf8", errors="ignore"), confidence
+
+    def accepts(self, text, pcm, *, strict=False):
         heard = self.transcribe(pcm)
         if not heard and len(pcm) > 48000 * 1.15 and not re.search("[A-Za-z]", text):
             return False
@@ -106,4 +125,4 @@ class Check:
                 return False
             if not count:
                 return not heard
-        return matches(text, heard, self.readings)
+        return matches(text, heard, self.readings, strict=strict)

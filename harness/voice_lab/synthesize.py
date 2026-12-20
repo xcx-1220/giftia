@@ -8,13 +8,14 @@ import numpy as np
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "voice_sources" / "spoken.txt"
+FOURTH = SCRIPT.with_name("continuity.txt")
 SPEED = {"bright": 1.17, "shy": 1.11, "curious": 1.15, "tender": 1.1, "thoughtful": 1.08,
          "firm": 1.13, "calm": 1.12, "quiet": 1.06}
 
 
-def examples():
+def examples(script=SCRIPT):
     group, seen = None, set()
-    for text in SCRIPT.read_text(encoding="utf8").splitlines():
+    for text in script.read_text(encoding="utf8").splitlines():
         if text.startswith("["):
             group = text[1:-1]
         elif text:
@@ -28,7 +29,14 @@ def key(text):
     return sha256(text.encode()).hexdigest()[:20]
 
 
-def make(source, output):
+def partition(script, i):
+    """Every block of six contains separate stories. R4 reserves an additional sealed row."""
+    if script == FOURTH and i % 6 == 4:
+        return "check"
+    return "dev" if i % 6 == 5 else "train"
+
+
+def make(source, output, script=SCRIPT):
     import sherpa_onnx as speech
 
     voices = source / "voices.bin"
@@ -52,7 +60,7 @@ def make(source, output):
         max_num_sentences=1, silence_scale=.5)
     engine = speech.OfflineTts(config)
     start = time.monotonic()
-    for i, (group, text) in enumerate(examples(), 1):
+    for i, (group, text) in enumerate(examples(script), 1):
         dest = output / (key(text) + ".npy")
         if dest.is_file():
             continue
@@ -69,5 +77,6 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("kokoro", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--fourth", action="store_true", help="Use the separate 240-line continuity bank.")
     args = parser.parse_args()
-    make(args.kokoro, args.out)
+    make(args.kokoro, args.out, FOURTH if args.fourth else SCRIPT)

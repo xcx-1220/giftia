@@ -136,7 +136,7 @@ def boundary_cost(text, i):
     return 8 - max(-4, min(4, score)) * 1.8
 
 
-def phrases(text):
+def phrases(text, *, linked=False):
     text = clean(text)
     if not text:
         return []
@@ -149,6 +149,8 @@ def phrases(text):
     breaks = [0.] + [boundary_cost(text, i) for i in range(1, n)] + [0.]
     for start in range(n - 1, -1, -1):
         target = 15 if not start else 18
+        if linked:
+            target = 15 if not start else 20
         best = float("inf")
         for end in range(start + 1, min(n, start + LIMIT) + 1):
             size = units[end] - units[start]
@@ -156,6 +158,18 @@ def phrases(text):
             if size > 19 and not any(c in text[start:end - 1] for c in "。！？；，：…"):
                 loss += (size - 19) * 1.6
             loss += cost[end] + breaks[end]
+            if linked and end < n:
+                # 优先完整语义和自然衔接，避免逗号后留下孤立的称呼、虚词或半个时间。
+                if text[end-1] in END and size >= 7:
+                    loss -= 1.8
+                elif text[end-1] in "、，" and size < 12:
+                    loss += 3
+                if text[end-1] in NUMERAL and text[end] in NUMERAL + "时分秒元块号月日页岁度":
+                    loss += 75
+                if text[end-1:end+1] == "汐音" or text[end-1] in "不没未别无":
+                    loss += 65
+                if text[end:].startswith(("可我", "可是", "不过", "等一下", "算了")):
+                    loss -= 2.8
             if loss < best:
                 best, cut[start] = loss, end
         cost[start] = best
@@ -173,5 +187,10 @@ def pause_ms(text, profile):
     mark = text.rstrip(CLOSING)[-1:]
     base = 270 if mark in END else 295 if mark == "…" else 130 if mark in SOFT else 65
     adjust = min(65, max(-35, ((profile or {}).get("pauseMs", 180) - 180) * .42))
+    if profile and profile.get("linked"):
+        base = 218 if mark in END else 270 if mark == "…" else 104 if mark in SOFT else 58
+        if mark in "！？" and profile.get("expression") in ("curious", "bright"):
+            base -= 42
+        return max(0, round(base + adjust * .58 - 95))
     # 合成器首尾已留过渡和余音。
     return max(0, round(base + adjust - 125))

@@ -8,6 +8,10 @@ import re
 from secrets import compare_digest, token_urlsafe
 import signal
 from threading import Thread
+from concurrent.futures import Future, TimeoutError as Waiting
+from threading import BoundedSemaphore
+from giftia.inference import capabilities, text_messages
+from giftia.llm import DeepSeekLLM
 
 from mock_model import MODEL, MockModel, ScriptedReplies
 from role_service import Conflict, GenerationFailed, RoleService, agent_tools
@@ -16,6 +20,31 @@ from stage1 import Gateway, HOST, Runtime, TurnCancelled
 IDENTITIES = ("synthetic-owner", "synthetic-guest", "synthetic-visitor", "synthetic-successor")
 ADMIN = "fixture-admin"
 REQUEST_ID = re.compile(r"[a-zA-Z0-9_-]{1,80}")
+TEXT_SLOTS = BoundedSemaphore(2)
+
+
+def text_turn(client, messages, context, cancelled):
+    """No DB handles on the network thread. Cancel immediately and discard late text."""
+    if not TEXT_SLOTS.acquire(blocking=False):
+        raise GenerationFailed("The text service is busy")
+    result = Future()
+
+    def call():
+        try:
+            result.set_result(client.chat(messages, temperature=context["temperature"], max_tokens=context["maxTokens"]))
+        except Exception as error:
+            result.set_exception(error)
+        finally:
+            TEXT_SLOTS.release()
+
+    Thread(target=call, daemon=True).start()
+    while not cancelled():
+        try:
+            return result.result(timeout=.05)
+        except Waiting:
+            if result.done():
+                return result.result()
+    raise TurnCancelled
 
 
 def load_tokens(root):
@@ -80,7 +109,7 @@ class Callbacks(Gateway):
 class RoleGateway(Gateway):
     def do_GET(self):
         # A timed-out runtime is recreated on the next authenticated request.
-        if self.server.runtime.runtime is None:
+        if self.server.runtime.runtime is None and self.server.runtime.plain is None:
             self.send_error(503)
         else:
             super().do_GET()
@@ -137,14 +166,19 @@ class RoleRuntime:
         self.attempts = 0
         self.startup_timeout = startup_timeout
         self.patches = patches
+        self.capabilities = capabilities(model)
+        self.plain = None
         self.start()
 
     @property
     def process(self):
-        return self.runtime.process
+        return self.runtime.process if self.runtime else None
 
     def start(self):
         self.close()
+        if self.capabilities.direct:
+            self.plain = DeepSeekLLM(self.model, retries=1)
+            return
         env = {
             "GIFTIA_ROLE_URL": f"http://{HOST}:{self.callbacks.server_port}",
             "GIFTIA_ROLE_TOKEN": self.callbacks.token,
@@ -153,7 +187,7 @@ class RoleRuntime:
         self.runtime = Runtime(self.lab, self.development, role_server=self.callbacks, role_env=env,
                                patches=self.patches)
         try:
-            self.runtime.request("initialize", {"cwd": str(self.lab.workspace), "provider": "deepseek-official",
+            self.runtime.request("initialize", {"cwd": str(self.lab.workspace), "provider": self.capabilities.plugin,
                                                 "model": self.model.name if self.lab.upstream else MODEL,
                                                 "reasoningEffort": "off", "maxTokens": self.model.max_tokens},
                                  timeout=self.startup_timeout)
@@ -163,6 +197,17 @@ class RoleRuntime:
         self.attempts = 0
 
     def turn(self, session, text, **options):
+        if self.capabilities.direct:
+            cancelled = options.get("cancelled") or (lambda: False)
+            if cancelled() or not self.plain:
+                raise TurnCancelled
+            roles = self.callbacks.roles
+            context = roles.get_context(session)
+            messages = text_messages(self.model, context, text, options.get("blocks", ()))
+            answer = text_turn(self.plain, messages, context, cancelled)
+            if cancelled() or roles.context_invalidated(session):
+                raise TurnCancelled
+            return answer
         if self.runtime is None or self.process.poll() is not None or self.attempts == 32:
             self.start()
         self.attempts += 1
@@ -173,6 +218,7 @@ class RoleRuntime:
             raise
 
     def close(self):
+        self.plain = None
         if self.runtime is not None:
             self.runtime.close()
             self.runtime = None

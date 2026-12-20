@@ -12,6 +12,8 @@ from uuid import uuid4
 from giftia import agent_tools
 from giftia.brain import Giftia, TOOL_LAST_ROUND_NUDGE
 from giftia.config import load_settings
+from giftia.inference import capabilities, protect_history
+from giftia.provenance import turn_version
 from giftia.conversation import asks_question, finish_flash_reply, question_restraint
 from giftia.persona import _one_line
 from giftia.source_perspective import SOURCE_GUIDANCE, memory_source
@@ -92,6 +94,7 @@ class PreparedTurn:
     document: bool = False
     cite_memories: bool = False
     source_slots: dict[int, int] = field(default_factory=dict)
+    evidence_version: str = ""
 
 
 def ensure_turn_ledger(db):
@@ -121,6 +124,8 @@ class RoleService:
                 raise RuntimeError("The release owner does not match the bound Giftia owner")
         if settings is None:
             settings = load_settings(force_mock=True, use_local=False)
+        if not rehearsal and not settings.model.is_mock:
+            protect_history(settings.model)
         if giftia_root is None or rehearsal:
             settings = replace(settings, memory=replace(settings.memory, rewrite_when_weak=False),
                                dream=replace(settings.dream, enabled=False))
@@ -173,11 +178,17 @@ class RoleService:
         if name != previous_name:
             self.store.state_set(self.name_source(principal), hub.current_user_message_id)
         return PreparedTurn(binding, text, now, recalled,
-                            self.context(messages, agent_tools.specs(hub), TOOL_REPLY_GUIDANCE, ordinary_chat=True))
+                            self.context(messages, agent_tools.specs(hub), TOOL_REPLY_GUIDANCE, ordinary_chat=True),
+                            evidence_version=turn_version(hub))
 
     def context(self, messages, specs, note="", *, ordinary_chat=False):
         settings = self.hub.settings
         model = settings.model
+        if not capabilities(model).tools or (ordinary_chat and
+                self.hub.last_decision.action in ("open_choice", "try_choice", "release_choice")):
+            specs = []
+            if ordinary_chat:
+                note = "本次只有文字对话，无法操作外部工具。不能声称已经执行任务。"
         temperature = min(model.temperature, 0.95) if ordinary_chat and settings.flash_chat_style_enabled else model.temperature
         return {
             "system": messages[0]["content"], "history": messages[1:-1], "note": note,
@@ -217,6 +228,7 @@ class RoleService:
         finally:
             self.hub.preparing = False
         turn.context = self.context(messages, [], f"{TOOL_REPLY_GUIDANCE}\n{note}", ordinary_chat=True)
+        turn.evidence_version = turn_version(self.hub)
         self.offer_memory_sources(turn)
         # Existing prompt builder tests `specs` against identity; the restart attempt
         # still carries the guidance but the registry admits zero memory tools.
@@ -238,7 +250,9 @@ class RoleService:
     def extension_access(self, session):
         turn = self._bound_turn(session)
         audience = "partner" if self.hub.is_handler else "guest"
-        return {"audience": None if turn.invalidated or turn.document else audience, "rounds": turn.context["rounds"]}
+        disabled = (turn.invalidated or turn.document or not capabilities(self.hub.settings.model).tools or
+                    self.hub.last_decision.action in ("open_choice", "try_choice", "release_choice"))
+        return {"audience": None if disabled else audience, "rounds": turn.context["rounds"]}
 
     def tool(self, session, name, call_id, args):
         turn = self._bound_turn(session)
@@ -290,6 +304,8 @@ class RoleService:
 
     def commit(self, turn, principal, request_id, input_hash, reply):
         hub = self.hub
+        if self.binding(principal) != turn.binding or turn.invalidated or turn_version(hub) != turn.evidence_version:
+            raise Conflict("The identity or evidence for this reply changed during generation")
         sources = {}
         if turn.cite_memories:
             for token in MEMORY_MARKER.finditer(reply):

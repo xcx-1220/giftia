@@ -27,7 +27,8 @@ MANIFEST = STATE / "release.json"
 ORIGIN = "https://giftia.icu"
 LOOPBACK = "http://127.0.0.1:8111"
 ASSETS = {"/": "index.html", "/chat.css": "chat.css", "/chat.js": "chat.js", "/sw.js": "sw.js",
-          "/isla-0659c342.webp": "isla-0659c342.webp"}
+          "/isla-0659c342.webp": "isla-0659c342.webp", "/room.css": "room.css", "/room.js": "room.js",
+          "/listening.js": "listening.js", "/mic-worklet.js": "mic-worklet.js"}
 IDENTITY_FILES = (Path("giftia/identity.py"), Path("giftia/push.py"), Path("web/manifest.json"),
                   Path("harness/isla-bundle/index.js"))
 DEFAULTS = (Path("config/persona.toml"), Path("config/settings.toml"))
@@ -38,13 +39,14 @@ COMPANION_FILES = (Path("giftia/attunement.py"), Path("giftia/attunement_weights
                    Path("giftia/recall_checks.py"), Path("giftia/support.py"), Path("giftia/margins.py"))
 FILES = tuple(
     Path("giftia", name + ".py")
-    for name in ("agent_tools", "appraisal", "associations", "brain", "clock", "config", "conversation", "dialogue", "dream", "expression",
+    for name in ("inference", "formation", "provenance", "reading_path", "relating", "revisions",
+                 "agent_tools", "appraisal", "associations", "brain", "clock", "config", "conversation", "dialogue", "dream", "expression",
                  "experience", "inner_life", "library", "life_journal", "llm", "maintenance", "memory", "mood",
                  "notebook", "occasions", "outreach", "persona", "presence", "recycle", "routine",
                  "motivation", "psyche", "psyche_history", "retrieval", "semantic", "source_perspective", "store", "workshop")
 ) + tuple(
     Path("harness", name + ".py")
-    for name in ("release_config", "role_service", "serve_release", "voice_engine", "web_gateway",
+    for name in ("release_config", "role_gateway", "role_service", "serve_release", "voice_engine", "voice_capture", "web_gateway",
                  "web_history", "web_state", "web_voice")
 ) + tuple(Path("harness/web", name) for name in ASSETS.values()) + IDENTITY_FILES + VOICE_FILES + COMPANION_FILES + GROWTH_FILES
 

@@ -34,6 +34,10 @@ class ModelConfig:
     request_timeout: int = 60
     thinking: bool = False
     reasoning_effort: str = "low"
+    wire: str = "auto"
+    studio_writing: bool = True
+    input_chars: int = 48000
+    history_route: str = ""
 
     @property
     def is_mock(self) -> bool:
@@ -320,6 +324,7 @@ class MemoryConfig:
     associative_recall: bool = True
     neural_recall: bool = True
     autobiography: bool = True
+    revision_history: bool = True
     rewrite_when_weak: bool = True
     rewrite_min_hits: int = 1
     rewrite_weak_score: float = 0.45
@@ -396,6 +401,9 @@ class Persona:
     flash_chat_style: bool = True
     inner_life: bool = True
     psyche_mode: str = "active"
+    reflection_mode: str = "active"
+    reading_links: bool = True
+    relationship_context: bool = True
     daily_life: bool = True
     expressive_delivery: bool = True
 
@@ -451,7 +459,8 @@ class Settings:
 
     @property
     def flash_chat_style_enabled(self) -> bool:
-        return self.persona.flash_chat_style and self.model.name == "deepseek-flash" and not self.model.thinking
+        from .inference import capabilities
+        return self.persona.flash_chat_style and capabilities(self.model).concise
 
     @property
     def data_dir(self) -> Path:
@@ -690,7 +699,7 @@ def _validated_memory(mc: MemoryConfig) -> MemoryConfig:
     where = "settings.toml [memory]"
     if not isinstance(mc.multi_route_recall, bool):
         raise _cfg_error("settings.toml [memory] multi_route_recall 必须是布尔值")
-    for key in ("associative_recall", "neural_recall", "autobiography"):
+    for key in ("associative_recall", "neural_recall", "autobiography", "revision_history"):
         if type(getattr(mc, key)) is not bool:
             raise _cfg_error(f"settings.toml [memory] {key} 必须是布尔值")
     for key, lo, hi in (
@@ -728,6 +737,10 @@ def _validated_misc(
     _check_number(model.max_tokens, where="settings.toml [model]", key="max_tokens", lo=1, hi=1e6)
     _check_number(model.request_timeout, where="settings.toml [model]", key="request_timeout", lo=1, hi=1e6)
     _check_number(model.temperature, where="settings.toml [model]", key="temperature", lo=0.0, hi=2.0)
+    if (model.wire not in ("auto", "messages", "chat") or type(model.studio_writing) is not bool
+            or type(model.input_chars) is not int or not 1024 <= model.input_chars <= 1000000
+            or not isinstance(model.history_route, str)):
+        raise _cfg_error("请核对 model.wire、studio_writing 与 input_chars")
     return dream, occasions, mood, relationship, model
 
 
@@ -796,11 +809,13 @@ def load_settings(
     if not isinstance(persona.interests, list) or any(not isinstance(x, str) for x in persona.interests):
         raise _cfg_error('persona.toml interests 必须是字符串列表')
     for key in ("expression_examples", "source_perspective", "conversation_pacing", "flash_chat_style", "inner_life",
-                "daily_life", "expressive_delivery"):
+                "daily_life", "expressive_delivery", "reading_links", "relationship_context"):
         if type(getattr(persona, key)) is not bool:
             raise _cfg_error(f'persona.toml {key} 必须是布尔值')
     if persona.psyche_mode not in ("off", "shadow", "active"):
         raise _cfg_error("persona.toml psyche_mode 只支持 off、shadow、active")
+    if persona.reflection_mode not in ("off", "shadow", "active"):
+        raise _cfg_error("persona.toml reflection_mode 只支持 off、shadow、active")
 
     return Settings(
         model=model,

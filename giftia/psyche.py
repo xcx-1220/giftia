@@ -9,6 +9,7 @@ from .inner_life import UNEASY
 from .motivation import NEEDS, Motive, choose
 from .experience import Story
 from .growth import Encounter, Growth
+from .formation import Notebook
 from .support import Exchange, Support
 
 
@@ -45,6 +46,7 @@ class Wish:
     ending: bool = False
     own: bool = False
     confirmed: bool = False
+    day_only: str = ""
 
     @property
     def active(self):
@@ -82,6 +84,10 @@ def evidence(*parts):
 
 @dataclass
 class Mind:
+    notebook: Notebook = field(default_factory=Notebook)
+    reading_links: bool = True
+    relationship_context: bool = True
+    joke_boundary: tuple[int, ...] = ()
     story: Story = field(default_factory=Story)
     growth: Growth = field(default_factory=Growth)
     support: Support = field(default_factory=Support)
@@ -118,6 +124,8 @@ class Mind:
                 if wish.own and not wish.paused:
                     when = wish.due + timedelta(hours=2)
                     self.feel("失落", when, wish.sources, wish.topic, .64)
+                    if self.relationship_context and wish.confirmed and "担心" not in self.emotions:
+                        self.feel("担心", when, wish.sources, wish.topic, .31)
                     self.growth.consider(wish, when)
         if self.previous and now - self.previous.at > timedelta(hours=6):
             self.busy = False
@@ -215,10 +223,14 @@ class Mind:
         w = self.target(user, at)
         if (user.act in ("dismiss", "correct") or "放下" in user.tags) and w and w.active:
             w.touch(event)
-            w.status = "tentative" if user.act == "correct" else "dismissed"
-            w.due, w.paused, w.confirmed = None, False, False
-            self.focus = w.topic if w.status == "tentative" else ""
-            for name in ("期待", "失落"):
+            if user.corrected_day and w.confirmed and self.relationship_context:
+                w.status, w.due, w.paused = "agreed", user.due, False
+                w.day_only = user.corrected_day if not user.due else ""
+            else:
+                w.status = "tentative" if user.act == "correct" else "dismissed"
+                w.due, w.paused, w.confirmed, w.day_only = None, False, False, ""
+            self.focus = w.topic if w.active else ""
+            for name in ("期待", "失落", "担心"):
                 if name in self.emotions and self.emotions[name].cause == w.topic:
                     self.emotions.pop(name)
             return None
@@ -310,6 +322,17 @@ class Mind:
             self.previous = None
             self.focus = ""
             return
+        if self.relationship_context:
+            if "玩笑边界" in u.tags:
+                self.joke_boundary = event.sources
+            elif "允许玩笑" in u.tags:
+                self.joke_boundary = ()
+            if "放下" in u.tags:
+                self.pending_repair = None
+                self.emotions.pop("愧疚", None)
+            if "害羞" in u.affects or "夸作品" in u.tags:
+                self.feel("愉悦", event.at, event.sources, "被认可", .58)
+                self.feel("羞涩", event.at, event.sources, "被认可", .52)
         if u.resolved:
             for key in ("担心", "悲伤", "恐惧"):
                 self.emotions.pop(key, None)
@@ -399,6 +422,10 @@ class Mind:
             topic = TOPICS[w.topic]
             reason = "你提过的那个有争议的结局" if w.ending else topic.reason
             if user.act == "correct":
+                if user.corrected_day and w.confirmed and self.relationship_context:
+                    when = user.due.strftime("%m月%d日 %H:%M") if user.due else user.corrected_day + "，具体时刻未定"
+                    return Decision("correct", f"他更正了{topic.activity}的时间为{when}。撤回之前的落空判断。"
+                                    "如果你把时间说错了，就为此简短道歉。以更正为准，不擅自沿用原时刻。", w.sources)
                 return Decision("correct", "接受他对约定的更正。原来的时间作废，有空再说，别再当成失约。", w.sources)
             if user.act == "dismiss" or "放下" in user.tags:
                 return Decision("dismiss", "收住刚才的提议，自然放下。不要重述内容，以后由他决定是否重开。", w.sources)
@@ -411,7 +438,7 @@ class Mind:
             if user.ask_plan or user.act == "recall":
                 if not w.confirmed:
                     return Decision("clarify", f"关于{topic.activity}，目前只有想法，双方尚未确定。不把它说成约定。", w.sources)
-                when = w.due.strftime("%m月%d日 %H:%M") if w.due else "没有确定时间"
+                when = w.due.strftime("%m月%d日 %H:%M") if w.due else (w.day_only + "，具体时刻未定" if w.day_only else "没有确定时间")
                 return Decision("recall", f"当时双方说好的是{topic.activity}（{when}）。只知道有过约定，完成情况按原话确认。", w.sources)
             if ((user.act == "resume" and w.status != "wanted") or
                     (user.act == "accept" and w.status == "offered" and recent and recent.own.offer

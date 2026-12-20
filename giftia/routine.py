@@ -56,7 +56,9 @@ def rhythm(now, recent=(), feelings=None):
 
 
 def due_slots(last, now):
-    """长时间离线最多补办最近四个时段，绝不声称在程序未运行时已经处理了原文。"""
+    """跨多日停机后只评估恢复的当下，不回填已经错过的日程。"""
+    if now - last > timedelta(days=2):
+        return [now]
     times = []
     for date in (now - timedelta(days=1), now):
         for hour, minute in SLOTS:

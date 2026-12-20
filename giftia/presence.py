@@ -92,8 +92,16 @@ def perform(text, signals, decision, mind, recent, now, state, *, daily=True, re
     body = rhythm(now, recent_turns, feelings)
     act, affects = decision.action, set(signals.affects)
     fixed = False
-    if signals.hurt or signals.pressure or act in ("boundary", "correct", "mend", "reconsider", "adjust"):
+    if signals.hurt or signals.pressure or act in ("boundary", "correct", "mend", "reconsider", "adjust", "own_error", "listen_again"):
         mood, fixed = ("firm" if signals.pressure or act == "boundary" else "thoughtful"), True
+    elif act in ("warm_praise", "receive_praise"):
+        mood, fixed = ("bright" if act == "warm_praise" else "shy"), True
+    elif act in ("different_view", "tentative_tone", "consider_choice"):
+        mood, fixed = "thoughtful", True
+    elif act in ("relieved", "settle"):
+        mood, fixed = "tender", True
+    elif act == "investigate":
+        mood, fixed = "curious", True
     elif reading:
         mood, fixed = reading.expression, True
     elif signals.quiet or act in ("rest", "quiet", "dismiss", "stop_contact", "pause_activity") or "失落" in affects:

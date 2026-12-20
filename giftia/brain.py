@@ -57,6 +57,7 @@ from .routine import controls
 from .presence import keep as keep_presence, perform
 from .retrieval import retrieve, retry_with_hint, skip_recall
 from .recall_checks import follow_up, recall_question
+from . import revisions
 from .occasions import Occasion, days_together_text, find_occasions
 from .outreach import OutreachPlan, can_send, compose as compose_outreach_text
 from .outreach import history_text as outreach_history
@@ -367,9 +368,13 @@ class Giftia:
     def _owner_mind(self, now):
         state = self.conversation_state("private", "")
         floor = max(self._int_meta("handler_bound_msg_id"), self.store.history_cut(self.instance_no, "private", ""))
+        old = revisions.superseded(revisions.timeline(self))
         return self._psyche_history.read(state, now, floor, self.handler_id,
-                                         lambda rows: self._since_floor(rows, private=True),
-                                         autobiography=self.settings.memory.autobiography)
+                                         lambda rows: [r for r in self._since_floor(rows, private=True) if r["id"] not in old],
+                                         autobiography=self.settings.memory.autobiography,
+                                         reflection=self.settings.persona.reflection_mode,
+                                         reading_links=self.settings.persona.reading_links,
+                                         relationship_context=self.settings.persona.relationship_context)
 
     def _journal(self, now):
         p = self.settings.persona
@@ -414,6 +419,8 @@ class Giftia:
                 self.store.context_messages(self.instance_no, self.history_prefix, scope, subject, size))
         floor = self._context_evidence_floor()
         forgotten = self.store.forgotten_sources(self.instance_no, scope, subject)
+        if scope == "private":
+            forgotten.update(revisions.superseded(revisions.timeline(self)))
         now = self.clock.iso()
         return [m for m in self._since_floor(rows)
                 if m["id"] > floor and m["id"] not in forgotten
@@ -425,9 +432,10 @@ class Giftia:
         view 默认用当前视角 `self.memory_view`。检索、印象、工具、"她自己查一下"
         都走这一条路——绕过它就等于绕过了遮蔽。
         """
-        return self.store.bound_visible_memories(
+        rows = self.store.bound_visible_memories(
             self.instance_no, view=self.memory_view if view is None else view
         )
+        return revisions.filter_memories(self.store, rows, revisions.superseded(revisions.timeline(self)))
 
     def _visible_by_person(self, view=None) -> dict[str, list[dict]]:
         """按"关于谁"分组，且同样过一遍绑定时刻遮蔽（给印象块 / /profile 用）。"""
@@ -1253,7 +1261,11 @@ class Giftia:
         visible_recent = recent[-count:] if count else []
         reading = None
         if self._psyche_enabled() and not life.stage.blur:
-            signals = perceive(text, now)
+            from .formation import alternatives
+            literary = (cfg.autobiography and self.settings.persona.reflection_mode != "off"
+                        and self.settings.persona.psyche_mode == "active" and alternatives(text))
+            # 待选稿件中的心事并非搭档本人的心情。
+            signals = perceive("你想留哪句话？" if literary else text, now)
             mind = Mind()
             if not signals.blocked:
                 mind = self.psyche_at(now)
@@ -1266,7 +1278,7 @@ class Giftia:
                     self.last_decision = mind.growth.answer(text, signals, now, self.last_decision)
                 if journal:
                     self.last_decision, self._activity_id = journal.candidate(text, signals, mind, self.last_decision)
-                    if cfg.autobiography and not ambiguous and not pair:
+                    if cfg.autobiography and (literary or (not ambiguous and not pair)):
                         before = self.last_decision
                         self.last_decision, self._studio_share = Studio(journal, mind).answer(text, signals, before)
                         if self.last_decision is not before:
@@ -1283,6 +1295,14 @@ class Giftia:
                     avoid = any(item["kind"] == "interaction_feedback" and item["key"] == "advice" for item in items)
                 self.last_decision = mind.support.answer(
                     text, signals, now, mind.previous, self.last_decision, avoid_advice=avoid)
+            if active and not ambiguous and not pair and not literary:
+                from .relating import respond
+                changed = respond(mind, text, signals, now, self.last_decision)
+                if not signals.blocked and not signals.quiet and not signals.pressure:
+                    changed = revisions.answer(revisions.timeline(self), text, changed)
+                if changed is not self.last_decision:
+                    self.last_decision = changed
+                    self._activity_id, self._studio_share, reading = 0, "", None
             if active and self.settings.persona.expressive_delivery:
                 self.last_presence = perform(text, signals, self.last_decision, mind, recent, now,
                                              self.conversation_state(), daily=self.settings.persona.daily_life,
@@ -1302,6 +1322,12 @@ class Giftia:
                      "只凭确切的原话或记录回答。实在没想起就坦白说，可以等他补个线索，不猜数字和人名。")
         elif pair:
             focus = "他在给刚才的问题补线索。回到原来的问题，按记录说想起了哪一点，不把猜测补成事实。"
+        choosing = self.last_decision.action in ("open_choice", "try_choice", "release_choice")
+        specific = self.last_decision.action in ("owner_revision", "taste_now", "taste_change")
+        if choosing or specific:
+            # 单独看这次稿子。不给上一次的答案或检索摘要，也不允许生成操作。
+            focus, window, recalled = self.last_decision.cue, [], []
+        from .inference import capabilities
         system = build_system_prompt(
             self.settings,
             life,
@@ -1315,16 +1341,16 @@ class Giftia:
             scene=self.last_scene,
             people=[] if private_chat_only else self._people_for_prompt(),
             occasions=self.last_occasions,
-            dream=self.last_dream,
+            dream=None if choosing or specific else self.last_dream,
             speaker_name=self.speaker_name,
             is_handler=self.is_handler,
             group_chat=self._render_group_chat() if self.group_id else "",
             # P1-13：注入路径只带在场的人（私聊不设这道闸门——你本来就有权知道所有人的事）
-            impressions="" if ambiguous else self.impressions_block(
+            impressions="" if ambiguous or choosing or specific else self.impressions_block(
                 text, present_only=self.last_scene in ("group", "guest")
             ),
-            tool_rules=agent_tools.TOOL_RULES if agent_tools.specs(self) else "",
-            conversation=plan.conversation,
+            tool_rules=agent_tools.TOOL_RULES if not choosing and capabilities(self.settings.model).tools and agent_tools.specs(self) else "",
+            conversation="" if choosing or specific else plan.conversation,
             focus=focus,
             user_text=text,
         )
@@ -1363,7 +1389,9 @@ class Giftia:
         拿掉工具才是真正的保证。
         """
         self._reply_context = list(messages)
-        tools = agent_tools.specs(self)
+        from .inference import capabilities
+        tools = (agent_tools.specs(self) if capabilities(self.settings.model).tools
+                 and self.last_decision.action not in ("open_choice", "try_choice", "release_choice") else [])
         if not tools:
             return self.llm.chat(messages)
         rounds = max(1, int(self.settings.memory.tools_max_rounds))
@@ -1473,7 +1501,12 @@ class Giftia:
         )
         self.last_reply_text = reply
         if self._psyche_enabled() and self.current_user_message_id and reply.strip() not in FAILURE_LINES:
-            remember_turn(self.conversation_state(), self.current_user_message_id, self.last_reply_id)
+            p = self.settings.persona
+            remember_turn(self.conversation_state(), self.current_user_message_id, self.last_reply_id,
+                          text=self.current_user_text, reply=reply, action=self.last_decision.action, now=now,
+                          reflect=p.reflection_mode != "off" and p.psyche_mode == "active",
+                          revisions_enabled=self.settings.memory.revision_history,
+                          archive=self.settings.memory.autobiography and not self.status().stage.blur)
             if self.last_presence:
                 self.last_presence = self.last_presence.finish(reply)
                 keep_presence(self.conversation_state(), self.last_reply_id, self.last_presence)

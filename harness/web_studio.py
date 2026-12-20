@@ -5,6 +5,7 @@ from queue import Empty, Full, Queue
 from time import monotonic
 
 from giftia.studio import Stale, digest
+from giftia.inference import capabilities
 from role_gateway import RoleRuntime
 from stage1 import SOURCE
 
@@ -15,16 +16,20 @@ SYSTEM = """你是汐音。你有点腼腆，喜欢留意平常日子里一个�
 已有前稿时，保留能认出是同一篇故事的细节，实质修改一处情节或删去一句，说明改动原因。
 只返回一个有效的 JSON 对象，text 是 120 至 300 字的完整中文小说正文，note 是一句具体创作体会。
 不用 Markdown，不附标题、链接或对话提示。"""
+ROOM = object()
 
 
 def model_label(roles):
     config = roles.hub.settings.model
-    return config.name if config.provider != "mock" else ""
+    return config.name if capabilities(config).writing else ""
 
 
 def bound_studio(roles, principal):
     config = roles.hub.settings.model
-    route = digest([config.provider, config.base_url, config.name])
+    fields = [config.provider, config.base_url, config.name]
+    if capabilities(config).direct:
+        fields.append("chat")
+    route = digest(fields)
     return roles.hub.studio(principal).use_route(route)
 
 
@@ -86,7 +91,7 @@ class StudioRequests:
             with roles.db.turn():
                 studio = bound_studio(roles, owner)
                 label = model_label(roles)
-                result = studio.view(label) if body is None else studio.change(body, label)
+                result = studio.room() if body is ROOM else studio.view(label) if body is None else studio.change(body, label)
                 if owner != identity() or binding != roles.binding(owner):
                     raise PermissionError
             answer = (200, result)

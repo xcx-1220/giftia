@@ -108,16 +108,8 @@ class WebRelease:
 
 
 def messages_base_url(model):
-    if not model.name or model.thinking:
-        raise ValueError("The release gateway requires a model ID and disabled Harness thinking")
-    base = model.base_url.rstrip("/")
-    if model.provider == "deepseek" and base == "https://api.deepseek.com":
-        return base + "/anthropic"
-    url = urlsplit(base)
-    if (model.provider == "openai-compatible" and url.scheme == "https" and url.hostname
-            and url.username is None and not url.query and not url.fragment and url.path.endswith("/v1")):
-        return base.removesuffix("/v1")
-    raise ValueError("Configure official DeepSeek or a verified HTTPS gateway serving both /v1 protocols")
+    from giftia.inference import destination
+    return destination(model)
 
 
 def session_cookie(value, age):

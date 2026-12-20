@@ -10,6 +10,9 @@ from .clock import timestamp_in_view
 from .psyche import Event, Mind
 from .support import observe
 from .growth import Encounter, notice
+from .formation import alternatives, RETRACT, mode_for
+from .provenance import anchors, forget_anchors, pin
+from .revisions import parse as revision
 
 LIMIT = 256
 STORY_LIMIT = 1024
@@ -32,7 +35,8 @@ def _pairs(state, limit=LIMIT):
     return pairs
 
 
-def remember_turn(state, user_id: int, reply_id: int):
+def remember_turn(state, user_id: int, reply_id: int, *, text="", reply="", action="", reflect=False, archive=False,
+                  revisions_enabled=False, now=None):
     if state.scope != "private" or state.subject or not 0 < user_id < reply_id:
         return
     pairs = _pairs(state, STORY_LIMIT)
@@ -40,6 +44,24 @@ def remember_turn(state, user_id: int, reply_id: int):
         return
     pairs.append((user_id, reply_id))
     state.store.state_set("psyche:v1:" + state.key, json.dumps(pairs[-STORY_LIMIT:]))
+    if not archive:
+        return
+    if revisions_enabled and revision(text):
+        pin(state, "change", user_id, reply_id)
+    if RETRACT.search(text):
+        forget_anchors(state, "choice")
+        forget_anchors(state, "assisted")
+    elif alternatives(text):
+        if reflect and mode_for(state, "active") != "off":
+            pin(state, "choice" if action == "open_choice" else "assisted", user_id, reply_id)
+    elif now:
+        user = perceive(text, now)
+        own = expressed(reply)
+        if not user.blocked and (user.act in ("correct", "dismiss", "defer", "resume", "finish", "propose", "accept")
+                or {"允许玩笑", "玩笑边界", "放下"}.intersection(user.tags)
+                or "珍藏" in user.tags or "反证" in user.tags or "请别概括" in user.tags
+                or own.taste or own.abandoned or (user.topic and (own.topic or own.refuse))):
+            pin(state, "episode", user_id, reply_id)
 
 
 class History:
@@ -48,9 +70,18 @@ class History:
     def __init__(self):
         self._events = {}
 
-    def read(self, state, now: datetime, floor: int, owner: str, since_binding, *, autobiography=False) -> Mind:
+    def read(self, state, now: datetime, floor: int, owner: str, since_binding, *, autobiography=False,
+             reflection="off", reading_links=True, relationship_context=True) -> Mind:
         pairs = _pairs(state, STORY_LIMIT if autobiography else LIMIT)
-        mind = Mind()
+        mind = Mind(reading_links=reading_links, relationship_context=relationship_context)
+        mind.notebook.maximum = reflection if autobiography else "off"
+        mind.notebook.mode = mode_for(state, reflection) if autobiography else "off"
+        routine = set(pairs)
+        episodes = anchors(state, "episode") if autobiography else {}
+        selections = {}
+        if autobiography:
+            selections = {**anchors(state, "choice"), **anchors(state, "assisted")}
+        pairs = sorted(routine | set(episodes) | set(selections))
         if not pairs or not owner:
             self._events = {}
             return mind
@@ -78,6 +109,8 @@ class History:
                 except (TypeError, ValueError, OverflowError):
                     pass
             if at is None:
+                if pair not in routine:
+                    continue
                 # 本机适配器删除未送达的回复后，用户明确要求停止或更正仍然有效。
                 if (a and a["role"] == "user" and a["speaker_id"] == owner
                         and pair[1] not in present and pair[1] not in forgotten):
@@ -99,6 +132,20 @@ class History:
                 mind.growth.follow = None
                 mind.focus = ""
                 continue
+            if pair in selections or (autobiography and alternatives(a["content"])):
+                if pair in selections and selections[pair].matches(state, a, b):
+                    mind.notebook.add(at, selections[pair], a["content"], b["content"])
+                # 稿子里的约定、告别和喜恶都不是这两个人的现实经历。
+                mind.previous = None
+                mind.growth.follow = None
+                continue
+            if pair not in routine:
+                if pair not in episodes or not episodes[pair].matches(state, a, b):
+                    continue
+                # 跨窗口只重放可独立核验的事件，不能把中间省略的对话当成连续问答。
+                mind.previous = None
+                mind.growth.follow = None
+                mind.focus = ""
             stamp = (pair, at, autobiography, sha256(a["content"].encode()).digest(), sha256(b["content"].encode()).digest())
             event = self._events.get(stamp)
             if event is None:
@@ -110,6 +157,14 @@ class History:
             mind.apply(event)
             if autobiography:
                 mind.story.notice(mind, event)
+            if pair not in routine:
+                mind.previous = None
+                mind.growth.follow = None
+                mind.focus = ""
+                mind.emotions.clear()
+                mind.busy = False
+                mind.pending_repair = None
         self._events = cache
         mind.advance(now)
+        mind.notebook.refresh(now)
         return mind

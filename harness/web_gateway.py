@@ -32,6 +32,8 @@ from web_studio import StudioRequests
 COOKIE = "isla_fixture"
 ARTWORK = "/isla-0659c342.webp"
 ASSETS = {"/": ("index.html", "text/html"), "/chat.js": ("chat.js", "text/javascript"),
+          "/room.css": ("room.css", "text/css"), "/room.js": ("room.js", "text/javascript"),
+          "/listening.js": ("listening.js", "text/javascript"), "/mic-worklet.js": ("mic-worklet.js", "text/javascript"),
           ARTWORK: (ARTWORK[1:], "image/webp"),
           "/chat.css": ("chat.css", "text/css"), "/sw.js": ("sw.js", "text/javascript")}
 PWA_ASSETS = {"/.well-known/assetlinks.json": "application/json",
@@ -284,6 +286,7 @@ class WebGateway(Gateway):
         self.send_header("Content-Security-Policy",
                          "default-src 'self'; script-src 'self'; style-src 'self'; media-src 'self' blob:; "
                          "object-src 'none'; frame-ancestors 'none'")
+        self.send_header("Permissions-Policy", "camera=(), geolocation=(), microphone=(self)")
         if voice_more:
             self.send_header("X-Voice-More", "1")
             self.send_header("X-Voice-Pause-Ms", str(voice_pause))
@@ -383,6 +386,9 @@ class WebGateway(Gateway):
             self.snapshot(principal, view, binding)
         elif self.path == API + "/studio":
             self.worker.studio.handle(self, principal, view, binding)
+        elif self.path == API + "/room":
+            from web_studio import ROOM
+            self.worker.studio.handle(self, principal, view, binding, ROOM)
         elif self.path == API + "/books":
             # 只提供原创短篇的正文。翻页不调用日常调度，也不会泄露角色的读法、阅读进度或私聊。
             if self.headers.get("X-Conversation") != view:
@@ -425,6 +431,10 @@ class WebGateway(Gateway):
                          "followups": followups(history.open_items(), items, {row["id"] for row in rows if row["unopened"]})}
                 state["canChangePassword"] = bool(self.server.sessions and principal == self.server.sessions.owner)
                 state["voiceEnabled"] = history.owner and web_voice.available()
+                state["voiceCandidate"] = bool(state["voiceEnabled"] and web_voice.available(True))
+                state["speechInput"] = bool(history.owner and web_voice.input_available())
+                if history.owner:
+                    state["studioRevision"] = history.store.meta_get("studio_revision", "")
                 if self.worker.lab.upstream:
                     state["production"] = True
                 if push := self.worker.continuity:
@@ -519,6 +529,8 @@ class WebGateway(Gateway):
                 self.worker.studio.handle(self, principal, view, binding, body(self))
             elif self.path == API + "/voice":
                 self.read_voice(principal, view, binding, body(self))
+            elif self.path == API + "/listen":
+                self.listen(principal, view, binding)
             elif self.path == API + "/attachments":
                 self.upload(view)
             elif self.path == API + "/partner-password":
@@ -566,6 +578,43 @@ class WebGateway(Gateway):
             self.error(404, str(error))
         except (OSError, sqlite3.OperationalError):
             self.error(503, "连接中断，请重试。")
+
+    def listen(self, principal, view, binding):
+        """A private draft is a transient response, never a job, message, memory or training example."""
+        try:
+            with history_snapshot(self.worker.lab.database, principal, binding) as history:
+                if not history.owner or self.headers.get("X-Mic-Consent") != "transcribe-once":
+                    self.error(403, "仅允许搭档确认后使用语音输入。")
+                    return
+                revision = history.revision
+            size = int(self.headers.get("Content-Length", "0"))
+            if (self.headers.get("Content-Type") != "application/octet-stream" or size % 2
+                    or not web_voice.MIN_BYTES <= size <= web_voice.MAX_BYTES):
+                self.error(400, "请按住说话，每次最多十五秒。")
+                return
+            if not web_voice.input_available():
+                self.error(503, "语音输入暂时不可用。")
+                return
+            audio = self.rfile.read(size)
+            if len(audio) != size:
+                raise OSError()
+            result = web_voice.transcribe(audio)
+            del audio
+            current = self.identity()
+            if not current:
+                return
+            with history_snapshot(self.worker.lab.database, principal, binding) as history:
+                if (current != principal or not history.owner or history.revision != revision
+                        or self.worker.views[principal] != (view, binding)):
+                    self.error(409, "会话已变化，录音已丢弃。")
+                    return
+            self.output(200, result)
+        except HistoryViewChanged:
+            self.error(409, "会话已变化，请刷新。")
+        except web_voice.VoiceBusy:
+            self.error(429, "上一段语音还在转写。")
+        except (OSError, subprocess.TimeoutExpired, ValueError):
+            self.error(503, "没能听清这段，已丢弃录音。")
 
     def read_voice(self, principal, view, binding, value):
         def visible():
@@ -638,9 +687,9 @@ class WebGateway(Gateway):
             return
         self.worker.wake.set()
         self.output(202, {"id": value["requestId"]})
-        if (attachment_id is None and self.headers.get("X-Voice-Prepare") == "1"
+        if (attachment_id is None and self.headers.get("X-Voice-Prepare") in ("1", "r4")
                 and self.server.sessions and principal == self.server.sessions.owner):
-            web_voice.prepare()
+            web_voice.prepare(self.headers.get("X-Voice-Prepare") == "r4")
 
     def change(self, view, kind, job_id, action):
         state = self.worker.state
