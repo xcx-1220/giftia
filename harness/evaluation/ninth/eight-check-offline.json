@@ -1,0 +1,119 @@
+[
+  {
+    "scene": "pause",
+    "index": 0,
+    "action": "",
+    "shift": "hold",
+    "via": "explicit",
+    "saved": "好，我听着。",
+    "changed": true
+  },
+  {
+    "scene": "pause",
+    "index": 1,
+    "action": "",
+    "shift": "hold",
+    "via": "context",
+    "saved": "嗯，我听着。",
+    "changed": true
+  },
+  {
+    "scene": "pause",
+    "index": 2,
+    "action": "",
+    "shift": "turn",
+    "via": "context",
+    "saved": "巧克力当火锅底料……我第一反应是这锅汤会变成什么样。是那种带点苦的甜，还是煮着煮着就糊在锅底了？",
+    "changed": false
+  },
+  {
+    "scene": "address",
+    "index": 0,
+    "action": "",
+    "shift": "call",
+    "via": "explicit",
+    "saved": "欸，我在。",
+    "changed": true
+  },
+  {
+    "scene": "address",
+    "index": 1,
+    "action": "",
+    "shift": "here",
+    "via": "explicit",
+    "saved": "在的。刚被叫到的时候还有点愣，现在反应过来了。",
+    "changed": false
+  },
+  {
+    "scene": "reverse",
+    "index": 0,
+    "action": "",
+    "shift": "setback",
+    "via": "explicit",
+    "saved": "投了好久才等到回复，结果是这样……那一下应该挺不好受的。",
+    "changed": false
+  },
+  {
+    "scene": "reverse",
+    "index": 1,
+    "action": "",
+    "shift": "wry",
+    "via": "context",
+    "saved": "拒绝信写得漂亮，反而更让人没处生气。那种客客气气的措辞，读着读着才反应过来是在说不合适。",
+    "changed": false
+  },
+  {
+    "scene": "kidding",
+    "index": 0,
+    "action": "",
+    "shift": "",
+    "via": "",
+    "saved": "它倒是会挑地方，快递盒又软又刚好装得下它。橘猫好像都这样，对盒子有种说不清的执念。",
+    "changed": false
+  },
+  {
+    "scene": "kidding",
+    "index": 1,
+    "action": "",
+    "shift": "",
+    "via": "",
+    "saved": "噗，那得看它肯不肯挪窝了。我觉得它八成会赖在里面装睡，假装没听见。",
+    "changed": false
+  },
+  {
+    "scene": "help",
+    "index": 0,
+    "action": "",
+    "shift": "",
+    "via": "",
+    "saved": "好，不列。就随便聊两句，或者什么都不说也行。\n\n我叫汐音，潮汐的汐、声音的音。你呢，我该怎么叫你？",
+    "changed": false
+  },
+  {
+    "scene": "help",
+    "index": 1,
+    "action": "",
+    "shift": "",
+    "via": "",
+    "saved": "228",
+    "changed": false
+  },
+  {
+    "scene": "opinion",
+    "index": 0,
+    "action": "",
+    "shift": "",
+    "via": "",
+    "saved": "不一定。有些话当天说出来最好，憋着会变味；可也有些话，当天情绪还没落下来，说出口反而扎人。我大概会先看那句话是“想让他知道”，还是“想让他难受”——前者我会尽量当天说，后者我会先放一放。\n\n不过放一放也有风险，放久了可能就说不出口了。所以我会给自己留个期限，不无限期地搁着。\n\n你问这个，是有什么话当天没说吗？",
+    "changed": false
+  },
+  {
+    "scene": "opinion",
+    "index": 1,
+    "action": "",
+    "shift": "",
+    "via": "",
+    "saved": "那也挺好的。睡一觉有时候比硬撑着说清楚管用，脑子清醒了，话也会顺一点。\n\n不过我会有点好奇——你是真的想睡，还是想借睡觉把那句话绕过去。这两种不太一样，前者我不催你，后者我可能会惦记着。",
+    "changed": false
+  }
+]

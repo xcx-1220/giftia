@@ -1,0 +1,50 @@
+{
+  "eight": {
+    "metrics": {
+      "turns": 28,
+      "replies": 28,
+      "calls": 28,
+      "median_length": 32.0,
+      "question": 13,
+      "stock": 1
+    },
+    "file": "eight.jsonl",
+    "modified": 6
+  },
+  "pilot": {
+    "metrics": {
+      "turns": 28,
+      "replies": 28,
+      "calls": 28,
+      "median_length": 27.5,
+      "question": 11,
+      "stock": 0
+    },
+    "file": "pilot.jsonl",
+    "modified": 7
+  },
+  "express": {
+    "metrics": {
+      "turns": 28,
+      "replies": 28,
+      "calls": 28,
+      "median_length": 18.0,
+      "question": 6,
+      "stock": 1
+    },
+    "file": "express.jsonl",
+    "modified": 4
+  },
+  "eight-check": {
+    "metrics": {
+      "turns": 13,
+      "replies": 13,
+      "calls": 13,
+      "median_length": 33,
+      "question": 6,
+      "stock": 0
+    },
+    "file": "eight-check.jsonl",
+    "modified": 3
+  }
+}

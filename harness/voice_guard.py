@@ -11,7 +11,7 @@ CRITICAL = frozenset("不没未勿别莫无非零一二两三四五六七八九�
 CHARS = re.compile(r"[\u3400-\u9fff]")
 
 
-def matches(expected, heard, readings, *, strict=False, anchored=False):
+def matches(expected, heard, readings, *, strict=False, anchored=False, complete=False):
     """按读音作有权编辑距离。只给短语气词和少量识别噪声留余地。"""
     source = CHARS.findall(expected)
     actual = CHARS.findall(heard)
@@ -22,6 +22,8 @@ def matches(expected, heard, readings, *, strict=False, anchored=False):
     if len(actual) > len(source) + 2 or len(actual) > 40:
         return False
 
+    strict = strict or complete
+    anchored = anchored or complete
     protected = CRITICAL | frozenset("汐音分秒页年号元块停拒") if strict else CRITICAL
     # 第五版另查首尾实字。即使中间十多个字全部匹配，也不能把「猜错了」念成「开错了」。
     substantive = [i for i, c in enumerate(source) if c not in SOFT] if anchored else []
@@ -38,7 +40,7 @@ def matches(expected, heard, readings, *, strict=False, anchored=False):
             target = target[:1]
         if a == b or any(p in target for p in readings.get(a, ())):
             return 0.
-        if edge or a in protected or b in protected:
+        if edge or a in protected or b in protected or (complete and (a not in SOFT or b not in SOFT)):
             return 12.
         return .15 if a in SOFT and b in SOFT else 1.
 
@@ -46,7 +48,7 @@ def matches(expected, heard, readings, *, strict=False, anchored=False):
     for b in actual:
         costs.append(costs[-1] + 2 * omission(b))
     for i, a in enumerate(source):
-        edge = i in edges
+        edge = i in edges or (complete and a not in SOFT)
         new = [costs[0] + (12. if edge else omission(a))]
         for j, b in enumerate(actual):
             # 多出来的实词和开头、结尾的漏字比句中同音识别误差更值得怀疑。
@@ -118,7 +120,7 @@ class Check:
             confidence = 0.
         return b"".join(self.tokens[i] for i in distinct).decode("utf8", errors="replace" if draft else "ignore"), confidence
 
-    def accepts(self, text, pcm, *, strict=False, anchored=False):
+    def accepts(self, text, pcm, *, strict=False, anchored=False, complete=False):
         heard = self.transcribe(pcm)
         if not heard and len(pcm) > 48000 * 1.15 and not re.search("[A-Za-z]", text):
             return False
@@ -131,4 +133,4 @@ class Check:
                 return False
             if not count:
                 return not heard
-        return matches(text, heard, self.readings, strict=strict, anchored=anchored)
+        return matches(text, heard, self.readings, strict=strict, anchored=anchored, complete=complete)

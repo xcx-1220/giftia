@@ -14,6 +14,7 @@ from .formation import alternatives, RETRACT, mode_for
 from .provenance import anchors, forget_anchors, pin
 from .revisions import parse as revision
 from .character import extract, register
+from . import afterwards
 
 LIMIT = 256
 STORY_LIMIT = 1024
@@ -45,6 +46,10 @@ def remember_turn(state, user_id: int, reply_id: int, *, text="", reply="", acti
         return
     pairs.append((user_id, reply_id))
     state.store.state_set("psyche:v1:" + state.key, json.dumps(pairs[-STORY_LIMIT:]))
+    enabled = archive and reflect and relationship_context and mode_for(state, "active") != "off"
+    afterwards.record(state, (user_id, reply_id), text, reply, enabled=enabled,
+                      skip=action in afterwards.SKIP or bool(alternatives(text)) or bool(revision(text))
+                      or (enabled and now and perceive(text, now).blocked))
     if not archive:
         return
     if revisions_enabled and revision(text):
@@ -75,7 +80,7 @@ class History:
         self._habits = {}
 
     def read(self, state, now: datetime, floor: int, owner: str, since_binding, *, autobiography=False,
-             reflection="off", reading_links=True, relationship_context=True, superseded=()) -> Mind:
+             reflection="off", reading_links=True, relationship_context=True, superseded=(), pending=0) -> Mind:
         pairs = _pairs(state, STORY_LIMIT if autobiography else LIMIT)
         mind = Mind(reading_links=reading_links, relationship_context=relationship_context)
         mind.superseded = frozenset(superseded)
@@ -91,7 +96,9 @@ class History:
         selections = {}
         if autobiography:
             selections = {**anchors(state, "choice"), **anchors(state, "assisted")}
-        pairs = sorted(routine | set(episodes) | set(selections) | set(learned))
+        groups = afterwards.windows(state) if mind.character.active else ((), ())
+        stitched = {s.pair for group in (*groups[0], groups[1]) for s in group}
+        pairs = sorted(routine | set(episodes) | set(selections) | set(learned) | stitched)
         if not pairs or not owner:
             self._events = {}
             self._habits = {}
@@ -106,6 +113,8 @@ class History:
                  and m["instance_no"] == state.instance and m["session_id"].startswith(f"i{state.instance}-m-")
                  and m["scope"] == "private" and m["subject_id"] == ""}
         present = {m["id"] for m in rows}
+        if stitched:
+            mind.after.rebuild(groups, state, valid, now, owner, pending)
         cache = {}
         habit_cache = {}
         for pair in pairs:

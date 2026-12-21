@@ -157,3 +157,28 @@ def no_guess(text, answer):
             and not re.search(r"(?:是|叫|在|有|拿了|去了).{1,16}(?:吗|吧|呢|呀|对不对)", answer)):
         return answer
     return "这件事……我想不起来了。" if quiet else "我有点记不清了。能再给我一点线索吗？"
+
+
+_MISSING_CONTEXT = {
+    "practice": "我一时想不出贴切的例子，先不乱说了。",
+    "change": "我还拿不准，想不出哪一次能说明这件事。",
+    "period": "那段时间的事我记不准了。",
+    "work": "这件我有点记不清，想不起确切的进度了。",
+    "ambiguous": "这几份碰巧同名了。你说的是哪一次做的那份？",
+}
+_HEDGE = re.compile(r"没(?:什么|有)?(?:把握|印象|想起|想好|记住)|不(?:太|大|敢|能|好|很)?(?:确定|清楚|记得|肯定|知道|敢说|确认)|"
+                    r"想不(?:起|出|到)|记不(?:起|准|清)|没法确认|拿不准|说不准|对不上")
+_DETAIL_CLAIM = re.compile(r"不过|但是|应该|好像是|似乎|大概|可能|之前|上次|当时|前几|以前|有一[次回]|那[一回次首篇天晚年]|"
+                           r"我总|你曾|我曾|习惯|你说过|换了|做了|改了|写了|试了|后来|一直|经常|从没|从来|绝对|"
+                           r"完成|已经|还在|现在|差点|永远|给我|让我|替我|[「」『』“”《》0-9?\x60？]")
+
+
+def no_invention(gap, answer):
+    """Without supporting events, keep a plain admission of uncertainty, never its invented sequel."""
+    if gap not in _MISSING_CONTEXT or not isinstance(answer, str) or not answer.strip():
+        return answer
+    line = answer.strip()
+    if (gap != "ambiguous" and len(line) <= 38 and _HEDGE.search(line) and not _DETAIL_CLAIM.search(line)
+            and not re.search(r"[。！!，,；;]\s*.{1,6}(?:是|有|过|了|在|觉得|次)", line)):
+        return line
+    return _MISSING_CONTEXT[gap]

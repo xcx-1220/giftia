@@ -55,30 +55,17 @@
 [data-weather=leaves] .weather-breeze { fill: #ffc071; }
 .weather-summer { opacity: .78; }
 .loose-page { opacity: .55; }
-.tea-steam, .fingertips { opacity: 0; }
+.tea-steam { opacity: 0; }
 .pencil-line { stroke-dasharray: 70; }
-.harbor-lights, .outfit-dyes, .spring-pin, .night-trim, #lip-sync, .quiet-mouth { display: none; }
-[data-dusk=true] .harbor-lights, [data-speaking=true] #lip-sync,
+.harbor-lights, .outfit-dyes, .spring-pin, .night-trim, .articulated { display: none; }
+[data-dusk=true] .harbor-lights,
 [data-outfit=spring] .spring-pin, [data-outfit=night] .night-trim,
 .window-seat:is([data-outfit=spring],[data-outfit=night]) .outfit-dyes { display: initial; }
 .blouse-dye { mix-blend-mode: multiply; fill: #ffd6df; opacity: .62; }
 .thread-dye { filter: url("#rose-dye"); }
 [data-outfit=night] .blouse-dye { fill: #cad3ec; }
 [data-outfit=night] .thread-dye { filter: url("#amber-dye"); }
-.glance, .eyelids, .red-cheeks { opacity: 0; }
-[data-emotion=shy] .red-cheeks { opacity: .82; }
-[data-emotion=bright] .red-cheeks { opacity: .53; }
-[data-emotion=firm] #window-art:not([data-speaking=true]) .quiet-mouth { display: initial; }
-[data-still=false]:is([data-look=read],[data-look=write],[data-look=aside]) .glance { opacity: .96; }
-[data-look=read] .pupils { transform: translate(0, 2.5px); }
-[data-look=write] .pupils { transform: translate(-1.5px, 3px); }
-[data-look=aside] .pupils { transform: translate(-3px, 1px); }
-.window-seat[data-tired=true] { --blink: 4.8s; }
 .glints { opacity: .8; }
-@keyframes blink-at-window {
-  0%, 49%, 53%, 100% { opacity: 0; }
-  50%, 51.6% { opacity: 1; }
-}
 @keyframes sea-light { 45% { opacity: .18; transform: translateX(8px); } }
 @keyframes lamp-at-window { 50% { opacity: .72; } }
 @keyframes winter-drift {
@@ -90,57 +77,24 @@
 }
 @keyframes drizzle { to { stroke-dashoffset: -229; } }
 @keyframes drizzle-far { to { stroke-dashoffset: -209; } }
-@keyframes read-across {
-  0%, 48%, 100% { transform: translate(0,2.5px); }
-  13% { transform: translate(-2px,3px); }
-  38%, 66% { transform: translate(2.4px,2px); }
-  75%, 91% { transform: translate(0,0); }
-}
-@keyframes considering {
-  0%, 24%, 98%, 100% { transform: translate(-3px,1px); }
-  34%, 69% { transform: translate(-1px,-1.8px); }
-  79%, 92% { transform: translate(0,0); }
-}
 @keyframes steam {
   0%, 100% { opacity: 0; }
   35% { opacity: .24; }
   73% { opacity: .11; }
   100% { transform: translate(12px,-85px); }
 }
-@keyframes page-edge {
-  0%, 50%, 67%, 100% { opacity: .38; transform: rotate(0); }
-  56% { opacity: .88; transform: rotate(-2.3deg); }
-  60% { opacity: .93; transform: rotate(-1.2deg); }
-}
-@keyframes hand-light { 0%, 47%, 70%, 100% { opacity: 0; } 55% { opacity: .66; } }
-@keyframes last-line {
-  0%, 12% { stroke-dashoffset: 65; opacity: .1; }
-  25% { stroke-dashoffset: 37; opacity: .93; }
-  34% { stroke-dashoffset: 26; }
-  48%, 89% { stroke-dashoffset: 0; opacity: .87; }
-  100% { opacity: 0; }
-}
 @media (prefers-reduced-motion: no-preference) {
-  [data-still=false] .eyelids { animation: blink-at-window var(--blink,6.5s) ease-in-out infinite; }
+  [data-still=false] #window-art[data-active=true] .articulated { display: initial; }
   [data-still=false] .glints { animation: sea-light 4.8s ease-in-out infinite; }
   [data-still=false] .lamp-glow { animation: lamp-at-window 6.4s ease-in-out infinite; }
-  [data-still=false] .glance, [data-still=false] .pupils { transition: transform .28s, opacity .18s; }
-  [data-still=false] .red-cheeks { transition: opacity .65s; }
   [data-still=false] .drifting { animation: winter-drift 8s -4s ease-in-out infinite; }
   [data-still=false] .drifting.distant { animation-duration: 10.5s; animation-delay: -9s; }
   [data-still=false] .weather-rain path { animation: drizzle 1.4s linear infinite; }
   [data-still=false] .weather-rain path + path { animation: drizzle-far 1.9s linear infinite; }
   [data-still=false] .weather-summer { animation: sea-light 4.7s ease-in-out infinite alternate; }
-  [data-still=false][data-look=read] .pupils { animation: read-across 9.4s ease-in-out infinite; }
-  [data-still=false][data-look=aside] .pupils { animation: considering 8.2s ease-in-out infinite; }
   [data-still=false]:is([data-look=rest],[data-look=aside]) .tea-steam { opacity: 1; }
   [data-still=false] .tea-steam path { animation: steam 6.7s ease-out infinite; }
   [data-still=false] .tea-steam path + path { animation-delay: -3.2s; }
-  [data-still=false]:is([data-look=read],[data-look=write]) .loose-page {
-    transform-origin: 728px 870px; animation: page-edge 11.8s ease-in-out infinite;
-  }
-  [data-still=false]:is([data-look=read],[data-look=write]) .fingertips { animation: hand-light 11.8s ease-in-out infinite; }
-  [data-still=false][data-look=write] .pencil-line { animation: last-line 9.7s ease-in-out infinite; }
 }
 .room-brow, .room-desk {
   display: flex; align-items: center; gap: 9px; padding: clamp(14px, 2vw, 28px);

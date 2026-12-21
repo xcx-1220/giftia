@@ -1,8 +1,8 @@
 'use strict';
 
-const CACHE = 'ella-shell-harness-v18';
+const CACHE = 'ella-shell-harness-v19';
 const SHELL = new Set(['/', '/chat.css', '/chat.js', '/room.css', '/room.js', '/listening.js', '/mic-worklet.js',
-  '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png']);
+  '/window-motion.js', '/workshop.js', '/workshop.css', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png']);
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

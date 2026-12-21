@@ -1,0 +1,821 @@
+{
+  "first": {
+    "A": "sea-01",
+    "B": "sea-02",
+    "C": "sea-03",
+    "D": "sea-04",
+    "E": "sea-05"
+  },
+  "later": "tidal-182",
+  "days": 365,
+  "switch_after": 182,
+  "messages": 27,
+  "calendar": "b81eccaeef5e6f2d5874e096072c47439a37ca3b5c0ea0342f78ed2b0ad8e375",
+  "replays": 5,
+  "paths": {
+    "A": {
+      "digest": "2ca34649c87054b2d99f8fc0852f9b947ba7eac95164d2681a8d1c9169cc2ba7",
+      "decisions": 136,
+      "spent": 192,
+      "changed": 11,
+      "actions": {
+        "abandon": 4,
+        "compare": 17,
+        "draft": 24,
+        "finish": 17,
+        "idea": 24,
+        "keep": 17,
+        "rest": 10,
+        "revise": 18,
+        "shelf": 5
+      },
+      "ideas": {
+        "melody": 9,
+        "nonogram": 8,
+        "weave": 7
+      },
+      "pieces": {
+        "melody": 17,
+        "nonogram": 14,
+        "weave": 11
+      },
+      "unique_artifacts": 42,
+      "methods": 21,
+      "improved": 18,
+      "no_gain": 3,
+      "children": 13
+    },
+    "A-off": {
+      "digest": "e79ff8c6dfc83ae1268bce8553dc0b55a6ff5cca5548a6598da3246e6d525978",
+      "decisions": 148,
+      "spent": 189,
+      "changed": 0,
+      "actions": {
+        "abandon": 2,
+        "compare": 18,
+        "draft": 23,
+        "finish": 17,
+        "idea": 23,
+        "keep": 18,
+        "rediscover": 1,
+        "rest": 23,
+        "revise": 18,
+        "shelf": 5
+      },
+      "ideas": {
+        "melody": 7,
+        "nonogram": 8,
+        "weave": 8
+      },
+      "pieces": {
+        "melody": 13,
+        "nonogram": 14,
+        "weave": 14
+      },
+      "unique_artifacts": 41,
+      "methods": 0,
+      "improved": 0,
+      "no_gain": 0,
+      "children": 14
+    },
+    "A-switch": {
+      "digest": "3555820aeb5a3e4d61d8ec14fe208f004c89c8f1fb2456c5ac6b8ffb51644af1",
+      "decisions": 145,
+      "spent": 189,
+      "changed": 3,
+      "actions": {
+        "abandon": 4,
+        "compare": 18,
+        "draft": 22,
+        "finish": 17,
+        "idea": 23,
+        "keep": 17,
+        "rediscover": 1,
+        "rest": 19,
+        "revise": 19,
+        "shelf": 5
+      },
+      "ideas": {
+        "melody": 9,
+        "nonogram": 8,
+        "weave": 6
+      },
+      "pieces": {
+        "melody": 16,
+        "nonogram": 16,
+        "weave": 9
+      },
+      "unique_artifacts": 41,
+      "methods": 7,
+      "improved": 6,
+      "no_gain": 1,
+      "children": 12
+    },
+    "B": {
+      "digest": "cc4ec073675029501431c81aa2b891314038496652e46fc747b1fa74077b52c4",
+      "decisions": 136,
+      "spent": 194,
+      "changed": 15,
+      "actions": {
+        "abandon": 3,
+        "compare": 19,
+        "draft": 23,
+        "finish": 18,
+        "idea": 23,
+        "keep": 18,
+        "rediscover": 1,
+        "rest": 7,
+        "revise": 19,
+        "shelf": 5
+      },
+      "ideas": {
+        "melody": 8,
+        "nonogram": 8,
+        "weave": 7
+      },
+      "pieces": {
+        "melody": 16,
+        "nonogram": 14,
+        "weave": 12
+      },
+      "unique_artifacts": 42,
+      "methods": 19,
+      "improved": 18,
+      "no_gain": 1,
+      "children": 13
+    },
+    "B-off": {
+      "digest": "67517c60ab81270969a185f55c24ac0ce0e6582bd005468153e6827e5b8ac95f",
+      "decisions": 147,
+      "spent": 192,
+      "changed": 0,
+      "actions": {
+        "abandon": 6,
+        "compare": 18,
+        "draft": 22,
+        "finish": 15,
+        "idea": 23,
+        "keep": 16,
+        "rediscover": 3,
+        "rest": 17,
+        "revise": 18,
+        "shelf": 9
+      },
+      "ideas": {
+        "melody": 6,
+        "nonogram": 9,
+        "weave": 8
+      },
+      "pieces": {
+        "melody": 10,
+        "nonogram": 16,
+        "weave": 14
+      },
+      "unique_artifacts": 40,
+      "methods": 0,
+      "improved": 0,
+      "no_gain": 0,
+      "children": 12
+    },
+    "B-switch": {
+      "digest": "3c907f36421bb85b53d913e9171b3b46e75c5097c4d73bb728c9e8446c002abd",
+      "decisions": 150,
+      "spent": 195,
+      "changed": 4,
+      "actions": {
+        "abandon": 3,
+        "compare": 20,
+        "draft": 23,
+        "finish": 18,
+        "idea": 23,
+        "keep": 18,
+        "rest": 21,
+        "revise": 20,
+        "shelf": 4
+      },
+      "ideas": {
+        "melody": 7,
+        "nonogram": 8,
+        "weave": 8
+      },
+      "pieces": {
+        "melody": 14,
+        "nonogram": 14,
+        "weave": 15
+      },
+      "unique_artifacts": 43,
+      "methods": 7,
+      "improved": 6,
+      "no_gain": 1,
+      "children": 13
+    },
+    "C": {
+      "digest": "49603374d673c309362335ec64a5a42f942426d617bf8d6e6e69d9423e2c07e1",
+      "decisions": 142,
+      "spent": 197,
+      "changed": 18,
+      "actions": {
+        "abandon": 1,
+        "compare": 21,
+        "draft": 22,
+        "finish": 20,
+        "idea": 22,
+        "keep": 20,
+        "rediscover": 1,
+        "rest": 11,
+        "revise": 22,
+        "shelf": 2
+      },
+      "ideas": {
+        "melody": 9,
+        "nonogram": 9,
+        "weave": 4
+      },
+      "pieces": {
+        "melody": 18,
+        "nonogram": 19,
+        "weave": 7
+      },
+      "unique_artifacts": 44,
+      "methods": 19,
+      "improved": 19,
+      "no_gain": 0,
+      "children": 14
+    },
+    "C-off": {
+      "digest": "7b5523cf5fefcc704001371fdb011984d09af752e9ece0cd6fbc5a9324280113",
+      "decisions": 149,
+      "spent": 192,
+      "changed": 0,
+      "actions": {
+        "abandon": 5,
+        "compare": 18,
+        "draft": 23,
+        "finish": 17,
+        "idea": 23,
+        "keep": 17,
+        "rest": 22,
+        "revise": 19,
+        "shelf": 5
+      },
+      "ideas": {
+        "melody": 7,
+        "nonogram": 8,
+        "weave": 8
+      },
+      "pieces": {
+        "melody": 13,
+        "nonogram": 14,
+        "weave": 15
+      },
+      "unique_artifacts": 42,
+      "methods": 0,
+      "improved": 0,
+      "no_gain": 0,
+      "children": 15
+    },
+    "C-switch": {
+      "digest": "87050cd2ea641d04a7b900d4efe753ccdf0d7b772766b671570d7943005a4410",
+      "decisions": 144,
+      "spent": 187,
+      "changed": 6,
+      "actions": {
+        "compare": 20,
+        "draft": 20,
+        "finish": 19,
+        "idea": 21,
+        "keep": 19,
+        "rediscover": 3,
+        "rest": 18,
+        "revise": 21,
+        "shelf": 3
+      },
+      "ideas": {
+        "melody": 8,
+        "nonogram": 10,
+        "weave": 3
+      },
+      "pieces": {
+        "melody": 14,
+        "nonogram": 21,
+        "weave": 6
+      },
+      "unique_artifacts": 41,
+      "methods": 6,
+      "improved": 6,
+      "no_gain": 0,
+      "children": 14
+    },
+    "D": {
+      "digest": "11e48c3c2218ac5eddffc8aba88ee8b8b9b3168419f9f9862e019afc1f4f1bf9",
+      "decisions": 142,
+      "spent": 206,
+      "changed": 16,
+      "actions": {
+        "compare": 23,
+        "draft": 23,
+        "finish": 21,
+        "idea": 23,
+        "keep": 22,
+        "rest": 6,
+        "revise": 24
+      },
+      "ideas": {
+        "melody": 8,
+        "nonogram": 10,
+        "weave": 5
+      },
+      "pieces": {
+        "melody": 16,
+        "nonogram": 21,
+        "weave": 10
+      },
+      "unique_artifacts": 45,
+      "methods": 20,
+      "improved": 19,
+      "no_gain": 1,
+      "children": 15
+    },
+    "D-off": {
+      "digest": "282d3f67662aa4ebc53d2c2877a2cbeddf1ff659f12851571325b4660d56a963",
+      "decisions": 155,
+      "spent": 198,
+      "changed": 0,
+      "actions": {
+        "abandon": 1,
+        "compare": 20,
+        "draft": 23,
+        "finish": 20,
+        "idea": 23,
+        "keep": 20,
+        "rediscover": 1,
+        "rest": 24,
+        "revise": 21,
+        "shelf": 2
+      },
+      "ideas": {
+        "melody": 8,
+        "nonogram": 9,
+        "weave": 6
+      },
+      "pieces": {
+        "melody": 15,
+        "nonogram": 17,
+        "weave": 12
+      },
+      "unique_artifacts": 44,
+      "methods": 0,
+      "improved": 0,
+      "no_gain": 0,
+      "children": 15
+    },
+    "D-switch": {
+      "digest": "41b39b980e38ec8d4584b1d536fdf760ee0c8218eee1c23657a670a1fa340101",
+      "decisions": 143,
+      "spent": 199,
+      "changed": 4,
+      "actions": {
+        "abandon": 2,
+        "compare": 21,
+        "draft": 23,
+        "finish": 18,
+        "idea": 23,
+        "keep": 19,
+        "rediscover": 1,
+        "rest": 11,
+        "revise": 21,
+        "shelf": 4
+      },
+      "ideas": {
+        "melody": 8,
+        "nonogram": 9,
+        "weave": 6
+      },
+      "pieces": {
+        "melody": 15,
+        "nonogram": 18,
+        "weave": 11
+      },
+      "unique_artifacts": 44,
+      "methods": 7,
+      "improved": 7,
+      "no_gain": 0,
+      "children": 14
+    },
+    "E": {
+      "digest": "c2f15b97be9c461b27a3310d2dae6b06b2b3d1e47128f151fa5bb5e88ec4f736",
+      "decisions": 138,
+      "spent": 193,
+      "changed": 15,
+      "actions": {
+        "abandon": 5,
+        "compare": 19,
+        "draft": 23,
+        "finish": 15,
+        "idea": 23,
+        "keep": 16,
+        "rediscover": 1,
+        "rest": 10,
+        "revise": 19,
+        "shelf": 7
+      },
+      "ideas": {
+        "melody": 6,
+        "nonogram": 7,
+        "weave": 10
+      },
+      "pieces": {
+        "melody": 10,
+        "nonogram": 13,
+        "weave": 19
+      },
+      "unique_artifacts": 41,
+      "methods": 20,
+      "improved": 19,
+      "no_gain": 1,
+      "children": 13
+    },
+    "E-off": {
+      "digest": "622aa00555863ee7726e5df992aac9ddef13d1b7c59088f725ec63627501b10f",
+      "decisions": 146,
+      "spent": 194,
+      "changed": 0,
+      "actions": {
+        "abandon": 1,
+        "compare": 21,
+        "draft": 22,
+        "finish": 19,
+        "idea": 22,
+        "keep": 19,
+        "rediscover": 1,
+        "rest": 17,
+        "revise": 21,
+        "shelf": 3
+      },
+      "ideas": {
+        "melody": 6,
+        "nonogram": 8,
+        "weave": 8
+      },
+      "pieces": {
+        "melody": 11,
+        "nonogram": 16,
+        "weave": 16
+      },
+      "unique_artifacts": 43,
+      "methods": 0,
+      "improved": 0,
+      "no_gain": 0,
+      "children": 14
+    },
+    "E-switch": {
+      "digest": "803a2124f5f6068eb9b50aaaa0ab6ad24d3998d1900d578efd986d0a0ecf3f44",
+      "decisions": 148,
+      "spent": 188,
+      "changed": 6,
+      "actions": {
+        "abandon": 3,
+        "compare": 19,
+        "draft": 22,
+        "finish": 17,
+        "idea": 22,
+        "keep": 17,
+        "rediscover": 1,
+        "rest": 23,
+        "revise": 19,
+        "shelf": 5
+      },
+      "ideas": {
+        "melody": 6,
+        "nonogram": 8,
+        "weave": 8
+      },
+      "pieces": {
+        "melody": 11,
+        "nonogram": 14,
+        "weave": 16
+      },
+      "unique_artifacts": 41,
+      "methods": 7,
+      "improved": 7,
+      "no_gain": 0,
+      "children": 12
+    }
+  },
+  "paired": {
+    "A": {
+      "full": {
+        "both": 86,
+        "different": 38,
+        "one_only": 112,
+        "same_options": 47,
+        "same_options_different": 2,
+        "same_artifacts": 7,
+        "all_artifacts": 76,
+        "first": "2027-03-14"
+      },
+      "later": {
+        "both": 39,
+        "different": 27,
+        "one_only": 81,
+        "same_options": 10,
+        "same_options_different": 1,
+        "same_artifacts": 0,
+        "all_artifacts": 47,
+        "first": "2027-07-11"
+      }
+    },
+    "B": {
+      "full": {
+        "both": 75,
+        "different": 56,
+        "one_only": 133,
+        "same_options": 20,
+        "same_options_different": 1,
+        "same_artifacts": 9,
+        "all_artifacts": 73,
+        "first": "2027-03-13"
+      },
+      "later": {
+        "both": 39,
+        "different": 34,
+        "one_only": 88,
+        "same_options": 1,
+        "same_options_different": 1,
+        "same_artifacts": 1,
+        "all_artifacts": 46,
+        "first": "2027-06-20"
+      }
+    },
+    "C": {
+      "full": {
+        "both": 71,
+        "different": 66,
+        "one_only": 149,
+        "same_options": 4,
+        "same_options_different": 1,
+        "same_artifacts": 3,
+        "all_artifacts": 83,
+        "first": "2027-01-05"
+      },
+      "later": {
+        "both": 39,
+        "different": 29,
+        "one_only": 82,
+        "same_options": 6,
+        "same_options_different": 1,
+        "same_artifacts": 0,
+        "all_artifacts": 47,
+        "first": "2027-06-26"
+      }
+    },
+    "D": {
+      "full": {
+        "both": 102,
+        "different": 61,
+        "one_only": 93,
+        "same_options": 41,
+        "same_options_different": 3,
+        "same_artifacts": 6,
+        "all_artifacts": 83,
+        "first": "2027-04-07"
+      },
+      "later": {
+        "both": 33,
+        "different": 22,
+        "one_only": 95,
+        "same_options": 11,
+        "same_options_different": 1,
+        "same_artifacts": 2,
+        "all_artifacts": 49,
+        "first": "2027-07-13"
+      }
+    },
+    "E": {
+      "full": {
+        "both": 70,
+        "different": 43,
+        "one_only": 144,
+        "same_options": 22,
+        "same_options_different": 1,
+        "same_artifacts": 7,
+        "all_artifacts": 77,
+        "first": "2027-03-08"
+      },
+      "later": {
+        "both": 45,
+        "different": 35,
+        "one_only": 74,
+        "same_options": 8,
+        "same_options_different": 1,
+        "same_artifacts": 2,
+        "all_artifacts": 40,
+        "first": "2027-07-08"
+      }
+    }
+  },
+  "across": {
+    "AB": {
+      "both": 43,
+      "different": 42,
+      "one_only": 65,
+      "same_options": 1,
+      "same_options_different": 0,
+      "same_artifacts": 6,
+      "all_artifacts": 41,
+      "first": "2027-07-02"
+    },
+    "AC": {
+      "both": 35,
+      "different": 35,
+      "one_only": 84,
+      "same_options": 0,
+      "same_options_different": 0,
+      "same_artifacts": 4,
+      "all_artifacts": 45,
+      "first": "2027-06-21"
+    },
+    "AD": {
+      "both": 38,
+      "different": 37,
+      "one_only": 79,
+      "same_options": 1,
+      "same_options_different": 0,
+      "same_artifacts": 2,
+      "all_artifacts": 49,
+      "first": "2027-07-13"
+    },
+    "AE": {
+      "both": 34,
+      "different": 34,
+      "one_only": 84,
+      "same_options": 0,
+      "same_options_different": 0,
+      "same_artifacts": 2,
+      "all_artifacts": 43,
+      "first": "2027-06-27"
+    },
+    "BC": {
+      "both": 33,
+      "different": 31,
+      "one_only": 89,
+      "same_options": 1,
+      "same_options_different": 0,
+      "same_artifacts": 2,
+      "all_artifacts": 46,
+      "first": "2027-06-26"
+    },
+    "BD": {
+      "both": 48,
+      "different": 38,
+      "one_only": 60,
+      "same_options": 1,
+      "same_options_different": 0,
+      "same_artifacts": 0,
+      "all_artifacts": 50,
+      "first": "2027-06-20"
+    },
+    "BE": {
+      "both": 31,
+      "different": 28,
+      "one_only": 91,
+      "same_options": 1,
+      "same_options_different": 0,
+      "same_artifacts": 0,
+      "all_artifacts": 44,
+      "first": "2027-06-26"
+    },
+    "CD": {
+      "both": 36,
+      "different": 28,
+      "one_only": 87,
+      "same_options": 6,
+      "same_options_different": 1,
+      "same_artifacts": 5,
+      "all_artifacts": 47,
+      "first": "2027-06-26"
+    },
+    "CE": {
+      "both": 37,
+      "different": 35,
+      "one_only": 82,
+      "same_options": 0,
+      "same_options_different": 0,
+      "same_artifacts": 4,
+      "all_artifacts": 42,
+      "first": "2027-06-26"
+    },
+    "DE": {
+      "both": 37,
+      "different": 35,
+      "one_only": 83,
+      "same_options": 2,
+      "same_options_different": 1,
+      "same_artifacts": 5,
+      "all_artifacts": 43,
+      "first": "2027-06-22"
+    }
+  },
+  "final60": {
+    "AB": {
+      "both": 10,
+      "different": 10,
+      "one_only": 27,
+      "same_options": 0,
+      "same_options_different": 0,
+      "same_artifacts": 0,
+      "all_artifacts": 15,
+      "first": "2027-10-25"
+    },
+    "AC": {
+      "both": 9,
+      "different": 9,
+      "one_only": 30,
+      "same_options": 0,
+      "same_options_different": 0,
+      "same_artifacts": 1,
+      "all_artifacts": 14,
+      "first": "2027-10-29"
+    },
+    "AD": {
+      "both": 10,
+      "different": 9,
+      "one_only": 29,
+      "same_options": 1,
+      "same_options_different": 0,
+      "same_artifacts": 0,
+      "all_artifacts": 17,
+      "first": "2027-10-25"
+    },
+    "AE": {
+      "both": 12,
+      "different": 12,
+      "one_only": 28,
+      "same_options": 0,
+      "same_options_different": 0,
+      "same_artifacts": 0,
+      "all_artifacts": 14,
+      "first": "2027-10-25"
+    },
+    "BC": {
+      "both": 5,
+      "different": 4,
+      "one_only": 37,
+      "same_options": 1,
+      "same_options_different": 0,
+      "same_artifacts": 0,
+      "all_artifacts": 14,
+      "first": "2027-10-23"
+    },
+    "BD": {
+      "both": 10,
+      "different": 3,
+      "one_only": 28,
+      "same_options": 1,
+      "same_options_different": 0,
+      "same_artifacts": 0,
+      "all_artifacts": 16,
+      "first": "2027-10-23"
+    },
+    "BE": {
+      "both": 10,
+      "different": 10,
+      "one_only": 31,
+      "same_options": 0,
+      "same_options_different": 0,
+      "same_artifacts": 0,
+      "all_artifacts": 13,
+      "first": "2027-10-23"
+    },
+    "CD": {
+      "both": 8,
+      "different": 8,
+      "one_only": 33,
+      "same_options": 0,
+      "same_options_different": 0,
+      "same_artifacts": 0,
+      "all_artifacts": 16,
+      "first": "2027-10-23"
+    },
+    "CE": {
+      "both": 15,
+      "different": 14,
+      "one_only": 22,
+      "same_options": 0,
+      "same_options_different": 0,
+      "same_artifacts": 0,
+      "all_artifacts": 13,
+      "first": "2027-10-21"
+    },
+    "DE": {
+      "both": 12,
+      "different": 12,
+      "one_only": 29,
+      "same_options": 0,
+      "same_options_different": 0,
+      "same_artifacts": 0,
+      "all_artifacts": 15,
+      "first": "2027-10-23"
+    }
+  }
+}

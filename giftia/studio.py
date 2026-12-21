@@ -9,8 +9,9 @@ from uuid import uuid4
 
 from .growth import EXPERIENCE, quiet_context
 from .formation import ABOUT, RETRACT, MODES, alternatives
-from .provenance import forget_anchors
-from . import reading_path
+from .provenance import fingerprint, forget_anchors
+from . import reading_path, hobby_practice
+from .hobbies import Hobbies, asks_hobby
 from .library import LIBRARY
 from .projects import Portfolio, asks_project
 from .psyche import Decision
@@ -164,6 +165,7 @@ class Studio:
         reading_path.maintain(self.items)
         self.links = bool(mind.reading_links and self.data.get("links", True))
         self.portfolio = Portfolio(self)
+        self.hobbies = Hobbies(self)
         self.use_route("")
 
     def use_route(self, route):
@@ -183,6 +185,7 @@ class Studio:
         if not self.current():
             raise Stale
         self.portfolio.save()
+        self.hobbies.save()
         stored = dict(self.data, items=[for_storage(it) for it in self.items])
         self.snapshot = json.dumps(stored, ensure_ascii=False, separators=(",", ":"))
         self.revision = uuid4().hex
@@ -197,7 +200,18 @@ class Studio:
         return self.portfolio.summary()
 
     def project_version(self):
-        return self.portfolio.version()
+        return fingerprint(self.portfolio.version(), self.hobbies.version())
+
+    def set_decision_seed(self, seed, *, learn=None):
+        """仅供本地隔离回放。可在同一条轨迹中途切换机会，不改已经做过的事。"""
+        hobby_practice.set_seed(self.hobbies, seed, learn)
+        self.save()
+
+    def hobby_history(self):
+        return self.hobbies.history()
+
+    def hobby_choices(self):
+        return hobby_practice.choices(self.hobbies)
 
     def project_cue(self, text, signals, decision):
         return self.portfolio.cue(text, signals, decision)
@@ -252,8 +266,11 @@ class Studio:
                 entry["path"] = path
             items.append(entry)
         book = self.mind.notebook
+        portfolio = self.portfolio.view()
+        portfolio["projects"].extend(self.hobbies.view())
+        portfolio["projects"].sort(key=lambda p: p["updated"], reverse=True)
         return {"version": self.version, "revision": self.revision, "items": items, "model": model, "outlook": outlook,
-                **self.portfolio.view(),
+                **portfolio, "hobbiesEnabled": self.hobbies.enabled, "hobbiesPaused": self.hobbies.paused,
                 "links": self.links, "linksAvailable": self.mind.reading_links,
                 "choices": [r.fields() for r in book.choices] if book.mode != "off" else [],
                 "patterns": [h.view() for h in book.patterns], "reflection": book.mode,
@@ -294,7 +311,10 @@ class Studio:
         if not self.current():
             raise Stale
         if isinstance(action, str) and (action == "projects" or action.startswith("project_")):
-            self.portfolio.change(payload, clean, Stale)
+            if self.hobbies.handles(payload):
+                self.hobbies.change(payload, Stale)
+            else:
+                self.portfolio.change(payload, clean, Stale)
             self.save()
             return self.view(model)
         if action == "reflection":
@@ -432,12 +452,14 @@ class Studio:
             self.data["last"] = self.today
             self.save()
             return True
-        if ((not item or (item["origin"] and item["steps"] and not item["feedback"]))
-                and self.portfolio.advance(spare=not item)):
-            self.data["last"] = self.today
-            self.save()
-            return True
+        if not item or (item["origin"] and item["steps"] and not item["feedback"]):
+            if hobby_practice.Practice(self.hobbies).advance(spare=not item) or self.portfolio.advance(spare=not item):
+                self.data["last"] = self.today
+                self.save()
+                return True
         if not item or not self.step(item):
+            if self.hobbies.dirty:
+                self.save()
             return False
         self.save()
         return True
@@ -558,7 +580,7 @@ class Studio:
                             + word + changed + "具体哪两句可在书房核对，别编原文。", pattern.ids), ""
         if any(work.title in text for work in LIBRARY.values()):
             return decision, ""
-        if asks_project(text):
+        if asks_project(text) or asks_hobby(text):
             return decision, ""
         if self.links and reading_path.ASK.search(text):
             trails = [(it, reading_path.view(self.items, it)) for it in self.items if it["state"] in reading_path.OPEN

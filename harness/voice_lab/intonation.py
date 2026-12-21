@@ -1,4 +1,4 @@
-"""Compare R4 / R5 on synthetic scripts, including first attempts, readback and complete timings."""
+"""Compare synthetic scripts, including first attempts, readback and complete timings."""
 from __future__ import annotations
 
 from argparse import ArgumentParser
@@ -12,7 +12,7 @@ import sys
 
 from study import DEV, Voice, Unclear, encode, measure, read_wav, np, summary
 from voice_phrasing import phrases, pause_ms
-from voice_engine import CANDIDATE, FIFTH, short_name
+from voice_engine import CANDIDATE, FIFTH, SIXTH, short_name
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from giftia.presence import Presence
 
@@ -46,11 +46,11 @@ def first_and_last(audio):
     return [round(float(20*np.log10(max(.0001, np.sqrt(np.mean(x*x))) / stats["rms"])), 3) for x in pieces]
 
 
-def render_line(engine, base, mood, line, fifth):
+def render_line(engine, base, mood, line, fifth, *, sixth=False):
     start = monotonic()
-    chunks = phrases(line, linked=True, fifth=fifth)
+    chunks = phrases(line, linked=True, fifth=fifth, sixth=sixth, expression=mood)
     profile = Presence(mood, "still", "normal").public()
-    profile.update(linked=True, fifth=fifth)
+    profile.update(linked=True, fifth=fifth, sixth=sixth)
     segments, sounds, attempts, takes = [], [], [], []
     row = dict(mood=mood, line=line, parts=chunks, reads=attempts, takes=takes, segments=segments, ok=False,
                playbackRate=round(1+(profile["rate"]-1)*.63, 4))
@@ -68,6 +68,8 @@ def render_line(engine, base, mood, line, fifth):
 
     def track(pcm):
         heard = source(pcm)
+        if sixth:
+            takes[-1][-1].setdefault("checks", []).append(heard)
         attempts[-1][-1] = heard
         return heard
 
@@ -77,14 +79,14 @@ def render_line(engine, base, mood, line, fifth):
         for index, text in enumerate(chunks):
             begun = monotonic()
             more = index+1 < len(chunks)
-            clip = short_name(text, fifth=fifth)
+            clip = short_name(text, fifth=fifth, sixth=sixth, expression=mood)
             fixed = bool(clip and (base / "short" / clip).is_file())
             attempts.append([])
             takes.append([])
             if fixed:
                 sound = read_wav(base / "short" / clip)
             else:
-                sound = engine.say(text, mood, linked=True, fifth=fifth, more=more, continuation=bool(index))
+                sound = engine.say(text, mood, linked=True, fifth=fifth, sixth=sixth, more=more, continuation=bool(index))
             elapsed = monotonic()-begun
             if not index:
                 row["first"] = round(monotonic()-start, 4)
@@ -110,17 +112,17 @@ def render_line(engine, base, mood, line, fifth):
     return row, audio
 
 
-def render(root, directory, version, script):
-    fifth = version == "r5"
-    base = root / (FIFTH if fifth else CANDIDATE)
-    folder = directory / ("combined" if fifth else "baseline")
+def render(root, directory, version, script, *, pair=("r4", "r5")):
+    fifth = version in ("r5", "r6")
+    base = root / {"r4": CANDIDATE, "r5": FIFTH, "r6": SIXTH}[version]
+    folder = directory / ("combined" if version == pair[1] else "baseline")
     folder.mkdir(exist_ok=False, parents=True)
     with (base / "model/q.data").open("rb") as f:
         weights = file_digest(f, "sha256").hexdigest()
     engine = Voice(base / "model")
     rows = []
     for index, (mood, text) in enumerate(script):
-        row, audio = render_line(engine, base, mood, text, fifth)
+        row, audio = render_line(engine, base, mood, text, fifth, sixth=version=="r6")
         row.update(weights=weights)
         if audio is not None:
             (folder / f"{index:02}.wav").write_bytes(encode(audio, np))

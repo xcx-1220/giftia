@@ -9,10 +9,10 @@ const {createServer} = require('node:http');
 const {execFile} = require('node:child_process');
 const {promisify} = require('node:util');
 
-const output = path.resolve(__dirname,'../output/playwright/eighth');
 const assets = {
   '/':'text/html', '/chat.css':'text/css', '/room.css':'text/css', '/chat.js':'text/javascript',
   '/room.js':'text/javascript', '/listening.js':'text/javascript', '/mic-worklet.js':'text/javascript',
+  '/window-motion.js':'text/javascript', '/workshop.js':'text/javascript', '/workshop.css':'text/css',
   '/isla-0659c342.webp':'image/webp', '/xiyin-window-8471cd39.webp':'image/webp', '/xiyin-avatar-9a44addc.webp':'image/webp'
 };
 const server = createServer((req,res) => {
@@ -30,13 +30,14 @@ const server = createServer((req,res) => {
   }
   if (req.method!=='GET' || !Object.hasOwn(assets,url)) { res.writeHead(404);res.end();return; }
   res.writeHead(200,{'Content-Type':assets[url],'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
+    'Permissions-Policy':'camera=(), geolocation=(), microphone=(self)',
     'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; media-src 'self' blob:; object-src 'none'; frame-ancestors 'none'"});
   const file = path.join(__dirname, 'web', url==='/' ? 'index.html' : url.slice(1));
   fs.createReadStream(file).pipe(res);
 });
 
-async function run(...args) {
-  const cli = ['playwright-cli', '-s=eighth-'+process.pid, ...args];
+async function run(phase, output, ...args) {
+  const cli = ['playwright-cli', '-s='+phase+'-'+process.pid, ...args];
   const command = process.platform==='win32' ? ['cmd.exe','/d','/c',...cli] : cli;
   const result = await promisify(execFile)(command[0],command.slice(1),{
     cwd:output,windowsHide:true,timeout:125000,encoding:'utf8'
@@ -44,20 +45,24 @@ async function run(...args) {
   return result.stdout.trim();
 }
 
-async function main() {
+async function inBrowser(driver, phase) {
+  const output = path.resolve(__dirname,'../output/playwright',phase);
+  const cli = (...args) => run(phase,output,...args);
   fs.mkdirSync(output,{recursive:true});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base = 'http://127.0.0.1:'+server.address().port;
-  const name = 'eighth-'+process.pid+'.js';
+  const name = phase+'-'+process.pid+'.js';
   try {
-    fs.writeFileSync(path.join(output,name), browser.toString().replace('__ORIGIN__',base));
-    await run('open','about:blank','--browser=msedge');
-    await run('snapshot');
-    const result = JSON.parse(await run('--raw','run-code','--filename',name));
+    fs.writeFileSync(path.join(output,name), driver.toString().replace('__ORIGIN__',base));
+    await cli('open','about:blank','--browser=msedge');
+    await cli('snapshot');
+    const raw = await cli('--raw','run-code','--filename',name);
+    if (!raw.startsWith('{')) throw Error(raw.slice(0,1600));
+    const result = JSON.parse(raw);
     if (result.status!=='PASS') throw Error(JSON.stringify(result));
     console.log(JSON.stringify(result));
   } finally {
-    await run('close').catch(()=>{});
+    await cli('close').catch(()=>{});
     server.close();
   }
 }
@@ -256,7 +261,7 @@ const browser = async page => {
   try {
     await p.goto(base+'/');
     await see('#open-room');
-    check(!requests.some(s=>s.includes('window-') || s.endsWith('/room')), 'closed by default');
+    check(!requests.some(s=>s.includes('xiyin-window-') || s.endsWith('/room')), 'closed by default');
     await click('#open-room');await paint();await see('#room-project');
     await dimensions([[320,568],[390,844],[420,896],[740,660],[820,1180],[840,580],[970,762],[1366,850],[1920,1080]]);
     await size(390,844);
@@ -504,4 +509,8 @@ const browser = async page => {
   }
 };
 
-main().catch(error=>{console.error(error.stdout || error.message);process.exitCode=1;});
+module.exports = {inBrowser};
+if (require.main === module) inBrowser(browser, 'eighth').catch(error=>{
+  console.error(error.stdout || error.message);
+  process.exitCode=1;
+});

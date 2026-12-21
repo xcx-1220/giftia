@@ -10,7 +10,10 @@
   <link rel="manifest" href="/manifest.json">
   <link rel="stylesheet" href="/chat.css">
   <link rel="stylesheet" href="/room.css">
+  <link rel="stylesheet" href="/workshop.css">
   <script defer src="/chat.js"></script>
+  <script defer src="/window-motion.js"></script>
+  <script defer src="/workshop.js"></script>
   <script defer src="/room.js"></script>
   <script defer src="/listening.js"></script>
 </head>
@@ -27,6 +30,16 @@
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12C7 3 17 3 22 12 17 21 7 21 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-star" viewBox="0 0 32 32"><path d="M16 1Q17 15 30 16 17 17 16 31 15 17 2 16 15 15 16 1Z" stroke="none" fill="currentColor"/></symbol>
     <symbol id="i-project" viewBox="0 0 24 24"><path d="M9 18C4 17 3 10 7 7c3-2 9-2 13-4-.3 5.5-1 14-7 15H9Zm-6 3c2-4 6-8 12-11m-5 5 4-.5"/></symbol>
+    <symbol id="i-melody" viewBox="0 0 24 24">
+      <path d="M8 18V5L20 2v13M8 9l12-3"/><ellipse cx="5" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/>
+    </symbol>
+    <symbol id="i-weave" viewBox="0 0 24 24">
+      <path d="M6 2v6m0 4v10M12 2v12m0 4v4M18 2v6m0 4v10M2 6h2m5 0h6m5 0h2M2 12h8m4 0h8M2 18h2m4 0h8m4 0h2"/>
+    </symbol>
+    <symbol id="i-nonogram" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>
+      <path d="M9 9h6v6H9Z" fill="currentColor"/>
+    </symbol>
     <symbol id="i-focus" viewBox="0 0 24 24"><path d="M20 4l-6.5 6.5M12 4h8v8M4 20l6.5-6.5M4 12v8h8"/></symbol>
   </svg>
   <main class="shell" data-feedback-motion="on">
@@ -91,10 +104,74 @@
               <stop offset=".51" stop-color="#ffdf93"/><stop offset=".72" stop-color="#c07948"/>
               <stop offset="1" stop-color="#edb25b"/>
             </linearGradient>
+            <!-- Neck, wrists and distal finger joints rotate independently. The WebP stays unchanged. -->
+            <filter id="soft-hairline" x="-5%" y="-5%" width="110%" height="110%">
+              <feGaussianBlur stdDeviation="8"/>
+            </filter>
+            <filter id="fine-line" x="-6%" y="-24%" width="112%" height="148%">
+              <feGaussianBlur stdDeviation=".72"/>
+            </filter>
+            <mask id="head-cut" maskUnits="userSpaceOnUse" x="514" y="20" width="645" height="581">
+              <path filter="url(#soft-hairline)" fill="#fff" d="M689 503 C615 528 550 449 577 322
+                C588 213 692 93 763 93 C808 33 970 83 1033 220 C1080 302 1101 405 1027 477
+                L978 472 Q959 539 901 579 Q828 564 771 511 Q728 527 689 503Z"/>
+            </mask>
+            <linearGradient id="sclera" x1=".5" y1=".1" x2=".62" y2="1">
+              <stop stop-color="#7c5053"/><stop offset=".45" stop-color="#bf9596"/><stop offset="1" stop-color="#f7d2c9"/>
+            </linearGradient>
+            <linearGradient id="iris-shadow" x1="0" y1=".1" x2=".1" y2=".9">
+              <stop stop-color="#2c1825"/><stop offset=".63" stop-color="#864245"/><stop offset="1" stop-color="#f09173"/>
+            </linearGradient>
+            <linearGradient id="lash-tone" x1="0" y1=".3" x2="1" y2=".5">
+              <stop stop-color="#63302c"/><stop offset=".22" stop-color="#2f1d24"/>
+              <stop offset=".81" stop-color="#2b1920"/><stop offset="1" stop-color="#723d36"/>
+            </linearGradient>
             <clipPath id="window-eyes">
-              <path d="M767 428Q789 414 812 422L813 436Q788 449 768 443Z
-                M916 396Q929 382 955 382L960 403Q944 412 921 410Z"/>
+              <path d="M751 435 Q778 404 809 419 Q815 423 813 434 C782 450 760 446 751 435Z
+                M915 401 Q927 372 979 383 Q971 411 922 410Q916 407 915 401Z"/>
             </clipPath>
+            <clipPath id="iris-cut">
+              <path d="M766 424 Q791 410 810 421 Q814 437 804 441 Q773 455 766 424Z
+                M918 396 Q932 384 954 380 Q965 403 941 409 Q912 417 918 396Z"/>
+            </clipPath>
+            <linearGradient id="lip-velvet" x2="0" y2="1">
+              <stop stop-color="#461c24"/><stop offset=".44" stop-color="#8a3840"/><stop offset="1" stop-color="#cb7167"/>
+            </linearGradient>
+            <path id="left-index" d="M397 865L438 862L469 872Q486 877 483 886Q480 895 466 894L435 890L399 894Z"/>
+            <path id="right-index" d="M1075 898L1034 885L983 892L949 906Q935 914 943 922
+              Q952 931 989 919L1030 916L1066 930Z"/>
+            <linearGradient id="left-fade">
+              <stop stop-color="white" stop-opacity="0"/><stop offset=".13" stop-color="white" stop-opacity="0"/>
+              <stop offset=".34" stop-color="white"/>
+            </linearGradient>
+            <linearGradient id="right-fade" x1="1" x2="0">
+              <stop stop-color="white" stop-opacity="0"/><stop offset=".15" stop-color="white" stop-opacity="0"/>
+              <stop offset=".33" stop-color="white"/>
+            </linearGradient>
+            <mask id="left-junction"><rect x="390" y="837" width="111" height="74" fill="url(#left-fade)"/></mask>
+            <mask id="right-junction"><rect x="926" y="864" width="154" height="86" fill="url(#right-fade)"/></mask>
+            <clipPath id="left-clean">
+              <path d="M394 859L441 857L475 868Q492 876 487 888Q484 898 465 897L435 893L399 897Z"/>
+            </clipPath>
+            <clipPath id="right-clean">
+              <path d="M1075 893L1035 881L982 888L946 902Q930 912 940 925Q952 935 990 922L1030 920L1069 931Z"/>
+            </clipPath>
+            <clipPath id="left-full"><use href="#left-index"/></clipPath>
+            <clipPath id="right-full"><use href="#right-index"/></clipPath>
+            <clipPath id="left-base"><path d="M388 850H449V905H388Z"/></clipPath>
+            <clipPath id="left-tip"><path d="M439 849H496V902H439Z"/></clipPath>
+            <clipPath id="right-base"><path d="M982 871H1082V935H982Z"/></clipPath>
+            <clipPath id="right-tip"><path d="M930 874H994V935H930Z"/></clipPath>
+            <clipPath id="page-space">
+              <path d="M393 780 Q651 785 726 870 Q779 804 1067 778 V561 H393Z"/>
+            </clipPath>
+            <linearGradient id="paper-front" x2=".5" y2="1">
+              <stop stop-color="#f2caac"/><stop offset=".34" stop-color="#ffe2c6"/>
+              <stop offset=".74" stop-color="#e6b79f"/><stop offset="1" stop-color="#af7566"/>
+            </linearGradient>
+            <linearGradient id="paper-back" x2="1" y2=".35">
+              <stop stop-color="#c58b78"/><stop offset=".45" stop-color="#ffe0bf"/><stop offset="1" stop-color="#ffedd8"/>
+            </linearGradient>
             <!-- Keep the hair, shirt front and pages clear of the ribbon tint. -->
             <clipPath id="ribbons">
               <path d="M602 602Q660 490 699 508L771 541 748 622 750 697 724 706 727 606 693 527 636 595Z
@@ -172,7 +249,7 @@
           <!-- A loose leaf and four desk objects share a fixed point on the book's top edge.
                Only the advertised object can appear. The portrait and its hands stay intact. -->
           <path class="loose-page" d="M1064 771Q781 798 728 870Q790 808 1069 777Z" fill="#ffebda" stroke="#ffd7b1"/>
-          <g class="book-object" transform="translate(575 795) rotate(10)">
+          <g id="book-object" class="book-object" transform="translate(575 795) rotate(10)">
             <g class="pressed-leaf">
               <path d="M3 4Q-1 30-23 52C-50 82-33 119-7 138C20 105 43 74 5 40Q-2 34 3 4Z" fill="#142431" opacity=".48"/>
               <path d="M0 4Q-4 24-24 46C-48 73-36 108-11 129C16 96 38 69 4 35Q-5 27 0 4Z" fill="url(#gold-leaf)"/>
@@ -197,7 +274,7 @@
               <path d="M-25 5H39V102L-22 105Z" fill="#112636" opacity=".53"/>
               <path d="M-27 0H29V92L-27 95Z" fill="url(#bookmark-paper)"/>
               <path d="M-21 24H17M-21 33H11M-21 42H17" stroke="#b67e52" stroke-width="2" opacity=".66"/>
-              <path class="pencil-line" d="M-21 56l6-2 2 2 4-5v6l4-3 5 2 5-3 4 2M-21 65l6-3 4 2 8-3 4 3" stroke="#775040" stroke-width="2" fill="none"/>
+              <path id="rough-notes" class="pencil-line" d="M-21 56l6-2 2 2 4-5v6l4-3 5 2 5-3 4 2M-21 65l6-3 4 2 8-3 4 3" stroke="#775040" stroke-width="2" fill="none"/>
               <g transform="translate(24 -7) rotate(-7)">
                 <rect x="-6" y="5" width="19" height="135" rx="5" fill="#102739" opacity=".4"/>
                 <path d="M-9 132V8q0-7 9-7t9 7v124Z" fill="url(#pencil-lacquer)" stroke="#80553a"/>
@@ -207,41 +284,78 @@
               </g>
             </g>
           </g>
-          <g class="fingertips" fill="none" stroke="#fff0ca" stroke-linecap="round" stroke-width="2.4">
-            <path d="M413 861Q461 861 479 879M420 900Q492 894 527 921"/>
-            <path d="M952 906Q1025 880 1045 890M933 955Q987 939 1031 934"/>
+          <g id="book-keepsake" transform="translate(568 805) rotate(12)"/>
+          <g class="articulated">
+            <g id="page-rig" clip-path="url(#page-space)" opacity="0">
+              <path id="page-shadow" fill="#5b2b34" opacity=".25" filter="url(#soft-edges)"/>
+              <path id="page-surface" fill="url(#paper-front)" stroke="#ce9477" stroke-width="1.3"/>
+              <path id="page-grain" fill="none" stroke="#9c614e" stroke-width=".9" opacity=".35"/>
+              <path id="page-edge" fill="none" stroke="#ffecd0" stroke-width="2.2" stroke-linejoin="round"/>
+            </g>
+            <g id="left-hand" opacity="0" mask="url(#left-junction)">
+              <g clip-path="url(#left-clean)"><use href="#window-painting" transform="translate(-22 43)"/></g>
+              <use href="#left-index" transform="translate(1 2)" filter="url(#soft-edges)" fill="#101627" opacity=".26"/>
+              <g id="left-knuckle">
+                <g clip-path="url(#left-base)"><use href="#window-painting" clip-path="url(#left-full)"/></g>
+                <g id="left-joint" clip-path="url(#left-tip)"><use href="#window-painting" clip-path="url(#left-full)"/></g>
+              </g>
+            </g>
+            <g id="right-hand" opacity="0" mask="url(#right-junction)">
+              <g clip-path="url(#right-clean)"><use href="#window-painting" transform="translate(15 42)"/></g>
+              <use href="#right-index" transform="translate(1 2)" filter="url(#soft-edges)" fill="#0b1328" opacity=".26"/>
+              <g id="right-knuckle">
+                <g clip-path="url(#right-base)"><use href="#window-painting" clip-path="url(#right-full)"/></g>
+                <g id="right-joint" clip-path="url(#right-tip)"><use href="#window-painting" clip-path="url(#right-full)"/></g>
+              </g>
+            </g>
           </g>
           <g class="tea-steam" stroke="#fff4dd" stroke-linecap="round" fill="none" filter="url(#soft-edges)">
             <path d="M185 1075C217 1043 142 1019 173 982" stroke-width="6"/>
             <path d="M214 1067C256 1039 184 1024 220 990" stroke-width="4"/>
           </g>
-          <g class="red-cheeks" fill="url(#blush-roses)">
-            <ellipse cx="791" cy="467" rx="46" ry="27"/><ellipse cx="953" cy="427" rx="44" ry="25"/>
-          </g>
-          <g class="glance" clip-path="url(#window-eyes)">
-            <use href="#window-painting" class="pupils"/>
-          </g>
-          <g class="eyelids">
-            <g fill="url(#eyelid-shade)" filter="url(#soft-edges)">
-              <path d="M734 439Q757 401 799 404L821 411 827 428Q819 446 769 452Q742 451 734 439Z"/>
-              <path d="M906 396Q915 366 960 363Q986 363 989 386Q974 418 917 415Z"/>
+          <g id="head-rig" class="articulated">
+            <use href="#window-painting" mask="url(#head-cut)"/>
+            <g id="red-cheeks" fill="url(#blush-roses)" opacity="0">
+              <ellipse cx="791" cy="467" rx="46" ry="27"/><ellipse cx="953" cy="427" rx="44" ry="25"/>
             </g>
-            <g fill="none" stroke="#9c6054" stroke-linecap="round" opacity=".65">
-              <path d="M749 427Q770 407 799 407M913 385Q936 364 972 372"/>
-              <path d="M752 402L752 441M801 397Q810 414 823 423M967 351L983 375"/>
+            <g id="gaze-rig" opacity="0" filter="url(#fine-line)">
+              <g clip-path="url(#window-eyes)">
+                <path d="M745 407H818V446H745Z" fill="url(#sclera)"/>
+                <path d="M906 375H986V412H906Z" fill="url(#sclera)"/>
+                <g id="pupils">
+                  <g fill="url(#iris-shadow)">
+                    <ellipse cx="788" cy="424" rx="22" ry="20"/>
+                    <ellipse cx="937" cy="392" rx="20" ry="19"/>
+                  </g>
+                  <use href="#window-painting" clip-path="url(#iris-cut)"/>
+                </g>
+              </g>
             </g>
-            <path fill="#623232" d="M740 434Q771 452 817 427Q772 460 740 434M915 400Q951 408 985 378Q959 414 915 400"/>
-            <path d="M754 440l-8 2m16 1-6 4m212-53 9-1m-15 4 6 2" stroke="#753d3c" stroke-width="1.5" fill="none"/>
-          </g>
-          <g transform="translate(893 513) rotate(-12)">
-            <g class="quiet-mouth">
-              <path d="M-26-2Q-3 3 26-2" fill="none" stroke="#e7ad9f" stroke-width="10" stroke-linecap="round" filter="url(#soft-edges)"/>
-              <path d="M-20 1Q-1-1 19 1" fill="none" stroke="#864b43" stroke-width="1.8" stroke-linecap="round"/>
+            <g id="eyelids" opacity="0" filter="url(#fine-line)">
+              <path id="lid-cover" fill="url(#eyelid-shade)" filter="url(#soft-edges)"/>
+              <path id="lid-crease" fill="none" stroke="#a8624b" opacity=".68" stroke-width="1.15"/>
+              <path id="lid-line" fill="url(#lash-tone)"/>
+              <path id="lash-fans" stroke="#52262b" fill="none" stroke-width="1.65" stroke-linecap="round"/>
+              <path id="lid-light" fill="none" stroke="#b16c51" stroke-width="1.4" stroke-linecap="round" opacity=".57"/>
+              <!-- Stray hairs pass in front of the outer corners, including during a blink. -->
+              <path d="M745 374Q754 404 753 444Q749 410 745 374M916 408Q915 388 925 370Q917 404 916 408"
+                    fill="#e6bba9" opacity=".7"/>
             </g>
-            <g id="lip-sync">
-              <path d="M-24-1Q-5-6 24-1Q2 28-24-1Z" stroke="#8b4943" stroke-width="2" fill="#843c42"/>
-              <path d="M-12 9Q1 4 12 9Q2 17-12 9" fill="#ef9288"/>
-              <path d="M-18-1Q2-4 18-1Q-2 3-18-1" fill="#ffe6d8"/>
+            <g transform="translate(893 513) rotate(-12)">
+              <g id="jaw" opacity="0" filter="url(#fine-line)">
+                <ellipse rx="33" ry="8" fill="#e4b2a4" filter="url(#soft-edges)"/>
+                <path id="lip-sync" fill="url(#lip-velvet)" stroke="#90463c" stroke-linecap="round" stroke-width="1.6"/>
+                <path id="tongue" fill="#ee928b"/>
+                <path id="upper-teeth" fill="#ffeadd"/>
+                <path id="lower-lip" stroke="#ffe0c9" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+              </g>
+            </g>
+            <path id="ear-light" d="M708 491Q698 510 717 512Q728 512 729 501" stroke-linecap="round"
+                  stroke="#ffdf91" fill="none" stroke-width="1.8"/>
+            <g fill="none" stroke-linecap="round" opacity=".62">
+              <path id="strand-left" stroke="#ffcf9c" stroke-width="1.4"/>
+              <path id="strand-right" stroke="#fff3da" stroke-width="1.4"/>
+              <path id="strand-rim" stroke="#d8a18c" stroke-width="1.4" opacity=".72"/>
             </g>
           </g>
         </svg>

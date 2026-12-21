@@ -1,0 +1,254 @@
+[
+  {
+    "scene": "call",
+    "index": 0,
+    "action": "",
+    "shift": "call",
+    "via": "explicit",
+    "saved": "嗯，我在。",
+    "changed": false
+  },
+  {
+    "scene": "call",
+    "index": 1,
+    "action": "",
+    "shift": "here",
+    "via": "explicit",
+    "saved": "被叫到的时候，心里会轻轻应一下。",
+    "changed": false
+  },
+  {
+    "scene": "call",
+    "index": 2,
+    "action": "",
+    "shift": "call",
+    "via": "explicit",
+    "saved": "嗯？",
+    "changed": true
+  },
+  {
+    "scene": "story",
+    "index": 0,
+    "action": "",
+    "shift": "hold",
+    "via": "explicit",
+    "saved": "嗯，我等着。",
+    "changed": false
+  },
+  {
+    "scene": "story",
+    "index": 1,
+    "action": "",
+    "shift": "hold",
+    "via": "context",
+    "saved": "嗯，我听着。",
+    "changed": true
+  },
+  {
+    "scene": "story",
+    "index": 2,
+    "action": "",
+    "shift": "turn",
+    "via": "context",
+    "saved": "哈哈，四个闹钟齐刷刷指向下午三点，那流星雨可等不了你这么久。",
+    "changed": false
+  },
+  {
+    "scene": "turn",
+    "index": 0,
+    "action": "",
+    "shift": "setback",
+    "via": "explicit",
+    "saved": "两个月啊……练下来却没能选上，心里大概挺堵的。",
+    "changed": true
+  },
+  {
+    "scene": "turn",
+    "index": 1,
+    "action": "",
+    "shift": "wry",
+    "via": "context",
+    "saved": "你这语气听着不像真觉得好。两个月早起练的东西，说省就省了，心里哪能这么轻。",
+    "changed": false
+  },
+  {
+    "scene": "turn",
+    "index": 2,
+    "action": "",
+    "shift": "sincere",
+    "via": "explicit",
+    "saved": "嗯，听得出来。刚才那句是给自己找个台阶吧。",
+    "changed": true
+  },
+  {
+    "scene": "guest",
+    "index": 0,
+    "action": "",
+    "shift": "company",
+    "via": "explicit",
+    "saved": "新室友是什么样的人呀？我有点好奇。",
+    "changed": false
+  },
+  {
+    "scene": "guest",
+    "index": 1,
+    "action": "",
+    "shift": "play",
+    "via": "paired",
+    "saved": "壁虎？我还以为是人呢。那它平时会趴在哪儿，墙上还是窗边？",
+    "changed": false
+  },
+  {
+    "scene": "guest",
+    "index": 2,
+    "action": "",
+    "shift": "play",
+    "via": "paired",
+    "saved": "它要是会交房租，那得先给它开个银行账户吧。",
+    "changed": false
+  },
+  {
+    "scene": "adjust",
+    "index": 0,
+    "action": "",
+    "shift": "",
+    "via": "",
+    "saved": "搬新家请吃饭，听着挺热闹的。我还没见过你哥呢，今晚会去很多人吗？",
+    "changed": false
+  },
+  {
+    "scene": "adjust",
+    "index": 1,
+    "action": "",
+    "shift": "clarify",
+    "via": "explicit",
+    "saved": "原来是姐，我刚才还顺着“哥”往下想了。姐姐搬新家，今晚应该挺热闹的吧。",
+    "changed": false
+  },
+  {
+    "scene": "adjust",
+    "index": 2,
+    "action": "",
+    "shift": "detail",
+    "via": "context",
+    "saved": "嗯，这下清楚了：今晚是姐姐搬新家请吃饭，哥哥还在外地，赶不回来。那你今晚会去她新家吗？",
+    "changed": false
+  },
+  {
+    "scene": "brief",
+    "index": 0,
+    "action": "",
+    "shift": "setback",
+    "via": "explicit",
+    "saved": "排了快一个小时，最后却空手回来……这种时候比一开始就没得买还难受吧。",
+    "changed": true
+  },
+  {
+    "scene": "brief",
+    "index": 1,
+    "action": "",
+    "shift": "quiet",
+    "via": "explicit",
+    "saved": "嗯，那就发呆吧。\n\n我在这儿，不说话也可以。",
+    "changed": false
+  },
+  {
+    "scene": "brief",
+    "index": 2,
+    "action": "",
+    "shift": "away",
+    "via": "explicit",
+    "saved": "去吧。排队那么久什么都没买到，至少得让肚子有个交代。",
+    "changed": true
+  },
+  {
+    "scene": "choose",
+    "index": 0,
+    "action": "",
+    "shift": "select",
+    "via": "explicit",
+    "saved": "薄荷啊……我选「汐」和「音」吧。一个听着凉，一个听着软，放在一起刚好。",
+    "changed": false
+  },
+  {
+    "scene": "choose",
+    "index": 1,
+    "action": "",
+    "shift": "select",
+    "via": "explicit",
+    "saved": "那就定「汐」和「音」。一盆叫汐，一盆叫音，不用再改了。",
+    "changed": false
+  },
+  {
+    "scene": "agree",
+    "index": 0,
+    "action": "",
+    "shift": "view",
+    "via": "explicit",
+    "saved": "前面离谱一点我其实不太介意，反而会好奇它要怎么绕回甜的地方。不过要是离谱到人物都不像原来那个人了，甜起来我可能会有点出戏。你是刚看了什么，前面特别离谱的那种吗？",
+    "changed": false
+  },
+  {
+    "scene": "agree",
+    "index": 1,
+    "action": "",
+    "shift": "view",
+    "via": "explicit",
+    "saved": "会看。都读到那儿了，不看反而像把书合上逃掉。只是难过的那种，我大概会先停一会儿，翻回前面某一段再合上，好像得缓一下才肯承认它真的结束了。",
+    "changed": true
+  },
+  {
+    "scene": "task",
+    "index": 0,
+    "action": "",
+    "shift": "",
+    "via": "",
+    "saved": "嗯，你说。",
+    "changed": false
+  },
+  {
+    "scene": "task",
+    "index": 1,
+    "action": "",
+    "shift": "",
+    "via": "",
+    "saved": "今天我就不去了，谢谢你叫我。",
+    "changed": false
+  },
+  {
+    "scene": "task",
+    "index": 2,
+    "action": "",
+    "shift": "revise",
+    "via": "paired",
+    "saved": "今天不去了，谢谢叫我。",
+    "changed": false
+  },
+  {
+    "scene": "math",
+    "index": 0,
+    "action": "",
+    "shift": "literal",
+    "via": "explicit",
+    "saved": "46",
+    "changed": false
+  },
+  {
+    "scene": "math",
+    "index": 1,
+    "action": "",
+    "shift": "revise",
+    "via": "paired",
+    "saved": "56",
+    "changed": false
+  },
+  {
+    "scene": "truth",
+    "index": 0,
+    "action": "",
+    "shift": "",
+    "via": "",
+    "saved": "我这边没有上星期去海边的记录，贝壳的颜色也就想不起来了。可能是我这边没留下那段，你能说说是什么样子的吗？",
+    "changed": false
+  }
+]

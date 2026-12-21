@@ -318,7 +318,7 @@ class DeepSeekLLM(BaseLLM):
                     return json.loads(raw.decode("utf-8"))
             except urllib.error.HTTPError as exc:
                 last = LLMError(f"模型服务返回 HTTP {exc.code}")
-                if exc.code in (400, 401, 403, 404, 422):  # 重试没意义
+                if exc.code in (400, 401, 402, 403, 404, 422):  # 重试没意义
                     break
             except Exception as exc:  # 超时、断网、DNS……
                 last = LLMError(f"{type(exc).__name__}: {exc}")

@@ -1,6 +1,6 @@
 # 汐音第九阶段 · 一起度过普通的日子
 
-2026 年 12 月 21 日　[最初想一起过怎样的生活](ISLA_EVOLUTION.md#original-vision) · [第八阶段实际表现](PHASE_8_RESULTS.md) · [前一次上线](archive/records/2026-12-21-eighth.md)
+2026 年 12 月 21 日　[交付对照与尚未完成的验证](PHASE_9_RESULTS.md) · [最初想一起过怎样的生活](ISLA_EVOLUTION.md#original-vision) · [第八阶段实际表现](PHASE_8_RESULTS.md) · [前一次上线](archive/records/2026-12-21-eighth.md)
 
 **相同的起点，过一阵子，还能从一句闲话、一份小作品、一次改变主意里看出她经历了什么吗？** 上一轮给五个汐音分别安排了阅读、玩笑和分歧等不同经历。她们开始有不同的偏好，遇到同一张明信片却还是常常给出相似的回答。这次让她们面对一样的日常，有机会自己走出不同的路。
 

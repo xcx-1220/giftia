@@ -16,7 +16,7 @@ import sentencepiece
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import voice_engine as voice
 from voice_guard import Check
-from synthesize import examples, key, SCRIPT, FOURTH, FIFTH, partition
+from synthesize import examples, key, SCRIPT, FOURTH, FIFTH, SIXTH, partition
 
 from merge import HEADS, LOCAL, heads
 
@@ -105,7 +105,7 @@ def collect(base, codec, work, smoke=False, script=SCRIPT):
     teacher = work / "teacher"
     target = work / "frozen"
     target.mkdir(exist_ok=True)
-    global_state = prompting(base, conditioned=script == FIFTH)
+    global_state = prompting(base, conditioned=script in (FIFTH, SIXTH))
     states = local_states(base)
     check = Check(base, session, np)
     encoder = session(codec / "moss_audio_tokenizer_encode.onnx")
@@ -120,7 +120,7 @@ def collect(base, codec, work, smoke=False, script=SCRIPT):
             continue
         if not record.exists():
             pcm = resample_poly(np.load(path, allow_pickle=False), 2, 1)
-            if not check.accepts(line, pcm, strict=script == FIFTH):
+            if not check.accepts(line, pcm, strict=script in (FIFTH, SIXTH), anchored=script == SIXTH):
                 print("skip", index, "transcript", flush=True)
                 continue
             frames = encode(encoder, pcm)
@@ -147,5 +147,7 @@ if __name__ == "__main__":
     bank = parser.add_mutually_exclusive_group()
     bank.add_argument("--fourth", action="store_true")
     bank.add_argument("--fifth", action="store_true")
+    bank.add_argument("--sixth", action="store_true")
     args = parser.parse_args()
-    collect(args.base, args.codec, args.work, args.smoke, FIFTH if args.fifth else FOURTH if args.fourth else SCRIPT)
+    script = SIXTH if args.sixth else FIFTH if args.fifth else FOURTH if args.fourth else SCRIPT
+    collect(args.base, args.codec, args.work, args.smoke, script)

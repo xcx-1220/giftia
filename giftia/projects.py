@@ -596,6 +596,11 @@ class Portfolio:
             if made:
                 days.update(made)
                 topics.add(self.topic(project)[0])
+        for p in self.s.hobbies.public():
+            made = {r["at"][:10] for r in p["steps"] if r["kind"] in ("draft", "revise", "compare", "keep")}
+            if made:
+                days.update(made)
+                topics.add(p["kind"])
         return len(days), len(topics)
 
     def version(self):
@@ -645,6 +650,7 @@ class Portfolio:
                 title = title_for(form(p), self.topic(p)[0])
                 cue = f"书房里有我之前做的「{title}」。{fact}当时我还在想，{own}"
                 options.append((p["steps"][-1]["at"], cue, own, p))
+        options.extend(self.s.hobbies.openings())
         if not options:
             return None
         # 候选不算说过。只在真实交付的回复里找相同问题，换题依据也要随本轮重新核对。
@@ -656,14 +662,22 @@ class Portfolio:
                 source, _, reply = checked
                 body = reply["content"][:600]
                 recent.append((source.pair, body, reading_path.words(body)))
-        for _, cue, question, project in sorted(options, key=lambda x: x[0], reverse=True):
+        def rank(option):
+            stamp, _, _, project = option
+            at = parse_time(stamp, self.now)
+            ids = self.source_ids(project) if project["kind"] in KINDS else self.s.hobbies.source_ids(project)
+            # 刚围绕真实互动取得进展的作品，多留两天开口的机会；同一个问题说过仍要让位。
+            return at + timedelta(days=2 if ids and self.now-at < timedelta(days=3) else 0)
+
+        for _, cue, question, project in sorted(options, key=rank, reverse=True):
             hints = {w for w in reading_path.words(question) if len(w) >= 3}
             repeated = next((pair for pair, line, words in recent
                              if question in line or len(hints & words) >= 3), None)
             if repeated:
                 skipped.extend(repeated)
                 continue
-            evidence = tuple(dict.fromkeys([*self.source_ids(project), *skipped]))
+            ids = self.source_ids(project) if project["kind"] in KINDS else self.s.hobbies.source_ids(project)
+            evidence = tuple(dict.fromkeys([*ids, *skipped]))
             return Decision("explore_alone", cue, evidence)
         return None
 
@@ -674,8 +688,6 @@ class Portfolio:
                 re.search(r"暂停|恢复|关闭|删除|移除|放弃|算了|别|不要|先停|不想|不用", text)):
             return decision
         casual, explicit = CASUAL.fullmatch(text), asks_project(text)
-        if not casual and not explicit:
-            return decision
         candidates = [p for p in self.public() if state(p) != "paused"]
         if casual:
             candidates = [p for p in candidates if p["steps"][-1]["kind"] in RESULTS
@@ -686,6 +698,11 @@ class Portfolio:
                     candidates = [p for p in candidates if form(p) == name]
             if "接力" in text:
                 candidates = [p for p in candidates if find_step(p, "join")]
+        previous = max((p["steps"][-1]["at"] for p in candidates), default="")
+        if hobby := self.s.hobbies.cue(text, casual, explicit, previous):
+            return hobby
+        if not casual and not explicit:
+            return decision
         if not candidates:
             if explicit and self.enabled and not self.paused:
                 return Decision("project", "书房里没有这项可核对的公开进展。说眼下没有能分享的消息，"
@@ -726,7 +743,7 @@ class Portfolio:
                     "rest": "rest", "lesson": "think", "observe": "think", "practice": "think",
                     "reflect": "think", "workshop": "think"}
         labels = {"read": "翻过一页", "write": "写了几行", "think": "想了想", "rest": "歇一会儿",
-                  "play": "琢磨谜题", "sort": "整理书桌"}
+                  "play": "琢磨谜题", "sort": "整理书桌", **self.s.hobbies.action_labels}
         events = list(book_actions)
         if "all" not in self.blocked:
             for row in self.s.journal.visible(self.s.mind):
@@ -746,6 +763,8 @@ class Portfolio:
                     if form(p) == "puzzle" and k == "write":
                         k = "play"
                     events.append((last["at"], k))
+        project, decor = self.s.hobbies.decorate(current["steps"][-1]["at"] if visible else "", project, decor)
+        events.extend(self.s.hobbies.events())
         now = self.now
         latest = max(((at, k) for stamp, k in events if (at := parse_time(stamp, now))
                       and timedelta() <= now - at <= timedelta(hours=2)), default=(now, "rest"), key=lambda t: t[0])

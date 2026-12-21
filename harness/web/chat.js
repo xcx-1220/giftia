@@ -75,11 +75,13 @@ const voiceEngine = window.speechSynthesis;
 const islandVoice = 'xiyin-zh';
 const driftVoice = 'xiyin-zh-r4';
 const whisperVoice = 'xiyin-zh-r5';
-const siteVoices = new Map([[islandVoice, '1'], [driftVoice, 'r4'], [whisperVoice, 'r5']]);
+const rippleVoice = 'xiyin-zh-r6';
+const siteVoices = new Map([[islandVoice, '1'], [driftVoice, 'r4'], [whisperVoice, 'r5'], [rippleVoice, 'r6']]);
 const siteVoice = () => siteVoices.get(byId('voice-choice').value);
 let hostVoiceEnabled = false;
 let trialVoiceEnabled = false;
 let fifthVoiceEnabled = false;
+let sixthVoiceEnabled = false;
 let speechEnabled = true;
 const presentationModes = ['text', 'gentle', 'motion'];
 const expressionNames = {
@@ -161,10 +163,10 @@ function speechControls() {
 
 function stopReading(completed = false) {
   speechGeneration++;
-  window.XiyinRoom?.silent();
   if (!activeSpeech) return;
   const old = activeSpeech;
   activeSpeech = null;
+  window.XiyinRoom?.silent();
   if (old.id !== 'preview' && items.some(item => item.id === old.id)) {
     const count = old.played || 0;
     const report = completed === true && count ? '已播放完' :
@@ -180,10 +182,19 @@ function stopReading(completed = false) {
   if (old.audio) {
     old.controller.abort();
     old.audio.onended = old.audio.onerror = old.audio.onplaying = null;
+    old.clip = null;
     old.audio.pause();
     old.audio.removeAttribute('src');
     old.audio.load();
     if (old.url) URL.revokeObjectURL(old.url);
+    // Never cancel another rendition of the same message, even on a rapid stop/replay.
+    if (old.playback && completed !== true) {
+      fetch(api + '/voice', {
+        method: 'POST', credentials: 'same-origin', cache: 'no-store', keepalive: true,
+        headers: {'Content-Type': 'application/json', 'X-Conversation': old.view},
+        body: JSON.stringify({voice: 'r6', stop: old.playback}),
+      }).catch(() => {});
+    }
   } else {
     voiceEngine?.cancel();
   }
@@ -208,6 +219,7 @@ function voiceHint() {
       '1': '潮声是默认音色。',
       r4: '涟漪试用连续语气。',
       r5: '汐语试着读出短句的轻重和长句间的停顿。',
+      r6: '轻澜试着放轻短句，缩短句间停顿。点停止会中止后续合成。',
     };
     hint.textContent = detail[siteVoice()] + '本站合成，读音存疑时会停下。不保存朗读音频。';
   }
@@ -219,6 +231,7 @@ function updateVoices() {
   speechToggle.disabled = textOnly;
   speechToggle.checked = enabled;
   voiceList = enabled ? localVoiceList() : [];
+  if (enabled && sixthVoiceEnabled) voiceList.unshift({name: speakerName + ' · 轻澜（第六版试用）', voiceURI: rippleVoice});
   if (enabled && fifthVoiceEnabled) voiceList.unshift({name: speakerName + ' · 汐语（第五版试用）', voiceURI: whisperVoice});
   if (enabled && trialVoiceEnabled) voiceList.unshift({name: speakerName + ' · 涟漪（第四版试用）', voiceURI: driftVoice});
   if (enabled && hostVoiceEnabled) voiceList.unshift({name: speakerName + ' · 潮声', voiceURI: islandVoice});
@@ -240,29 +253,35 @@ function updateVoices() {
 function hostSpeech(id, profile, generation, unavailable) {
   const audio = new Audio();
   const version = siteVoice();
-  // The R5 samples average 1.6 dB above R4. Adjust this new player once, never the device volume.
-  if (version === 'r5' && Number.isFinite(audio.volume)) {
+  // Apply the audition gain to the player once, never the system volume.
+  if (['r5', 'r6'].includes(version) && Number.isFinite(audio.volume)) {
     try { audio.volume *= .84; } catch { /* Mobile devices can reserve volume control. */ }
   }
   const controller = new AbortController();
   // 声音本身保留原调。只在浏览器微调语速，避免多次升调或变速。
   const pace = Math.max(.9, Math.min(1.06, 1 + ((profile.rate || 1) - 1) * .63));
-  const job = {id, audio, controller, pace, loading: true};
+  const job = {id, audio, controller, pace, view: conversation, loading: true};
+  if (version === 'r6' && id !== 'preview') {
+    job.playback = crypto.randomUUID?.().replaceAll('-', '') ??
+      Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
+  }
   activeSpeech = job;
   speechControls();
-  const current = () => generation === speechGeneration && !controller.signal.aborted && !document.hidden;
+  const current = () => generation === speechGeneration && job.view === conversation && !controller.signal.aborted && !document.hidden;
   // 留出最多一个分句的预取空间。退出、撤回、切换页面或新输入都会让旧任务失效。
   async function fetchPart(part) {
     const value = id === 'preview' ? {preview: true} : {id, part};
     if (version !== '1') value.voice = version;
-    for (let attempt = 0; attempt < 4 && current(); attempt++) {
+    if (job.playback) value.playback = job.playback;
+    const wait = version === 'r6' ? [100, 250, 500, 900] : [500, 1000, 1500];
+    for (let attempt = 0; attempt <= wait.length && current(); attempt++) {
       const response = await fetch(api + '/voice', {
         method: 'POST', credentials: 'same-origin', cache: 'no-store',
-        headers: {'Content-Type': 'application/json', 'X-Conversation': conversation},
+        headers: {'Content-Type': 'application/json', 'X-Conversation': job.view},
         body: JSON.stringify(value), signal: AbortSignal.any([controller.signal, AbortSignal.timeout(28000)]),
       });
-      if (response.status === 429 && attempt < 3) {
-        await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
+      if (response.status === 429 && attempt < wait.length) {
+        await new Promise(resolve => setTimeout(resolve, wait[attempt]));
         continue;
       }
       if (response.status === 422) return {unclear: true};
@@ -291,7 +310,8 @@ function hostSpeech(id, profile, generation, unavailable) {
     let next;
     audio.onended = () => {
       if (!current()) return;
-      window.XiyinRoom?.silent();
+      job.clip = null;
+      if (result.more) window.XiyinRoom?.breath();
       job.played = part + 1;
       URL.revokeObjectURL(job.url);
       job.url = null;
@@ -303,6 +323,7 @@ function hostSpeech(id, profile, generation, unavailable) {
     audio.onplaying = () => {
       if (!current() || job.waitForResume) { audio.pause(); return; }
       if (!job.started && id !== 'preview') window.XiyinMic?.firstSound();
+      if (job.clip) window.XiyinRoom?.respond({expression:profile.expression});
       job.started = true;
     };
     while (current()) {
@@ -314,7 +335,10 @@ function hostSpeech(id, profile, generation, unavailable) {
       }
     }
     if (!current()) return;
-    window.XiyinRoom?.sound(job, result.blob, profile.expression);
+    // Keep just the current audio element's in-memory blob so reopening the window
+    // mid-sentence can pick up at the live playback position without another request.
+    job.clip = {blob:result.blob, feeling:profile.expression};
+    window.XiyinRoom?.sound(job);
     job.loading = false;
     job.pausing = Boolean(job.waitForResume);
     if (job.pausing) audio.pause();
@@ -330,6 +354,7 @@ function readAloud(id, text, profile = {}) {
   if (toggled || document.hidden || !voiceList.length || window.XiyinRoom?.isCompanion?.()) return;
   // A late text reply may arrive while the partner is already speaking or checking a transcript.
   if (window.XiyinMic?.busy()) return;
+  window.XiyinWorkshop?.stop();
   const generation = speechGeneration;
   byId('voice-status').textContent = '';
   const unavailable = error => {
@@ -421,7 +446,8 @@ function newReplies(incoming) {
   if (document.hidden || !isPartner || requested.attachmentId || window.XiyinRoom?.isCompanion?.()) return;
   nextMotion = requested.id;
   window.XiyinRoom?.respond(requested.presence);
-  if (byId('auto-speak').checked && !activeSpeech && !presenceDialog.open && !window.XiyinMic?.busy()) {
+  if (byId('auto-speak').checked && !activeSpeech && !presenceDialog.open && !window.XiyinMic?.busy() &&
+      !window.XiyinWorkshop?.playing()) {
     readAloud(requested.id, requested.reply, requested.presence);
   }
 }
@@ -617,6 +643,7 @@ function setSession(connected) {
   hostVoiceEnabled = false;
   trialVoiceEnabled = false;
   fifthVoiceEnabled = false;
+  sixthVoiceEnabled = false;
   updateVoices();
   setDock(false);
   byId('notice').textContent = '';
@@ -776,6 +803,7 @@ let writing = false;
 let submission = null;
 
 function clearStudio() {
+  window.XiyinWorkshop?.stop();
   studioVersion++;
   studioData = submission = null;
   writing = false;
@@ -804,6 +832,7 @@ function studioNotice(info) {
 
 async function loadStudio(change, focus) {
   if (!conversation || !isPartner || !reader.open || writing || (change && !studioData)) return;
+  window.XiyinWorkshop?.stop();
   const ticket = ++studioVersion;
   const who = sessionVersion;
   const current = () => ticket === studioVersion && sessionVersion === who && isPartner && reader.open && !studioBox.hidden;
@@ -893,13 +922,14 @@ function studyPanel(name, body, open = false) {
 
 function renderStudio(id) {
   if (!studioData || !isPartner || studioBox.hidden) return;
+  window.XiyinWorkshop?.stop();
   reader.scrollTop = 0;
   readerStatus.textContent = '';
   const data = studioData;
   const current = data.items.find(item => item.id === id);
   const top = node('div', 'study-bar');
   studioBox.replaceChildren(top);
-  if (id?.projectId && window.XiyinRoom?.project?.(top, data, id.projectId)) return;
+  if (id?.projectId && window.XiyinRoom?.project?.(top, data, id.projectId, id.number)) return;
   if (!current) {
     top.append(node('h3', '', '读过，想过，写下来'), button('刷新', () => loadStudio()));
     const intro = node('section', 'study-lead');
@@ -1172,10 +1202,13 @@ async function refresh({waitFor = ''} = {}) {
     const available = isPartner && state.voiceEnabled === true && typeof Audio === 'function';
     const trial = available && state.voiceCandidate === true;
     const fifth = available && state.voiceFifth === true;
-    if (hostVoiceEnabled !== available || trialVoiceEnabled !== trial || fifthVoiceEnabled !== fifth) {
+    const sixth = available && state.voiceSixth === true;
+    if (hostVoiceEnabled !== available || trialVoiceEnabled !== trial ||
+        fifthVoiceEnabled !== fifth || sixthVoiceEnabled !== sixth) {
       hostVoiceEnabled = available;
       trialVoiceEnabled = trial;
       fifthVoiceEnabled = fifth;
+      sixthVoiceEnabled = sixth;
       if (!available && activeSpeech?.audio) stopReading();
       updateVoices();
     }

@@ -2,9 +2,13 @@
 
 更新于 2026-12-21。这里维护项目的任务状态、优先级和验收标准。继续用 DeepSeek Harness 运行对话和工具，汐音负责人物、关系与记忆，自有网页和 Android TWA 承载体验。 [项目文档归档](archive/README.md)
 
-**[第八阶段](PHASE_8.md)已于北京时间 11:56 [上线](archive/records/2026-12-21-eighth.md)。** [交付对照](PHASE_8_RESULTS.md#delivery)记录了与最初愿景的距离。继续使用 DeepSeek Flash、默认第三版潮声和 Android 1.0.2。可以选用第五版汐语、安静陪伴和个人项目。接下来主要看她能否形成双方都觉得自然的相处方式，以及连续朗读、真机收音与小窗的实际表现。
+**[第九阶段](PHASE_9.md)完成开发和隔离回放。** [交付对照](PHASE_9_RESULTS.md#delivery)记录普通聊天、迟来的反馈、独处、跨稿学习和[十一项愿景](PHASE_9_RESULTS.md#vision)。继续使用 DeepSeek Flash、默认第三版潮声和 Android 1.0.2。接下来要判断她什么时候接话、什么时候把话留给你，以及几周后能否从一件普通小事里认出那段共同经历。
 
 ## 1. 当前基线
+
+12 月 21 日第九阶段完成五条同起点的一年回放、十条对照及缓存 v18 到 v19 的升级验证。新入口见[小曲、织纹和数织](HOBBIES.md)、[轻澜](VOICE_R6.md)及[动态窗边](DESIGN.md)。[两种模型的年末试读](../harness/evaluation/ninth/blind.md)拿到 20/30 条，缺失项保留。验收方法和恢复入口见[工程验收](PHASE_9_RESULTS.md#operations)。
+
+[第八阶段](PHASE_8.md)于北京时间 11:56 [上线](archive/records/2026-12-21-eighth.md)。[交付对照](PHASE_8_RESULTS.md#delivery)记录了第五版汐语、安静陪伴和个人项目。
 
 12 月 21 日完成五个模拟年和四组对照，另用两种真实模型回放新的日常话题。已验证 v17 到 v18 的网页缓存升级。设置包括[相处习惯和选稿的用途](GROWTH.md)、[个人项目、接力和撤回](PROJECTS.md)、[窗边、录音与打断](PRESENCE.md)。[语音后训练与盲听准备](VOICE.md)分别报告首次出声与重试的结果。恢复时保留当前数据库，优先停用有问题的入口，详见[范围和回退](PHASE_8_RESULTS.md#operations)。
 

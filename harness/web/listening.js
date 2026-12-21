@@ -172,6 +172,7 @@
   async function start() {
     if (!supported || !valid(serial) || current || controller || review || !enabled) return;
     if (selection || sending) { fail('请先完成当前发送或退出资料对话。'); return; }
+    window.XiyinWorkshop?.stop();
     const code = ++serial;
     const item = current = {code, pre: [], samples: [], voiced: 0, sinceVoice: 0, above: 0, elapsed: 0,
       started: mode === 'press', low: .006, fromSpeaker: false, echo: ''};

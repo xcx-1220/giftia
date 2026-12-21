@@ -200,7 +200,9 @@ def direction(text, user, decision, reading, recent, *, neural, jokes=True, exam
         kind = inferred.kind or "plain"
         if kind == "answer":
             return inferred, ""
-        if kind == "brief" and len(line) > 10 or kind == "leave" and len(line) > 30:
+        if (kind == "brief" and len(line) > 10 or kind == "leave" and
+                (len(line) > 30 or not re.search(r"走|忙|睡|去|见|出发|回头|下线|下车|歇|溜|撤|晚安|拜|先|再聊", line)
+                 or re.search(r"刚才|之前|刚刚|早上|昨天|去了|听说|他[说走]|她[说走]", line))):
             kind = "plain"
     if not jokes and kind in ("play", "bright"):
         kind = "plain"

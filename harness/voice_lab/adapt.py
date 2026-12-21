@@ -6,7 +6,7 @@ import shutil
 
 import numpy as np
 
-from synthesize import examples, key, SCRIPT, FOURTH, FIFTH, partition
+from synthesize import examples, key, SCRIPT, FOURTH, FIFTH, SIXTH, partition
 from merge import HEADS, LOCAL, RANK, projections, merge, array_hash
 
 def split(work, script=SCRIPT):
@@ -20,15 +20,15 @@ def split(work, script=SCRIPT):
             continue
         with np.load(path, allow_pickle=False) as example:
             if ((part == "dev") != bool(example["validation"])
-                    or (script in (FOURTH, FIFTH) and str(example["split"]) != part)):
+                    or (script in (FOURTH, FIFTH, SIXTH) and str(example["split"]) != part)):
                 raise ValueError("Invalid split")
             group = dev if i % 6 == 5 else train
-            group.append((example["hidden"], example["frames"][:, :HEADS]))
+            group.append((example["hidden"], example["frames"][:, :HEADS], label))
     print("pairs", len(train), len(dev), flush=True)
     if len(train) < 100 or len(dev) < 20:
         raise ValueError("Incomplete example bank")
-    return tuple((np.concatenate(xs).astype(np.float32), np.concatenate(ys).astype(np.int64), list(map(len, ys)))
-                 for xs, ys in (zip(*train), zip(*dev)))
+    return tuple((np.concatenate(xs).astype(np.float32), np.concatenate(ys).astype(np.int64), list(map(len, ys)), moods)
+                 for xs, ys, moods in (zip(*train), zip(*dev)))
 
 
 def accent(count):
@@ -39,14 +39,28 @@ def accent(count):
     return (weight / weight.mean()).astype(np.float32)
 
 
+def breath(counts, moods):
+    """Reduce the dominance of long lines, with extra attention to quiet attacks and releases."""
+    marks = []
+    median = float(np.median(counts))
+    for frames, mood in zip(counts, moods, strict=True):
+        duration = min(1.4, max(.8, (median / frames) ** .5))
+        soft = 1.2 if mood in ("quiet", "tender", "shy") else 1.
+        marks.append(accent(frames) * (duration * soft))
+    weights = np.concatenate(marks)
+    return weights / weights.mean()
+
+
 def train(base, work, destination, script=SCRIPT):
     import torch
     import torch.nn.functional as F
 
     torch.set_num_threads(3)
     torch.manual_seed(20261220)
-    (x, y, counts), (vx, vy, _) = split(work, script)
+    (x, y, counts, moods), (vx, vy, _, _) = split(work, script)
     emphasis = torch.from_numpy(np.concatenate([accent(n) for n in counts])) if script == FIFTH else None
+    if script == SIXTH:
+        emphasis = torch.from_numpy(breath(counts, moods))
     print("training frames", len(y), "development frames", len(vy), flush=True)
     report = []
     a, b = [], []
@@ -111,9 +125,11 @@ if __name__ == "__main__":
     bank = parser.add_mutually_exclusive_group()
     bank.add_argument("--fourth", action="store_true")
     bank.add_argument("--fifth", action="store_true")
+    bank.add_argument("--sixth", action="store_true")
     args = parser.parse_args()
     if args.candidate is None:
-        train(args.base, args.work, args.adapter, FIFTH if args.fifth else FOURTH if args.fourth else SCRIPT)
+        script = SIXTH if args.sixth else FIFTH if args.fifth else FOURTH if args.fourth else SCRIPT
+        train(args.base, args.work, args.adapter, script)
     else:
         shutil.copytree(args.base, args.candidate)
         print(merge(args.candidate, args.adapter, args.gain, args.heads))

@@ -1,0 +1,582 @@
+{
+  "data": {
+    "train": "27b2cdecb950b0aac1d3d38a738d4b17c58138e2b014023eddb3e4783cf853e9",
+    "dev": "e144127ad93824b1ac656695611c228b0b1b2a59c22c4e356111baae3e472efa",
+    "test": "70bc39e8ba7a76f768562b9cdc0bbe2051796d3c8fdb2e12556c36bdee75465f"
+  },
+  "sizes": [
+    196,
+    56,
+    70
+  ],
+  "weights": "ece68ea57e13df91feb4ec037572132c64473fd996d9da58f6a52f1b86b53275",
+  "latest_only": 47,
+  "combined": 50,
+  "selective": {
+    "defer": 28,
+    "wrong": 7,
+    "correct": 35
+  },
+  "predictions": [
+    {
+      "row": 0,
+      "expected": "hold",
+      "kind": "",
+      "gap": 1.8029,
+      "top": "hold",
+      "result": "defer"
+    },
+    {
+      "row": 1,
+      "expected": "hold",
+      "kind": "",
+      "gap": 1.91,
+      "top": "hold",
+      "result": "defer"
+    },
+    {
+      "row": 2,
+      "expected": "hold",
+      "kind": "",
+      "gap": 1.0556,
+      "top": "hold",
+      "result": "defer"
+    },
+    {
+      "row": 3,
+      "expected": "hold",
+      "kind": "pass",
+      "gap": 1.1114,
+      "top": "pass",
+      "result": "wrong"
+    },
+    {
+      "row": 4,
+      "expected": "hold",
+      "kind": "hold",
+      "gap": 2.9784,
+      "top": "hold",
+      "result": "correct"
+    },
+    {
+      "row": 5,
+      "expected": "hold",
+      "kind": "",
+      "gap": 0.0254,
+      "top": "hold",
+      "result": "defer"
+    },
+    {
+      "row": 6,
+      "expected": "hold",
+      "kind": "",
+      "gap": 1.1385,
+      "top": "hold",
+      "result": "defer"
+    },
+    {
+      "row": 7,
+      "expected": "hold",
+      "kind": "",
+      "gap": 0.5762,
+      "top": "play",
+      "result": "defer"
+    },
+    {
+      "row": 8,
+      "expected": "hold",
+      "kind": "",
+      "gap": 1.3806,
+      "top": "hold",
+      "result": "defer"
+    },
+    {
+      "row": 9,
+      "expected": "hold",
+      "kind": "",
+      "gap": 1.5009,
+      "top": "hold",
+      "result": "defer"
+    },
+    {
+      "row": 10,
+      "expected": "setback",
+      "kind": "setback",
+      "gap": 1.3177,
+      "top": "setback",
+      "result": "correct"
+    },
+    {
+      "row": 11,
+      "expected": "setback",
+      "kind": "revise",
+      "gap": 1.2618,
+      "top": "revise",
+      "result": "wrong"
+    },
+    {
+      "row": 12,
+      "expected": "setback",
+      "kind": "",
+      "gap": 0.062,
+      "top": "setback",
+      "result": "defer"
+    },
+    {
+      "row": 13,
+      "expected": "setback",
+      "kind": "setback",
+      "gap": 2.8747,
+      "top": "setback",
+      "result": "correct"
+    },
+    {
+      "row": 14,
+      "expected": "setback",
+      "kind": "",
+      "gap": 0.5663,
+      "top": "relief",
+      "result": "defer"
+    },
+    {
+      "row": 15,
+      "expected": "setback",
+      "kind": "setback",
+      "gap": 1.3533,
+      "top": "setback",
+      "result": "correct"
+    },
+    {
+      "row": 16,
+      "expected": "setback",
+      "kind": "setback",
+      "gap": 1.4316,
+      "top": "setback",
+      "result": "correct"
+    },
+    {
+      "row": 17,
+      "expected": "setback",
+      "kind": "setback",
+      "gap": 2.7332,
+      "top": "setback",
+      "result": "correct"
+    },
+    {
+      "row": 18,
+      "expected": "setback",
+      "kind": "relief",
+      "gap": 1.0722,
+      "top": "relief",
+      "result": "wrong"
+    },
+    {
+      "row": 19,
+      "expected": "setback",
+      "kind": "",
+      "gap": 0.291,
+      "top": "setback",
+      "result": "defer"
+    },
+    {
+      "row": 20,
+      "expected": "relief",
+      "kind": "relief",
+      "gap": 1.8971,
+      "top": "relief",
+      "result": "correct"
+    },
+    {
+      "row": 21,
+      "expected": "relief",
+      "kind": "relief",
+      "gap": 1.7527,
+      "top": "relief",
+      "result": "correct"
+    },
+    {
+      "row": 22,
+      "expected": "relief",
+      "kind": "relief",
+      "gap": 2.7652,
+      "top": "relief",
+      "result": "correct"
+    },
+    {
+      "row": 23,
+      "expected": "relief",
+      "kind": "",
+      "gap": 0.7765,
+      "top": "relief",
+      "result": "defer"
+    },
+    {
+      "row": 24,
+      "expected": "relief",
+      "kind": "",
+      "gap": 0.2853,
+      "top": "settle",
+      "result": "defer"
+    },
+    {
+      "row": 25,
+      "expected": "relief",
+      "kind": "setback",
+      "gap": 1.6786,
+      "top": "setback",
+      "result": "wrong"
+    },
+    {
+      "row": 26,
+      "expected": "relief",
+      "kind": "",
+      "gap": 0.0354,
+      "top": "setback",
+      "result": "defer"
+    },
+    {
+      "row": 27,
+      "expected": "relief",
+      "kind": "relief",
+      "gap": 0.9891,
+      "top": "relief",
+      "result": "correct"
+    },
+    {
+      "row": 28,
+      "expected": "relief",
+      "kind": "relief",
+      "gap": 2.7838,
+      "top": "relief",
+      "result": "correct"
+    },
+    {
+      "row": 29,
+      "expected": "relief",
+      "kind": "relief",
+      "gap": 2.9172,
+      "top": "relief",
+      "result": "correct"
+    },
+    {
+      "row": 30,
+      "expected": "play",
+      "kind": "play",
+      "gap": 2.0764,
+      "top": "play",
+      "result": "correct"
+    },
+    {
+      "row": 31,
+      "expected": "play",
+      "kind": "",
+      "gap": 0.2285,
+      "top": "play",
+      "result": "defer"
+    },
+    {
+      "row": 32,
+      "expected": "play",
+      "kind": "play",
+      "gap": 2.9885,
+      "top": "play",
+      "result": "correct"
+    },
+    {
+      "row": 33,
+      "expected": "play",
+      "kind": "",
+      "gap": 0.0798,
+      "top": "setback",
+      "result": "defer"
+    },
+    {
+      "row": 34,
+      "expected": "play",
+      "kind": "play",
+      "gap": 3.7678,
+      "top": "play",
+      "result": "correct"
+    },
+    {
+      "row": 35,
+      "expected": "play",
+      "kind": "play",
+      "gap": 2.3728,
+      "top": "play",
+      "result": "correct"
+    },
+    {
+      "row": 36,
+      "expected": "play",
+      "kind": "",
+      "gap": 0.567,
+      "top": "settle",
+      "result": "defer"
+    },
+    {
+      "row": 37,
+      "expected": "play",
+      "kind": "",
+      "gap": 0.3406,
+      "top": "relief",
+      "result": "defer"
+    },
+    {
+      "row": 38,
+      "expected": "play",
+      "kind": "play",
+      "gap": 1.2251,
+      "top": "play",
+      "result": "correct"
+    },
+    {
+      "row": 39,
+      "expected": "play",
+      "kind": "",
+      "gap": 0.3039,
+      "top": "hold",
+      "result": "defer"
+    },
+    {
+      "row": 40,
+      "expected": "settle",
+      "kind": "settle",
+      "gap": 2.3085,
+      "top": "settle",
+      "result": "correct"
+    },
+    {
+      "row": 41,
+      "expected": "settle",
+      "kind": "settle",
+      "gap": 0.9607,
+      "top": "settle",
+      "result": "correct"
+    },
+    {
+      "row": 42,
+      "expected": "settle",
+      "kind": "settle",
+      "gap": 1.8147,
+      "top": "settle",
+      "result": "correct"
+    },
+    {
+      "row": 43,
+      "expected": "settle",
+      "kind": "settle",
+      "gap": 1.7089,
+      "top": "settle",
+      "result": "correct"
+    },
+    {
+      "row": 44,
+      "expected": "settle",
+      "kind": "settle",
+      "gap": 3.2442,
+      "top": "settle",
+      "result": "correct"
+    },
+    {
+      "row": 45,
+      "expected": "settle",
+      "kind": "settle",
+      "gap": 2.6185,
+      "top": "settle",
+      "result": "correct"
+    },
+    {
+      "row": 46,
+      "expected": "settle",
+      "kind": "settle",
+      "gap": 2.05,
+      "top": "settle",
+      "result": "correct"
+    },
+    {
+      "row": 47,
+      "expected": "settle",
+      "kind": "",
+      "gap": 0.5912,
+      "top": "settle",
+      "result": "defer"
+    },
+    {
+      "row": 48,
+      "expected": "settle",
+      "kind": "relief",
+      "gap": 1.1378,
+      "top": "relief",
+      "result": "wrong"
+    },
+    {
+      "row": 49,
+      "expected": "settle",
+      "kind": "",
+      "gap": 0.8846,
+      "top": "hold",
+      "result": "defer"
+    },
+    {
+      "row": 50,
+      "expected": "revise",
+      "kind": "revise",
+      "gap": 3.093,
+      "top": "revise",
+      "result": "correct"
+    },
+    {
+      "row": 51,
+      "expected": "revise",
+      "kind": "revise",
+      "gap": 3.3008,
+      "top": "revise",
+      "result": "correct"
+    },
+    {
+      "row": 52,
+      "expected": "revise",
+      "kind": "revise",
+      "gap": 1.2538,
+      "top": "revise",
+      "result": "correct"
+    },
+    {
+      "row": 53,
+      "expected": "revise",
+      "kind": "revise",
+      "gap": 3.3063,
+      "top": "revise",
+      "result": "correct"
+    },
+    {
+      "row": 54,
+      "expected": "revise",
+      "kind": "revise",
+      "gap": 2.1555,
+      "top": "revise",
+      "result": "correct"
+    },
+    {
+      "row": 55,
+      "expected": "revise",
+      "kind": "revise",
+      "gap": 1.6601,
+      "top": "revise",
+      "result": "correct"
+    },
+    {
+      "row": 56,
+      "expected": "revise",
+      "kind": "revise",
+      "gap": 3.2907,
+      "top": "revise",
+      "result": "correct"
+    },
+    {
+      "row": 57,
+      "expected": "revise",
+      "kind": "revise",
+      "gap": 1.5477,
+      "top": "revise",
+      "result": "correct"
+    },
+    {
+      "row": 58,
+      "expected": "revise",
+      "kind": "revise",
+      "gap": 1.8643,
+      "top": "revise",
+      "result": "correct"
+    },
+    {
+      "row": 59,
+      "expected": "revise",
+      "kind": "",
+      "gap": 0.6897,
+      "top": "revise",
+      "result": "defer"
+    },
+    {
+      "row": 60,
+      "expected": "pass",
+      "kind": "play",
+      "gap": 1.1137,
+      "top": "play",
+      "result": "wrong"
+    },
+    {
+      "row": 61,
+      "expected": "pass",
+      "kind": "pass",
+      "gap": 2.8075,
+      "top": "pass",
+      "result": "correct"
+    },
+    {
+      "row": 62,
+      "expected": "pass",
+      "kind": "pass",
+      "gap": 1.7699,
+      "top": "pass",
+      "result": "correct"
+    },
+    {
+      "row": 63,
+      "expected": "pass",
+      "kind": "settle",
+      "gap": 2.1336,
+      "top": "settle",
+      "result": "wrong"
+    },
+    {
+      "row": 64,
+      "expected": "pass",
+      "kind": "",
+      "gap": 0.0728,
+      "top": "relief",
+      "result": "defer"
+    },
+    {
+      "row": 65,
+      "expected": "pass",
+      "kind": "",
+      "gap": 0.385,
+      "top": "setback",
+      "result": "defer"
+    },
+    {
+      "row": 66,
+      "expected": "pass",
+      "kind": "",
+      "gap": 0.7084,
+      "top": "pass",
+      "result": "defer"
+    },
+    {
+      "row": 67,
+      "expected": "pass",
+      "kind": "",
+      "gap": 0.4789,
+      "top": "pass",
+      "result": "defer"
+    },
+    {
+      "row": 68,
+      "expected": "pass",
+      "kind": "",
+      "gap": 0.3676,
+      "top": "hold",
+      "result": "defer"
+    },
+    {
+      "row": 69,
+      "expected": "pass",
+      "kind": "",
+      "gap": 0.0625,
+      "top": "settle",
+      "result": "defer"
+    }
+  ]
+}

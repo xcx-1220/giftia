@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import re
 
 from .attunement import ALONE, CRITICAL, DELICATE, DIRECT, FREE, PRACTICAL, SELF_CORRECTION
+from .biography import notice, review
 from .character import reset_requested
 from .continuity import INTERESTS, asks_about_other, connect, mixed, movement
 from .conversation import asks_question
@@ -87,6 +88,15 @@ def choose(mind, text, u, now, base, *, recent=(), studio=None, reading=None, da
     if reset_requested(text):
         return finish(Decision("reset_habits", "接受重新开始的要求。只清除新学的相处习惯，聊天记录、约定和选稿仍保留。"),
                       "reset", "explicit")
+    if c.active and not u.pressure and not (DIRECT.search(text) or u.quiet or ALONE.search(text) or GOODBYE.search(text)):
+        if response := mind.after.current(text, now):
+            # The narrower immediate comfort detector already has verified sources for these two actions.
+            if base.action not in ("received", "adjust") or response.action == "forget_review":
+                return finish(response, "feedback", "evidence", learned=True)
+        if (base.action in SOFT + ("rest",) and not u.act and not u.hurt and not mind.pending_repair
+                and not STOP.search(text) and "玩笑边界" not in u.tags and not u.ask_feeling
+                and (pause := mind.after.next_time(text, now))):
+            return finish(pause, "feedback", "tentative", learned=True)
     pending = [w for w in mind.wishes.values() if w.active and w.own]
     if (ALONE.search(text) and not asks_question(text) and not DIRECT.search(text)
             and not re.search(r"不想(?:自己|一个人|独处)|不(?:用|要)让?我一个人|[他她]想|不是想|不想静", text)
@@ -100,6 +110,11 @@ def choose(mind, text, u, now, base, *, recent=(), studio=None, reading=None, da
         if base.action in ("share", "motive", "activity", "project", "light", "daily", "future", "new_topic"):
             base = Decision("rest", "放下自己的话题，只顾他眼前说的事，别再追问。")
         return finish(base, "boundary", "explicit")
+    if (c.active and not mind.pending_repair and not u.pressure and not u.hurt
+            and base.action in SOFT + REVIEW + ("project", "explore_alone", "preference", "disclose")):
+        if memory := review(mind, text, now, studio):
+            return finish(memory, "reflection", "evidence" if memory.sources else "outline",
+                          project=memory.action == "practice_review", learned=True)
     if base.action not in SOFT + REVIEW or (reading and reading.kind != "glimpse"):
         return finish(base, "reading" if reading else "commitment", "tentative" if reading else "evidence")
     if REVISION.search(text):
@@ -164,6 +179,10 @@ def choose(mind, text, u, now, base, *, recent=(), studio=None, reading=None, da
             # Sustained work across different interests can outweigh a routine activity.
             value = .46 + .12*min(1., active_days/28) + .10*min(1., themes/6)
             add(opening, value, "project")
+    elif (not (free or opinion or base.action or u.affects or u.vulnerable or u.pressure or u.joint
+               or u.ask_plan or u.invited or DELICATE.search(text) or asks_question(text)
+               or (body and body.resting)) and (detail := notice(studio, text, now, recent))):
+        add(*detail, "project")
     for key, layer in layers.items():
         if key == "play" and (mind.joke_boundary or opinion or (body and body.resting) or DELICATE.search(text)
                               or u.vulnerable or re.search(r"想聊聊|说正事|认真|有个问题|先听|[别不]逗", text)):

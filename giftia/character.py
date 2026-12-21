@@ -37,7 +37,8 @@ _SALUTE = re.compile(r"(?:^|[，,。~！!\s])(?:那就|那么|先|那|好啦|嗯
 _RESET = re.compile(r"(?:请|麻烦你)?(?:清除|清空|重置|忘掉|忘记)(?:一下)?(?:咱们|我们|之前|以前|你|所有|学到|的|俩){0,6}(?:相处习惯|聊天习惯|相处偏好|对话习惯|相处默契)[吧啊啦了。！! ]*")
 _FEEDBACK_BAD = re.compile(r"别追问|不要追问|别问了|别总问|没必要问|问太多|问得太多|别这么说|别再这样|不用分析|太尬|不好笑|没意思|没听懂我|没有在听|没在听|太油|别脑补|你又来了|不是这个意思|我不喜欢你这样|说得不像人|太像客服")
 _FEEDBACK_GOOD = re.compile(r"接得好|好好笑|真好笑|笑死我|好会接|你真懂|你很懂|这句好|说得好|我喜欢你这样|这样就好|这样很好|继续这样|谢谢你听|谢谢你陪|说得有道理|喜欢这个说法|对味|说到我心里|我喜欢这个|喜欢你这句|这个梗好")
-_SKIP = frozenset(("open_choice", "release_choice", "try_choice", "project", "owner_revision", "taste_change", "taste_now"))
+_SKIP = frozenset(("open_choice", "release_choice", "try_choice", "project", "owner_revision", "taste_change",
+                   "taste_now", "practice_review", "remember_change", "forget_review"))
 _DEFER = re.compile(r"你决定|你说了算|都可以|都行|你挑吧|听你的|我拿不准|我不敢说|先不选|我还没想好|我不确定|我犹豫")
 _TITLE = re.compile(r"^(?:(?:这(?:一集|部|回|就|幕)|那|不如|我看|我给它|我想|这个名字|片名|片名就|新片|我宣布).{0,12}?(?:叫|是|题为|取名|名为|改名|[，：]))?[《「]([\u4e00-\u9fff]{3,10})[》」][。！!… ]*$")
 _LIKED_TITLE = re.compile(r"(?:好名字|这(?:个|句|名字|个名|个梗|个片名).{0,5}(?:好笑|太妙|好贴切|绝了|真好|我喜欢|有意思)|笑死我了|就叫这个|起得好|取的真好|好会取名|梗我喜欢)")
@@ -110,6 +111,10 @@ class Sample:
 def extract(at, source, text, reply, user, own):
     if (user.blocked or max(len(text), len(reply)) > 800 or EXCLUDE.search(text) or EXCLUDE.search(reply)
             or not reply.strip() or not text.strip()):
+        return None
+    from .afterwards import feedback, withdraw
+    if feedback(text) or withdraw(text):
+        # 点名的是稍早的一种具体做法，不能再把好坏算到刚刚过去的另一句上。
         return None
     cancel = bool(_CANCEL.search(text) or "玩笑边界" in user.tags)
     bad = user.hurt or "反证" in user.tags or "理解错了" in user.tags or _FEEDBACK_BAD.search(text)

@@ -4,28 +4,36 @@ from __future__ import annotations
 from argparse import ArgumentParser
 from datetime import timedelta
 import json
+from io import BytesIO
+from urllib.request import Request
 from pathlib import Path
 import shutil
 import subprocess
 import wave
 
 from giftia.studio import Studio
+from giftia import crafts
+from giftia.hobbies import ACTIVITY, OBJECTS
 from role_service import RoleService
 from verify_stage4 import OWNER, GUEST, SOURCE, Lab, WebCheck, load_tokens, setup, uuid4, plan_browser
 from verify_growth import add, MATERIAL
 from voice_capture import MAX_BYTES, MIN_BYTES
+from verify import OPENER
 
 
-def prepare(lab):
+def prepare(lab, *, hobbies=False):
     setup(lab)
     svc = RoleService(lab.database, lab.root)
     try:
         hub = svc.hub
-        then = (hub.clock.now() - timedelta(days=8)).replace(hour=15)
+        days = 155 if hobbies else 7
+        then = (hub.clock.now() - timedelta(days=days+1)).replace(hour=15)
         b = Studio(hub._journal(then), hub._owner_mind(then))
+        if hobbies:
+            b.set_decision_seed(123)
         if not b.items:
             add(b, MATERIAL, title="书房的合成手稿")
-        for i in range(7):
+        for i in range(days):
             hub.advance_daily_life(then+timedelta(days=i))
     finally:
         svc.store.close()
@@ -46,21 +54,35 @@ def boundary(check):
         "version", "revision", "phase", "energy", "hour", "bookmark", "draft", "project", "desk"}
     assert desk["revision"] == state["studioRevision"]
     assert set(desk["desk"]) == {"activity", "label", "season", "outfit", "object"}
-    assert desk["desk"]["activity"] in ("read", "think", "write", "sort", "play", "rest")
+    assert desk["desk"]["activity"] in ("read", "think", "write", "sort", "play", "rest", *ACTIVITY.values())
     assert desk["desk"]["season"] in ("spring", "summer", "autumn", "winter")
     assert desk["desk"]["outfit"] in ("tide", "spring", "night")
-    assert desk["desk"]["object"] in ("leaf", "ticket", "pencil", "riddle", "none")
+    assert desk["desk"]["object"] in ("leaf", "ticket", "pencil", "riddle", "none", *OBJECTS.values())
     assert type(detail["projectsEnabled"]) is bool and type(detail["projectsPaused"]) is bool
+    assert type(detail["hobbiesEnabled"]) is bool and type(detail["hobbiesPaused"]) is bool
     if project := desk["project"]:
-        assert set(project) == {"title", "id", "hint"}
         public = next(p for p in detail["projects"] if p["id"] == project["id"])
         assert (project["title"], project["hint"]) == (public["title"], public["status"])
+        if public["kind"] in crafts.KINDS:
+            expected = {"title", "id", "hint", "kind", "number", "pinned"}
+            assert project["kind"] == public["kind"] and type(project["pinned"]) is bool and not public["canJoin"]
+            assert project["pinned"] == bool(public["pinned"])
+            if project["number"]:
+                expected.add("artifact")
+                draft = next(s for s in public["steps"] if s.get("version") == project["number"])
+                assert project["artifact"] == draft["artifact"] and crafts.valid(project["artifact"], project["kind"])
+                assert desk["desk"]["object"] == OBJECTS[public["kind"]]
+            assert set(project) == expected
+        else:
+            assert set(project) == {"title", "id", "hint"}
+        # A newly made piece on the desk must not displace the older collaboration checks.
+        public = next((p for p in detail["projects"] if p["canJoin"]), public)
         for row in public["steps"]:
             if "quote" in row:
                 item = next(i for i in detail["items"] if i["id"] == row["sourceId"])
                 assert row["quote"] in item["readPages"][row["page"]-1]
         if public["canJoin"]:
-            attempt = {"version": detail["version"], "action": "project_join", "id": project["id"],
+            attempt = {"version": detail["version"], "action": "project_join", "id": public["id"],
                        "text": "书房接口的合成接句"}
             check.api("/studio", data=attempt, view=view, code=400)
             attempt["consent"] = True
@@ -71,7 +93,7 @@ def boundary(check):
             assert attempt["text"] not in str(check.api("/room", view=view))
             assert joined["revision"] == check.state()["studioRevision"] != detail["revision"]
             restored = check.api("/studio", view=view, data={"action": "project_withdraw",
-                                 "version": joined["version"], "id": project["id"]})
+                                 "version": joined["version"], "id": public["id"]})
             assert restored["projects"] == detail["projects"] and attempt["text"] not in str(restored)
             assert restored["version"] != detail["version"]
             check.api("/studio", data=attempt, view=view, code=409)
@@ -118,6 +140,71 @@ def boundary(check):
     print('PASS revocable references, participant isolation, stale conversation, payload, consent and silence')
 
 
+def voice_boundary(check):
+    owner, guest = check.state(), check.state(GUEST)
+    assert all(owner[k] and not guest[k] for k in ("voiceEnabled", "voiceCandidate", "voiceFifth", "voiceSixth"))
+    view = owner["conversation"]
+    key, token = "spoken-test", uuid4().hex
+    stopped = {"voice": "r6", "stop": token}
+    for data in (stopped, {"preview": True, "voice": "r6"}):
+        check.api("/voice", identity=GUEST, data=data, view=guest["conversation"], code=403)
+        check.api("/voice", data=data, view="previous", code=409)
+    check.api("/voice", data={**stopped,"text":"不接受任意文本。"}, view=view, code=400)
+
+    def listen(data):
+        url = f"http://127.0.0.1:{check.lab.gateway_port}/api/web/voice"
+        headers = {"Authorization": "Bearer "+load_tokens(check.lab.root)[OWNER], "Content-Type":"application/json",
+                   "X-Conversation":view}
+        with OPENER.open(Request(url, json.dumps(data).encode(), headers), timeout=35) as res:
+            assert res.status == 200 and res.headers.get_content_type()=="audio/wav"
+            assert "no-store" in res.headers["Cache-Control"]
+            blob = res.read()
+        with wave.open(BytesIO(blob)) as w:
+            assert (w.getnchannels(),w.getframerate(),w.getsampwidth())==(1,24000,2) and w.getnframes()>1200
+        return blob
+
+    sample = listen({"voice":"r6", "preview":True})
+    assert not check.state()["items"]
+    check.send(key,"网页验收的普通消息。")
+    check.wait(key,"ready",timeout=40)
+    request = {"id":key, "part":0, "voice":"r6", "playback":token}
+    assert check.api("/voice",data=stopped, view=view)=={}
+    check.api("/voice",data=request,view=view,code=409)
+    reply = listen({**request,"playback":uuid4().hex})
+    assert sample != reply and len(check.state()["items"]) == 1
+    print("PASS R6 HTTP preview, isolation, no-store, stop before prefetch, playback of committed reply",
+          len(sample),len(reply))
+
+
+def hobby_boundary(check):
+    view = check.state()["conversation"]
+    detail = check.api("/studio", view=view)
+    hobby = next(p for p in detail["projects"] if p.get("kept"))
+    assert not hobby["canJoin"]
+    attempt = dict(version=detail["version"], action="project_pin", id=hobby["id"], number=1)
+    guest = check.state(GUEST)
+    check.api("/studio", identity=GUEST, data=attempt, view=guest["conversation"], code=403)
+    for fields in ({"number": True}, {"number": 4}, {"artifact": {"type": "weave"}}):
+        check.api("/studio", data={**attempt, **fields}, view=view, code=400)
+    pinned = check.api("/studio", data=attempt, view=view)
+    check.api("/studio", data=attempt, view=view, code=409)
+    room = check.api("/room", view=view)
+    assert room["project"]["id"] == hobby["id"] and room["project"]["pinned"]
+    assert room["project"]["artifact"] == next(s for s in hobby["steps"] if s.get("version") == 1)["artifact"]
+    assert room["desk"]["object"] == OBJECTS[hobby["kind"]]
+    hidden = check.api("/studio", view=view, data={"action": "project_hobbies", "allow": False,
+                                                   "version": pinned["version"]})
+    assert not hidden["hobbiesEnabled"] and not any(p["kind"] in crafts.KINDS for p in hidden["projects"])
+    assert hobby["id"] not in str(check.api("/room", view=view))
+    check.api("/studio", view=view, data={**attempt, "version": hidden["version"]}, code=409)
+    restored = check.api("/studio", view=view, data={"action": "project_hobbies", "allow": True,
+                                                     "version": hidden["version"]})
+    assert restored["projects"] == pinned["projects"]
+    clear = check.api("/studio", view=view, data={**attempt, "number": 0, "version": restored["version"]})
+    assert clear["projects"] == detail["projects"]
+    print("PASS local craft versions, desk pin, guest isolation, stale controls, pause and resume")
+
+
 def browser(lab, blind, rounds, browser_name, greeting=None):
     wav = (greeting or blind / "combined/00.wav").resolve(strict=True)
     with wave.open(str(wav)) as f:
@@ -161,12 +248,23 @@ if __name__ == "__main__":
     cli.add_argument("--browser", default="msedge")
     cli.add_argument("--gateway-port", type=int, default=19176)
     cli.add_argument("--model-port", type=int, default=19177)
+    cli.add_argument("--hobbies", action="store_true", help="Replay real local craft steps on synthetic data")
+    cli.add_argument("--sixth",action="store_true",help="Require installed R3–R6 readers. Check private playback over HTTP.")
     args = cli.parse_args()
-    lab = Lab(SOURCE / ".stage1" / "room" / uuid4().hex[:10], args.gateway_port, args.model_port)
-    prepare(lab)
+    if args.sixth and (args.blind or args.timing):
+        cli.error("Use a fresh reader fixture for --sixth")
+    folder = SOURCE / ".stage1" / "room" / uuid4().hex[:10]
+    if args.hobbies:
+        folder = SOURCE / ".stage1" / "ninth-20261221" / ("projects-web-" + uuid4().hex[:10])
+    lab = Lab(folder, args.gateway_port, args.model_port)
+    prepare(lab, hobbies=args.hobbies)
     web = WebCheck(lab)
     with web.serve():
         boundary(web)
+        if args.hobbies:
+            hobby_boundary(web)
+        if args.sixth:
+            voice_boundary(web)
         if args.blind or args.timing:
             state = web.state()
             assert state["speechInput"] and state["voiceCandidate"], "Install both local voice packages"

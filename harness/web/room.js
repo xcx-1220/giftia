@@ -16,15 +16,17 @@
   const marks = ['project', 'bookmark', 'draft'];
   const seasons = {spring:'春', summer:'夏', autumn:'秋', winter:'冬'};
   const accents = {spring:'petals', summer:'fireflies', autumn:'leaves', winter:'snow'};
-  const activities = {read:'read', write:'write', think:'aside', rest:'rest', play:'aside', sort:'read'};
+  const activities = {read:'read', write:'write', think:'aside', rest:'rest', play:'aside', sort:'read',
+    compose:'write', weave:'read', solve:'read'};
   const motion = byId('window-art');
   const painting = byId('window-painting');
-  const lip = byId('lip-sync');
+  const portrait = window.XiyinWindowMotion?.create(motion);
   // Keep the login screen and text-only chat light. A failed load leaves the familiar cover in place.
-  painting.addEventListener('load', () => { panel.dataset.painted = 'true'; updateSmallWindow(); });
+  painting.addEventListener('load', () => { panel.dataset.painted = 'true'; pose(); updateSmallWindow(); });
   painting.addEventListener('error', () => {
     panel.dataset.painted = 'false';
     painting.removeAttribute('href');
+    pose();
     updateSmallWindow();
   });
   function showPortrait() {
@@ -38,9 +40,11 @@
   let quiet = false;
   let timer = null;
   let lookTimer = null;
-  let energyLow = Boolean(navigator.connection?.saveData);
-  let voiceFrame = 0;
-  let generation = 0;
+  let energyLow = false;
+  let inView = true;
+  let thinkingTimer = null;
+  let openPage = null;
+  let openDraft = null;
   let enabled = false;
   let inFlight = false;
   let listening = false;
@@ -64,7 +68,7 @@
   if (navigator.getBattery) {
     navigator.getBattery().then(battery => {
       function check() {
-        energyLow = (!battery.charging && battery.level <= .2) || Boolean(navigator.connection?.saveData);
+        energyLow = !battery.charging && battery.level <= .2;
         syncMotion();
       }
       check();
@@ -72,22 +76,56 @@
       battery.addEventListener('chargingchange', check);
     }).catch(() => {});
   }
+  navigator.connection?.addEventListener?.('change',syncMotion);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      if (inView === entry.isIntersecting) return;
+      inView = entry.isIntersecting;
+      syncMotion();
+    }).observe(panel);
+  }
 
   function syncMotion() {
-    const forced = reduced.matches || energyLow || shell.dataset.presence === 'text';
-    const paused = panel.hidden || quiet || document.hidden || forced;
+    const forced = reduced.matches || energyLow || navigator.connection?.saveData || shell.dataset.presence === 'text';
+    const paused = panel.hidden || !inView || quiet || document.hidden || forced;
     panel.dataset.still = String(paused);
     still.disabled = forced;
     still.setAttribute('aria-pressed', String(quiet || forced));
     still.textContent = forced ? '已减少动态' : quiet ? '开启动作' : '静态';
-    if (paused) silent();
+    pose();
     updateSmallWindow();
   }
+  function pose() {
+    const d = panel.dataset;
+    const active = Boolean(view && !panel.hidden && d.painted === 'true' && d.still === 'false' && !document.hidden);
+    const resume = active && motion.dataset.active !== 'true' && activeSpeech?.clip;
+    if (resume && !activeSpeech.held) {
+      d.emotion = Object.hasOwn(expressionNames, resume.feeling) ? resume.feeling : 'calm';
+      d.look = expressionLook(resume.feeling);
+    }
+    portrait?.set({active, look:d.look, activity:d.activity, feeling:d.emotion, tired:d.tired === 'true'});
+    if (resume) portrait?.speak(activeSpeech.audio,resume.blob);
+    if (!view || !d.look || d.painted !== 'true' || !inView) return;
+    // Once per actual bookmark/draft in this view. Re-polling the same page, changing
+    // clothes, or allowing motion again must not imply that she has written another line.
+    const page = view.bookmark && view.bookmark.id + '/' + view.bookmark.step;
+    const draft = view.draft && view.draft.id + '/' + view.draft.step;
+    if (d.activity === 'read' && d.look === 'read' && page !== openPage && page) {
+      openPage = page;
+      if (active) portrait?.page();
+    }
+    if (d.activity === 'write' && d.look === 'write' && d.object === 'pencil' && draft !== openDraft && draft) {
+      openDraft = draft;
+      if (active) portrait?.write();
+    }
+  }
   function look(posture, duration=0) {
+    clearTimeout(thinkingTimer);
     clearTimeout(lookTimer);
-    lookTimer = null;
+    thinkingTimer = lookTimer = null;
     if (panel.hidden) return;
     panel.dataset.look = posture;
+    pose();
     updateSmallWindow();
     if (duration) lookTimer = setTimeout(() => {
       lookTimer = null;
@@ -95,6 +133,7 @@
     }, duration);
   }
   function gaze() {
+    panel.dataset.emotion = 'calm';
     const work = panel.dataset.activity;
     look(listening ? 'listen' : (activities[work] || (view?.bookmark ? 'read' : 'rest')));
   }
@@ -106,7 +145,7 @@
     panel.dataset.season = season;
     panel.dataset.weather = weather.value === 'auto' ? (accents[season] || 'clear') : weather.value;
     panel.dataset.activity = Object.hasOwn(activities, desk?.activity) ? desk.activity : '';
-    panel.dataset.object = ['leaf','pencil','ticket','riddle'].includes(desk?.object) ? desk.object : 'none';
+    panel.dataset.object = ['leaf','pencil','ticket','riddle','score','cloth','grid'].includes(desk?.object) ? desk.object : 'none';
     const hour = (background || view)?.hour;
     panel.dataset.dusk = String(hour < 6 || hour >= 18);
     panel.dataset.light = hour < 6 || hour >= 19 ? 'night' : hour < 10 ? 'dawn' : hour < 16 ? 'day' : 'dusk';
@@ -120,6 +159,7 @@
     updateSmallWindow();
   }
   function showMarks() {
+    window.XiyinWorkshop?.room(together ? null : view?.project);
     let count = 0;
     for (const key of marks) {
       const ref = together ? null : view?.[key];
@@ -127,9 +167,10 @@
       target.hidden = !ref;
       target.querySelector('b').textContent = ref?.title || '';
       target.querySelector('small').textContent = ref?.hint || '';
+      if (key === 'project') window.XiyinWorkshop?.caption(target,ref);
       if (ref) {
         count++;
-        target.title = [ref.title, ref.hint].filter(Boolean).join(' · ');
+        target.title = [ref.title, ref.hint, ref.pinned && '已留在桌上'].filter(Boolean).join(' · ');
         target.setAttribute('aria-label', ({project:'项目', bookmark:'书签', draft:'手稿'})[key] + '，' + target.title);
       } else {
         target.removeAttribute('title');
@@ -139,15 +180,22 @@
     panel.dataset.marks = String(count);
     byId('room-shelf').hidden = together || count !== 0;
   }
-  function wipe(keepSky=false) {
+  function wipe(keepSky=false, keepAttention=false) {
     const sky = keepSky && view && {hour:view.hour, desk:{season:view.desk?.season, outfit:view.desk?.outfit}};
     view = null;
-    panel.dataset.emotion = 'calm';
-    panel.dataset.look = 'rest';
+    if (!keepAttention) {
+      clearTimeout(thinkingTimer);
+      clearTimeout(lookTimer);
+      thinkingTimer = lookTimer = null;
+      panel.dataset.emotion = 'calm';
+      panel.dataset.look = 'rest';
+      pose();
+    }
     decorate(sky);
     showMarks();
   }
   function invalidate() {
+    openPage = openDraft = null;
     sequence++;
     previous = 0;
     inFlight = false;
@@ -164,6 +212,7 @@
     silent();
     clearInterval(timer);
     clearTimeout(lookTimer);
+    clearTimeout(thinkingTimer);
     listening = false;
     panel.hidden = open.hidden = companion.hidden = true;
     open.setAttribute('aria-pressed', 'false');
@@ -192,9 +241,12 @@
     if (!panel.hidden && !view && !inFlight && !previous) refresh();
   }
   async function refresh(force=false) {
-    if (force) wipe();
-    if (!isPartner || !enabled || panel.hidden || !conversation || document.hidden || !navigator.onLine ||
-        shell.dataset.offline === 'true') return;
+    const valid = isPartner && enabled && !panel.hidden && conversation && !document.hidden &&
+      navigator.onLine && shell.dataset.offline !== 'true';
+    // A desk refresh can revoke a project. Clear it immediately without cutting off
+    // the separate, still valid response and its mouth movements mid-sentence.
+    if (force) wipe(false,valid && (activeSpeech || lookTimer || thinkingTimer || listening));
+    if (!valid) return;
     if (!force && (inFlight || Date.now()-previous < 12000)) return;
     const ticket = ++sequence;
     const token = sessionVersion;
@@ -203,12 +255,12 @@
     try {
       const info = await request('/room');
       if (!current()) return;
-      const first = !view;
       view = info;
       previous = Date.now();
       decorate();
       showMarks();
-      if (!activeSpeech && (first || !lookTimer)) gaze();
+      if (!activeSpeech && !lookTimer && !thinkingTimer) gaze();
+      else pose();
     } catch (e) {
       if (!current()) return;
       previous = Date.now();
@@ -270,6 +322,7 @@
   function exitCompanion(resume=true) {
     if (!together) return;
     together = false;
+    portrait?.mirror(null);
     clearTimeout(clockTimer);
     if (floating && !floating.closed) floating.close();
     floating = null;
@@ -326,15 +379,18 @@
       const badge = node('div', 'floating-badge');
       badge.append(node('time'), node('span'));
       scene.append(byId('room-drawing').cloneNode(true), badge);
+      scene.querySelector('#book-keepsake')?.remove();
       const art = scene.querySelector('#window-painting');
       art.addEventListener('load', () => { scene.dataset.painted = 'true'; });
       art.addEventListener('error', () => { scene.dataset.painted = 'false'; });
       art.setAttribute('href', art.dataset.src);
       doc.body.replaceChildren(scene);
+      portrait?.mirror(scene.querySelector('#window-art'));
       tickClock();
       smallWindow.setAttribute('aria-pressed', 'true');
       child.addEventListener('pagehide', () => {
         if (child !== floating) return;
+        portrait?.mirror(null);
         floating = null;
         smallWindow.setAttribute('aria-pressed', 'false');
       }, {once:true});
@@ -353,7 +409,7 @@
     byId('reading-tabs').hidden = false;
     clearStudio();
     reader.showModal();
-    await loadStudio(null, key === 'project' ? {projectId:ref.id} : ref?.id);
+    await loadStudio(null, key === 'project' ? {projectId:ref.id, number:ref.number} : ref?.id);
     if (!studioData || !reader.open || !ref || !isPartner) return;
     if (seal !== studioData.version) {
       refresh(true);
@@ -369,50 +425,30 @@
     }
   }
   function silent() {
-    generation++;
-    cancelAnimationFrame(voiceFrame);
-    motion.dataset.speaking = 'false';
-    lip.removeAttribute('transform');
+    portrait?.release();
     if (!panel.hidden) gaze();
   }
+  function thinking() {
+    if (panel.hidden) return;
+    panel.dataset.emotion = 'calm';
+    look('listen');
+    thinkingTimer = setTimeout(() => {
+      thinkingTimer = null;
+      if (!listening && !activeSpeech && !panel.hidden) look('aside', 4800);
+    }, 720);
+  }
+  const expressionLook = feeling => feeling === 'shy' ? 'aside' : feeling === 'firm' ? 'steady' : 'listen';
   function respond(profile) {
     if (panel.hidden) return;
     const feeling = profile?.expression;
     panel.dataset.emotion = Object.hasOwn(expressionNames, feeling) ? feeling : 'calm';
-    look(feeling === 'shy' ? 'aside' : feeling === 'firm' ? 'steady' : 'listen', 3600);
+    look(expressionLook(feeling), 3600);
+    portrait?.gesture(profile?.gesture);
   }
-  async function sound(job, blob, feeling) {
-    if (panel.hidden || panel.dataset.still === 'true' || !job.audio || !blob?.arrayBuffer) return;
-    const token = ++generation;
-    const bytes = await blob.arrayBuffer().catch(() => null);
-    if (!bytes || token !== generation || job !== activeSpeech || bytes.byteLength < 48) return;
-    // The voice endpoint returns mono, 16-bit, 24 kHz WAV with a fixed-size header.
-    const data = new DataView(bytes);
-    if (data.getUint32(0) !== 0x52494646 || data.getUint32(24, true) !== 24000 ||
-        data.getUint16(22, true) !== 1 || data.getUint16(34, true) !== 16 || data.getUint32(36) !== 0x64617461) return;
-    const samples = new Int16Array(bytes, 44, Math.floor((bytes.byteLength - 44)/2));
-    const envelope = new Float32Array(Math.ceil(samples.length / 600));
-    for (let i = 0; i < envelope.length; i++) {
-      let sum = 0;
-      for (let j = i*600; j < Math.min(samples.length, i*600+600); j++) sum += samples[j] * samples[j];
-      envelope[i] = Math.min(1, Math.sqrt(sum / 600) / 3900);
-    }
-    samples.fill(0);
-    const player = job.audio;
-    respond({expression: feeling});
-    let last = -1;
-    let changed = performance.now();
-    function tick(now) {
-      if (generation !== token || job !== activeSpeech || panel.hidden || player.ended || document.hidden) return;
-      const n = Math.floor(player.currentTime * 40);
-      if (last !== n) { last = n; changed = now; }
-      const alive = !player.paused && !player.muted && player.volume > 0 && player.readyState >= 2 && now - changed < 85;
-      const amount = alive ? envelope[n] || 0 : 0;
-      motion.dataset.speaking = String(amount > .065);
-      if (amount > .065) lip.setAttribute('transform', 'scale(' + (.81+amount*.21) + ',' + (.24+amount*.76) + ')');
-      voiceFrame = requestAnimationFrame(tick);
-    }
-    voiceFrame = requestAnimationFrame(tick);
+  function sound(job) {
+    if (panel.hidden || job !== activeSpeech || !job.audio || !job.clip) return;
+    respond({expression:job.clip.feeling});
+    portrait?.speak(job.audio, job.clip.blob);
   }
   function compare(choice) {
     const row = node('article', 'choice-sample');
@@ -521,7 +557,8 @@
     target.append(studyPanel('页边的问题 · ' + p.label, box, true));
   }
   function shared(data) {
-    return data.projectsEnabled === true && !data.projectsPaused && Array.isArray(data.projects) ? data.projects : [];
+    if (data.projectsEnabled !== true || data.projectsPaused || !Array.isArray(data.projects)) return [];
+    return data.projects.filter(item => window.XiyinWorkshop?.permitted(item, data) !== false);
   }
   function projects(target, data) {
     if (typeof data.projectsEnabled !== 'boolean') return; // Older studios have no project controls.
@@ -535,6 +572,7 @@
     control.id = 'project-toggle';
     bar.append(title, control);
     group.append(bar);
+    window.XiyinWorkshop?.controls(group, data);
     const rows = shared(data);
     if (!rows.length) {
       const hint = off ? '小项目已暂停。已有进展仍会保留，恢复后可以继续看。' : data.projectsPaused ?
@@ -543,6 +581,7 @@
       group.append(node('p', 'study-hint', hint));
     } else {
       const more = node('div', 'project-more');
+      const kinds = new Set();
       rows.forEach((item, index) => {
         const link = button('', () => renderStudio({projectId:item.id}), 'project-link');
         const label = node('span', 'project-label', item.status);
@@ -550,7 +589,9 @@
         detail.append(node('strong', '', item.title), node('small', '',
           (item.steps.at(-1)?.label || item.kindLabel) + ' · ' + item.updated.slice(0,10)));
         link.append(label, detail);
-        (index < 2 ? group : more).append(link);
+        const firstSample = window.XiyinWorkshop?.card(link, item) && !kinds.has(item.kind);
+        (index < 3 || item.pinned || firstSample ? group : more).append(link);
+        if (firstSample) kinds.add(item.kind);
       });
       if (more.childElementCount) group.append(studyPanel('再翻 ' + more.childElementCount + ' 个项目', more));
     }
@@ -626,13 +667,15 @@
     form.append(head, input, warning, consent, submit);
     return form;
   }
-  function project(top, data, id) {
-    const item = shared(data).find(entry => entry.id === id);
+  function project(top, data, id, number) {
+    const visible = shared(data);
+    const item = visible.find(entry => entry.id === id);
     if (!item) return false;
     const ref = {projectId:id};
     const act = (action, args={}) => {
       if (studioData !== data || !top.isConnected || !isPartner || !reader.open) return;
-      loadStudio({id, action, ...args}, action === 'project_remove' ? null : ref);
+      const next = action === 'project_pin' ? {...ref, number:args.number || item.pinned} : ref;
+      loadStudio({id, action, ...args}, action === 'project_remove' ? null : next);
     };
     top.append(button('‹ 回到书房', () => renderStudio()), button('刷新进度', () => loadStudio(null, ref)));
     const lead = node('section', 'project-intro');
@@ -655,7 +698,9 @@
     const steps = node('ol', 'project-steps');
     const puzzle = item.steps.some(step => !!step.answer);
     for (const step of item.steps) steps.append(projectStep(step, data, puzzle));
-    studioBox.append(lead, steps);
+    studioBox.append(lead);
+    window.XiyinWorkshop?.detail(item, visible, act, lead, steps, number);
+    studioBox.append(steps);
     if (item.canJoin && !item.joined) studioBox.append(relay(act));
     if (item.joined) {
       const undo = node('div', 'study-editor');
@@ -664,7 +709,7 @@
       studioBox.append(studyPanel('撤回我的接句', undo));
     }
     const remove = node('div', 'study-editor');
-    remove.append(node('p', 'study-hint', '项目、接句和后续进展会永久移除，汐音不会自动补回。原材料、原手稿和其他项目都保留。'),
+    remove.append(node('p', 'study-hint', '项目、接句和后续进展会永久移除，依赖它的练习也会失效。汐音不会自动补回。原材料和原手稿保留。'),
       button('确认移除项目', () => act('project_remove'), 'quiet danger'));
     studioBox.append(studyPanel('移除这个项目', remove));
     return true;
@@ -700,7 +745,11 @@
     else if (!panel.hidden) refresh(true);
   });
   window.XiyinRoom = {update, reset, invalidate, refresh, choices, path, original, projects, project,
-    silent, sound, respond, syncMotion, isCompanion: () => together,
-    listen(value) { listening = value; gaze(); },
-    thinking() { look('aside', 5500); }};
+    silent, sound, respond, syncMotion, thinking, isCompanion: () => together,
+    breath() { portrait?.release(); },
+    listen(value) {
+      listening = value;
+      if (activeSpeech?.clip && !activeSpeech.held) respond({expression:activeSpeech.clip.feeling});
+      else gaze();
+    }};
 })();

@@ -10,8 +10,11 @@ import numpy as np
 SCRIPT = Path(__file__).resolve().parents[1] / "voice_sources" / "spoken.txt"
 FOURTH = SCRIPT.with_name("continuity.txt")
 FIFTH = SCRIPT.with_name("intonation.txt")
+SIXTH = SCRIPT.with_name("breath.txt")
 SPEED = {"bright": 1.17, "shy": 1.11, "curious": 1.15, "tender": 1.1, "thoughtful": 1.08,
          "firm": 1.13, "calm": 1.12, "quiet": 1.06}
+SOFTER = {"bright": 1.14, "shy": 1.05, "curious": 1.12, "tender": 1.05, "thoughtful": 1.05,
+          "firm": 1.10, "calm": 1.08, "quiet": 1.00}
 
 
 def examples(script=SCRIPT):
@@ -31,8 +34,8 @@ def key(text):
 
 
 def partition(script, i):
-    """Every block of six contains separate stories. R4 and R5 reserve an additional sealed row."""
-    if script in (FOURTH, FIFTH) and i % 6 == 4:
+    """Every block of six contains separate stories. R4 onward reserve an additional sealed row."""
+    if script in (FOURTH, FIFTH, SIXTH) and i % 6 == 4:
         return "check"
     return "dev" if i % 6 == 5 else "train"
 
@@ -65,7 +68,7 @@ def make(source, output, script=SCRIPT):
         dest = output / (key(text) + ".npy")
         if dest.is_file():
             continue
-        audio = engine.generate(text, sid=0, speed=SPEED[group])
+        audio = engine.generate(text, sid=0, speed=(SOFTER if script == SIXTH else SPEED)[group])
         if audio.sample_rate != 24000:
             raise ValueError("Expected 24 kHz")
         np.save(dest, np.asarray(audio.samples, dtype=np.float32), allow_pickle=False)
@@ -81,5 +84,6 @@ if __name__ == "__main__":
     bank = parser.add_mutually_exclusive_group()
     bank.add_argument("--fourth", action="store_true", help="Use the separate 240-line continuity bank.")
     bank.add_argument("--fifth", action="store_true", help="Use the separate 240-line intonation bank.")
+    bank.add_argument("--sixth", action="store_true", help="Use the separate 384-line conversational bank.")
     args = parser.parse_args()
-    make(args.kokoro, args.out, FIFTH if args.fifth else FOURTH if args.fourth else SCRIPT)
+    make(args.kokoro, args.out, SIXTH if args.sixth else FIFTH if args.fifth else FOURTH if args.fourth else SCRIPT)

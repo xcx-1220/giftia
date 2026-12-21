@@ -1,0 +1,435 @@
+"""每日空闲时的一次取舍。机会、做过的尝试、眼下的需求和耗费分别记录。"""
+
+from __future__ import annotations
+
+from datetime import date
+import re
+from uuid import uuid4
+
+from . import crafts
+from .hobbies import (
+    COST,
+    MAX_SOURCE_DEPTH,
+    MAX_STEPS,
+    WEEKLY_COST,
+    WEEKLY_VISITS,
+    exercise,
+    reference,
+    root_key,
+    selected,
+    status,
+    versions,
+)
+from .library import LIBRARY
+from .life_journal import parse_time
+from .projects import find_step, state
+from .provenance import fingerprint
+from .routine import rhythm
+from .workshop import project_step
+
+RETRIEVAL_WINDOW = 64
+
+
+def track_key(day, kind):
+    # 只在实验摘要中作无身份的行号。实际引用仍使用绑定期内的随机 ID 和步骤校验。
+    return fingerprint("hobby", day, kind)
+
+
+def set_seed(h, seed, learn):
+    if (
+        h.quarantined
+        or type(seed) not in (str, int)
+        or not 1 <= len(str(seed)) <= 128
+        or learn is not None
+        and type(learn) is not bool
+    ):
+        raise ValueError
+    h.data["seed"] = fingerprint("daily-opportunity-v1", seed)
+    h.data.setdefault("trace", [])
+    if learn is not None:
+        h.data["learn"] = learn
+    h.dirty = True
+
+
+def chance(seed, day, kind, action):
+    """同一天的同一种机会不受先前抽过几次、记录顺序、身份或模型名称影响。"""
+    return int(fingerprint(seed, day, kind, action)[:8], 16) % 61
+
+
+def grouping(note, anchor):
+    # 同一个数字刚好出现一次还不够。新题还得提供一种把原作等分的办法。
+    numbers = [int(token) for token in re.findall(r"[0-9]+", note)]
+    if anchor in numbers:
+        return next((v for v in numbers if 1 < v < anchor and anchor % v == 0), None)
+
+
+def choices(h):
+    if not h.available:
+        return []
+    public = {p["key"] for p in h.public()}
+    fields = ("kind", "action", "opportunity", "practice", "need", "cost", "score", "basis")
+    out = []
+    for day, energy, spent, chosen, key, options in h.data.get("trace", ()):
+        if key and key not in public:
+            continue
+        out.append(
+            dict(
+                day=day,
+                energy=energy,
+                spent=spent,
+                chosen=options[chosen][1],
+                kind=options[chosen][0],
+                key=key,
+                options=[dict(zip(fields, row)) for row in options],
+            )
+        )
+    return out
+
+
+def motivator(source, basis, kind):
+    if source["type"] == "project":
+        start = "数了数那份小项目里每个分句的长度。"
+    elif source["type"] == "practice":
+        start = "把练习里这句话按停顿拆开，记下每一段的长短。"
+    elif source["type"] == "exercise":
+        start = "那道数题做完了，题里的数还可以换个用法。"
+    else:
+        start = {
+            "melody": "把那段小曲的高低和停顿排成一列。",
+            "weave": "顺着织纹正中的一行和一列，依次记下颜色的编号。",
+            "nonogram": "从那道数织里，抄出了每行连着的黑格数。",
+        }[basis.kind]
+        if basis.remaining:
+            start = f"那一稿还有 {basis.remaining} 处{crafts.METRICS[basis.kind]}，想换个角度看。" + start
+    return (
+        start
+        + {
+            "melody": "想把这串数写成一个会回来的短句。",
+            "weave": "想拿这些数排一块对称的花纹。",
+            "nonogram": "如果用这串数挑出黑格，能做出一道解得开的题吗？",
+        }[kind]
+    )
+
+
+class Practice:
+    def __init__(self, hobbies):
+        self.h, self.s, self.data = hobbies, hobbies.s, hobbies.data
+        self.today, self.now = hobbies.today, hobbies.now
+        self.live = hobbies.public()
+        # 这里只限制选材和取法。继续未完项目、核验跨代来源、置顶与看旧稿仍使用全档。
+        self.recent = self.live[-RETRIEVAL_WINDOW:]
+        self.energy = round(100 * rhythm(self.now, feelings=self.s.mind.feelings_at(self.now)).energy)
+        self.learn = self.data.get("learn", True) is True
+        self.pool = []
+
+    def gap(self, row):
+        return (self.now.date() - parse_time(row["at"], self.now).date()).days
+
+    def experience(self, kind):
+        # 同一份作品最多算一次成功。暂停、撤回或移除的尝试不影响新机会。
+        if not self.learn or not kind:
+            return 0
+        projects = [p for p in self.recent if p["kind"] == kind][-4:]
+        improved = sum(
+            any(r["kind"] == "revise" and r["before"] > r["after"] for r in p["steps"]) for p in projects
+        )
+        stopped = sum(status(p) == "abandoned" for p in projects)
+        missed = sum(any(r["kind"] == "draft" and r["before"] == r["after"] for r in p["steps"]) for p in projects)
+        return min(18, 6 * improved) - 5 * stopped - 2 * missed
+
+    def offer(self, kind, action, need, *, project=None, source=None):
+        cost = COST[action]
+        if cost > self.remaining or self.h.blocked(kind):
+            return
+        opportunity = chance(self.seed, self.today, kind, action)
+        practice = self.experience(kind)
+        score = opportunity + practice + need - 4 * cost
+        basis = source["type"] if source else project["steps"][-1]["kind"] if project else ""
+        self.pool.append(([kind, action, opportunity, practice, need, cost, score, basis], project, source))
+
+    def sources(self):
+        # 已完成的练习有持久的版本与进度。最近消息、模型稿、私人作品与搭档接句都不在候选中。
+        for key, work in LIBRARY.items():
+            for page in range(self.h.progress(key), 0, -1):
+                yield dict(type="practice", name=key, page=page, seal=work.version), 10
+        for n in range(self.h.exercises(), max(0, self.h.exercises() - 3), -1):
+            yield exercise(n * 3 - 1), 5
+        if self.s.links:
+            for p in reversed(self.s.portfolio.public()):
+                if state(p) in ("paused", "abandoned") or find_step(p, "join"):
+                    continue
+                if row := find_step(p, "draft", "observe", "keep"):
+                    yield reference(p, row, "project"), 13
+        for p in reversed(self.recent):
+            if status(p) == "abandoned" or self.h.bases[p["id"]][0][1].depth >= MAX_SOURCE_DEPTH:
+                continue
+            number = selected(p)
+            if number or find_step(p, "compare"):
+                yield reference(p, versions(p)[(number or len(versions(p))) - 1]), 23
+
+    def ideas(self):
+        if sum(status(p) in ("interested", "active") for p in self.live) >= 2 or any(
+            self.gap(p["steps"][0]) < 12 for p in self.live
+        ):
+            return
+        # 先做过一次独立练习再把这种办法迁回书房。没有日常记录时不凭空给空书架补作品。
+        if not self.h.index and not (self.h.exercises() or any(self.h.progress(k) for k in LIBRARY)):
+            return
+        occupied = self.h.retired | {root_key(p["steps"][0]["source"]) for p in self.h.index.values()}
+        specimens = []
+        for source, weight in self.sources():
+            if root_key(source) in occupied:
+                continue
+            basis = self.h.resolve(source)
+            if basis and basis.visible:
+                specimens.append((source, basis, weight))
+        for kind in crafts.KINDS:
+            if self.h.blocked(kind) or any(
+                p["kind"] == kind and status(p) in ("interested", "active") for p in self.live
+            ):
+                continue
+            options = []
+            for source, basis, base in specimens:
+                if kind == basis.kind:
+                    continue
+                p = basis.pattern
+                # 同一材料可有多种用途。长短反差、重复、空位分别适合动机、纹样和留白。
+                fit = {
+                    "melody": max(p) - min(p),
+                    "weave": len(p) - len(set(p)),
+                    "nonogram": p.count(0) * 2 + len(set(p)),
+                }[kind]
+                options.append((base + min(7, fit), source))
+            if options:
+                value, source = max(options, key=lambda pair: pair[0])
+                novelty = 6 if not any(p["kind"] == kind for p in self.recent) else 0
+                self.offer(kind, "idea", 12 + value + novelty, source=source)
+
+    def previous_method(self, p, work):
+        if not self.learn:
+            return None
+        matches = []
+        for previous in reversed(self.recent):
+            if (
+                previous["kind"] != p["kind"]
+                or previous["steps"][0]["at"] >= p["steps"][0]["at"]
+                or status(previous) == "abandoned"
+                or not selected(previous)
+            ):
+                continue
+            row = versions(previous)[selected(previous) - 1]
+            if row["kind"] == "revise" and row["after"] < row["before"]:
+                # 更接近本次难点、上一次确实减少过问题的做法优先。
+                distance = abs(crafts.measure(work) - row["before"])
+                gain = row["before"] - row["after"]
+                matches.append((gain - distance, previous, row))
+        if matches:
+            _, prior, sample = max(matches, key=lambda entry: entry[0])
+            return reference(prior, sample), sample["technique"]
+
+    def return_to(self, last):
+        # 只用搁置以后真正做完的数题。题目里的相同数字是重开的由头，不代表两者有因果关系。
+        earliest = last["exercises"]
+        latest = self.h.exercises()
+        for n in range(latest, max(earliest, latest - 4), -1):
+            note = project_step("learn", n * 3 - 1)["note"]
+            if grouping(note, last["anchor"]):
+                return exercise(n * 3 - 1)
+
+    def continue_project(self, p):
+        last = p["steps"][-1]
+        s = status(p)
+        gap = self.gap(last)
+        if gap < 1 or s in ("finished", "abandoned"):
+            return
+        kind = p["kind"]
+        pieces = versions(p)
+        if len(p["steps"]) >= MAX_STEPS - 1:
+            self.offer(kind, "finish" if selected(p) else "abandon", 80, project=p)
+            return
+        if s == "shelved":
+            if gap >= 10 and (source := self.return_to(last)):
+                self.offer(kind, "rediscover", 65, project=p, source=source)
+            elif gap >= 40:
+                self.offer(kind, "abandon", 30 + min(gap // 2, 35), project=p)
+            return
+        need = min(gap, 25)
+        if not pieces:
+            if gap >= 2:
+                self.offer(kind, "draft", 40 + need, project=p)
+            return
+        if selected(p):
+            if gap >= 5 and self.gap(p["steps"][0]) >= 20:
+                self.offer(kind, "finish", 40 + need, project=p)
+            return
+        latest = pieces[-1]
+        if latest["kind"] == "revise" and last is latest:
+            if gap >= 2:
+                self.offer(kind, "compare", 44 + need, project=p)
+            return
+        compared = find_step(p, "compare")
+        if gap >= 4 and (not compared or latest["after"] > 0 and len(pieces) < 3):
+            self.offer(kind, "revise", (22 if compared else 36) + need, project=p)
+        if gap >= 3 and compared:
+            self.offer(kind, "keep", 36 + need, project=p)
+        if (
+            gap >= 4
+            and not find_step(p, "shelf")
+            and latest["after"] > 0
+            and sum(status(t) == "shelved" for t in self.live) < 3
+        ):
+            stalled = compared and latest["before"] <= latest["after"]
+            self.offer(kind, "shelf", (34 if stalled else 12) + need, project=p)
+
+    def advance(self, *, spare):
+        h, data = self.h, self.data
+        if (
+            not h.available
+            or self.energy < 43
+            or data.get("tried", "") >= self.today
+            or not self.s.journal.data["start"]
+        ):
+            return False
+        budget = data.get("budget", [])
+        try:
+            recent = [
+                (day, spent) for day, spent in budget if (self.now.date() - date.fromisoformat(day)).days < 7
+            ]
+            if any(type(cost) is not int or not 1 <= cost <= 3 for _, cost in recent):
+                return False
+        except (TypeError, ValueError):
+            return False
+        # 书架上的普通内置作品也要有自己的时间，忙时至少隔六天。搭档反馈与接力由书房提前处理。
+        if len(recent) >= WEEKLY_VISITS or any(
+            (self.now.date() - date.fromisoformat(day)).days < (2 if spare else 6) for day, _ in recent
+        ):
+            return False
+        self.remaining = min(WEEKLY_COST - sum(c for _, c in recent), 3 if self.energy >= 58 else 1)
+        if self.remaining < 1:
+            return False
+        self.seed = data.get("seed") or uuid4().hex
+        self.ideas()
+        for p in self.live:
+            self.continue_project(p)
+        if not self.pool:
+            return False
+        self.offer("", "rest", 15 + max(0, (75 - self.energy) // 2))
+        index = max(range(len(self.pool)), key=lambda i: self.pool[i][0][6])
+        choice, project, source = self.pool[index]
+        kind, action, _, _, _, spent = choice[:6]
+        data.update(seed=self.seed, tried=self.today)
+        h.dirty = True
+        if "trace" in data:
+            # 只有隔离实验显式设过种子才记录对照，不写材料、回复、模型、身份或设备信息。
+            key = project["key"] if project else track_key(self.today, kind) if kind else ""
+            data["trace"] = data["trace"][-399:] + [
+                [self.today, self.energy, spent, index, key, [v[0] for v in self.pool]]
+            ]
+        if action == "rest":
+            return False
+        self.perform(kind, action, project, source)
+        data["budget"] = recent + [(self.today, spent)]
+        return True
+
+    def perform(self, kind, action, p, source):
+        h = self.h
+        metric = crafts.METRICS[kind]
+        if action == "idea":
+            basis = h.resolve(source)
+            p = dict(id=uuid4().hex, key=track_key(self.today, kind), kind=kind, paused=False, steps=[])
+            h.record(p, "idea", motivator(source, basis, kind), source=source)
+            self.data["tracks"].append(p)
+            return
+        pieces = versions(p)
+        if action == "draft":
+            pattern = h.bases[p["id"]][0][1].pattern
+            first = crafts.draft(kind, pattern)
+            before, technique, facts = None, "", {}
+            if crafts.measure(first) and (lesson := self.previous_method(p, first)):
+                previous, technique = lesson
+                tested = crafts.revise(first, single=True, technique=technique)
+                before = crafts.measure(first)
+                if crafts.measure(tested) < before:
+                    first = tested
+                facts["source"] = previous
+            note = {
+                "melody": "写下八小节，开头那组音在后面又回来了一次。",
+                "weave": "把小块花纹左右、上下各翻了一遍。",
+                "nonogram": "先排黑格，再只看两边的提示从头推一遍，能还原原图。",
+            }[kind]
+            if technique:
+                if crafts.measure(first) < before:
+                    note += f"沿用了之前试过的办法，{technique}。{metric}从 {before} 处变成 {crafts.measure(first)} 处。"
+                else:
+                    note += f"上次的办法是{technique}。这回试了没能减少{metric}，初稿留着原样。"
+            h.record(
+                p,
+                action,
+                note,
+                artifact=first,
+                version=1,
+                technique=technique,
+                before=before,
+                after=crafts.measure(first),
+                **facts,
+            )
+        elif action == "revise":
+            last = pieces[-1]
+            group = (find_step(p, "rediscover") or {}).get("group", 0)
+            edited, technique = crafts.second_look(last["artifact"], last.get("technique"), group)
+            if not technique or edited == last["artifact"]:
+                h.record(p, "keep", "再改没有得到不同的稿子，留住原来这一版。", number=last["version"])
+                return
+            how = ""
+            if group:
+                unit = "小节" if kind == "melody" else "格"
+                how = (
+                    f"每 {group} {unit}一组，"
+                    if technique == crafts.ALTERNATIVES[kind]
+                    else "分组改不动，我换了个办法。"
+                )
+            h.record(
+                p,
+                action,
+                f"从第 {last['version']} 稿出发。{how}试试{technique}。",
+                artifact=edited,
+                version=last["version"] + 1,
+                technique=technique,
+                before=last["after"],
+                after=crafts.measure(edited),
+            )
+        elif action == "compare":
+            last = pieces[-1]
+            a, b = last["before"], last["after"]
+            note = f"{metric}从 {a} 处减到 {b} 处。" if b < a else f"两稿的{metric}都是 {a} 处，没能再减。"
+            h.record(p, action, note, before=a, after=b, technique=last["technique"])
+        elif action == "keep":
+            chosen = min(pieces, key=lambda r: r["after"])
+            reason = f"{metric}少一些。" if chosen["version"] > 1 else "改过以后也没有更接近想要的样子。"
+            h.record(p, action, f"我留下第 {chosen['version']} 稿。{reason}", number=chosen["version"])
+        elif action == "finish":
+            h.record(p, action, f"第 {selected(p)} 稿收好了，之前的做法也留着。")
+        elif action == "shelf":
+            last = pieces[-1]
+            anchor = 8 if kind == "melody" else len(last["artifact"]["rows"])
+            h.record(
+                p,
+                action,
+                f"还有 {last['after']} 处{metric}。先放一放，想换个办法。",
+                anchor=anchor,
+                exercises=h.exercises(),
+            )
+        elif action == "rediscover":
+            anchor = p["steps"][-1]["anchor"]
+            group = grouping(h.resolve(source).text, anchor)
+            unit = "小节" if kind == "melody" else "格"
+            h.record(
+                p,
+                action,
+                f"新题里的 {anchor} 和 {group} 让我想到，那 {anchor} {unit}也能分成 "
+                f"{anchor // group} 组。我想按每 {group} {unit}一组再看看。",
+                source=source,
+                group=group,
+            )
+        elif action == "abandon":
+            h.record(p, action, "放了一阵，还是不想接着改了。就停在已经做过的地方。")

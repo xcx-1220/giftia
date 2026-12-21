@@ -5,11 +5,14 @@ import atexit
 import os
 from pathlib import Path
 import json
+import re
 import subprocess
 import sys
-from threading import BoundedSemaphore, Timer
+from threading import BoundedSemaphore, Lock, Timer
+from time import monotonic
 
-from voice_engine import IDLE_SECONDS, PACK, PREVIEW, VERSION, CANDIDATE, FIFTH, MODELS, Unclear, short_name
+from voice_engine import (IDLE_SECONDS, PACK, PREVIEW, VERSION, CANDIDATE, FIFTH, SIXTH, MODELS, Unclear,
+                          VoiceInterrupted, short_name)
 from voice_phrasing import phrases, pause_ms
 from voice_capture import MIN_BYTES, MAX_BYTES
 
@@ -104,13 +107,14 @@ def version(requested):
         return "r3"
     if requested is True or requested == "r4":
         return "r4"
-    if requested == "r5":
-        return "r5"
+    if requested in ("r5", "r6"):
+        return requested
     raise ValueError("未知声线。")
 
 
 def package(linked):
-    return {"r3": ROOT, "r4": ROOT.with_name(CANDIDATE), "r5": ROOT.with_name(FIFTH)}[version(linked)]
+    return {"r3": ROOT, "r4": ROOT.with_name(CANDIDATE), "r5": ROOT.with_name(FIFTH),
+            "r6": ROOT.with_name(SIXTH)}[version(linked)]
 
 
 def available(linked=False):
@@ -124,47 +128,126 @@ def available(linked=False):
         return False
 
 
-def authorized(history, value):
+def playback_key(view, token):
+    if (not isinstance(view, str) or not view or not isinstance(token, str)
+            or not re.fullmatch("[0-9a-f]{32}", token)):
+        raise ValueError("无效的朗读标记。")
+    return view, token
+
+
+def interrupt(history, value, *, view):
+    if not history.owner:
+        raise PermissionError()
+    if not isinstance(value, dict) or set(value) != {"voice", "stop"} or value["voice"] != "r6":
+        raise ValueError("无效的停止请求。")
+    READER.stop(playback_key(view, value["stop"]))
+
+
+def authorized(history, value, *, view=None):
     if not history.owner:
         raise PermissionError()
     if not isinstance(value, dict):
         raise ValueError("无效的朗读请求。")
-    linked = value.get("voice") in ("r4", "r5")
-    fifth = value.get("voice") == "r5"
+    linked = value.get("voice") in ("r4", "r5", "r6")
+    fifth = value.get("voice") in ("r5", "r6")
+    sixth = value.get("voice") == "r6"
     if linked:
         value = {k: v for k, v in value.items() if k != "voice"}
     if value == {"preview": True} and value["preview"] is True:
         flags = {"linked": True, "expression": "shy", "preview": True} if linked else None
         if fifth:
             flags["fifth"] = True
+        if sixth:
+            flags["sixth"] = True
         return PREVIEW, flags, False
+    playback = None
+    if sixth and "playback" in value:
+        playback = playback_key(view, value.pop("playback"))
     if (set(value) != {"id", "part"} or not isinstance(value["id"], str)
             or not 0 < len(value["id"]) <= 180 or type(value["part"]) is not int or value["part"] < 0):
         raise ValueError("无效的朗读请求。")
     key = value["id"]
+    if playback:
+        READER.check(playback)
     row = history.ordinary([key]).get(key)
     if not row:
         return None
-    parts = phrases(row["reply"], linked=linked, fifth=fifth)
+    presence = row.get("presence") or {}
+    parts = phrases(row["reply"], linked=linked, fifth=fifth, sixth=sixth, expression=presence.get("expression"))
     if value["part"] >= len(parts):
         return None
     # Only display parameters are stored in history. A stale value must not select another reader or a preview.
-    profile = {k: v for k, v in (row.get("presence") or {}).items()
+    profile = {k: v for k, v in presence.items()
                if k in ("expression", "gesture", "pitch", "rate", "pauseMs")}
     more = value["part"] + 1 < len(parts)
     if linked:
         profile.update(linked=True, more=more, continuation=value["part"] > 0)
     if fifth:
         profile["fifth"] = True
+    if sixth:
+        profile["sixth"] = True
+        if playback:
+            profile["playback"] = playback
     return parts[value["part"]], profile, more
 
 
 class Reader:
-    """只在 SLOT 持有期间使用。超时、异常帧和空闲都会回收独立进程。"""
+    """SLOT 串行合成。停止信号走独立的小锁，不能等合成结束才能停。"""
     process = idle = None
     voice = "r3"
 
+    def __init__(self):
+        self.control = Lock()
+        self.replacement = BoundedSemaphore(1)
+        self.stopped = {}
+        self.active = None
+        self.serial = 0
+
+    def check(self, key):
+        # 只记很短时间的播放标记，防止已取消的预取分段稍晚到达。这里不接触文本或音频。
+        if key is not None:
+            with self.control:
+                if self.stopped.get(key, 0) > monotonic():
+                    raise VoiceInterrupted()
+
+    def stop(self, key):
+        with self.control:
+            now = monotonic()
+            if self.stopped.get(key, 0) > now:
+                return
+            self.stopped = {k: expiry for k, expiry in self.stopped.items() if expiry > now}
+            if len(self.stopped) >= 64:
+                del self.stopped[next(iter(self.stopped))]
+            self.stopped[key] = now + 30
+            if self.active == key and self.process:
+                try:
+                    self.process.stdin.write(json.dumps({"stop": self.serial}).encode() + b"\n")
+                    self.process.stdin.flush()
+                except (OSError, ValueError):
+                    pass  # A dead worker will also be reaped by read().
+
+    def take_after_stop(self, playback):
+        """冷启动时替换朗读。只允许同一视图的一个新任务短暂等候已经取消的旧任务。"""
+        if not playback:
+            return False
+        with self.control:
+            if (not self.active or self.active[0] != playback[0]
+                    or self.stopped.get(self.active, 0) <= monotonic()):
+                return False
+        if not self.replacement.acquire(blocking=False):
+            return False
+        try:
+            for _ in range(45):
+                self.check(playback)
+                if SLOT.acquire(timeout=.1):
+                    return True
+            return False
+        finally:
+            self.replacement.release()
+
     def close(self):
+        with self.control:
+            self.active = None
         if self.idle:
             self.idle.cancel()
             self.idle = None
@@ -183,6 +266,10 @@ class Reader:
         self.voice = version(linked)
         folder = package(linked)
         env = {"PATH": os.defpath, "LANG": "C.UTF-8", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
+        if self.voice == "r6":
+            env["MALLOC_ARENA_MAX"] = "1"
+            if os.environ.get("GIFTIA_VOICE_SERIAL") == "1":
+                env["GIFTIA_VOICE_SERIAL"] = "1"
         if os.name == "nt":
             env["SystemRoot"] = os.environ["SystemRoot"]
         command = [sys.executable, "-I", "-B", "-S", "-X", "utf8", str(ENGINE.resolve()), str(folder)]
@@ -195,11 +282,12 @@ class Reader:
         self.idle = timer
         timer.start()
 
-    def read(self, request):
+    def read(self, request, *, playback=None):
         if self.idle:
             self.idle.cancel()
             self.idle = None
-        selected = "r5" if request.get("fifth") else version(bool(request.get("linked")))
+        sixth = request.get("sixth")
+        selected = "r6" if sixth else "r5" if request.get("fifth") else version(bool(request.get("linked")))
         if self.process is None or self.process.poll() is not None or selected != self.voice:
             self.close()
             self.start(selected)
@@ -208,20 +296,33 @@ class Reader:
         watchdog.daemon = True
         watchdog.start()
         try:
-            process.stdin.write(json.dumps(request).encode() + b"\n")
-            process.stdin.flush()
+            with self.control:
+                if playback and self.stopped.get(playback, 0) > monotonic():
+                    self.arm_idle_timer()
+                    raise VoiceInterrupted()
+                if sixth and playback:
+                    self.serial += 1
+                    self.active = playback
+                    request = dict(request, ticket=self.serial)
+                process.stdin.write(json.dumps(request).encode() + b"\n")
+                process.stdin.flush()
             size = int.from_bytes(process.stdout.read(4), "big")
             if size != 4 and not 100 < size < 500_000:
                 raise OSError("Voice synthesis unavailable")
             data = process.stdout.read(size)
-            if len(data) != size or (data != b"skip" and (data[:4] != b"RIFF" or data[8:12] != b"WAVE")):
+            if len(data) != size or (data not in (b"skip", b"stop") and (data[:4] != b"RIFF" or data[8:12] != b"WAVE")):
                 raise OSError("Incomplete audio")
         except OSError:
             self.close()
             raise
         finally:
             watchdog.cancel()
+            with self.control:
+                self.active = None
         self.arm_idle_timer()
+        self.check(playback)
+        if data == b"stop":
+            raise VoiceInterrupted()
         if data == b"skip":
             raise Unclear()
         return data
@@ -248,24 +349,32 @@ def prepare(linked=False):
 
 def synthesize(text, profile):
     flags = profile or {}
-    fifth = bool(flags.get("fifth"))
+    sixth = bool(flags.get("sixth"))
+    playback = flags.get("playback") if sixth else None
+    READER.check(playback)
+    fifth = sixth or bool(flags.get("fifth"))
     linked = fifth or bool(flags.get("linked"))
-    selected = "r5" if fifth else linked
+    selected = "r6" if sixth else "r5" if fifth else linked
     folder = package(selected)
     if not available(selected):
         raise OSError("No voice package")
     if (profile is None or flags.get("preview")) and (folder / "preview.wav").is_file():
+        if sixth:
+            prepare("r6")
         return (folder / "preview.wav").read_bytes()
     if profile is not None:
-        clip = short_name(text, fifth=fifth)
+        clip = short_name(text, fifth=fifth, sixth=sixth, expression=flags.get("expression"))
         if clip and (folder / "short" / clip).is_file():
             if fifth and flags.get("more"):
-                prepare("r5")
+                prepare(selected)
             return (folder / "short" / clip).read_bytes()
-    if not SLOT.acquire(blocking=False):
+    if not SLOT.acquire(blocking=False) and not READER.take_after_stop(playback):
         raise VoiceBusy()
     try:
-        return READER.read({"text": text, "expression": flags.get("expression", "calm"), "linked": linked, "fifth": fifth,
-                            "more": bool(flags.get("more")), "continuation": bool(flags.get("continuation"))})
+        job = {"text": text, "expression": flags.get("expression", "calm"), "linked": linked, "fifth": fifth,
+               "more": bool(flags.get("more")), "continuation": bool(flags.get("continuation"))}
+        if sixth:
+            return READER.read(dict(job, sixth=True), playback=playback)
+        return READER.read(job)
     finally:
         SLOT.release()

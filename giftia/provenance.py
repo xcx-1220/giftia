@@ -78,6 +78,9 @@ def forget_anchors(state, purpose, *, pairs=None):
 def turn_version(hub):
     """生成前与实际提交前都核对决定所用的消息，兼容没有心理来源的访客轮次。"""
     ids = set(hub.last_decision.sources)
+    shift = getattr(hub, "last_shift", None)
+    if shift:
+        ids.update(shift.sources)
     if hub.current_user_message_id:
         ids.add(hub.current_user_message_id)
     keys = sorted(ids)
@@ -88,7 +91,7 @@ def turn_version(hub):
     checks = []
     if attention and attention.uses_habits:
         checks.extend(scope.store.state_get(k + scope.key, "") for k in
-                      ("formation:v1:", "anchor:v1:habit:", "anchor:v1:ritual:"))
+                      ("formation:v1:", "anchor:v1:habit:", "anchor:v1:ritual:", "after:v1:"))
     if attention and attention.uses_projects:
         try:
             checks.append(hub.studio(hub.handler_id).project_version())

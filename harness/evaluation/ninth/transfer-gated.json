@@ -1,0 +1,598 @@
+{
+  "counts": {
+    "none": 73,
+    "other": 1,
+    "miss": 1,
+    "match": 9
+  },
+  "rows": [
+    {
+      "index": 0,
+      "target": "hold",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 1,
+      "target": "hold",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 2,
+      "target": "hold",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 3,
+      "target": "hold",
+      "shift": "hold",
+      "via": "context",
+      "outcome": "other"
+    },
+    {
+      "index": 4,
+      "target": "hold",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 5,
+      "target": "hold",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 6,
+      "target": "hold",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 7,
+      "target": "hold",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 8,
+      "target": "hold",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 9,
+      "target": "hold",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 10,
+      "target": "hold",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 11,
+      "target": "hold",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 12,
+      "target": "setback",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 13,
+      "target": "setback",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 14,
+      "target": "setback",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 15,
+      "target": "setback",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 16,
+      "target": "setback",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 17,
+      "target": "setback",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 18,
+      "target": "setback",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 19,
+      "target": "setback",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 20,
+      "target": "setback",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 21,
+      "target": "setback",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 22,
+      "target": "setback",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 23,
+      "target": "setback",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 24,
+      "target": "relief",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 25,
+      "target": "relief",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 26,
+      "target": "relief",
+      "shift": "setback",
+      "via": "paired",
+      "outcome": "miss"
+    },
+    {
+      "index": 27,
+      "target": "relief",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 28,
+      "target": "relief",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 29,
+      "target": "relief",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 30,
+      "target": "relief",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 31,
+      "target": "relief",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 32,
+      "target": "relief",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 33,
+      "target": "relief",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 34,
+      "target": "relief",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 35,
+      "target": "relief",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 36,
+      "target": "play",
+      "shift": "play",
+      "via": "paired",
+      "outcome": "match"
+    },
+    {
+      "index": 37,
+      "target": "play",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 38,
+      "target": "play",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 39,
+      "target": "play",
+      "shift": "play",
+      "via": "paired",
+      "outcome": "match"
+    },
+    {
+      "index": 40,
+      "target": "play",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 41,
+      "target": "play",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 42,
+      "target": "play",
+      "shift": "play",
+      "via": "paired",
+      "outcome": "match"
+    },
+    {
+      "index": 43,
+      "target": "play",
+      "shift": "play",
+      "via": "paired",
+      "outcome": "match"
+    },
+    {
+      "index": 44,
+      "target": "play",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 45,
+      "target": "play",
+      "shift": "play",
+      "via": "paired",
+      "outcome": "match"
+    },
+    {
+      "index": 46,
+      "target": "play",
+      "shift": "play",
+      "via": "paired",
+      "outcome": "match"
+    },
+    {
+      "index": 47,
+      "target": "play",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 48,
+      "target": "settle",
+      "shift": "settle",
+      "via": "paired",
+      "outcome": "match"
+    },
+    {
+      "index": 49,
+      "target": "settle",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 50,
+      "target": "settle",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 51,
+      "target": "settle",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 52,
+      "target": "settle",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 53,
+      "target": "settle",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 54,
+      "target": "settle",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 55,
+      "target": "settle",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 56,
+      "target": "settle",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 57,
+      "target": "settle",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 58,
+      "target": "settle",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 59,
+      "target": "settle",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 60,
+      "target": "revise",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 61,
+      "target": "revise",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 62,
+      "target": "revise",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 63,
+      "target": "revise",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 64,
+      "target": "revise",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 65,
+      "target": "revise",
+      "shift": "revise",
+      "via": "paired",
+      "outcome": "match"
+    },
+    {
+      "index": 66,
+      "target": "revise",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 67,
+      "target": "revise",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 68,
+      "target": "revise",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 69,
+      "target": "revise",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 70,
+      "target": "revise",
+      "shift": "revise",
+      "via": "paired",
+      "outcome": "match"
+    },
+    {
+      "index": 71,
+      "target": "revise",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 72,
+      "target": "pass",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 73,
+      "target": "pass",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 74,
+      "target": "pass",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 75,
+      "target": "pass",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 76,
+      "target": "pass",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 77,
+      "target": "pass",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 78,
+      "target": "pass",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 79,
+      "target": "pass",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 80,
+      "target": "pass",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 81,
+      "target": "pass",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 82,
+      "target": "pass",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    },
+    {
+      "index": 83,
+      "target": "pass",
+      "shift": "",
+      "via": "",
+      "outcome": "none"
+    }
+  ]
+}

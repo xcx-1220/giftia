@@ -33,6 +33,8 @@ COOKIE = "isla_fixture"
 ARTWORK = ("/isla-0659c342.webp", "/xiyin-avatar-9a44addc.webp", "/xiyin-window-8471cd39.webp")
 ASSETS = {"/": ("index.html", "text/html"), "/chat.js": ("chat.js", "text/javascript"),
           "/room.css": ("room.css", "text/css"), "/room.js": ("room.js", "text/javascript"),
+          "/window-motion.js": ("window-motion.js", "text/javascript"),
+          "/workshop.js": ("workshop.js", "text/javascript"), "/workshop.css": ("workshop.css", "text/css"),
           "/listening.js": ("listening.js", "text/javascript"), "/mic-worklet.js": ("mic-worklet.js", "text/javascript"),
           **{name: (name[1:], "image/webp") for name in ARTWORK},
           "/chat.css": ("chat.css", "text/css"), "/sw.js": ("sw.js", "text/javascript")}
@@ -196,8 +198,11 @@ class WebWorker:
         except TurnCancelled:
             pass  # User cancellation is already persisted. Shutdown leaves work recoverable.
         except (ValueError, GenerationFailed, OSError) as error:
-            print(f"[isla-web] {job['kind']} {job['id']}: {error}", flush=True)
-            message = str(error) if isinstance(error, ValueError) else "处理失败，请重试。"
+            print(f"[isla-web] {job['kind']} {job['id']}: {type(error).__name__}", flush=True)
+            if isinstance(error, GenerationFailed):
+                message = "这次没能生成回复。消息还在这里，模型服务恢复后可以点「重试回复」。"
+            else:
+                message = str(error) if isinstance(error, ValueError) else "处理失败，请重试。"
             self.state.transition(job, ("running", "committing"), "failed", error=message)
 
     def answer(self, job, roles, runtime, principal, cancelled, reserve_commit):
@@ -462,6 +467,7 @@ class WebGateway(Gateway):
                 state["voiceEnabled"] = history.owner and web_voice.available()
                 state["voiceCandidate"] = bool(state["voiceEnabled"] and web_voice.available(True))
                 state["voiceFifth"] = bool(state["voiceEnabled"] and web_voice.available("r5"))
+                state["voiceSixth"] = bool(state["voiceEnabled"] and web_voice.available("r6"))
                 state["speechInput"] = bool(history.owner and web_voice.input_available())
                 if history.owner:
                     state["studioRevision"] = history.store.meta_get("studio_revision", "")
@@ -569,7 +575,7 @@ class WebGateway(Gateway):
                         return
                 web_voice.LISTENER.prepare()
                 requested = self.headers.get("X-Voice-Prepare")
-                if requested in ("1", "r4", "r5") and web_voice.input_available():
+                if requested in ("1", "r4", "r5", "r6") and web_voice.input_available():
                     web_voice.prepare(requested)
                 self.output(200, {})
             elif self.path == API + "/attachments":
@@ -660,9 +666,14 @@ class WebGateway(Gateway):
     def read_voice(self, principal, view, binding, value):
         def visible():
             with history_snapshot(self.worker.lab.database, principal, binding) as history:
-                return web_voice.authorized(history, value)
+                return web_voice.authorized(history, value, view=view)
 
         try:
+            if isinstance(value, dict) and "stop" in value:
+                with history_snapshot(self.worker.lab.database, principal, binding) as history:
+                    web_voice.interrupt(history, value, view=view)
+                self.output(200, {})
+                return
             request = visible()
             if request is None:
                 self.error(404, "这条回复已不可用。")
@@ -681,6 +692,8 @@ class WebGateway(Gateway):
             self.error(409, "当前会话已变化，请刷新。")
         except PermissionError:
             self.error(403, "只有搭档可以使用朗读。")
+        except web_voice.VoiceInterrupted:
+            self.error(409, "已停止朗读。")
         except web_voice.Unclear:
             self.error(422, "这段没读准，已停止朗读。可以改用设备声音。")
         except web_voice.VoiceBusy:
@@ -728,7 +741,7 @@ class WebGateway(Gateway):
             return
         self.worker.wake.set()
         self.output(202, {"id": value["requestId"]})
-        if (attachment_id is None and self.headers.get("X-Voice-Prepare") in ("1", "r4", "r5")
+        if (attachment_id is None and self.headers.get("X-Voice-Prepare") in ("1", "r4", "r5", "r6")
                 and self.server.sessions and principal == self.server.sessions.owner):
             web_voice.prepare(self.headers["X-Voice-Prepare"])
 

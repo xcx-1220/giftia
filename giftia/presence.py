@@ -110,9 +110,11 @@ def perform(text, signals, decision, mind, recent, now, state, *, daily=True, re
         mood = "bright"
     elif act == "angle_patience":
         mood = "tender"
-    elif act in ("relieved", "settle"):
+    elif act in ("relieved", "settle", "known_pause", "heard_later", "forget_review"):
         mood, fixed = "tender", True
-    elif act in ("investigate", "angle_curiosity", "explore_alone", "project"):
+    elif act in ("remember_change", "practice_review"):
+        mood, fixed = "thoughtful", True
+    elif act in ("investigate", "angle_curiosity", "explore_alone", "project", "noticed_detail"):
         mood, fixed = "curious", True
     elif reading:
         mood, fixed = reading.expression, True

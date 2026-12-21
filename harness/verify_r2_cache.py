@@ -38,6 +38,8 @@ class SwitchableOrigin(TLSProxy):
                   '/sw.js': ('sw.js', 'text/javascript'), '/app.js': ('app.js', 'text/javascript'),
                   '/chat.js': ('chat.js', 'text/javascript'), '/chat.css': ('chat.css', 'text/css'),
                   '/room.js': ('room.js', 'text/javascript'), '/room.css': ('room.css', 'text/css'),
+                  '/window-motion.js': ('window-motion.js', 'text/javascript'),
+                  '/workshop.js': ('workshop.js', 'text/javascript'), '/workshop.css': ('workshop.css', 'text/css'),
                   '/listening.js': ('listening.js', 'text/javascript'),
                   '/mic-worklet.js': ('mic-worklet.js', 'text/javascript'),
                   '/isla-0659c342.webp': ('isla-0659c342.webp', 'image/webp'),
@@ -163,6 +165,7 @@ BROWSER = r"""async page => {
       prior: localStorage.getItem('ella.history.test'),
     }), fixture.currentCache);
     const shell = ['/', '/chat.css', '/chat.js', '/room.css', '/room.js', '/listening.js', '/mic-worklet.js',
+                   '/window-motion.js', '/workshop.js', '/workshop.css',
                    '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'];
     if (state.entries.length !== shell.length || shell.some(name => !state.entries.includes(name)) ||
         state.entries.some(name => name.startsWith('/api')) ||

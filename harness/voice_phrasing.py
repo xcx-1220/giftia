@@ -19,6 +19,9 @@ TRANSLATE = str.maketrans("0123456789", DIGITS)
 PIVOTS = ("可是", "不过", "要是", "但是", "只是", "因为", "所以", "其实", "如果", "那就", "然后",
           "等到", "虽然", "反而", "还是", "不然", "也许", "原来", "后来", "直到", "结果", "毕竟",
           "有没有", "我想", "你想", "我也", "可我", "我就", "我才", "你就", "不如", "好像", "而且")
+# 「她撑不过冬天」里的「不过」是动词补语，不能按转折词处理。
+COMPLEMENT = re.compile(r"[撑熬赶听看说读写受压唱拿放忍走跑躲比打记找学想弄挤追转握接等爬忙]"
+                        r"[不得](?:下去|出来|明白|起来|清楚|过|见|懂|清|住|起|到|开|完|动|惯|了|下|去|来|出|上|着)")
 
 
 def features(text, boundary):
@@ -136,10 +139,11 @@ def boundary_cost(text, i):
     return 8 - max(-4, min(4, score)) * 1.8
 
 
-def phrases(text, *, linked=False, fifth=False):
+def phrases(text, *, linked=False, fifth=False, sixth=False, expression=None):
     text = clean(text)
     if not text:
         return []
+    fifth = fifth or sixth
     linked = linked or fifth
     n = len(text)
     early = 0
@@ -147,14 +151,20 @@ def phrases(text, *, linked=False, fifth=False):
         # 完整的短答可先播，逗号、引文、问号的语气不能拿陈述句录音替代。
         from voice_engine import short_name
         end = re.search("[。！？]", text[:12])
-        if end and short_name(text[:end.end()], fifth=True) and len(READABLE.findall(text[end.end():])) >= 5:
-            early = end.end()
+        if end and short_name(text[:end.end()], fifth=True, sixth=sixth, expression=expression):
+            rest = text[end.end():]
+            if len(READABLE.findall(rest)) >= 5 or (sixth and short_name(rest, sixth=True, expression=expression)):
+                early = end.end()
     # 动态规划同时看下一口气，避免把最后两三个字单独留给下一次合成。
     cost, cut = [0.] * (n + 1), [n] * n
     units = [0.]
     for ch in text:
         units.append(units[-1] + (0 if ch.isspace() else .45 if ch.isascii() else 1))
     breaks = [0.] + [boundary_cost(text, i) for i in range(1, n)] + [0.]
+    if sixth:
+        for word in COMPLEMENT.finditer(text):
+            for boundary in range(word.start()+1, word.end()):
+                breaks[boundary] += 65
     for start in range(n - 1, -1, -1):
         target = 15 if not start else 18
         if linked:
@@ -162,6 +172,8 @@ def phrases(text, *, linked=False, fifth=False):
         if fifth:
             # 短答可直接播放。它后面的第一段也要尽量趁这口气准备好。
             target = 11 if early and start == early else 12 if not start else 18
+        if sixth:
+            target = 10 if start == early else 16
         best = float("inf")
         for end in range(start + 1, min(n, start + LIMIT) + 1):
             size = units[end] - units[start]
@@ -183,6 +195,14 @@ def phrases(text, *, linked=False, fifth=False):
                     loss -= 2.8
                 if fifth and start == early and text[end-1] in END and size >= 6:
                     loss -= 4
+                if sixth:
+                    # 第一段先找完整的句号。相邻两段太悬殊时，预取来不及，容易突然停住。
+                    following = units[cut[end]] - units[end]
+                    loss += .18 * max(0, following - 1.45 * size) ** 2
+                    if start == early and text[end-1] in END and size >= 6:
+                        loss -= 5
+                    if text[end-1] in "，；" and size >= 9 and following >= 8:
+                        loss -= 2.5
             if loss < best:
                 best, cut[start] = loss, end
         cost[start] = best
@@ -200,6 +220,14 @@ def pause_ms(text, profile):
     mark = text.rstrip(CLOSING)[-1:]
     base = 270 if mark in END else 295 if mark == "…" else 130 if mark in SOFT else 65
     adjust = min(65, max(-35, ((profile or {}).get("pauseMs", 180) - 180) * .42))
+    if profile and profile.get("sixth"):
+        mood = profile.get("expression")
+        gap = 105 if mark in END else 215 if mark == "…" else 84 if mark in "；：" else 29 if mark in SOFT else 0
+        if mark in END and mood in ("quiet", "shy", "tender", "thoughtful"):
+            gap += 32
+        if mark in "！？" and mood in ("bright", "curious"):
+            gap -= 30
+        return max(0, round(gap + adjust * (.75 if mark in END + "…" else .35)))
     if profile and profile.get("fifth"):
         # 音频本身留有气口。这里只补足标点和当下语势需要的间隔。
         mood = profile.get("expression")

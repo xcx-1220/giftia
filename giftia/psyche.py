@@ -12,6 +12,7 @@ from .growth import Encounter, Growth
 from .formation import Notebook
 from .support import Exchange, Support
 from .character import Character
+from .afterwards import SharedPast
 
 
 @dataclass(frozen=True)
@@ -63,6 +64,13 @@ class Decision:
     action: str = ""
     cue: str = ""
     sources: tuple[int, ...] = ()
+    missing: str = ""  # A named gap needs an honest answer even if the writer embellishes.
+
+    @property
+    def text_only(self):
+        # Self-review uses already verified observations. It cannot turn a guess into a tool write.
+        return bool(self.missing) or self.action in (
+            "open_choice", "try_choice", "release_choice", "remember_change", "practice_review")
 
 
 # 半衰期按小时。这里只决定余韵的长短，不修改长期关系。
@@ -87,6 +95,7 @@ def evidence(*parts):
 class Mind:
     notebook: Notebook = field(default_factory=Notebook)
     character: Character = field(default_factory=Character)
+    after: SharedPast = field(default_factory=SharedPast)
     delivered: list[Event] = field(default_factory=list)
     superseded: frozenset[int] = frozenset()
     reading_links: bool = True

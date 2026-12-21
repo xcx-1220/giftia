@@ -32,8 +32,9 @@ input{width:18px;height:18px;vertical-align:middle;accent-color:#116575}label{fo
 <fieldset><legend>哪段更自然？</legend>
 <div class="vote" id="vote"><button>前者</button><button>后者</button><button>相当</button><button>都不自然</button></div></fieldset>
 <div class="fault"><label><input type="checkbox" id="first"> 前者读错或漏字</label><label><input type="checkbox" id="second"> 后者读错或漏字</label></div>
+<div class="fault" id="rhythm" hidden><label><input type="checkbox" id="firstBreak"> 前者开口或停顿突兀</label><label><input type="checkbox" id="secondBreak"> 后者开口或停顿突兀</label></div>
 <label for="note">听感笔记（可选）</label>
-<textarea rows="2" maxlength="480" id="note" placeholder="像不像汐音？哪一句突然像换了人？名字、数字和否定词读对了吗？"></textarea>
+<textarea rows="2" maxlength="480" id="note" placeholder="哪一段语速太赶？轻声、尾音自然吗？名字、数字和否定词读对了吗？"></textarea>
 <nav><button id="prev">上一组</button><button id="next" class="main">下一组</button></nav>
 <div class="hint" id="message" role="status"></div>
 </article>
@@ -49,6 +50,9 @@ const bank=___BANK___;
 const [baseVersion,baseName,testVersion,testName]=___TITLES___;
 const id=n=>document.getElementById(n), store='xiyin-listening-___CODE___';
 const player=id('player'), buttons=[id('a'),id('b')], labels=Array.from(id('vote').children);
+const rhythm=testVersion==='第六版';
+id('rhythm').style.display=rhythm?'grid':'none';
+id('rhythm').hidden=!rhythm;
 let ui={cursor:0,done:false,rows:bank.map(()=>({vote:null,bad:[false,false],heard:[false,false],note:''}))};
 try{const old=JSON.parse(localStorage.getItem(store));if(old?.rows?.length===bank.length && bank[old.cursor])ui=old;}catch{}
 let which=-1;
@@ -83,6 +87,7 @@ function render(){
   id('scene').textContent=t.scene+'　·　'+(t.long?'连读':'短答');
   id('line').textContent=t.line;
   id('first').checked=row().bad[0];id('second').checked=row().bad[1];id('note').value=row().note;
+  if(rhythm){row().abrupt??=[false,false];id('firstBreak').checked=row().abrupt[0];id('secondBreak').checked=row().abrupt[1];}
   id('prev').disabled=ui.cursor===0;
   id('next').textContent=ui.cursor===31?'完成核对':ui.cursor===15?'继续下半场':'下一组';
   id('message').textContent=ui.cursor===15?'听完这一组可以先休息。':'两段都听完后即可选择。';
@@ -91,6 +96,7 @@ function render(){
 labels.forEach((b,i)=>b.onclick=()=>{row().vote=i;id('message').textContent='这一组已记下。';lock();save();});
 id('note').oninput=e=>{row().note=e.target.value;save();};
 ['first','second'].forEach((k,i)=>id(k).onchange=e=>{row().bad[i]=e.target.checked;save();});
+if(rhythm)['firstBreak','secondBreak'].forEach((k,i)=>id(k).onchange=e=>{row().abrupt[i]=e.target.checked;save();});
 id('prev').onclick=()=>{ui.cursor=Math.max(0,ui.cursor-1);render();};
 id('next').onclick=()=>{
   if(row().vote===null){id('message').textContent='请听完两段，再选一种感受。';return;}
@@ -111,6 +117,7 @@ function reveal(){
   if(testVersion==='第四版')line.push((wins.length>=20&&multi>=10&&!bad.length?'这次个人偏好达到试听参考线。':'暂时保留原来的声音。')+
     '试听参考线为总计 20 次、连读 10 次。上线替换还需要复核关键读音和每类退步。');
   else line.push('这些结果只记录本次试听。你可以单独核对读错、漏字和补录的部分。');
+  if(rhythm)line.push('开口或停顿突兀的标记中，'+testName+'有 '+rows.filter(x=>x.abrupt?.[x.candidatePosition-1]).length+' 处，'+baseName+'有 '+rows.filter(x=>x.abrupt?.[2-x.candidatePosition]).length+' 处。');
   for(const scene of new Set(rows.map(x=>x.scene)))line.push(scene+'　'+testName+'获选 '+wins.filter(x=>x.scene===scene).length+' / 4');
   id('stats').textContent=line.join('\n');
   id('answers').replaceChildren();
@@ -119,7 +126,8 @@ function reveal(){
     const side=x.candidatePosition===1?'前者':'后者';
     const take=x.makeup.map((v,j)=>v?[baseName,testName][j]+'补录':'').filter(Boolean).join('、');
     const issues=x.bad.map((v,j)=>v?['前者','后者'][j]+'读音待复核':'').filter(Boolean).join('、');
-    p.textContent=[(i+1)+' · '+x.line,testName+'为'+side,'选了'+x.choice,take,issues,x.note].filter(Boolean).join('　');
+    const pauses=(x.abrupt||[]).map((v,j)=>v?['前者','后者'][j]+'开口或停顿待复核':'').filter(Boolean).join('、');
+    p.textContent=[(i+1)+' · '+x.line,testName+'为'+side,'选了'+x.choice,take,issues,pauses,x.note].filter(Boolean).join('　');
     id('answers').append(p);
   });
 }

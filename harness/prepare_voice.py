@@ -10,7 +10,7 @@ import tempfile
 import unicodedata
 import zipfile
 
-from voice_engine import VERSION, CANDIDATE, FIFTH, PACK, FIXED, load, finish, encode, short_name
+from voice_engine import VERSION, CANDIDATE, FIFTH, SIXTH, PACK, FIXED, load, finish, encode, short_name
 
 PROFILE = Path(__file__).with_name("voice_sources")
 INPUTS = json.loads((PROFILE / "checksums.json").read_text(encoding="utf8"))
@@ -142,36 +142,47 @@ def fourth(folder):
     print(CANDIDATE, marks["q.data"])
 
 
-def fifth(folder):
-    """Build a new R5 from a verified R4 without modifying either of the previous releases."""
+def sibling(folder, *, sixth):
+    """Only derive a new opt-in sibling from the verified previous release."""
     from voice_lab.merge import merge
-    from voice_lab.first_words import generate
-    from voice_lab.distribute_fifth import ADAPTER, FRAMES, TARGET, audio_files, verify_model
-
-    current, destination = folder / CANDIDATE, folder / FIFTH
+    if sixth:
+        from voice_lab.sixth_words import generate
+        from voice_lab import distribute_sixth as release
+        base, name, weights, clips, gain = FIFTH, SIXTH, "breath.npz", "sixth_short.json", release.GAIN
+    else:
+        from voice_lab.first_words import generate
+        from voice_lab import distribute_fifth as release
+        base, name, weights, clips, gain = CANDIDATE, FIFTH, "intonation.npz", "fifth_short.json", .65
+    current, destination = folder / base, folder / name
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(destination)
-    adapter = PROFILE / "intonation.npz"
-    if digest(adapter) != ADAPTER or digest(PROFILE / "fifth_short.json") != FRAMES:
-        raise ValueError("Unexpected R5 adapter or fixed phrases")
-    marks = verify_model(current)
+    adapter = PROFILE / weights
+    if digest(adapter) != release.ADAPTER or digest(PROFILE / clips) != release.FRAMES:
+        raise ValueError(f"Unexpected {name} adapter or fixed phrases")
+    marks = release.verify_model(current)
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
-        staging = Path(tmp) / FIFTH
+        staging = Path(tmp) / name
         out = staging / PACK
         out.mkdir(parents=True)
-        for name in marks:
-            shutil.copyfile(current / PACK / name, out / name)
-        marks["q.data"] = merge(out, adapter, gain=.65)
-        if marks["q.data"] != TARGET:
-            raise ValueError("Unexpected R5 weights")
+        for filename in marks:
+            shutil.copyfile(current / PACK / filename, out / filename)
+        marks["q.data"] = merge(out, adapter, gain=gain)
+        if marks["q.data"] != release.TARGET:
+            raise ValueError(f"Unexpected {name} weights")
         (staging / "files.json").write_text(json.dumps(marks, indent=1), encoding="utf8")
-        verify_model(staging)
+        release.verify_model(staging)
         if (current / "python").is_dir():
             shutil.copytree(current / "python", staging / "python")
         generate(out, staging)
-        audio_files(staging)
+        release.audio_files(staging)
+        if destination.exists() or destination.is_symlink():
+            raise FileExistsError(destination)
         staging.rename(destination)
-    print(FIFTH, marks["q.data"])
+    print(name, marks["q.data"])
+
+
+def fifth(folder):
+    sibling(folder, sixth=False)
 
 
 def prepare(folder):
@@ -273,7 +284,11 @@ if __name__ == "__main__":
     mode.add_argument("--bundle-only", action="store_true")
     mode.add_argument("--fourth", action="store_true", help="Derive an opt-in sibling of a completed R3 installation")
     mode.add_argument("--fifth", action="store_true", help="Derive an opt-in sibling of a completed R4 installation")
+    mode.add_argument("--sixth", action="store_true", help="Derive an opt-in sibling of a completed R5 installation")
     args = parser.parse_args()
+    if args.sixth:
+        sibling(args.folder.resolve(), sixth=True)
+        raise SystemExit()
     if args.fifth:
         fifth(args.folder.resolve())
         raise SystemExit()

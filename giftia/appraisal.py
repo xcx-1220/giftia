@@ -169,7 +169,8 @@ def perceive(text: str, now: datetime) -> Signals:
         act = "resume"
     elif joint and (topic or due or definite):
         act = "propose"
-    elif _ACCEPT.match(line) and not tentative and not _NEGATIVE.search(line) and not raw.endswith(("?", "？")):
+    elif (_ACCEPT.match(line) and not tentative and not _NEGATIVE.search(line) and not raw.endswith(("?", "？"))
+          and not re.search(r"[，,。!！ ](?:那)?我(?:要|先|还是|现在|就|得)?(?:去|走|下线|睡|撤)", line)):
         act = "accept"
     else:
         act = ""

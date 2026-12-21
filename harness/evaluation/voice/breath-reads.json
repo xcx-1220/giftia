@@ -1,0 +1,5072 @@
+{
+ "notes": [
+  "Zero-based entries from the independent R6 script. Shorter transcripts are ASR flags, not a human omission count.",
+  "Reads include all acoustic attempts. An empty list denotes a preverified clip, null denotes no waveform.",
+  "Scans preserve the first read and any recheck with original pauses. Neither version retries unverified audio in the browser.",
+  "Timing is local. Estimated waits assume one-segment prefetch without network delay. Naturalness needs personal listening.",
+  "Supplementary offline takes do not change the recorded production pass rates."
+ ],
+ "blind": [
+  {
+   "index": 0,
+   "mood": "calm",
+   "line": "我还留着半个梨。",
+   "r5": {
+    "parts": [
+     "我还留着半个梨。"
+    ],
+    "reads": [
+     [
+      "我还留着半个梨"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.638,
+      "peak": 0.5,
+      "rms": 0.101724,
+      "onset": 70,
+      "tail": 70,
+      "gap": 0,
+      "edgesDb": [
+       4.756,
+       -9.892
+      ],
+      "pause": 0,
+      "time": 0.8915,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "我还留着半个梨"
+      ]
+     ]
+    ],
+    "digest": "f07a4d2b4aef2e82864dad42c07f41e986166f1c0ba3b29acfc1622272c645ba"
+   },
+   "r6": {
+    "parts": [
+     "我还留着半个梨。"
+    ],
+    "reads": [
+     [
+      "我还留着半个梨"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.798,
+      "peak": 0.48916,
+      "rms": 0.10306,
+      "onset": 70,
+      "tail": 30,
+      "gap": 50,
+      "edgesDb": [
+       2.408,
+       -5.157
+      ],
+      "pause": 0,
+      "time": 0.7932,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "我还留着半个梨"
+      ]
+     ]
+    ],
+    "digest": "57a7e5b7d013482f2fe4ecda64c32c4e7f589fc16736cf69bfd19b7a790f0037"
+   }
+  },
+  {
+   "index": 1,
+   "mood": "calm",
+   "line": "把那个小盘子递给我吧。",
+   "r5": {
+    "parts": [
+     "把那个小盘子递给我吧。"
+    ],
+    "reads": [
+     [
+      "把那个小盘子递给我吧"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.498,
+      "peak": 0.41724,
+      "rms": 0.102754,
+      "onset": 70,
+      "tail": 110,
+      "gap": 20,
+      "edgesDb": [
+       0.203,
+       -8.482
+      ],
+      "pause": 0,
+      "time": 1.289,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "把那个小盘子递给我吧"
+      ]
+     ]
+    ],
+    "digest": "8e3adec94c1bc41ead4560504e9d59b10cc37d4c87718b339a2d9b363485d5c0"
+   },
+   "r6": {
+    "parts": [
+     "把那个小盘子递给我吧。"
+    ],
+    "reads": [
+     [
+      "把那个小盘子递给我吧"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.728,
+      "peak": 0.43068,
+      "rms": 0.103063,
+      "onset": 70,
+      "tail": 100,
+      "gap": 260,
+      "edgesDb": [
+       3.046,
+       -7.912
+      ],
+      "pause": 0,
+      "time": 1.0331,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "把那个小盘子递给我吧"
+      ]
+     ]
+    ],
+    "digest": "a0ac87e011e32e0ba56aded6e260f1bd1015b68cc5cc0a22c5d1d5bde337a383"
+   }
+  },
+  {
+   "index": 2,
+   "mood": "calm",
+   "line": "水已经烧开了。茶叶在左边那个白罐子里，旁边的蓝罐子，装的是昨天剩下的糖。",
+   "r5": {
+    "parts": [
+     "水已经烧开了。",
+     "茶叶在左边那个白罐子里，",
+     "旁边的蓝罐子，装的是昨天剩下的糖。"
+    ],
+    "reads": [
+     [
+      null,
+      "水已经烧开了"
+     ],
+     [
+      "茶叶在左边那个白罐子里"
+     ],
+     [
+      "旁边的蓝罐子装的是昨天剩下的糖"
+     ]
+    ],
+    "ok": true,
+    "firstPass": false,
+    "segments": [
+     {
+      "seconds": 1.94,
+      "peak": 0.5352,
+      "rms": 0.103294,
+      "onset": 70,
+      "tail": 60,
+      "gap": 80,
+      "edgesDb": [
+       -10.554,
+       -5.251
+      ],
+      "pause": 128,
+      "time": 2.0619,
+      "fixed": false
+     },
+     {
+      "seconds": 2.227,
+      "peak": 0.50688,
+      "rms": 0.103057,
+      "onset": 40,
+      "tail": 40,
+      "gap": 40,
+      "edgesDb": [
+       -14.447,
+       -9.0
+      ],
+      "pause": 34,
+      "time": 1.1526,
+      "fixed": false
+     },
+     {
+      "seconds": 3.445,
+      "peak": 0.57754,
+      "rms": 0.103712,
+      "onset": 30,
+      "tail": 50,
+      "gap": 190,
+      "edgesDb": [
+       -0.612,
+       -9.48
+      ],
+      "pause": 0,
+      "time": 1.661,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       null
+      ],
+      [
+       "水已经烧开了"
+      ]
+     ],
+     [
+      [
+       "茶叶在左边那个白罐子里"
+      ]
+     ],
+     [
+      [
+       "旁边的蓝罐子装的是昨天剩下的糖"
+      ]
+     ]
+    ],
+    "digest": "1a7257c5b5e0816c5f06a4bdb991866af35f805230a9684b00bcb33cbc919ffc"
+   },
+   "r6": {
+    "parts": [
+     "水已经烧开了。",
+     "茶叶在左边那个白罐子里，",
+     "旁边的蓝罐子，装的是昨天剩下的糖。"
+    ],
+    "reads": [
+     [
+      "水已经烧开了"
+     ],
+     [
+      "茶叶在左边那个白罐子里"
+     ],
+     [
+      "旁边的蓝罐子装的是昨天剩下的糖"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.39,
+      "peak": 0.57523,
+      "rms": 0.10352,
+      "onset": 70,
+      "tail": 60,
+      "gap": 0,
+      "edgesDb": [
+       -15.109,
+       -6.344
+      ],
+      "pause": 105,
+      "time": 0.6843,
+      "fixed": false
+     },
+     {
+      "seconds": 2.307,
+      "peak": 0.46017,
+      "rms": 0.10355,
+      "onset": 30,
+      "tail": 40,
+      "gap": 10,
+      "edgesDb": [
+       -12.716,
+       -8.959
+      ],
+      "pause": 29,
+      "time": 0.9858,
+      "fixed": false
+     },
+     {
+      "seconds": 3.225,
+      "peak": 0.48516,
+      "rms": 0.103232,
+      "onset": 30,
+      "tail": 40,
+      "gap": 140,
+      "edgesDb": [
+       -12.022,
+       -7.605
+      ],
+      "pause": 0,
+      "time": 1.2691,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "水已经烧开了"
+      ]
+     ],
+     [
+      [
+       "茶叶在左边那个白罐子里"
+      ]
+     ],
+     [
+      [
+       "旁边的蓝罐子装的是昨天剩下的糖"
+      ]
+     ]
+    ],
+    "digest": "8d1f8c3e004401aedddc8e205b5ef043f125f36db43f92b18d4d7832dee70411"
+   }
+  },
+  {
+   "index": 3,
+   "mood": "calm",
+   "line": "我给那把伞换了根带子。原来那根太短，每回收起来都要绕很久，今天一下就扣上了。",
+   "r5": {
+    "parts": [
+     "我给那把伞换了根带子。",
+     "原来那根太短，每回收起来都要绕很久，",
+     "今天一下就扣上了。"
+    ],
+    "reads": [
+     [
+      "我给那把伞换了根带子"
+     ],
+     [
+      "原来那根太短每回收起来都要绕很久"
+     ],
+     [
+      "今天一下就扣上了"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.33,
+      "peak": 0.61668,
+      "rms": 0.102475,
+      "onset": 70,
+      "tail": 40,
+      "gap": 230,
+      "edgesDb": [
+       4.712,
+       -11.703
+      ],
+      "pause": 128,
+      "time": 1.1575,
+      "fixed": false
+     },
+     {
+      "seconds": 3.487,
+      "peak": 0.46652,
+      "rms": 0.102961,
+      "onset": 40,
+      "tail": 50,
+      "gap": 160,
+      "edgesDb": [
+       2.858,
+       -4.991
+      ],
+      "pause": 34,
+      "time": 1.8423,
+      "fixed": false
+     },
+     {
+      "seconds": 2.175,
+      "peak": 0.40939,
+      "rms": 0.103237,
+      "onset": 40,
+      "tail": 120,
+      "gap": 50,
+      "edgesDb": [
+       -1.488,
+       -5.742
+      ],
+      "pause": 0,
+      "time": 1.1101,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "我给那把伞换了根带子"
+      ]
+     ],
+     [
+      [
+       "原来那根太短每回收起来都要绕很久"
+      ]
+     ],
+     [
+      [
+       "今天一下就扣上了"
+      ]
+     ]
+    ],
+    "digest": "b49393d38aade182416917a5319e4bd7230241197871477f97acc70b3a97ebd0"
+   },
+   "r6": {
+    "parts": [
+     "我给那把伞换了根带子。",
+     "原来那根太短，每回收起来都要绕很久，",
+     "今天一下就扣上了。"
+    ],
+    "reads": [
+     [
+      "我给那把伞换了根带子"
+     ],
+     [
+      "原来那根太短每回收起来都要绕很久"
+     ],
+     [
+      "今天一下就扣上了"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.33,
+      "peak": 0.48193,
+      "rms": 0.103879,
+      "onset": 70,
+      "tail": 30,
+      "gap": 90,
+      "edgesDb": [
+       2.59,
+       -13.339
+      ],
+      "pause": 105,
+      "time": 0.9757,
+      "fixed": false
+     },
+     {
+      "seconds": 3.397,
+      "peak": 0.53597,
+      "rms": 0.102883,
+      "onset": 30,
+      "tail": 40,
+      "gap": 150,
+      "edgesDb": [
+       4.256,
+       -8.346
+      ],
+      "pause": 29,
+      "time": 1.4314,
+      "fixed": false
+     },
+     {
+      "seconds": 1.915,
+      "peak": 0.56105,
+      "rms": 0.10396,
+      "onset": 40,
+      "tail": 110,
+      "gap": 20,
+      "edgesDb": [
+       -10.527,
+       -10.247
+      ],
+      "pause": 0,
+      "time": 0.9186,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "我给那把伞换了根带子"
+      ]
+     ],
+     [
+      [
+       "原来那根太短每回收起来都要绕很久"
+      ]
+     ],
+     [
+      [
+       "今天一下就扣上了"
+      ]
+     ]
+    ],
+    "digest": "a0441c3b026640ca4de1250262dd9fc59f55dcdc9c0aec9dd279c20b09f5f721"
+   }
+  },
+  {
+   "index": 4,
+   "mood": "shy",
+   "line": "我也想坐你旁边呀。",
+   "r5": {
+    "parts": [
+     "我也想坐你旁边呀。"
+    ],
+    "reads": [
+     [
+      "我也想坐你旁边呀"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.028,
+      "peak": 0.43388,
+      "rms": 0.095538,
+      "onset": 70,
+      "tail": 90,
+      "gap": 40,
+      "edgesDb": [
+       1.301,
+       -11.186
+      ],
+      "pause": 0,
+      "time": 1.1052,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "我也想坐你旁边呀"
+      ]
+     ]
+    ],
+    "digest": "73639c3627196d16c8037c33734c1829d0eeda652aebf7434ae1f40b18832022"
+   },
+   "r6": {
+    "parts": [
+     "我也想坐你旁边呀。"
+    ],
+    "reads": [
+     [
+      "我也想坐你旁边呀"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.278,
+      "peak": 0.36988,
+      "rms": 0.097294,
+      "onset": 70,
+      "tail": 50,
+      "gap": 40,
+      "edgesDb": [
+       -2.125,
+       -13.561
+      ],
+      "pause": 0,
+      "time": 0.968,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "我也想坐你旁边呀"
+      ]
+     ]
+    ],
+    "digest": "a12761d8f20fa5392f69faf1b2a83164ec61972caa312c076d6be72488e92b61"
+   }
+  },
+  {
+   "index": 5,
+   "mood": "shy",
+   "line": "这样会不会太明显了？",
+   "r5": {
+    "parts": [
+     "这样会不会太明显了？"
+    ],
+    "reads": [
+     [
+      "这样会不会太明显了"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.248,
+      "peak": 0.53102,
+      "rms": 0.098248,
+      "onset": 70,
+      "tail": 90,
+      "gap": 40,
+      "edgesDb": [
+       -9.604,
+       -10.382
+      ],
+      "pause": 0,
+      "time": 1.1062,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "这样会不会太明显了"
+      ]
+     ]
+    ],
+    "digest": "a0fa2c6c40b2a09733ff1177e858180330a301e241cea802c69ac0aa32612df5"
+   },
+   "r6": {
+    "parts": [
+     "这样会不会太明显了？"
+    ],
+    "reads": [
+     [
+      "这样会不会太明显了"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.968,
+      "peak": 0.48986,
+      "rms": 0.097688,
+      "onset": 70,
+      "tail": 70,
+      "gap": 210,
+      "edgesDb": [
+       -7.452,
+       -6.82
+      ],
+      "pause": 0,
+      "time": 0.8543,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "这样会不会太明显了"
+      ]
+     ]
+    ],
+    "digest": "f2426bd9db5bf5139427d2df24d2a981ebc5386f9270ab14c3150fc6f7963942"
+   }
+  },
+  {
+   "index": 6,
+   "mood": "shy",
+   "line": "我还有句话想说。你刚刚转身的时候，我在后面挥了好久的手，虽然知道你根本看不见。",
+   "r5": {
+    "parts": [
+     "我还有句话想说。",
+     "你刚刚转身的时候，我在后面挥了好久的手，",
+     "虽然知道你根本看不见。"
+    ],
+    "reads": [
+     [
+      "我还有句话想说"
+     ],
+     [
+      "你刚刚转身的时候我在后面挥了好久的手"
+     ],
+     [
+      "虽然知道你根本看不见"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.61,
+      "peak": 0.42188,
+      "rms": 0.093655,
+      "onset": 80,
+      "tail": 20,
+      "gap": 0,
+      "edgesDb": [
+       3.766,
+       -3.576
+      ],
+      "pause": 183,
+      "time": 0.844,
+      "fixed": false
+     },
+     {
+      "seconds": 3.257,
+      "peak": 0.67709,
+      "rms": 0.09861,
+      "onset": 40,
+      "tail": 10,
+      "gap": 160,
+      "edgesDb": [
+       0.842,
+       -2.972
+      ],
+      "pause": 47,
+      "time": 1.5905,
+      "fixed": false
+     },
+     {
+      "seconds": 2.245,
+      "peak": 0.54235,
+      "rms": 0.099532,
+      "onset": 40,
+      "tail": 100,
+      "gap": 90,
+      "edgesDb": [
+       -13.967,
+       -5.603
+      ],
+      "pause": 0,
+      "time": 1.1431,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "我还有句话想说"
+      ]
+     ],
+     [
+      [
+       "你刚刚转身的时候我在后面挥了好久的手"
+      ]
+     ],
+     [
+      [
+       "虽然知道你根本看不见"
+      ]
+     ]
+    ],
+    "digest": "98dc023de99da629e9a81f78b46240369bd77cfb8f29c1a5408f8599a6f4e69e"
+   },
+   "r6": {
+    "parts": [
+     "我还有句话想说。",
+     "你刚刚转身的时候，我在后面挥了好久的手，",
+     "虽然知道你根本看不见。"
+    ],
+    "reads": [
+     [
+      "我还有句话想说"
+     ],
+     [
+      "你刚刚转身的时候我在后面挥了好久的手"
+     ],
+     [
+      "虽然知道你根本看不见"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.53,
+      "peak": 0.46151,
+      "rms": 0.097411,
+      "onset": 70,
+      "tail": 40,
+      "gap": 0,
+      "edgesDb": [
+       -1.634,
+       -3.199
+      ],
+      "pause": 164,
+      "time": 0.6878,
+      "fixed": false
+     },
+     {
+      "seconds": 3.617,
+      "peak": 0.47811,
+      "rms": 0.097352,
+      "onset": 40,
+      "tail": 60,
+      "gap": 170,
+      "edgesDb": [
+       4.26,
+       -3.649
+      ],
+      "pause": 41,
+      "time": 1.3211,
+      "fixed": false
+     },
+     {
+      "seconds": 2.255,
+      "peak": 0.40769,
+      "rms": 0.097819,
+      "onset": 40,
+      "tail": 70,
+      "gap": 120,
+      "edgesDb": [
+       -16.119,
+       -2.888
+      ],
+      "pause": 0,
+      "time": 0.8642,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "我还有句话想说"
+      ]
+     ],
+     [
+      [
+       "你刚刚转身的时候我在后面挥了好久的手"
+      ]
+     ],
+     [
+      [
+       "虽然知道你根本看不见"
+      ]
+     ]
+    ],
+    "digest": "10ce2aaade49ac712f6cb34ceac406b1559df006e71ef32d201d6055a757d521"
+   }
+  },
+  {
+   "index": 7,
+   "mood": "shy",
+   "line": "要不……先把信还给我？刚想起来，最下面那行字，我好像忘了用纸挡住。",
+   "r5": {
+    "parts": [
+     "要不…先把信还给我？",
+     "刚想起来，最下面那行字，我好像忘了用纸挡住。"
+    ],
+    "reads": [
+     [
+      "要不先把信还给我"
+     ],
+     [
+      "当想起来最下面那行字我好像忘了用纸挡住",
+      "刚想起来最下面那行字我好像忘了用纸挡住"
+     ]
+    ],
+    "ok": true,
+    "firstPass": false,
+    "segments": [
+     {
+      "seconds": 2.03,
+      "peak": 0.4381,
+      "rms": 0.095739,
+      "onset": 70,
+      "tail": 60,
+      "gap": 210,
+      "edgesDb": [
+       0.554,
+       -4.19
+      ],
+      "pause": 183,
+      "time": 1.0355,
+      "fixed": false
+     },
+     {
+      "seconds": 4.965,
+      "peak": 0.57451,
+      "rms": 0.098288,
+      "onset": 40,
+      "tail": 50,
+      "gap": 260,
+      "edgesDb": [
+       3.326,
+       -2.73
+      ],
+      "pause": 0,
+      "time": 4.5897,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "要不先把信还给我"
+      ]
+     ],
+     [
+      [
+       "当想起来最下面那行字我好像忘了用纸挡住"
+      ],
+      [
+       "刚想起来最下面那行字我好像忘了用纸挡住"
+      ]
+     ]
+    ],
+    "digest": "507fe91b00fbe2198e110834c0a97a94dc95414f136c59066296e760531d48c7"
+   },
+   "r6": {
+    "parts": [
+     "要不…先把信还给我？刚想起来，",
+     "最下面那行字，我好像忘了用纸挡住。"
+    ],
+    "reads": [
+     [
+      "要不先把信还给我刚想起来"
+     ],
+     [
+      "最下面那行字我好像忘了用纸挡住"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 3.16,
+      "peak": 0.35505,
+      "rms": 0.097245,
+      "onset": 70,
+      "tail": 40,
+      "gap": 300,
+      "edgesDb": [
+       -3.963,
+       -5.329
+      ],
+      "pause": 41,
+      "time": 1.1907,
+      "fixed": false
+     },
+     {
+      "seconds": 3.295,
+      "peak": 0.56911,
+      "rms": 0.097556,
+      "onset": 40,
+      "tail": 50,
+      "gap": 150,
+      "edgesDb": [
+       -3.224,
+       -2.171
+      ],
+      "pause": 0,
+      "time": 1.2275,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "要不先把信还给我刚想起来"
+      ]
+     ],
+     [
+      [
+       "最下面那行字我好像忘了用纸挡住"
+      ]
+     ]
+    ],
+    "digest": "ae9a586c2734d8b0396c41412cb78eef0cb224b09b2468ebfba7d5a072c91ed0"
+   }
+  },
+  {
+   "index": 8,
+   "mood": "curious",
+   "line": "谁把窗户推开了？",
+   "r5": {
+    "parts": [
+     "谁把窗户推开了？"
+    ],
+    "reads": [
+     [
+      "谁把窗户推开了"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.638,
+      "peak": 0.56802,
+      "rms": 0.107431,
+      "onset": 70,
+      "tail": 100,
+      "gap": 10,
+      "edgesDb": [
+       -11.155,
+       -4.964
+      ],
+      "pause": 0,
+      "time": 0.8622,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "谁把窗户推开了"
+      ]
+     ]
+    ],
+    "digest": "21c70870e1a22e1be4a336f8586c0875d68e015ceb3421a0f2243337d149a44c"
+   },
+   "r6": {
+    "parts": [
+     "谁把窗户推开了？"
+    ],
+    "reads": [
+     [
+      "谁把窗户推开了"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.078,
+      "peak": 0.54342,
+      "rms": 0.1067,
+      "onset": 70,
+      "tail": 90,
+      "gap": 80,
+      "edgesDb": [
+       -16.57,
+       -7.307
+      ],
+      "pause": 0,
+      "time": 0.9614,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "谁把窗户推开了"
+      ]
+     ]
+    ],
+    "digest": "60006c195c1604282e88ce6d51d32e9a787fc96cbc571c8c890806c1c209d66e"
+   }
+  },
+  {
+   "index": 9,
+   "mood": "curious",
+   "line": "那只纸鹤还能飞吗？",
+   "r5": {
+    "parts": [
+     "那只纸鹤还能飞吗？"
+    ],
+    "reads": [
+     [
+      "那这纸鹤还能飞吗",
+      "那只纸鹤还能飞吗"
+     ]
+    ],
+    "ok": true,
+    "firstPass": false,
+    "segments": [
+     {
+      "seconds": 2.058,
+      "peak": 0.36035,
+      "rms": 0.10811,
+      "onset": 70,
+      "tail": 90,
+      "gap": 90,
+      "edgesDb": [
+       -0.747,
+       -3.102
+      ],
+      "pause": 0,
+      "time": 2.0101,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "那这纸鹤还能飞吗"
+      ],
+      [
+       "那只纸鹤还能飞吗"
+      ]
+     ]
+    ],
+    "digest": "22ee5dab9ee801b9aba5631e978d2b0773ce575d49456b8f4c03ff4e5829d6a6"
+   },
+   "r6": {
+    "parts": [
+     "那只纸鹤还能飞吗？"
+    ],
+    "reads": [
+     [
+      "那只纸鹤还能飞吗"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.458,
+      "peak": 0.43771,
+      "rms": 0.106324,
+      "onset": 70,
+      "tail": 100,
+      "gap": 260,
+      "edgesDb": [
+       -0.668,
+       -4.852
+      ],
+      "pause": 0,
+      "time": 1.2765,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "那只纸鹤还能飞吗"
+      ]
+     ]
+    ],
+    "digest": "e30813195ee55da1a94b4499bee28cc46b2b2894ba18bf01e1649eaef4891eb0"
+   }
+  },
+  {
+   "index": 10,
+   "mood": "curious",
+   "line": "你有没有注意到，街角的花店换了块招牌？我每次经过那儿，都想知道上面那朵花叫什么。",
+   "r5": {
+    "parts": [
+     "你有没有注意到，街角的花店换了块招牌？",
+     "我每次经过那儿，都想知道上面那朵花叫什么。"
+    ],
+    "reads": [
+     [
+      "你有没有注意到街角的花店换了块招牌"
+     ],
+     [
+      "我每次经过那都想知道上面那朵花叫什么"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 3.28,
+      "peak": 0.5401,
+      "rms": 0.107299,
+      "onset": 70,
+      "tail": 40,
+      "gap": 170,
+      "edgesDb": [
+       -0.604,
+       -5.326
+      ],
+      "pause": 76,
+      "time": 1.5976,
+      "fixed": false
+     },
+     {
+      "seconds": 3.865,
+      "peak": 0.60327,
+      "rms": 0.108026,
+      "onset": 40,
+      "tail": 90,
+      "gap": 150,
+      "edgesDb": [
+       -0.714,
+       -7.531
+      ],
+      "pause": 0,
+      "time": 1.8495,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "你有没有注意到街角的花店换了块招牌"
+      ]
+     ],
+     [
+      [
+       "我每次经过那都想知道上面那朵花叫什么"
+      ]
+     ]
+    ],
+    "digest": "711429289f635c2e32dd70a21a32ba19052c979b5eb9c9226cbf5845cadb2b98"
+   },
+   "r6": {
+    "parts": [
+     "你有没有注意到，街角的花店换了块招牌？",
+     "我每次经过那儿，都想知道上面那朵花叫什么。"
+    ],
+    "reads": [
+     [
+      "你有没有注意到街角的花店换了块招牌"
+     ],
+     [
+      "我每次经过那都想知道上面那朵花叫什么"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 3.27,
+      "peak": 0.49691,
+      "rms": 0.106631,
+      "onset": 70,
+      "tail": 50,
+      "gap": 140,
+      "edgesDb": [
+       0.478,
+       -4.817
+      ],
+      "pause": 66,
+      "time": 1.4102,
+      "fixed": false
+     },
+     {
+      "seconds": 3.685,
+      "peak": 0.42186,
+      "rms": 0.106206,
+      "onset": 30,
+      "tail": 100,
+      "gap": 150,
+      "edgesDb": [
+       1.611,
+       -3.709
+      ],
+      "pause": 0,
+      "time": 1.5031,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "你有没有注意到街角的花店换了块招牌"
+      ]
+     ],
+     [
+      [
+       "我每次经过那都想知道上面那朵花叫什么"
+      ]
+     ]
+    ],
+    "digest": "d94e3bd0b557ec6a156460fec7d4d0b0ef2616549356ed9b4707d5da69f09641"
+   }
+  },
+  {
+   "index": 11,
+   "mood": "curious",
+   "line": "要是把这句话倒过来念，会怎么样？我试了一次，念到中间的时候，差点把自己绕进去。",
+   "r5": {
+    "parts": [
+     "要是把这句话倒过来念，会怎么样？",
+     "我试了一次，念到中间的时候，差点把自己绕进去。"
+    ],
+    "reads": [
+     [
+      "要是把这句话倒过来念会怎么样"
+     ],
+     [
+      "我试了一次念到中间的时候差点把自己绕进去"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.93,
+      "peak": 0.45838,
+      "rms": 0.106907,
+      "onset": 70,
+      "tail": 50,
+      "gap": 290,
+      "edgesDb": [
+       2.476,
+       -5.107
+      ],
+      "pause": 76,
+      "time": 1.5255,
+      "fixed": false
+     },
+     {
+      "seconds": 4.095,
+      "peak": 0.43155,
+      "rms": 0.107172,
+      "onset": 40,
+      "tail": 130,
+      "gap": 270,
+      "edgesDb": [
+       2.118,
+       -3.28
+      ],
+      "pause": 0,
+      "time": 1.9872,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "要是把这句话倒过来念会怎么样"
+      ]
+     ],
+     [
+      [
+       "我试了一次念到中间的时候差点把自己绕进去"
+      ]
+     ]
+    ],
+    "digest": "f167dcee9aba1802e3a26489d5a74bfbbdbee291499f87703a39235bd355750e"
+   },
+   "r6": {
+    "parts": [
+     "要是把这句话倒过来念，会怎么样？",
+     "我试了一次，念到中间的时候，",
+     "差点把自己绕进去。"
+    ],
+    "reads": [
+     [
+      "要是把这句话倒过来念会怎么样"
+     ],
+     [
+      "我试了一次念到中间的时候"
+     ],
+     [
+      "差点把自己绕进去"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.86,
+      "peak": 0.48092,
+      "rms": 0.10606,
+      "onset": 70,
+      "tail": 40,
+      "gap": 150,
+      "edgesDb": [
+       1.023,
+       -3.286
+      ],
+      "pause": 66,
+      "time": 1.1762,
+      "fixed": false
+     },
+     {
+      "seconds": 2.777,
+      "peak": 0.43426,
+      "rms": 0.106729,
+      "onset": 40,
+      "tail": 60,
+      "gap": 160,
+      "edgesDb": [
+       1.441,
+       -5.152
+      ],
+      "pause": 25,
+      "time": 1.2908,
+      "fixed": false
+     },
+     {
+      "seconds": 1.705,
+      "peak": 0.5068,
+      "rms": 0.106033,
+      "onset": 40,
+      "tail": 70,
+      "gap": 20,
+      "edgesDb": [
+       -4.434,
+       -5.456
+      ],
+      "pause": 0,
+      "time": 0.7731,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "要是把这句话倒过来念会怎么样"
+      ]
+     ],
+     [
+      [
+       "我试了一次念到中间的时候"
+      ]
+     ],
+     [
+      [
+       "差点把自己绕进去"
+      ]
+     ]
+    ],
+    "digest": "48a4fc5fad6da50f4dbf798853ec02188d5840f8b1c9a8bc9ad0b24b06c2b7e3"
+   }
+  },
+  {
+   "index": 12,
+   "mood": "bright",
+   "line": "我抢到最后一张啦！",
+   "r5": {
+    "parts": [
+     "我抢到最后一张啦！"
+    ],
+    "reads": [
+     [
+      "我抢到最后一张啦"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.048,
+      "peak": 0.68653,
+      "rms": 0.112667,
+      "onset": 70,
+      "tail": 90,
+      "gap": 90,
+      "edgesDb": [
+       5.697,
+       -8.441
+      ],
+      "pause": 0,
+      "time": 1.03,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "我抢到最后一张啦"
+      ]
+     ]
+    ],
+    "digest": "d2cca046cefc34289b99a1ac610113f33157f74cb6914f1203dd0108ef47a12e"
+   },
+   "r6": {
+    "parts": [
+     "我抢到最后一张啦！"
+    ],
+    "reads": [
+     [
+      "我抢到最后一张"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.978,
+      "peak": 0.37951,
+      "rms": 0.112122,
+      "onset": 70,
+      "tail": 100,
+      "gap": 90,
+      "edgesDb": [
+       1.888,
+       -4.399
+      ],
+      "pause": 0,
+      "time": 0.8529,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "我抢到最后一张"
+      ]
+     ]
+    ],
+    "digest": "63beda7826122d718820de3913a1f8ad5ac011ca0fc4ccc4e122f31eb2a00465"
+   }
+  },
+  {
+   "index": 13,
+   "mood": "bright",
+   "line": "可算把你逗笑了。",
+   "r5": {
+    "parts": [
+     "可算把你逗笑了。"
+    ],
+    "reads": [
+     [
+      "可算把你逗笑了"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.978,
+      "peak": 0.43869,
+      "rms": 0.113022,
+      "onset": 70,
+      "tail": 100,
+      "gap": 60,
+      "edgesDb": [
+       -17.876,
+       -13.639
+      ],
+      "pause": 0,
+      "time": 0.994,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "可算把你逗笑了"
+      ]
+     ]
+    ],
+    "digest": "583ac8e886681113e45fffef3da26f3d1653162959d112eb230fd09154de2991"
+   },
+   "r6": {
+    "parts": [
+     "可算把你逗笑了。"
+    ],
+    "reads": [
+     [
+      "可算把你逗笑了"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.838,
+      "peak": 0.47625,
+      "rms": 0.111382,
+      "onset": 70,
+      "tail": 100,
+      "gap": 0,
+      "edgesDb": [
+       -13.977,
+       -10.544
+      ],
+      "pause": 0,
+      "time": 0.8027,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "可算把你逗笑了"
+      ]
+     ]
+    ],
+    "digest": "18daf025634488920afcd4ae2a2fd0d0b6761ce47561e817e4f405466956fb5a"
+   }
+  },
+  {
+   "index": 14,
+   "mood": "bright",
+   "line": "终于轮到我发球了！你先往旁边挪一点，上次那颗球飞到哪儿了，我到现在都没想明白。",
+   "r5": {
+    "parts": [
+     "终于轮到我发球了！",
+     "你先往旁边挪一点，上次那颗球飞到哪儿了，",
+     "我到现在都没想明白。"
+    ],
+    "reads": [
+     [
+      "终于轮到我发球了"
+     ],
+     [
+      "你先往旁边挪一点上次那颗球飞到哪了"
+     ],
+     [
+      "我到现在都没想明白"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.03,
+      "peak": 0.42259,
+      "rms": 0.113008,
+      "onset": 70,
+      "tail": 60,
+      "gap": 80,
+      "edgesDb": [
+       1.301,
+       0.248
+      ],
+      "pause": 69,
+      "time": 1.0763,
+      "fixed": false
+     },
+     {
+      "seconds": 3.537,
+      "peak": 0.53841,
+      "rms": 0.113036,
+      "onset": 30,
+      "tail": 50,
+      "gap": 250,
+      "edgesDb": [
+       1.851,
+       -4.953
+      ],
+      "pause": 26,
+      "time": 1.6472,
+      "fixed": false
+     },
+     {
+      "seconds": 2.285,
+      "peak": 0.46339,
+      "rms": 0.112921,
+      "onset": 30,
+      "tail": 90,
+      "gap": 110,
+      "edgesDb": [
+       3.302,
+       -6.36
+      ],
+      "pause": 0,
+      "time": 1.1059,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "终于轮到我发球了"
+      ]
+     ],
+     [
+      [
+       "你先往旁边挪一点上次那颗球飞到哪了"
+      ]
+     ],
+     [
+      [
+       "我到现在都没想明白"
+      ]
+     ]
+    ],
+    "digest": "fed109324a31f39fb1050a814443e36258790441222ce63d22aba620632023c4"
+   },
+   "r6": {
+    "parts": [
+     "终于轮到我发球了！",
+     "你先往旁边挪一点，上次那颗球飞到哪儿了，",
+     "我到现在都没想明白。"
+    ],
+    "reads": [
+     [
+      null,
+      "终于轮到我发球了"
+     ],
+     [
+      "你先往旁边挪一点上次那颗球飞到哪了"
+     ],
+     [
+      "我到现在都没想明白"
+     ]
+    ],
+    "ok": true,
+    "firstPass": false,
+    "segments": [
+     {
+      "seconds": 2.34,
+      "peak": 0.45792,
+      "rms": 0.111367,
+      "onset": 80,
+      "tail": 30,
+      "gap": 230,
+      "edgesDb": [
+       0.421,
+       -1.733
+      ],
+      "pause": 59,
+      "time": 2.2366,
+      "fixed": false
+     },
+     {
+      "seconds": 3.507,
+      "peak": 0.57713,
+      "rms": 0.111586,
+      "onset": 40,
+      "tail": 40,
+      "gap": 150,
+      "edgesDb": [
+       3.596,
+       -5.483
+      ],
+      "pause": 22,
+      "time": 1.4893,
+      "fixed": false
+     },
+     {
+      "seconds": 2.205,
+      "peak": 0.48426,
+      "rms": 0.112157,
+      "onset": 40,
+      "tail": 90,
+      "gap": 10,
+      "edgesDb": [
+       2.594,
+       -6.278
+      ],
+      "pause": 0,
+      "time": 0.9835,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       null
+      ],
+      [
+       "终于轮到我发球了"
+      ]
+     ],
+     [
+      [
+       "你先往旁边挪一点上次那颗球飞到哪了"
+      ]
+     ],
+     [
+      [
+       "我到现在都没想明白"
+      ]
+     ]
+    ],
+    "digest": "7f3a34e8c780d1fa4ff94134377938bb4013b31d2dac5b0980994d65113cec19"
+   }
+  },
+  {
+   "index": 15,
+   "mood": "bright",
+   "line": "枕头底下还有一块！看样子，这只小松鼠真打算把家里的每个角落都塞满栗子。",
+   "r5": {
+    "parts": [
+     "枕头底下还有一块！",
+     "看样子，这只小松鼠真打算把家里的每个角落都塞满栗子。"
+    ],
+    "reads": [
+     [
+      "枕头底下还有一块"
+     ],
+     [
+      "看样子这只小松鼠真打算把家里的每个角落都塞满栗子"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.91,
+      "peak": 0.50824,
+      "rms": 0.113341,
+      "onset": 70,
+      "tail": 70,
+      "gap": 80,
+      "edgesDb": [
+       1.015,
+       -8.464
+      ],
+      "pause": 69,
+      "time": 0.9681,
+      "fixed": false
+     },
+     {
+      "seconds": 5.155,
+      "peak": 0.52216,
+      "rms": 0.113802,
+      "onset": 40,
+      "tail": 70,
+      "gap": 240,
+      "edgesDb": [
+       -5.69,
+       -10.97
+      ],
+      "pause": 0,
+      "time": 2.6014,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "枕头底下还有一块"
+      ]
+     ],
+     [
+      [
+       "看样子这只小松鼠真打算把家里的每个角落都塞满栗子"
+      ]
+     ]
+    ],
+    "digest": "2777eb2bbaed79ea9a5cad262fd5b9946afaafbfeb53e5176b4f43fc52003935"
+   },
+   "r6": {
+    "parts": [
+     "枕头底下还有一块！看样子，",
+     "这只小松鼠真打算把家里的每个角落都塞满栗子。"
+    ],
+    "reads": [
+     [
+      "枕头底下还有一块看样子"
+     ],
+     [
+      "这只小松鼠真打算把家里的每个角落都塞满栗子"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.77,
+      "peak": 0.60541,
+      "rms": 0.112039,
+      "onset": 70,
+      "tail": 50,
+      "gap": 250,
+      "edgesDb": [
+       -8.138,
+       -5.426
+      ],
+      "pause": 22,
+      "time": 1.2451,
+      "fixed": false
+     },
+     {
+      "seconds": 4.015,
+      "peak": 0.45009,
+      "rms": 0.111821,
+      "onset": 40,
+      "tail": 40,
+      "gap": 0,
+      "edgesDb": [
+       -0.267,
+       -3.103
+      ],
+      "pause": 0,
+      "time": 1.4165,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "枕头底下还有一块看样子"
+      ]
+     ],
+     [
+      [
+       "这只小松鼠真打算把家里的每个角落都塞满栗子"
+      ]
+     ]
+    ],
+    "digest": "83bfa9ccab43fad10c67a2dab7751eb47b7086af65c55ab136a32a703d659442"
+   }
+  },
+  {
+   "index": 16,
+   "mood": "tender",
+   "line": "你可以靠着我歇会儿。",
+   "r5": {
+    "parts": [
+     "你可以靠着我歇会儿。"
+    ],
+    "reads": [
+     [
+      "你可以靠着我歇会"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.118,
+      "peak": 0.42073,
+      "rms": 0.097104,
+      "onset": 70,
+      "tail": 70,
+      "gap": 110,
+      "edgesDb": [
+       2.015,
+       -5.275
+      ],
+      "pause": 0,
+      "time": 1.0479,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "你可以靠着我歇会"
+      ]
+     ]
+    ],
+    "digest": "15fe39d70c381ade7e7b19bc6118e8ed385329138d13db5a752024300c0d8936"
+   },
+   "r6": {
+    "parts": [
+     "你可以靠着我歇会儿。"
+    ],
+    "reads": [
+     [
+      "你可以靠着我歇会"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.798,
+      "peak": 0.45429,
+      "rms": 0.098378,
+      "onset": 70,
+      "tail": 70,
+      "gap": 10,
+      "edgesDb": [
+       0.759,
+       -13.206
+      ],
+      "pause": 0,
+      "time": 0.789,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "你可以靠着我歇会"
+      ]
+     ]
+    ],
+    "digest": "b78f8bfeec72e280181388412a3b6cfc1663601e96449fdaf54090269ef98a94"
+   }
+  },
+  {
+   "index": 17,
+   "mood": "tender",
+   "line": "已经过了最难的地方啦。",
+   "r5": {
+    "parts": [
+     "已经过了最难的地方啦。"
+    ],
+    "reads": [
+     [
+      "已经过了最难的地方了"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 3.018,
+      "peak": 0.33257,
+      "rms": 0.0985,
+      "onset": 70,
+      "tail": 100,
+      "gap": 400,
+      "edgesDb": [
+       -3.151,
+       -7.578
+      ],
+      "pause": 0,
+      "time": 1.4095,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "已经过了最难的地方了"
+      ]
+     ]
+    ],
+    "digest": "4f6740189ceacf1cb6b2a884989fe5a6a02bb87deec8a57c373dda6b7771a741"
+   },
+   "r6": {
+    "parts": [
+     "已经过了最难的地方啦。"
+    ],
+    "reads": [
+     [
+      "已经过了最难的地方啦"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.598,
+      "peak": 0.41558,
+      "rms": 0.098038,
+      "onset": 70,
+      "tail": 80,
+      "gap": 160,
+      "edgesDb": [
+       -2.798,
+       -8.806
+      ],
+      "pause": 0,
+      "time": 1.0195,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "已经过了最难的地方啦"
+      ]
+     ]
+    ],
+    "digest": "b672e707dc7177cebb5d4d3c7defde3c05fa98eaae833f13b1cc7db5628a79dd"
+   }
+  },
+  {
+   "index": 18,
+   "mood": "tender",
+   "line": "先在这里坐一下吧。你要是想说话，我就在旁边听，不想说的话，我们看看路过的车。",
+   "r5": {
+    "parts": [
+     "先在这里坐一下吧。",
+     "你要是想说话，我就在旁边听，",
+     "不想说的话，我们看看路过的车。"
+    ],
+    "reads": [
+     [
+      "先在这里坐一下吧"
+     ],
+     [
+      "你要是想说话我就在旁边听"
+     ],
+     [
+      "不想说的话我们看看路过的车"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.46,
+      "peak": 0.43166,
+      "rms": 0.099354,
+      "onset": 70,
+      "tail": 70,
+      "gap": 0,
+      "edgesDb": [
+       -16.218,
+       -3.797
+      ],
+      "pause": 147,
+      "time": 0.8317,
+      "fixed": false
+     },
+     {
+      "seconds": 2.857,
+      "peak": 0.43127,
+      "rms": 0.099058,
+      "onset": 40,
+      "tail": 20,
+      "gap": 400,
+      "edgesDb": [
+       1.486,
+       -2.742
+      ],
+      "pause": 42,
+      "time": 1.3762,
+      "fixed": false
+     },
+     {
+      "seconds": 3.545,
+      "peak": 0.45763,
+      "rms": 0.099503,
+      "onset": 40,
+      "tail": 70,
+      "gap": 390,
+      "edgesDb": [
+       3.331,
+       -4.247
+      ],
+      "pause": 0,
+      "time": 1.7821,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "先在这里坐一下吧"
+      ]
+     ],
+     [
+      [
+       "你要是想说话我就在旁边听"
+      ]
+     ],
+     [
+      [
+       "不想说的话我们看看路过的车"
+      ]
+     ]
+    ],
+    "digest": "389ba7e2bb61bca8e07cf6d3a6ed5c9098d1985599b05ecf56917923ce59cd0d"
+   },
+   "r6": {
+    "parts": [
+     "先在这里坐一下吧。",
+     "你要是想说话，我就在旁边听，",
+     "不想说的话，我们看看路过的车。"
+    ],
+    "reads": [
+     [
+      "先在这里坐一下吧"
+     ],
+     [
+      "你要是想说话我就在旁边听"
+     ],
+     [
+      "不想说的话我们看看路过的车"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.45,
+      "peak": 0.47206,
+      "rms": 0.099729,
+      "onset": 70,
+      "tail": 60,
+      "gap": 0,
+      "edgesDb": [
+       -21.947,
+       -7.604
+      ],
+      "pause": 154,
+      "time": 0.747,
+      "fixed": false
+     },
+     {
+      "seconds": 2.547,
+      "peak": 0.49682,
+      "rms": 0.098075,
+      "onset": 40,
+      "tail": 50,
+      "gap": 200,
+      "edgesDb": [
+       0.474,
+       -5.098
+      ],
+      "pause": 37,
+      "time": 0.993,
+      "fixed": false
+     },
+     {
+      "seconds": 3.085,
+      "peak": 0.46234,
+      "rms": 0.098639,
+      "onset": 40,
+      "tail": 70,
+      "gap": 160,
+      "edgesDb": [
+       2.227,
+       -3.761
+      ],
+      "pause": 0,
+      "time": 1.2295,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "先在这里坐一下吧"
+      ]
+     ],
+     [
+      [
+       "你要是想说话我就在旁边听"
+      ]
+     ],
+     [
+      [
+       "不想说的话我们看看路过的车"
+      ]
+     ]
+    ],
+    "digest": "1826701b3141ffb0dbbe2689171008122458546c7710af6a0cc0d931ffa53213"
+   }
+  },
+  {
+   "index": 19,
+   "mood": "tender",
+   "line": "那张纸皱了一点，没关系呀。我倒是很喜欢右下角那个小太阳，看着就觉得暖和。",
+   "r5": {
+    "parts": [
+     "那张纸皱了一点，没关系呀。",
+     "我倒是很喜欢右下角那个小太阳，看着就觉得暖和。"
+    ],
+    "reads": [
+     [
+      "那张纸皱了一点没关系呀"
+     ],
+     [
+      "我倒是很喜欢右下角那个小太阳看着就觉得暖和"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.68,
+      "peak": 0.37157,
+      "rms": 0.098331,
+      "onset": 70,
+      "tail": 20,
+      "gap": 390,
+      "edgesDb": [
+       -2.639,
+       -8.84
+      ],
+      "pause": 147,
+      "time": 1.3245,
+      "fixed": false
+     },
+     {
+      "seconds": 4.725,
+      "peak": 0.49426,
+      "rms": 0.098547,
+      "onset": 40,
+      "tail": 100,
+      "gap": 180,
+      "edgesDb": [
+       3.24,
+       -2.627
+      ],
+      "pause": 0,
+      "time": 2.1737,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "那张纸皱了一点没关系呀"
+      ]
+     ],
+     [
+      [
+       "我倒是很喜欢右下角那个小太阳看着就觉得暖和"
+      ]
+     ]
+    ],
+    "digest": "2048c5344de4bad91755f24c87de28e689ad71a9fe6ed58302fd1cf326f5c832"
+   },
+   "r6": {
+    "parts": [
+     "那张纸皱了一点，没关系呀。",
+     "我倒是很喜欢右下角那个小太阳，看着就觉得暖和。"
+    ],
+    "reads": [
+     [
+      "那张纸皱了一点没关系呀"
+     ],
+     [
+      "我倒是很喜欢右下角那个小太阳看着就觉得暖和"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.51,
+      "peak": 0.55141,
+      "rms": 0.098057,
+      "onset": 70,
+      "tail": 10,
+      "gap": 160,
+      "edgesDb": [
+       -1.328,
+       -6.476
+      ],
+      "pause": 154,
+      "time": 1.0633,
+      "fixed": false
+     },
+     {
+      "seconds": 4.265,
+      "peak": 0.61365,
+      "rms": 0.098191,
+      "onset": 40,
+      "tail": 30,
+      "gap": 160,
+      "edgesDb": [
+       6.7,
+       -0.192
+      ],
+      "pause": 0,
+      "time": 1.5805,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "那张纸皱了一点没关系呀"
+      ]
+     ],
+     [
+      [
+       "我倒是很喜欢右下角那个小太阳看着就觉得暖和"
+      ]
+     ]
+    ],
+    "digest": "79776dd9a8a859f946c2b4b957587fe1050d73c1001cd09b9110ed02c558460e"
+   }
+  },
+  {
+   "index": 20,
+   "mood": "quiet",
+   "line": "我把声音放低些。",
+   "r5": {
+    "parts": [
+     "我把声音放低些。"
+    ],
+    "reads": [
+     [
+      "我把声音放低些"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.188,
+      "peak": 0.43836,
+      "rms": 0.09127,
+      "onset": 70,
+      "tail": 110,
+      "gap": 0,
+      "edgesDb": [
+       2.028,
+       -8.107
+      ],
+      "pause": 0,
+      "time": 1.0966,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "我把声音放低些"
+      ]
+     ]
+    ],
+    "digest": "d7370862cb1420d0ce0bd61fbbdaa2293ade4452946f41686e40303ee372c84f"
+   },
+   "r6": {
+    "parts": [
+     "我把声音放低些。"
+    ],
+    "reads": [
+     [
+      "我把声音放低些"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.558,
+      "peak": 0.38767,
+      "rms": 0.090406,
+      "onset": 70,
+      "tail": 50,
+      "gap": 60,
+      "edgesDb": [
+       0.517,
+       -7.044
+      ],
+      "pause": 0,
+      "time": 0.6917,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "我把声音放低些"
+      ]
+     ]
+    ],
+    "digest": "4c1f7b0ffdbc0cd1ff47ae039726878489a3f94cf67bef53fef363331838d26f"
+   }
+  },
+  {
+   "index": 21,
+   "mood": "quiet",
+   "line": "最后一盏灯也灭了。",
+   "r5": {
+    "parts": [
+     "最后一盏灯也灭了。"
+    ],
+    "reads": [
+     [
+      "最后一盏灯也灭了"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.128,
+      "peak": 0.35294,
+      "rms": 0.092326,
+      "onset": 70,
+      "tail": 60,
+      "gap": 270,
+      "edgesDb": [
+       -3.392,
+       -12.575
+      ],
+      "pause": 0,
+      "time": 1.0463,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "最后一盏灯也灭了"
+      ]
+     ]
+    ],
+    "digest": "ffb350352f442b9663c39064fd9bae22c06b3935c6eaa2eccf01e3720c4e4c81"
+   },
+   "r6": {
+    "parts": [
+     "最后一盏灯也灭了。"
+    ],
+    "reads": [
+     [
+      "最后一盏灯也灭了"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.888,
+      "peak": 0.3751,
+      "rms": 0.091258,
+      "onset": 70,
+      "tail": 50,
+      "gap": 160,
+      "edgesDb": [
+       -9.953,
+       -8.596
+      ],
+      "pause": 0,
+      "time": 0.821,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "最后一盏灯也灭了"
+      ]
+     ]
+    ],
+    "digest": "a343899edb81ad3299a068e58507fca618eb1f4588ce812e852966bf9d0a92e2"
+   }
+  },
+  {
+   "index": 22,
+   "mood": "quiet",
+   "line": "小家伙睡得真熟。我刚才把毯子拉上去，它连眼睛都没睁开，只动了动耳朵。",
+   "r5": {
+    "parts": [
+     "小家伙睡得真熟。",
+     "我刚才把毯子拉上去，它连眼睛都没睁开，只动了动耳朵。"
+    ],
+    "reads": [
+     [
+      "小家伙睡得真熟"
+     ],
+     [
+      "我刚才把毯子拉上去他连眼睛都没睁开只动了动耳朵"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.7,
+      "peak": 0.49951,
+      "rms": 0.092773,
+      "onset": 70,
+      "tail": 10,
+      "gap": 40,
+      "edgesDb": [
+       -6.128,
+       -7.842
+      ],
+      "pause": 202,
+      "time": 0.8615,
+      "fixed": false
+     },
+     {
+      "seconds": 5.025,
+      "peak": 0.57125,
+      "rms": 0.093145,
+      "onset": 40,
+      "tail": 50,
+      "gap": 360,
+      "edgesDb": [
+       4.247,
+       -8.481
+      ],
+      "pause": 0,
+      "time": 2.2929,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "小家伙睡得真熟"
+      ]
+     ],
+     [
+      [
+       "我刚才把毯子拉上去他连眼睛都没睁开只动了动耳朵"
+      ]
+     ]
+    ],
+    "digest": "47410a9fcf85667ec440a4d6a45c813ab0aa64c60632c043c2ba2b16204b2d26"
+   },
+   "r6": {
+    "parts": [
+     "小家伙睡得真熟。",
+     "我刚才把毯子拉上去，",
+     "它连眼睛都没睁开，只动了动耳朵。"
+    ],
+    "reads": [
+     [
+      "小家伙睡得真熟"
+     ],
+     [
+      "我刚才把毯子拉上去你的",
+      null,
+      "我刚才把毯子拉上去"
+     ],
+     [
+      "他连眼睛都没睁开直动了动耳朵"
+     ]
+    ],
+    "ok": true,
+    "firstPass": false,
+    "segments": [
+     {
+      "seconds": 2.08,
+      "peak": 0.45365,
+      "rms": 0.090804,
+      "onset": 70,
+      "tail": 70,
+      "gap": 0,
+      "edgesDb": [
+       -17.423,
+       -5.885
+      ],
+      "pause": 181,
+      "time": 0.8506,
+      "fixed": false
+     },
+     {
+      "seconds": 2.377,
+      "peak": 0.39275,
+      "rms": 0.090231,
+      "onset": 40,
+      "tail": 40,
+      "gap": 30,
+      "edgesDb": [
+       3.108,
+       -6.813
+      ],
+      "pause": 50,
+      "time": 3.6078,
+      "fixed": false
+     },
+     {
+      "seconds": 2.825,
+      "peak": 0.40231,
+      "rms": 0.090238,
+      "onset": 40,
+      "tail": 70,
+      "gap": 170,
+      "edgesDb": [
+       -12.841,
+       -5.875
+      ],
+      "pause": 0,
+      "time": 1.0638,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "小家伙睡得真熟"
+      ]
+     ],
+     [
+      [
+       "我刚才把毯子拉上去你的"
+      ],
+      [
+       null
+      ],
+      [
+       "我刚才把毯子拉上去"
+      ]
+     ],
+     [
+      [
+       "他连眼睛都没睁开直动了动耳朵"
+      ]
+     ]
+    ],
+    "digest": "877555c926564db44e9aaa8cd0c84d74bf6db2ae4b77377eb7d0c6d9859321bd"
+   }
+  },
+  {
+   "index": 23,
+   "mood": "quiet",
+   "line": "再往下读两句吧。船慢慢靠近岸边，水草擦过船底，发出很轻很轻的声音。",
+   "r5": {
+    "parts": [
+     "再往下读两句吧。",
+     "船慢慢靠近岸边，水草擦过船底，发出很轻很轻的声音。"
+    ],
+    "reads": [
+     [
+      "再往下读两句吧"
+     ],
+     [
+      "船慢慢靠近岸边水草擦过船底发出很轻很轻的声音"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.74,
+      "peak": 0.38676,
+      "rms": 0.090612,
+      "onset": 80,
+      "tail": 30,
+      "gap": 30,
+      "edgesDb": [
+       1.597,
+       -11.164
+      ],
+      "pause": 202,
+      "time": 0.8753,
+      "fixed": false
+     },
+     {
+      "seconds": 5.215,
+      "peak": 0.59717,
+      "rms": 0.092619,
+      "onset": 40,
+      "tail": 40,
+      "gap": 440,
+      "edgesDb": [
+       -0.564,
+       -7.182
+      ],
+      "pause": 0,
+      "time": 2.4221,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "再往下读两句吧"
+      ]
+     ],
+     [
+      [
+       "船慢慢靠近岸边水草擦过船底发出很轻很轻的声音"
+      ]
+     ]
+    ],
+    "digest": "95cf6cd635f11582a7a6784ba4344f3ef85397401e273a130e0500471c8d4c0a"
+   },
+   "r6": {
+    "parts": [
+     "再往下读两句吧。",
+     "船慢慢靠近岸边，水草擦过船底，",
+     "发出很轻很轻的声音。"
+    ],
+    "reads": [
+     [
+      "再往下读两句吧"
+     ],
+     [
+      "船慢慢靠近岸边水草擦过船底"
+     ],
+     [
+      "发出很轻很轻的声音"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.54,
+      "peak": 0.35339,
+      "rms": 0.09037,
+      "onset": 80,
+      "tail": 20,
+      "gap": 0,
+      "edgesDb": [
+       -2.94,
+       -2.342
+      ],
+      "pause": 181,
+      "time": 0.6925,
+      "fixed": false
+     },
+     {
+      "seconds": 3.517,
+      "peak": 0.36504,
+      "rms": 0.09004,
+      "onset": 40,
+      "tail": 80,
+      "gap": 160,
+      "edgesDb": [
+       -15.49,
+       -5.318
+      ],
+      "pause": 50,
+      "time": 1.3867,
+      "fixed": false
+     },
+     {
+      "seconds": 2.165,
+      "peak": 0.378,
+      "rms": 0.090485,
+      "onset": 40,
+      "tail": 90,
+      "gap": 0,
+      "edgesDb": [
+       -6.086,
+       -7.095
+      ],
+      "pause": 0,
+      "time": 0.9428,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "再往下读两句吧"
+      ]
+     ],
+     [
+      [
+       "船慢慢靠近岸边水草擦过船底"
+      ]
+     ],
+     [
+      [
+       "发出很轻很轻的声音"
+      ]
+     ]
+    ],
+    "digest": "31ed6a67fc777825c9f1a9c77682103e4575f2f7227e146ae57dd2ddd1badc94"
+   }
+  },
+  {
+   "index": 24,
+   "mood": "firm",
+   "line": "我还是想留下这张。",
+   "r5": {
+    "parts": [
+     "我还是想留下这张。"
+    ],
+    "reads": [
+     [
+      "我还是想留下这张"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.938,
+      "peak": 0.4844,
+      "rms": 0.104961,
+      "onset": 70,
+      "tail": 60,
+      "gap": 0,
+      "edgesDb": [
+       3.878,
+       -2.52
+      ],
+      "pause": 0,
+      "time": 1.0172,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "我还是想留下这张"
+      ]
+     ]
+    ],
+    "digest": "f443ce54359278380b6c87efdabf5a3a44d0c05c4fb33a0d4e6c728acefda24b"
+   },
+   "r6": {
+    "parts": [
+     "我还是想留下这张。"
+    ],
+    "reads": [
+     [
+      "我还是想留下这张"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.838,
+      "peak": 0.58026,
+      "rms": 0.107058,
+      "onset": 70,
+      "tail": 90,
+      "gap": 30,
+      "edgesDb": [
+       5.133,
+       -3.781
+      ],
+      "pause": 0,
+      "time": 0.8371,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "我还是想留下这张"
+      ]
+     ]
+    ],
+    "digest": "8437db297ea5e8af8fdd8708d3f427a872ddfc55bfd3c8ca89a8953952b1c273"
+   }
+  },
+  {
+   "index": 25,
+   "mood": "firm",
+   "line": "我想先听她说完。",
+   "r5": {
+    "parts": [
+     "我想先听她说完。"
+    ],
+    "reads": [
+     [
+      "我想先听他说完"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.188,
+      "peak": 0.53771,
+      "rms": 0.108692,
+      "onset": 70,
+      "tail": 60,
+      "gap": 240,
+      "edgesDb": [
+       -0.366,
+       -3.308
+      ],
+      "pause": 0,
+      "time": 1.034,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "我想先听他说完"
+      ]
+     ]
+    ],
+    "digest": "b462e22a61f8f005065ccf14f105f1d0fc419413de0acd9683f0ef0628034595"
+   },
+   "r6": {
+    "parts": [
+     "我想先听她说完。"
+    ],
+    "reads": [
+     [
+      "我想先听他说完"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.988,
+      "peak": 0.51688,
+      "rms": 0.107043,
+      "onset": 70,
+      "tail": 100,
+      "gap": 0,
+      "edgesDb": [
+       -0.53,
+       -2.192
+      ],
+      "pause": 0,
+      "time": 0.8249,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "我想先听他说完"
+      ]
+     ]
+    ],
+    "digest": "e3a58239b424707144483a6087ec0bb90331640ffb50b8e494c3320e7197a7d4"
+   }
+  },
+  {
+   "index": 26,
+   "mood": "firm",
+   "line": "那个问题我刚才答错了。你问的是她什么时候回来，我却一直在说她为什么要走。",
+   "r5": {
+    "parts": [
+     "那个问题我刚才答错了。",
+     "你问的是她什么时候回来，我却一直在说她为什么要走。"
+    ],
+    "reads": [
+     [
+      "那个问题我刚才答错了"
+     ],
+     [
+      "你问的是他什么时候回来我却一直在说他为什么要走"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.58,
+      "peak": 0.42116,
+      "rms": 0.108166,
+      "onset": 70,
+      "tail": 60,
+      "gap": 140,
+      "edgesDb": [
+       2.024,
+       -10.445
+      ],
+      "pause": 137,
+      "time": 1.3373,
+      "fixed": false
+     },
+     {
+      "seconds": 5.325,
+      "peak": 0.46158,
+      "rms": 0.107921,
+      "onset": 40,
+      "tail": 90,
+      "gap": 310,
+      "edgesDb": [
+       1.044,
+       -8.71
+      ],
+      "pause": 0,
+      "time": 3.1502,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "那个问题我刚才答错了"
+      ]
+     ],
+     [
+      [
+       "你问的是他什么时候回来我却一直在说他为什么要走"
+      ]
+     ]
+    ],
+    "digest": "73689567592d42af54046cedf89f2a680103df288f3c8baa9c4651ebce806267"
+   },
+   "r6": {
+    "parts": [
+     "那个问题我刚才答错了。",
+     "你问的是她什么时候回来，",
+     "我却一直在说她为什么要走。"
+    ],
+    "reads": [
+     [
+      "那个问题我刚才答错了"
+     ],
+     [
+      "你问的是他什么时候回来"
+     ],
+     [
+      "我却一直在说他为什么要走"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.38,
+      "peak": 0.41403,
+      "rms": 0.107573,
+      "onset": 70,
+      "tail": 70,
+      "gap": 110,
+      "edgesDb": [
+       -5.565,
+       -2.792
+      ],
+      "pause": 113,
+      "time": 0.9414,
+      "fixed": false
+     },
+     {
+      "seconds": 2.217,
+      "peak": 0.41028,
+      "rms": 0.108137,
+      "onset": 40,
+      "tail": 20,
+      "gap": 0,
+      "edgesDb": [
+       2.826,
+       -6.57
+      ],
+      "pause": 33,
+      "time": 0.8946,
+      "fixed": false
+     },
+     {
+      "seconds": 3.275,
+      "peak": 0.4245,
+      "rms": 0.10703,
+      "onset": 40,
+      "tail": 50,
+      "gap": 280,
+      "edgesDb": [
+       -1.662,
+       -10.267
+      ],
+      "pause": 0,
+      "time": 1.1939,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "那个问题我刚才答错了"
+      ]
+     ],
+     [
+      [
+       "你问的是他什么时候回来"
+      ]
+     ],
+     [
+      [
+       "我却一直在说他为什么要走"
+      ]
+     ]
+    ],
+    "digest": "880bda0ac6f50314c40d118c6c84af6d2b4ee0eb9c436acf3bbfe21ff0233ab2"
+   }
+  },
+  {
+   "index": 27,
+   "mood": "firm",
+   "line": "我不太喜欢这个安排。要是只剩下十分钟，我想坐下来喝杯茶，别再赶下一班车了。",
+   "r5": {
+    "parts": [
+     "我不太喜欢这个安排。",
+     "要是只剩下十分钟，我想坐下来喝杯茶，",
+     "别再赶下一班车了。"
+    ],
+    "reads": [
+     [
+      "我不太喜欢这个安排"
+     ],
+     [
+      "要是只剩下十分钟我想坐下来喝杯茶"
+     ],
+     [
+      "别再赶下一班车了"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.15,
+      "peak": 0.45435,
+      "rms": 0.107904,
+      "onset": 70,
+      "tail": 20,
+      "gap": 50,
+      "edgesDb": [
+       0.793,
+       -4.445
+      ],
+      "pause": 137,
+      "time": 1.2646,
+      "fixed": false
+     },
+     {
+      "seconds": 3.337,
+      "peak": 0.54539,
+      "rms": 0.107628,
+      "onset": 40,
+      "tail": 10,
+      "gap": 280,
+      "edgesDb": [
+       2.152,
+       -3.447
+      ],
+      "pause": 38,
+      "time": 1.8023,
+      "fixed": false
+     },
+     {
+      "seconds": 1.695,
+      "peak": 0.61773,
+      "rms": 0.107882,
+      "onset": 40,
+      "tail": 30,
+      "gap": 30,
+      "edgesDb": [
+       -1.468,
+       -3.172
+      ],
+      "pause": 0,
+      "time": 0.9394,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "我不太喜欢这个安排"
+      ]
+     ],
+     [
+      [
+       "要是只剩下十分钟我想坐下来喝杯茶"
+      ]
+     ],
+     [
+      [
+       "别再赶下一班车了"
+      ]
+     ]
+    ],
+    "digest": "f4a6666faec0bdc00609c1ec0184e9195f65d5bcf6fb1ab942058b65d6d72b35"
+   },
+   "r6": {
+    "parts": [
+     "我不太喜欢这个安排。",
+     "要是只剩下十分钟，我想坐下来喝杯茶，",
+     "别再赶下一班车了。"
+    ],
+    "reads": [
+     [
+      "我不太喜欢这个安排"
+     ],
+     [
+      "要是只剩下十分钟我想坐下来喝杯茶"
+     ],
+     [
+      "别再赶下一班车了"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.11,
+      "peak": 0.49065,
+      "rms": 0.107338,
+      "onset": 70,
+      "tail": 60,
+      "gap": 0,
+      "edgesDb": [
+       1.887,
+       -5.161
+      ],
+      "pause": 113,
+      "time": 0.8635,
+      "fixed": false
+     },
+     {
+      "seconds": 3.847,
+      "peak": 0.48994,
+      "rms": 0.107673,
+      "onset": 30,
+      "tail": 10,
+      "gap": 140,
+      "edgesDb": [
+       -0.696,
+       -2.54
+      ],
+      "pause": 33,
+      "time": 1.3585,
+      "fixed": false
+     },
+     {
+      "seconds": 2.225,
+      "peak": 0.44171,
+      "rms": 0.108474,
+      "onset": 40,
+      "tail": 100,
+      "gap": 40,
+      "edgesDb": [
+       3.194,
+       -9.608
+      ],
+      "pause": 0,
+      "time": 0.8559,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "我不太喜欢这个安排"
+      ]
+     ],
+     [
+      [
+       "要是只剩下十分钟我想坐下来喝杯茶"
+      ]
+     ],
+     [
+      [
+       "别再赶下一班车了"
+      ]
+     ]
+    ],
+    "digest": "382b72d6136c91beb451d1d414d05aceb447cba465e03baffac8f958764cf660"
+   }
+  },
+  {
+   "index": 28,
+   "mood": "thoughtful",
+   "line": "汐音刚读完第九页。",
+   "r5": {
+    "parts": [
+     "汐音刚读完第九页。"
+    ],
+    "reads": [
+     [
+      "吸音刚读完第九页"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.808,
+      "peak": 0.45718,
+      "rms": 0.101192,
+      "onset": 70,
+      "tail": 90,
+      "gap": 320,
+      "edgesDb": [
+       -11.158,
+       -5.494
+      ],
+      "pause": 0,
+      "time": 1.3165,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "吸音刚读完第九页"
+      ]
+     ]
+    ],
+    "digest": "3f296a236b81ad97f0230f84752ea6e2926b73a8efa5811230b6d0c3b3f91e25"
+   },
+   "r6": {
+    "parts": [
+     "汐音刚读完第九页。"
+    ],
+    "reads": [
+     [
+      "吸音刚读完第九页"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.248,
+      "peak": 0.35416,
+      "rms": 0.100567,
+      "onset": 70,
+      "tail": 100,
+      "gap": 60,
+      "edgesDb": [
+       -12.393,
+       -7.115
+      ],
+      "pause": 0,
+      "time": 0.7979,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "吸音刚读完第九页"
+      ]
+     ]
+    ],
+    "digest": "1fd25b4d33e9e78881bbf5082d845ba50b3b041bb66a96effafcafb4e50853a1"
+   }
+  },
+  {
+   "index": 29,
+   "mood": "thoughtful",
+   "line": "约的是下午四点半。",
+   "r5": {
+    "parts": [
+     "约的是下午四点半。"
+    ],
+    "reads": [
+     [
+      "约的是下午四点半"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.408,
+      "peak": 0.44607,
+      "rms": 0.10129,
+      "onset": 70,
+      "tail": 70,
+      "gap": 0,
+      "edgesDb": [
+       0.394,
+       -6.797
+      ],
+      "pause": 0,
+      "time": 1.1659,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "约的是下午四点半"
+      ]
+     ]
+    ],
+    "digest": "a6ad39c485fea19b49186c0d4dcad7bb2d6b601b8c248ad658926fab255b3f9c"
+   },
+   "r6": {
+    "parts": [
+     "约的是下午四点半。"
+    ],
+    "reads": [
+     [
+      "约的是下午四点半"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.248,
+      "peak": 0.48517,
+      "rms": 0.100264,
+      "onset": 70,
+      "tail": 80,
+      "gap": 30,
+      "edgesDb": [
+       0.317,
+       -3.752
+      ],
+      "pause": 0,
+      "time": 0.8785,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "约的是下午四点半"
+      ]
+     ]
+    ],
+    "digest": "aef8b801c1f34e8a703b73c5e542a3e8e1db2ace97beb47be71d422a9d991c40"
+   }
+  },
+  {
+   "index": 30,
+   "mood": "thoughtful",
+   "line": "汐音又核对了一次。那张纸上写的是星期三早上九点，不是星期二，也不是晚上。",
+   "r5": {
+    "parts": [
+     "汐音又核对了一次。",
+     "那张纸上写的是星期三早上九点，",
+     "不是星期二，也不是晚上。"
+    ],
+    "reads": [
+     [
+      "吸音又核对了一次"
+     ],
+     [
+      "那张纸上写的是星期三早上九点"
+     ],
+     [
+      "不是星期二也不是晚上"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.91,
+      "peak": 0.34975,
+      "rms": 0.101507,
+      "onset": 70,
+      "tail": 60,
+      "gap": 100,
+      "edgesDb": [
+       -12.422,
+       -1.888
+      ],
+      "pause": 182,
+      "time": 0.895,
+      "fixed": false
+     },
+     {
+      "seconds": 3.257,
+      "peak": 0.58013,
+      "rms": 0.101242,
+      "onset": 40,
+      "tail": 50,
+      "gap": 0,
+      "edgesDb": [
+       3.465,
+       -7.999
+      ],
+      "pause": 46,
+      "time": 1.5585,
+      "fixed": false
+     },
+     {
+      "seconds": 2.515,
+      "peak": 0.48719,
+      "rms": 0.100808,
+      "onset": 40,
+      "tail": 110,
+      "gap": 360,
+      "edgesDb": [
+       2.251,
+       -3.388
+      ],
+      "pause": 0,
+      "time": 1.4109,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "吸音又核对了一次"
+      ]
+     ],
+     [
+      [
+       "那张纸上写的是星期三早上九点"
+      ]
+     ],
+     [
+      [
+       "不是星期二也不是晚上"
+      ]
+     ]
+    ],
+    "digest": "02be479e1967d484574683903d8374982be5ff73edbfe004708076ff0ddfa31c"
+   },
+   "r6": {
+    "parts": [
+     "汐音又核对了一次。",
+     "那张纸上写的是星期三早上九点，",
+     "不是星期二，也不是晚上。"
+    ],
+    "reads": [
+     [
+      "吸音又核对了一次"
+     ],
+     [
+      "那张纸上写的是星期三早上九点"
+     ],
+     [
+      "不是星期二也不是晚上"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.12,
+      "peak": 0.41005,
+      "rms": 0.101768,
+      "onset": 70,
+      "tail": 50,
+      "gap": 0,
+      "edgesDb": [
+       -12.496,
+       -4.89
+      ],
+      "pause": 162,
+      "time": 0.8076,
+      "fixed": false
+     },
+     {
+      "seconds": 3.287,
+      "peak": 0.43308,
+      "rms": 0.099713,
+      "onset": 40,
+      "tail": 40,
+      "gap": 0,
+      "edgesDb": [
+       2.581,
+       -5.246
+      ],
+      "pause": 41,
+      "time": 1.1428,
+      "fixed": false
+     },
+     {
+      "seconds": 2.445,
+      "peak": 0.55555,
+      "rms": 0.100524,
+      "onset": 40,
+      "tail": 100,
+      "gap": 160,
+      "edgesDb": [
+       4.028,
+       -2.834
+      ],
+      "pause": 0,
+      "time": 1.0176,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "吸音又核对了一次"
+      ]
+     ],
+     [
+      [
+       "那张纸上写的是星期三早上九点"
+      ]
+     ],
+     [
+      [
+       "不是星期二也不是晚上"
+      ]
+     ]
+    ],
+    "digest": "6d7c1007e4dcee21b848ae436ffe5bef73722ec448bc96ff99cded906d5f9a52"
+   }
+  },
+  {
+   "index": 31,
+   "mood": "thoughtful",
+   "line": "第一趟车已经开走了。下一趟要等到十点十五分，算一算，我们还有二十分钟。",
+   "r5": {
+    "parts": [
+     "第一趟车已经开走了。",
+     "下一趟要等到十点十五分，算一算，我们还有二十分钟。"
+    ],
+    "reads": [
+     [
+      "第一趟车已经开走了"
+     ],
+     [
+      "下一趟要等到十点十五分算一算我们还有二十分钟"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.62,
+      "peak": 0.37727,
+      "rms": 0.100589,
+      "onset": 80,
+      "tail": 60,
+      "gap": 360,
+      "edgesDb": [
+       -0.291,
+       -3.435
+      ],
+      "pause": 182,
+      "time": 1.3426,
+      "fixed": false
+     },
+     {
+      "seconds": 5.435,
+      "peak": 0.49074,
+      "rms": 0.101318,
+      "onset": 40,
+      "tail": 100,
+      "gap": 360,
+      "edgesDb": [
+       -14.952,
+       -5.693
+      ],
+      "pause": 0,
+      "time": 2.6431,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "第一趟车已经开走了"
+      ]
+     ],
+     [
+      [
+       "下一趟要等到十点十五分算一算我们还有二十分钟"
+      ]
+     ]
+    ],
+    "digest": "be343800943c8f9bd830332de04d35b7c55f82f3dfd9824930544a49e30e070f"
+   },
+   "r6": {
+    "parts": [
+     "第一趟车已经开走了。",
+     "下一趟要等到十点十五分，",
+     "算一算，我们还有二十分钟。"
+    ],
+    "reads": [
+     [
+      "第一趟车已经开走了"
+     ],
+     [
+      "下一趟要等到十点十五分"
+     ],
+     [
+      "算一算我们还有二十分钟"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 2.07,
+      "peak": 0.48752,
+      "rms": 0.100322,
+      "onset": 70,
+      "tail": 50,
+      "gap": 110,
+      "edgesDb": [
+       1.165,
+       -2.414
+      ],
+      "pause": 162,
+      "time": 0.8333,
+      "fixed": false
+     },
+     {
+      "seconds": 2.937,
+      "peak": 0.53561,
+      "rms": 0.101083,
+      "onset": 40,
+      "tail": 0,
+      "gap": 100,
+      "edgesDb": [
+       -20.054,
+       -0.151
+      ],
+      "pause": 41,
+      "time": 1.1699,
+      "fixed": false
+     },
+     {
+      "seconds": 2.225,
+      "peak": 0.40803,
+      "rms": 0.101125,
+      "onset": 40,
+      "tail": 30,
+      "gap": 160,
+      "edgesDb": [
+       -10.817,
+       -5.471
+      ],
+      "pause": 0,
+      "time": 1.1272,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "第一趟车已经开走了"
+      ]
+     ],
+     [
+      [
+       "下一趟要等到十点十五分"
+      ]
+     ],
+     [
+      [
+       "算一算我们还有二十分钟"
+      ]
+     ]
+    ],
+    "digest": "04ed76ebb509143a5da1ddcd4e4fed3b5c21f5558cd6428dac216e1ad21feb94"
+   }
+  }
+ ],
+ "long": [
+  {
+   "index": 0,
+   "mood": "quiet",
+   "line": "慢慢来。小镇的钟停在半夜两点。修钟的人把梯子靠在墙边，爬上去一看，里面住着一窝刚出生的小鸟。他把工具又收回盒子里，轻手轻脚地下了楼。到了早上，有人问他，钟什么时候才能走？他看了一眼屋檐，说，等它们学会飞吧。",
+   "r5": {
+    "parts": [
+     "慢慢来。小镇的钟停在半夜两点。",
+     "修钟的人把梯子靠在墙边，爬上去一看，",
+     "里面住着一窝刚出生的小鸟。",
+     "他把工具又收回盒子里，轻手轻脚地下了楼。",
+     "到了早上，有人问他，钟什么时候才能走？",
+     "他看了一眼屋檐，说，等它们学会飞吧。"
+    ],
+    "reads": [
+     [
+      "慢慢来小镇的钟停在半夜两点"
+     ],
+     [
+      "秀众的人把梯子靠在墙边爬上去一看"
+     ],
+     [
+      "里面住着一窝刚出生的小鸟"
+     ],
+     [
+      "他把工具又收回盒子里轻手轻脚的下了楼"
+     ],
+     [
+      "到了早上有人问他什么时候才能走"
+     ],
+     [
+      "他看了一眼屋檐说等他们学会飞吧"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 3.44,
+      "peak": 0.47076,
+      "rms": 0.092323,
+      "onset": 70,
+      "tail": 20,
+      "gap": 420,
+      "edgesDb": [
+       -0.523,
+       -4.689
+      ],
+      "pause": 202,
+      "time": 1.6828,
+      "fixed": false
+     },
+     {
+      "seconds": 4.147,
+      "peak": 0.42703,
+      "rms": 0.093502,
+      "onset": 40,
+      "tail": 0,
+      "gap": 290,
+      "edgesDb": [
+       -8.116,
+       -2.876
+      ],
+      "pause": 55,
+      "time": 2.1418,
+      "fixed": false
+     },
+     {
+      "seconds": 3.037,
+      "peak": 0.37269,
+      "rms": 0.09326,
+      "onset": 40,
+      "tail": 50,
+      "gap": 410,
+      "edgesDb": [
+       0.268,
+       -9.282
+      ],
+      "pause": 202,
+      "time": 1.5217,
+      "fixed": false
+     },
+     {
+      "seconds": 4.227,
+      "peak": 0.50709,
+      "rms": 0.094088,
+      "onset": 40,
+      "tail": 50,
+      "gap": 410,
+      "edgesDb": [
+       -1.547,
+       -9.21
+      ],
+      "pause": 202,
+      "time": 2.1055,
+      "fixed": false
+     },
+     {
+      "seconds": 4.067,
+      "peak": 0.40296,
+      "rms": 0.092777,
+      "onset": 30,
+      "tail": 50,
+      "gap": 430,
+      "edgesDb": [
+       1.485,
+       -4.353
+      ],
+      "pause": 202,
+      "time": 1.9637,
+      "fixed": false
+     },
+     {
+      "seconds": 3.775,
+      "peak": 0.43798,
+      "rms": 0.093998,
+      "onset": 40,
+      "tail": 90,
+      "gap": 450,
+      "edgesDb": [
+       -2.273,
+       -4.892
+      ],
+      "pause": 0,
+      "time": 2.1869,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "慢慢来小镇的钟停在半夜两点"
+      ]
+     ],
+     [
+      [
+       "秀众的人把梯子靠在墙边爬上去一看"
+      ]
+     ],
+     [
+      [
+       "里面住着一窝刚出生的小鸟"
+      ]
+     ],
+     [
+      [
+       "他把工具又收回盒子里轻手轻脚的下了楼"
+      ]
+     ],
+     [
+      [
+       "到了早上有人问他什么时候才能走"
+      ]
+     ],
+     [
+      [
+       "他看了一眼屋檐说等他们学会飞吧"
+      ]
+     ]
+    ],
+    "digest": "9023aa59e82a34df84b3219c9b5cf4d5969a1014dd63256368929eebe82b3414"
+   },
+   "r6": {
+    "parts": [
+     "慢慢来。",
+     "小镇的钟停在半夜两点。",
+     "修钟的人把梯子靠在墙边，爬上去一看，",
+     "里面住着一窝刚出生的小鸟。",
+     "他把工具又收回盒子里，轻手轻脚地下了楼。",
+     "到了早上，有人问他，钟什么时候才能走？",
+     "他看了一眼屋檐，说，等它们学会飞吧。"
+    ],
+    "reads": [
+     [],
+     [
+      "小镇的钟庭在半夜两点"
+     ],
+     [
+      "修钟的人把梯子靠在墙边爬上去一看"
+     ],
+     [
+      "里面住着一窝刚出生的小鸟"
+     ],
+     [
+      "他把工具又收回盒子里轻手轻脚的下了楼"
+     ],
+     [
+      "到了早上有人问他周什么时候才能走",
+      "到了早上有人问他钟什么时候才能走"
+     ],
+     [
+      "他看了一眼屋檐说等他们学会飞吧"
+     ]
+    ],
+    "ok": true,
+    "firstPass": false,
+    "segments": [
+     {
+      "seconds": 0.808,
+      "peak": 0.29868,
+      "rms": 0.086186,
+      "onset": 70,
+      "tail": 100,
+      "gap": 0,
+      "edgesDb": [
+       -0.29,
+       -9.797
+      ],
+      "pause": 181,
+      "time": 0.0007,
+      "fixed": true
+     },
+     {
+      "seconds": 2.357,
+      "peak": 0.38825,
+      "rms": 0.089828,
+      "onset": 40,
+      "tail": 60,
+      "gap": 20,
+      "edgesDb": [
+       -12.999,
+       -6.406
+      ],
+      "pause": 181,
+      "time": 0.9561,
+      "fixed": false
+     },
+     {
+      "seconds": 3.647,
+      "peak": 0.45048,
+      "rms": 0.090615,
+      "onset": 40,
+      "tail": 30,
+      "gap": 180,
+      "edgesDb": [
+       -11.242,
+       -4.613
+      ],
+      "pause": 50,
+      "time": 1.3586,
+      "fixed": false
+     },
+     {
+      "seconds": 2.727,
+      "peak": 0.36501,
+      "rms": 0.090584,
+      "onset": 40,
+      "tail": 50,
+      "gap": 40,
+      "edgesDb": [
+       1.825,
+       -8.687
+      ],
+      "pause": 181,
+      "time": 1.0455,
+      "fixed": false
+     },
+     {
+      "seconds": 3.787,
+      "peak": 0.45232,
+      "rms": 0.089894,
+      "onset": 40,
+      "tail": 50,
+      "gap": 170,
+      "edgesDb": [
+       -10.865,
+       -8.205
+      ],
+      "pause": 181,
+      "time": 1.3757,
+      "fixed": false
+     },
+     {
+      "seconds": 3.737,
+      "peak": 0.48996,
+      "rms": 0.090755,
+      "onset": 40,
+      "tail": 50,
+      "gap": 170,
+      "edgesDb": [
+       2.897,
+       -10.317
+      ],
+      "pause": 181,
+      "time": 2.9067,
+      "fixed": false
+     },
+     {
+      "seconds": 3.215,
+      "peak": 0.31803,
+      "rms": 0.090361,
+      "onset": 30,
+      "tail": 50,
+      "gap": 350,
+      "edgesDb": [
+       -16.506,
+       -5.435
+      ],
+      "pause": 0,
+      "time": 1.0926,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [],
+     [
+      [
+       "小镇的钟庭在半夜两点"
+      ]
+     ],
+     [
+      [
+       "修钟的人把梯子靠在墙边爬上去一看"
+      ]
+     ],
+     [
+      [
+       "里面住着一窝刚出生的小鸟"
+      ]
+     ],
+     [
+      [
+       "他把工具又收回盒子里轻手轻脚的下了楼"
+      ]
+     ],
+     [
+      [
+       "到了早上有人问他周什么时候才能走",
+       "到了早上有人问他周什么时候才能走"
+      ],
+      [
+       "到了早上有人问他钟什么时候才能走"
+      ]
+     ],
+     [
+      [
+       "他看了一眼屋檐说等他们学会飞吧"
+      ]
+     ]
+    ],
+    "digest": "0a9106e70b5576bf5e5cfa3e4c795523637724f4252181f3dae81b2c8070aaa5"
+   }
+  },
+  {
+   "index": 1,
+   "mood": "shy",
+   "line": "我想给你看样东西。那天你说，海边的风吹起来，像有人在翻一本很厚的书。我回去以后，就试着把那句话画了下来。前几张画得都不太像，最后这张，我有点喜欢。等一下，你先别翻到背面，我还没想好要不要把那行字也给你看。",
+   "r5": {
+    "parts": [
+     "我想给你看样东西。",
+     "那天你说，海边的风吹起来，像有人在翻一本很厚的书。",
+     "我回去以后，就试着把那句话画了下来。",
+     "前几张画得都不太像，最后这张，我有点喜欢。",
+     "等一下，你先别翻到背面，",
+     "我还没想好要不要把那行字也给你看。"
+    ],
+    "reads": [
+     [
+      "我想给你看一样东西",
+      null,
+      "我想给你看一样东西"
+     ]
+    ],
+    "ok": false,
+    "firstPass": false,
+    "segments": [],
+    "scans": [
+     [
+      [
+       "我想给你看一样东西"
+      ],
+      [
+       null
+      ],
+      [
+       "我想给你看一样东西"
+      ]
+     ]
+    ]
+   },
+   "r6": {
+    "parts": [
+     "我想给你看样东西。",
+     "那天你说，海边的风吹起来，",
+     "像有人在翻一本很厚的书。",
+     "我回去以后，就试着把那句话画了下来。",
+     "前几张画得都不太像，最后这张，我有点喜欢。",
+     "等一下，你先别翻到背面，",
+     "我还没想好要不要把那行字也给你看。"
+    ],
+    "reads": [
+     [
+      "我想给你看样东西"
+     ],
+     [
+      "那天你说海边的风吹起来"
+     ],
+     [
+      "像有人在翻一本很厚的书"
+     ],
+     [
+      "我回去以后就试着把那句话画了下来"
+     ],
+     [
+      "前几张画的都不太像最后这张我有点喜欢"
+     ],
+     [
+      "等一下你先别翻到背面"
+     ],
+     [
+      "我还没想好要不要把那行字也给你看"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 1.77,
+      "peak": 0.44679,
+      "rms": 0.097322,
+      "onset": 70,
+      "tail": 10,
+      "gap": 10,
+      "edgesDb": [
+       2.139,
+       -1.19
+      ],
+      "pause": 164,
+      "time": 0.7412,
+      "fixed": false
+     },
+     {
+      "seconds": 2.537,
+      "peak": 0.42193,
+      "rms": 0.097511,
+      "onset": 40,
+      "tail": 50,
+      "gap": 150,
+      "edgesDb": [
+       3.849,
+       -3.059
+      ],
+      "pause": 41,
+      "time": 0.9433,
+      "fixed": false
+     },
+     {
+      "seconds": 2.447,
+      "peak": 0.4676,
+      "rms": 0.098424,
+      "onset": 40,
+      "tail": 40,
+      "gap": 50,
+      "edgesDb": [
+       -15.55,
+       -3.919
+      ],
+      "pause": 164,
+      "time": 0.9338,
+      "fixed": false
+     },
+     {
+      "seconds": 3.507,
+      "peak": 0.44477,
+      "rms": 0.098109,
+      "onset": 30,
+      "tail": 50,
+      "gap": 190,
+      "edgesDb": [
+       3.026,
+       -8.351
+      ],
+      "pause": 164,
+      "time": 1.2761,
+      "fixed": false
+     },
+     {
+      "seconds": 3.837,
+      "peak": 0.49566,
+      "rms": 0.097383,
+      "onset": 40,
+      "tail": 40,
+      "gap": 170,
+      "edgesDb": [
+       -15.995,
+       -2.237
+      ],
+      "pause": 164,
+      "time": 1.446,
+      "fixed": false
+     },
+     {
+      "seconds": 2.207,
+      "peak": 0.38934,
+      "rms": 0.09761,
+      "onset": 40,
+      "tail": 50,
+      "gap": 160,
+      "edgesDb": [
+       -0.0,
+       -6.674
+      ],
+      "pause": 41,
+      "time": 0.9275,
+      "fixed": false
+     },
+     {
+      "seconds": 3.045,
+      "peak": 0.45993,
+      "rms": 0.097184,
+      "onset": 40,
+      "tail": 60,
+      "gap": 30,
+      "edgesDb": [
+       4.009,
+       -3.975
+      ],
+      "pause": 0,
+      "time": 1.1144,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "我想给你看样东西"
+      ]
+     ],
+     [
+      [
+       "那天你说海边的风吹起来"
+      ]
+     ],
+     [
+      [
+       "像有人在翻一本很厚的书"
+      ]
+     ],
+     [
+      [
+       "我回去以后就试着把那句话画了下来"
+      ]
+     ],
+     [
+      [
+       "前几张画的都不太像最后这张我有点喜欢"
+      ]
+     ],
+     [
+      [
+       "等一下你先别翻到背面"
+      ]
+     ],
+     [
+      [
+       "我还没想好要不要把那行字也给你看"
+      ]
+     ]
+    ],
+    "digest": "efa178f092a47c7bd150a6624713ba28b674aa1065f03975ab0fdfc0d8ae43d7"
+   }
+  },
+  {
+   "index": 2,
+   "mood": "bright",
+   "line": "你回来啦！今天我发现了一条近路。沿着小河一直走，过了第二座桥，就能看见一棵特别大的树。树底下有家小店，门口趴着一只猫。它听见袋子响，马上就跑过来了。至于这条路到底近了多少，我还真没算过，光顾着跟猫玩了。",
+   "r5": {
+    "parts": [
+     "你回来啦！今天我发现了一条近路。",
+     "沿着小河一直走，过了第二座桥，",
+     "就能看见一棵特别大的树。",
+     "树底下有家小店，门口趴着一只猫。",
+     "它听见袋子响，马上就跑过来了。",
+     "至于这条路到底近了多少，",
+     "我还真没算过，光顾着跟猫玩了。"
+    ],
+    "reads": [
+     [
+      "你回来了今天我发现了一条近路"
+     ],
+     [
+      "沿着小河一直走过了第二座桥"
+     ],
+     [
+      "就能看见一棵特别大的树"
+     ],
+     [
+      "树底下有家小店门口趴着一只猫"
+     ],
+     [
+      "他听见袋子响马上就跑过来了"
+     ],
+     [
+      null,
+      "至于这条路到底进了多少"
+     ],
+     [
+      "我还真没算过光顾着跟猫玩了"
+     ]
+    ],
+    "ok": true,
+    "firstPass": false,
+    "segments": [
+     {
+      "seconds": 3.27,
+      "peak": 0.45891,
+      "rms": 0.113538,
+      "onset": 70,
+      "tail": 30,
+      "gap": 250,
+      "edgesDb": [
+       6.192,
+       -1.486
+      ],
+      "pause": 93,
+      "time": 1.7346,
+      "fixed": false
+     },
+     {
+      "seconds": 2.777,
+      "peak": 0.56366,
+      "rms": 0.113068,
+      "onset": 40,
+      "tail": 40,
+      "gap": 240,
+      "edgesDb": [
+       -2.871,
+       -6.941
+      ],
+      "pause": 26,
+      "time": 1.4384,
+      "fixed": false
+     },
+     {
+      "seconds": 2.527,
+      "peak": 0.47605,
+      "rms": 0.113802,
+      "onset": 40,
+      "tail": 50,
+      "gap": 10,
+      "edgesDb": [
+       -1.415,
+       -2.908
+      ],
+      "pause": 93,
+      "time": 1.3171,
+      "fixed": false
+     },
+     {
+      "seconds": 3.127,
+      "peak": 0.47236,
+      "rms": 0.113239,
+      "onset": 40,
+      "tail": 50,
+      "gap": 250,
+      "edgesDb": [
+       -9.913,
+       -2.003
+      ],
+      "pause": 93,
+      "time": 1.5768,
+      "fixed": false
+     },
+     {
+      "seconds": 2.937,
+      "peak": 0.58592,
+      "rms": 0.113938,
+      "onset": 30,
+      "tail": 10,
+      "gap": 290,
+      "edgesDb": [
+       -12.715,
+       -2.653
+      ],
+      "pause": 93,
+      "time": 1.4285,
+      "fixed": false
+     },
+     {
+      "seconds": 2.567,
+      "peak": 0.4853,
+      "rms": 0.113326,
+      "onset": 40,
+      "tail": 40,
+      "gap": 210,
+      "edgesDb": [
+       -7.309,
+       -8.01
+      ],
+      "pause": 26,
+      "time": 2.7923,
+      "fixed": false
+     },
+     {
+      "seconds": 2.825,
+      "peak": 0.46695,
+      "rms": 0.112985,
+      "onset": 40,
+      "tail": 40,
+      "gap": 260,
+      "edgesDb": [
+       0.446,
+       -2.768
+      ],
+      "pause": 0,
+      "time": 1.4536,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "你回来了今天我发现了一条近路"
+      ]
+     ],
+     [
+      [
+       "沿着小河一直走过了第二座桥"
+      ]
+     ],
+     [
+      [
+       "就能看见一棵特别大的树"
+      ]
+     ],
+     [
+      [
+       "树底下有家小店门口趴着一只猫"
+      ]
+     ],
+     [
+      [
+       "他听见袋子响马上就跑过来了"
+      ]
+     ],
+     [
+      [
+       null
+      ],
+      [
+       "至于这条路到底进了多少"
+      ]
+     ],
+     [
+      [
+       "我还真没算过光顾着跟猫玩了"
+      ]
+     ]
+    ],
+    "digest": "307182fcc75c3589f43d6040d0b1ea068d2b21a3675fa8d1df736e1000885b8d"
+   },
+   "r6": {
+    "parts": [
+     "你回来啦！",
+     "今天我发现了一条近路。",
+     "沿着小河一直走，过了第二座桥，",
+     "就能看见一棵特别大的树。",
+     "树底下有家小店，门口趴着一只猫。",
+     "它听见袋子响，马上就跑过来了。",
+     "至于这条路到底近了多少，",
+     "我还真没算过，光顾着跟猫玩了。"
+    ],
+    "reads": [
+     [],
+     [
+      "今天我发现了一条近路"
+     ],
+     [
+      "沿着小河一直走过了第二座桥"
+     ],
+     [
+      "就能看见一棵特别大的树"
+     ],
+     [
+      "树底下有家小店门口趴着一只猫"
+     ],
+     [
+      "他听见袋子响马上就跑过来了"
+     ],
+     [
+      "至于这条路到底进了多少"
+     ],
+     [
+      "我还真没算过光顾着跟猫玩了"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 0.988,
+      "peak": 0.48724,
+      "rms": 0.111055,
+      "onset": 70,
+      "tail": 100,
+      "gap": 0,
+      "edgesDb": [
+       1.634,
+       -4.784
+      ],
+      "pause": 59,
+      "time": 0.0007,
+      "fixed": true
+     },
+     {
+      "seconds": 2.087,
+      "peak": 0.43612,
+      "rms": 0.110743,
+      "onset": 40,
+      "tail": 60,
+      "gap": 20,
+      "edgesDb": [
+       -7.436,
+       -4.89
+      ],
+      "pause": 89,
+      "time": 0.8899,
+      "fixed": false
+     },
+     {
+      "seconds": 2.737,
+      "peak": 0.62485,
+      "rms": 0.111986,
+      "onset": 40,
+      "tail": 40,
+      "gap": 180,
+      "edgesDb": [
+       3.985,
+       -5.999
+      ],
+      "pause": 22,
+      "time": 1.0757,
+      "fixed": false
+     },
+     {
+      "seconds": 2.617,
+      "peak": 0.50272,
+      "rms": 0.11105,
+      "onset": 40,
+      "tail": 10,
+      "gap": 70,
+      "edgesDb": [
+       1.141,
+       -6.592
+      ],
+      "pause": 89,
+      "time": 0.9462,
+      "fixed": false
+     },
+     {
+      "seconds": 3.037,
+      "peak": 0.47424,
+      "rms": 0.111495,
+      "onset": 50,
+      "tail": 40,
+      "gap": 140,
+      "edgesDb": [
+       -12.896,
+       -3.89
+      ],
+      "pause": 89,
+      "time": 1.1179,
+      "fixed": false
+     },
+     {
+      "seconds": 2.697,
+      "peak": 0.61484,
+      "rms": 0.111309,
+      "onset": 40,
+      "tail": 50,
+      "gap": 150,
+      "edgesDb": [
+       -2.704,
+       -3.812
+      ],
+      "pause": 89,
+      "time": 1.0692,
+      "fixed": false
+     },
+     {
+      "seconds": 2.257,
+      "peak": 0.3626,
+      "rms": 0.11189,
+      "onset": 40,
+      "tail": 50,
+      "gap": 30,
+      "edgesDb": [
+       -4.303,
+       -7.635
+      ],
+      "pause": 22,
+      "time": 0.8672,
+      "fixed": false
+     },
+     {
+      "seconds": 2.885,
+      "peak": 0.47836,
+      "rms": 0.111734,
+      "onset": 30,
+      "tail": 100,
+      "gap": 150,
+      "edgesDb": [
+       1.987,
+       -3.833
+      ],
+      "pause": 0,
+      "time": 1.0931,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [],
+     [
+      [
+       "今天我发现了一条近路"
+      ]
+     ],
+     [
+      [
+       "沿着小河一直走过了第二座桥"
+      ]
+     ],
+     [
+      [
+       "就能看见一棵特别大的树"
+      ]
+     ],
+     [
+      [
+       "树底下有家小店门口趴着一只猫"
+      ]
+     ],
+     [
+      [
+       "他听见袋子响马上就跑过来了"
+      ]
+     ],
+     [
+      [
+       "至于这条路到底进了多少"
+      ]
+     ],
+     [
+      [
+       "我还真没算过光顾着跟猫玩了"
+      ]
+     ]
+    ],
+    "digest": "1d5a54bae349bf3f8cfd41f36f830c6f341836b39097f815b49234538d5eba10"
+   }
+  },
+  {
+   "index": 3,
+   "mood": "tender",
+   "line": "辛苦了。先坐一坐吧，鞋子放在门边就行。你看，阳台上那盆花又长出一片新叶子。之前好几天都没动静，我还以为它撑不过这个冬天。刚刚浇水的时候，才发现那片叶子一直藏在后面。等你想看了，我再把花盆转过来。",
+   "r5": {
+    "parts": [
+     "辛苦了。先坐一坐吧，鞋子放在门边就行。",
+     "你看，阳台上那盆花又长出一片新叶子。",
+     "之前好几天都没动静，我还以为它撑不过这个冬天。",
+     "刚刚浇水的时候，才发现那片叶子一直藏在后面。",
+     "等你想看了，我再把花盆转过来。"
+    ],
+    "reads": [
+     [
+      "辛苦了先坐一坐吧鞋子放在门边就行"
+     ],
+     [
+      "你看阳台上那盆花又长出一片新叶子"
+     ],
+     [
+      "之前好几天都没动静我还以为他撑不过这个冬天"
+     ],
+     [
+      "刚刚浇水的时候才发现那片叶子一直藏在后面"
+     ],
+     [
+      "等你想看了我再把花盆转过来"
+     ]
+    ],
+    "ok": true,
+    "firstPass": true,
+    "segments": [
+     {
+      "seconds": 3.94,
+      "peak": 0.56728,
+      "rms": 0.099311,
+      "onset": 80,
+      "tail": 40,
+      "gap": 420,
+      "edgesDb": [
+       -10.968,
+       -9.102
+      ],
+      "pause": 147,
+      "time": 1.8953,
+      "fixed": false
+     },
+     {
+      "seconds": 4.457,
+      "peak": 0.46248,
+      "rms": 0.099088,
+      "onset": 40,
+      "tail": 10,
+      "gap": 400,
+      "edgesDb": [
+       2.307,
+       -8.543
+      ],
+      "pause": 147,
+      "time": 2.2476,
+      "fixed": false
+     },
+     {
+      "seconds": 4.457,
+      "peak": 0.52343,
+      "rms": 0.098598,
+      "onset": 40,
+      "tail": 0,
+      "gap": 370,
+      "edgesDb": [
+       -11.147,
+       -1.592
+      ],
+      "pause": 147,
+      "time": 2.1212,
+      "fixed": false
+     },
+     {
+      "seconds": 4.537,
+      "peak": 0.44769,
+      "rms": 0.099265,
+      "onset": 40,
+      "tail": 20,
+      "gap": 130,
+      "edgesDb": [
+       4.559,
+       -5.462
+      ],
+      "pause": 147,
+      "time": 2.2367,
+      "fixed": false
+     },
+     {
+      "seconds": 2.845,
+      "peak": 0.53281,
+      "rms": 0.098926,
+      "onset": 40,
+      "tail": 100,
+      "gap": 370,
+      "edgesDb": [
+       3.903,
+       -7.775
+      ],
+      "pause": 0,
+      "time": 1.4205,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [
+      [
+       "辛苦了先坐一坐吧鞋子放在门边就行"
+      ]
+     ],
+     [
+      [
+       "你看阳台上那盆花又长出一片新叶子"
+      ]
+     ],
+     [
+      [
+       "之前好几天都没动静我还以为他撑不过这个冬天"
+      ]
+     ],
+     [
+      [
+       "刚刚浇水的时候才发现那片叶子一直藏在后面"
+      ]
+     ],
+     [
+      [
+       "等你想看了我再把花盆转过来"
+      ]
+     ]
+    ],
+    "digest": "edb38afdecae2bb143172c85a003fc2c44a45a17de77163fb97337f37ce530e5"
+   },
+   "r6": {
+    "parts": [
+     "辛苦了。",
+     "先坐一坐吧，鞋子放在门边就行。",
+     "你看，阳台上那盆花又长出一片新叶子。",
+     "之前好几天都没动静，我还以为它撑不过这个冬天。",
+     "刚刚浇水的时候，才发现那片叶子一直藏在后面。",
+     "等你想看了，我再把花盆转过来。"
+    ],
+    "reads": [
+     [],
+     [
+      "先坐一坐吧鞋子放在门边就行"
+     ],
+     [
+      "一看阳台上那盆花又长出一片新叶子",
+      "你看阳台上那盆花又长出一片新叶子"
+     ],
+     [
+      "之前好几天都没冻脚我还以为他撑不过这个冬天",
+      "之前好几天都没动静我还以为他撑不过这个冬天"
+     ],
+     [
+      "刚刚浇水的时候才发现那片叶子一直藏在后面"
+     ],
+     [
+      "等你想看了我再把花盆转过来"
+     ]
+    ],
+    "ok": true,
+    "firstPass": false,
+    "segments": [
+     {
+      "seconds": 0.838,
+      "peak": 0.38721,
+      "rms": 0.091366,
+      "onset": 70,
+      "tail": 50,
+      "gap": 0,
+      "edgesDb": [
+       -13.177,
+       -7.286
+      ],
+      "pause": 154,
+      "time": 0.0005,
+      "fixed": true
+     },
+     {
+      "seconds": 2.827,
+      "peak": 0.47285,
+      "rms": 0.098636,
+      "onset": 40,
+      "tail": 10,
+      "gap": 170,
+      "edgesDb": [
+       -18.565,
+       -4.15
+      ],
+      "pause": 154,
+      "time": 1.0738,
+      "fixed": false
+     },
+     {
+      "seconds": 3.947,
+      "peak": 0.51425,
+      "rms": 0.09852,
+      "onset": 40,
+      "tail": 60,
+      "gap": 180,
+      "edgesDb": [
+       2.713,
+       -11.033
+      ],
+      "pause": 154,
+      "time": 2.8691,
+      "fixed": false
+     },
+     {
+      "seconds": 4.527,
+      "peak": 0.54222,
+      "rms": 0.098053,
+      "onset": 30,
+      "tail": 0,
+      "gap": 160,
+      "edgesDb": [
+       -14.03,
+       -0.384
+      ],
+      "pause": 154,
+      "time": 3.1235,
+      "fixed": false
+     },
+     {
+      "seconds": 4.287,
+      "peak": 0.4848,
+      "rms": 0.098321,
+      "onset": 40,
+      "tail": 20,
+      "gap": 160,
+      "edgesDb": [
+       2.35,
+       -10.156
+      ],
+      "pause": 154,
+      "time": 1.4948,
+      "fixed": false
+     },
+     {
+      "seconds": 2.955,
+      "peak": 0.43373,
+      "rms": 0.09827,
+      "onset": 40,
+      "tail": 110,
+      "gap": 160,
+      "edgesDb": [
+       1.915,
+       -5.28
+      ],
+      "pause": 0,
+      "time": 1.1249,
+      "fixed": false
+     }
+    ],
+    "scans": [
+     [],
+     [
+      [
+       "先坐一坐吧鞋子放在门边就行"
+      ]
+     ],
+     [
+      [
+       "一看阳台上那盆花又长出一片新叶子"
+      ],
+      [
+       "你看阳台上那盆花又长出一片新叶子"
+      ]
+     ],
+     [
+      [
+       "之前好几天都没动脚我还以为他撑不过这个冬天",
+       "之前好几天都没冻脚我还以为他撑不过这个冬天"
+      ],
+      [
+       "之前好几天都没动静我还以为他撑不过这个冬天"
+      ]
+     ],
+     [
+      [
+       "刚刚浇水的时候才发现那片叶子一直藏在后面"
+      ]
+     ],
+     [
+      [
+       "等你想看了我再把花盆转过来"
+      ]
+     ]
+    ],
+    "digest": "f6f02b6f3c9ec377649bee1ca5887086804e1f0f3df8b4f887536a929ce04773"
+   },
+   "r6BeforeComplementRepair": {
+    "parts": [
+     "辛苦了。",
+     "先坐一坐吧，鞋子放在门边就行。",
+     "你看，阳台上那盆花又长出一片新叶子。",
+     "之前好几天都没动静，我还以为它撑",
+     "不过这个冬天。刚刚浇水的时候，",
+     "才发现那片叶子一直藏在后面。",
+     "等你想看了，我再把花盆转过来。"
+    ],
+    "reads": [
+     [],
+     [
+      "先坐一坐吧鞋子放在门边就行"
+     ],
+     [
+      "一看阳台上那盆花又长出一片新叶子",
+      "你看阳台上那盆花又长出一片新叶子"
+     ],
+     [
+      "之前好几天都没动静我还以为他称"
+     ],
+     [
+      "不过这个冬天刚刚浇水的时候"
+     ],
+     [
+      "才发现那片叶子一直藏在后面"
+     ],
+     [
+      "等你想看了我再把花盆转过来"
+     ]
+    ],
+    "ok": true,
+    "firstPass": false
+   }
+  }
+ ]
+}

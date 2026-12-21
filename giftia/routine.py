@@ -89,6 +89,14 @@ def controls(text, now):
         out.append(("projects", "pause"))
     elif re.fullmatch(r"(?:请|麻烦你)?(?:恢复|继续)(?:做)?(?:你的)?个人项目[吧啊啦了。！! ]*", line):
         out.append(("projects", "resume"))
+    hobby = re.fullmatch(r"(?:请|麻烦你)?(?:先)?(暂停|停止|搁置|别再|别|不要再?|恢复|继续)(?:一下|做|练|提)?(?:你的)?"
+                         r"(兴趣练习|兴趣探索|独处练习|作曲|小曲|曲子|写小曲|写曲子|编曲|编织|织纹|数织)(?:练习)?[吧啊啦了。！! ]*", line)
+    if hobby:
+        subject = {"作曲": "melody", "小曲": "melody", "曲子": "melody", "写小曲": "melody",
+                   "写曲子": "melody", "编曲": "melody", "编织": "weave",
+                   "织纹": "weave", "数织": "nonogram"}.get(hobby[2], "hobbies")
+        out.append((subject, "resume" if hobby[1] in ("恢复", "继续") else "pause"))
+        return out
     topic = signal.topic
     if re.search(r"读书|阅读|读小说|再读|继续读|先别读|放弃读|那本书|那本小说|剧透", line):
         topic = "book"

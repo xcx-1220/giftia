@@ -161,6 +161,7 @@ class Giftia:
         self.last_decision = Decision()
         self.last_attention = None
         self.last_beat = None
+        self.last_shift = None
         self._activity_id = 0
         self._next_daily_check = 0.
         self.last_presence = None
@@ -379,7 +380,7 @@ class Giftia:
                                          reflection=self.settings.persona.reflection_mode,
                                          reading_links=self.settings.persona.reading_links,
                                          relationship_context=self.settings.persona.relationship_context,
-                                         superseded=old)
+                                         superseded=old, pending=self.current_user_message_id)
 
     def _journal(self, now):
         p = self.settings.persona
@@ -954,6 +955,7 @@ class Giftia:
         self.last_decision = Decision()
         self.last_attention = None
         self.last_beat = None
+        self.last_shift = None
         self.last_presence = None
         self._activity_id = 0
         self._studio_share = ""
@@ -1269,6 +1271,7 @@ class Giftia:
         self.last_decision = Decision()
         self.last_attention = None
         self.last_beat = None
+        self.last_shift = None
         self._activity_id = 0
         self.last_presence = None
         self._studio_share = ""
@@ -1348,7 +1351,8 @@ class Giftia:
         elif pair:
             focus = "他在给刚才的问题补线索。回到原来的问题，按记录说想起了哪一点，不把猜测补成事实。"
         choosing = self.last_decision.action in ("open_choice", "try_choice", "release_choice")
-        specific = self.last_decision.action in ("owner_revision", "taste_now", "taste_change")
+        specific = bool(self.last_decision.missing) or self.last_decision.action in (
+            "owner_revision", "taste_now", "taste_change", "remember_change", "practice_review")
         if choosing or specific:
             # 单独看这次稿子。不给上一次的答案或检索摘要，也不允许生成操作。
             focus, window, recalled = self.last_decision.cue, [], []
@@ -1358,11 +1362,21 @@ class Giftia:
                 and self._psyche_enabled() and not life.stage.blur and not self.no_detail
                 and not (uncertain or ambiguous or pair or choosing or specific or literary)):
             from .cadence import direction
+            from .turntaking import plan as take_turn
+            jokes = not mind.joke_boundary and mind.character.welcomes_play(now)
             self.last_beat, cue = direction(text, signals, self.last_decision, reading, visible_recent,
                                             neural=cfg.neural_recall,
-                                            jokes=not mind.joke_boundary and mind.character.welcomes_play(now),
+                                            jokes=jokes,
                                             examples=not self.settings.persona.expression_examples)
-            if cue:
+            if not self.greeting_ritual(text, now):
+                self.last_shift = take_turn(text, signals, self.last_decision, self.last_beat, reading,
+                                            visible_recent, now, self.conversation_state(), self.handler_id,
+                                            neural=cfg.neural_recall, jokes=jokes)
+            if self.last_shift:
+                self.last_beat, focus, self.last_presence = self.last_shift.render(self.last_presence)
+                if question_restraint(text, visible_recent):
+                    focus += "他已经说过不要追问。"
+            elif cue:
                 from .conversation import DEFAULT_FLASH_CUE
                 if focus.startswith("说话分寸：" + DEFAULT_FLASH_CUE):
                     focus = "说话分寸：" + cue
@@ -1393,7 +1407,7 @@ class Giftia:
             impressions="" if ambiguous or choosing or specific else self.impressions_block(
                 text, present_only=self.last_scene in ("group", "guest")
             ),
-            tool_rules=agent_tools.TOOL_RULES if not choosing and capabilities(self.settings.model).tools and agent_tools.specs(self) else "",
+            tool_rules=agent_tools.TOOL_RULES if not self.last_decision.text_only and capabilities(self.settings.model).tools and agent_tools.specs(self) else "",
             conversation="" if choosing or specific else plan.conversation,
             focus=focus,
             user_text=text,
@@ -1435,7 +1449,7 @@ class Giftia:
         self._reply_context = list(messages)
         from .inference import capabilities
         tools = (agent_tools.specs(self) if capabilities(self.settings.model).tools
-                 and self.last_decision.action not in ("open_choice", "try_choice", "release_choice") else [])
+                 and not self.last_decision.text_only else [])
         if not tools:
             return self.llm.chat(messages)
         rounds = max(1, int(self.settings.memory.tools_max_rounds))
@@ -1569,6 +1583,20 @@ class Giftia:
             self.store.mark_dream_told(self.last_dream.id)
             self.notices.append("[做梦] 她把那个梦讲给你听了")
 
+    def finish_spoken_reply(self, text, reply):
+        """网页与本地共用一份最终文字。播放、学习和后续重读看到同一句。"""
+        if self.no_detail or self.tool_writes or reply in FAILURE_LINES or not reply or not reply.strip():
+            return reply
+        if self.last_decision.missing:
+            from .recall_checks import no_invention
+            return no_invention(self.last_decision.missing, reply)
+        if not self.last_beat:
+            return reply
+        from .cadence import grounded
+        from .endings import finish
+        clean = grounded(reply, self.last_beat)
+        return finish(text, clean, self.last_beat, self.last_shift)
+
     def _chat(self, text: str) -> str:
         """一轮对话。**从模型请求到记账，任何一步出错都不许冒穿**（P1-3）。
 
@@ -1627,9 +1655,8 @@ class Giftia:
                 self._note_error('落实少问的明确反馈', exc)
         if self.no_detail and reply not in FAILURE_LINES:
             reply = no_guess(text, reply)
-        if self.last_beat and not self.tool_writes and reply not in FAILURE_LINES:
-            from .cadence import grounded
-            reply = grounded(reply, self.last_beat)
+        if self.last_beat or self.last_decision.missing:
+            reply = self.finish_spoken_reply(text, reply)
         self.turn_timings["generation_ms"] = round((time.monotonic() - generated_at) * 1000)
         if not str(reply or "").strip():
             # 空回复不能写成一条空的 assistant 记录：她"以为自己说了句空话"（P3）

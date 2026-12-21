@@ -89,6 +89,9 @@ def observe(text, reply, signals):
         feedback = -1 if _NO.search(line) else 1 if _YES.search(line) else 0
         if feedback:
             named = tuple(key for key, way in WAYS.items() if re.search(way.mentioned, line))
+            from .afterwards import feedback as specific
+            if (specific(line) and not named):
+                return Exchange()
             return Exchange(feedback=feedback, named=named)
     context = situation(signals)
     if (not context or not reply or len(reply) > 180 or _QUOTE.search(reply) or asks_question(reply)
