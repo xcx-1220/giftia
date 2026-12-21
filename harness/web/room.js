@@ -6,25 +6,26 @@
   const open = byId('open-room');
   const still = byId('room-still');
   const outfit = byId('room-look');
-  try {
-    const saved = localStorage.getItem('xiyin-outfit');
-    if (Array.from(outfit.options).some(item => item.value === saved)) outfit.value = saved;
-  } catch {}
-  panel.dataset.outfit = outfit.value;
-  outfit.addEventListener('change', () => {
-    panel.dataset.outfit = outfit.value;
-    try { localStorage.setItem('xiyin-outfit', outfit.value); } catch {}
-  });
+  const weather = byId('room-weather');
+  const companion = byId('open-companion');
+  const focus = byId('room-focus');
+  const leave = byId('room-leave');
+  const smallWindow = byId('room-pip');
+  const clock = byId('room-clock');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const marks = ['bookmark', 'draft'];
+  const marks = ['project', 'bookmark', 'draft'];
+  const seasons = {spring:'春', summer:'夏', autumn:'秋', winter:'冬'};
+  const accents = {spring:'petals', summer:'fireflies', autumn:'leaves', winter:'snow'};
+  const activities = {read:'read', write:'write', think:'aside', rest:'rest', play:'aside', sort:'read'};
   const motion = byId('window-art');
   const painting = byId('window-painting');
   const lip = byId('lip-sync');
   // Keep the login screen and text-only chat light. A failed load leaves the familiar cover in place.
-  painting.addEventListener('load', () => { panel.dataset.painted = 'true'; });
+  painting.addEventListener('load', () => { panel.dataset.painted = 'true'; updateSmallWindow(); });
   painting.addEventListener('error', () => {
     panel.dataset.painted = 'false';
     painting.removeAttribute('href');
+    updateSmallWindow();
   });
   function showPortrait() {
     if (!panel.hidden && !painting.hasAttribute('href')) {
@@ -44,6 +45,21 @@
   let inFlight = false;
   let listening = false;
   let revision = null;
+  let together = false;
+  let restore = null;
+  let clockTimer = null;
+  let floating = null;
+  for (const [control, key] of [[outfit, 'xiyin-outfit'], [weather, 'xiyin-window-weather']]) {
+    try {
+      const saved = localStorage.getItem(key);
+      if (Array.from(control.options).some(item => item.value === saved)) control.value = saved;
+    } catch {}
+    control.addEventListener('change', () => {
+      try { localStorage.setItem(key, control.value); } catch {}
+      decorate();
+    });
+  }
+  decorate();
   try { quiet = localStorage.getItem('xiyin-room-still') === '1'; } catch {}
   if (navigator.getBattery) {
     navigator.getBattery().then(battery => {
@@ -65,32 +81,71 @@
     still.setAttribute('aria-pressed', String(quiet || forced));
     still.textContent = forced ? '已减少动态' : quiet ? '开启动作' : '静态';
     if (paused) silent();
+    updateSmallWindow();
   }
   function look(posture, duration=0) {
     clearTimeout(lookTimer);
     lookTimer = null;
     if (panel.hidden) return;
     panel.dataset.look = posture;
+    updateSmallWindow();
     if (duration) lookTimer = setTimeout(() => {
       lookTimer = null;
       if (!activeSpeech) gaze();
     }, duration);
   }
   function gaze() {
-    look(listening ? 'listen' : view?.bookmark ? 'read' : 'rest');
+    const work = panel.dataset.activity;
+    look(listening ? 'listen' : (activities[work] || (view?.bookmark ? 'read' : 'rest')));
   }
-  function wipe() {
-    view = null;
-    panel.dataset.reading = 'false';
+  function decorate(background) {
+    const desk = (background || view)?.desk;
+    const season = Object.hasOwn(seasons, desk?.season) ? desk.season : '';
+    const chosen = ['tide', 'spring', 'night'].includes(desk?.outfit) ? desk.outfit : 'tide';
+    panel.dataset.outfit = outfit.value === 'auto' ? chosen : outfit.value;
+    panel.dataset.season = season;
+    panel.dataset.weather = weather.value === 'auto' ? (accents[season] || 'clear') : weather.value;
+    panel.dataset.activity = Object.hasOwn(activities, desk?.activity) ? desk.activity : '';
+    panel.dataset.object = ['leaf','pencil','ticket','riddle'].includes(desk?.object) ? desk.object : 'none';
+    const hour = (background || view)?.hour;
+    panel.dataset.dusk = String(hour < 6 || hour >= 18);
+    panel.dataset.light = hour < 6 || hour >= 19 ? 'night' : hour < 10 ? 'dawn' : hour < 16 ? 'day' : 'dusk';
+    panel.dataset.tired = String(view?.energy < .45);
+    panel.dataset.reading = String(!!view?.bookmark);
+    const label = desk?.label || view?.phase;
+    byId('room-phase').textContent = label || '汐音';
+    byId('room-activity').textContent = label ? '汐音  ·  ' + label : '窗边的汐音';
+    byId('room-season').textContent = seasons[season] || '';
+    focus.title = [view?.phase, '安静陪伴'].filter(Boolean).join(' · ');
+    updateSmallWindow();
+  }
+  function showMarks() {
+    let count = 0;
     for (const key of marks) {
+      const ref = together ? null : view?.[key];
       const target = byId('room-' + key);
-      target.hidden = true;
-      target.querySelector('b').textContent = '';
-      target.querySelector('small').textContent = '';
-      target.removeAttribute('title');
+      target.hidden = !ref;
+      target.querySelector('b').textContent = ref?.title || '';
+      target.querySelector('small').textContent = ref?.hint || '';
+      if (ref) {
+        count++;
+        target.title = [ref.title, ref.hint].filter(Boolean).join(' · ');
+        target.setAttribute('aria-label', ({project:'项目', bookmark:'书签', draft:'手稿'})[key] + '，' + target.title);
+      } else {
+        target.removeAttribute('title');
+        target.removeAttribute('aria-label');
+      }
     }
-    byId('room-phase').textContent = '汐音';
-    byId('room-shelf').hidden = false;
+    panel.dataset.marks = String(count);
+    byId('room-shelf').hidden = together || count !== 0;
+  }
+  function wipe(keepSky=false) {
+    const sky = keepSky && view && {hour:view.hour, desk:{season:view.desk?.season, outfit:view.desk?.outfit}};
+    view = null;
+    panel.dataset.emotion = 'calm';
+    panel.dataset.look = 'rest';
+    decorate(sky);
+    showMarks();
   }
   function invalidate() {
     sequence++;
@@ -105,11 +160,12 @@
   function reset() {
     enabled = false;
     revision = null;
+    exitCompanion(false);
     silent();
     clearInterval(timer);
     clearTimeout(lookTimer);
     listening = false;
-    panel.hidden = open.hidden = true;
+    panel.hidden = open.hidden = companion.hidden = true;
     open.setAttribute('aria-pressed', 'false');
     shell.classList.remove('room-open');
     invalidate();
@@ -120,25 +176,28 @@
       return;
     }
     enabled = true;
-    open.hidden = false;
-    if (typeof latest === 'string' && !writing && revision !== latest) {
-      if (revision !== null) {
-        if (reader.open && studioData && !studioBox.hidden && studioData.revision !== latest) {
-          clearStudio();
-          reader.close();
-          byId('notice').textContent = '另一处更新了书房。重新打开即可查看。';
-        }
-        if (!panel.hidden && view?.revision !== latest) refresh(true);
+    open.hidden = companion.hidden = false;
+    // Returning to a tab must not flash a withdrawn page before the next authenticated state.
+    const check = !document.hidden && !writing && reader.hasAttribute('data-checking');
+    if (typeof latest === 'string' && !writing && (revision !== latest || check)) {
+      if (reader.open && !studioBox.hidden && (check || studioData) && studioData?.revision !== latest) {
+        clearStudio();
+        reader.close();
+        byId('notice').textContent = '另一处更新了书房。重新打开即可查看。';
       }
+      if (revision !== null && revision !== latest && !panel.hidden && view?.revision !== latest) refresh(true);
       revision = latest;
     }
+    if (check) reader.removeAttribute('data-checking');
+    if (!panel.hidden && !view && !inFlight && !previous) refresh();
   }
   async function refresh(force=false) {
-    if (!isPartner || !enabled || panel.hidden || !conversation || document.hidden || !navigator.onLine) return;
+    if (force) wipe();
+    if (!isPartner || !enabled || panel.hidden || !conversation || document.hidden || !navigator.onLine ||
+        shell.dataset.offline === 'true') return;
     if (!force && (inFlight || Date.now()-previous < 12000)) return;
     const ticket = ++sequence;
     const token = sessionVersion;
-    if (force) wipe();
     inFlight = true;
     const current = () => sequence === ticket && isPartner && token === sessionVersion && !panel.hidden;
     try {
@@ -147,21 +206,12 @@
       const first = !view;
       view = info;
       previous = Date.now();
-      byId('room-phase').textContent = view.phase;
-      panel.dataset.dusk = String(view.hour < 6 || view.hour >= 18);
-      panel.dataset.tired = String(view.energy < .45);
-      panel.dataset.reading = String(!!view.bookmark);
-      byId('room-shelf').hidden = !!(view.draft || view.bookmark);
-      for (const key of marks) {
-        const target = byId('room-' + key);
-        target.hidden = !view[key];
-        target.querySelector('b').textContent = view[key]?.title || '';
-        target.querySelector('small').textContent = view[key]?.hint || '';
-        target.title = view[key] ? view[key].title + ' · ' + view[key].hint : '';
-      }
+      decorate();
+      showMarks();
       if (!activeSpeech && (first || !lookTimer)) gaze();
     } catch (e) {
       if (!current()) return;
+      previous = Date.now();
       wipe();
       if (e.status === 401 || e.status === 403) reset();
     } finally {
@@ -178,6 +228,7 @@
     clearInterval(timer);
     if (panel.hidden) {
       sequence++;
+      previous = 0;
       inFlight = false;
       wipe();
     } else {
@@ -187,18 +238,129 @@
     }
     if (wasNearEnd) requestAnimationFrame(() => { timeline.scrollTop = timeline.scrollHeight; });
   }
+  function tickClock() {
+    clearTimeout(clockTimer);
+    if (!together || (document.hidden && (!floating || floating.closed))) return;
+    const now = new Date();
+    const local = [now.getHours(), now.getMinutes()].map(n => String(n).padStart(2, '0')).join(':');
+    clock.textContent = clock.dateTime = local;
+    byId('room-day').textContent = now.toLocaleDateString('zh-CN', {month:'long', day:'numeric'}) +
+      '  ·  ' + now.toLocaleDateString('zh-CN', {weekday:'short'});
+    updateSmallWindow();
+    clockTimer = setTimeout(tickClock, 60000 - now.getTime() % 60000);
+  }
+  function enterCompanion() {
+    if (together || !isPartner || !enabled || document.querySelector('dialog[open]')) return;
+    restore = {room:!panel.hidden, scroll:timeline.scrollTop, end:isNearLatest()};
+    together = true;
+    pendingReading = null;
+    window.XiyinMic?.close();
+    stopReading();
+    showOptions(false);
+    setDock(false);
+    if (panel.hidden) toggle();
+    showMarks();
+    focus.hidden = true;
+    leave.hidden = byId('room-quiet').hidden = false;
+    smallWindow.hidden = typeof window.documentPictureInPicture?.requestWindow !== 'function';
+    shell.classList.add('companion-open');
+    tickClock();
+    leave.focus({preventScroll:true});
+  }
+  function exitCompanion(resume=true) {
+    if (!together) return;
+    together = false;
+    clearTimeout(clockTimer);
+    if (floating && !floating.closed) floating.close();
+    floating = null;
+    smallWindow.setAttribute('aria-pressed', 'false');
+    smallWindow.hidden = leave.hidden = byId('room-quiet').hidden = true;
+    byId('room-status').textContent = '';
+    focus.hidden = false;
+    shell.classList.remove('companion-open');
+    const back = restore;
+    restore = null;
+    if (!resume || !isPartner || !enabled) return;
+    if (!back.room && !panel.hidden) toggle();
+    else showMarks();
+    timeline.scrollTop = back.end ? timeline.scrollHeight : back.scroll;
+    (back.room ? focus : byId('more')).focus({preventScroll:true});
+  }
+  // The picture-in-picture document contains only the artwork and a clock. No reader, login,
+  // transcript, microphone, links to projects or copy of the app's scripts enters that document.
+  function updateSmallWindow() {
+    if (!floating || floating.closed) return;
+    const scene = floating.document.querySelector('.floating-window');
+    if (!scene) return;
+    for (const key of ['outfit','light','dusk','weather','still','look','activity','object','tired']) {
+      scene.dataset[key] = panel.dataset[key] || '';
+    }
+    scene.querySelector('time').textContent = clock.textContent;
+    scene.querySelector('time').dateTime = clock.dateTime;
+    scene.querySelector('span').textContent = byId('room-activity').textContent;
+  }
+  async function toggleSmallWindow() {
+    if (!together || !isPartner || !enabled || smallWindow.disabled) return;
+    if (floating && !floating.closed) { floating.close(); return; }
+    const who = sessionVersion;
+    smallWindow.disabled = true;
+    byId('room-status').textContent = '';
+    try {
+      const child = await window.documentPictureInPicture.requestWindow({width:340, height:460});
+      if (!together || !isPartner || who !== sessionVersion) { child.close(); return; }
+      floating = child;
+      const doc = child.document;
+      doc.title = '汐音 · 窗边';
+      doc.documentElement.lang = 'zh-CN';
+      const css = doc.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = new URL('/room.css', location.href).href;
+      css.addEventListener('error', () => {
+        if (child !== floating) return;
+        child.close();
+        byId('room-status').textContent = '小窗没能打开，等连接稳定后再试。';
+      });
+      doc.head.append(css);
+      doc.body.className = 'floating-body';
+      const scene = node('section', 'window-seat floating-window');
+      const badge = node('div', 'floating-badge');
+      badge.append(node('time'), node('span'));
+      scene.append(byId('room-drawing').cloneNode(true), badge);
+      const art = scene.querySelector('#window-painting');
+      art.addEventListener('load', () => { scene.dataset.painted = 'true'; });
+      art.addEventListener('error', () => { scene.dataset.painted = 'false'; });
+      art.setAttribute('href', art.dataset.src);
+      doc.body.replaceChildren(scene);
+      tickClock();
+      smallWindow.setAttribute('aria-pressed', 'true');
+      child.addEventListener('pagehide', () => {
+        if (child !== floating) return;
+        floating = null;
+        smallWindow.setAttribute('aria-pressed', 'false');
+      }, {once:true});
+    } catch {
+      if (together && who === sessionVersion) byId('room-status').textContent = '这里暂时不能打开小窗，可以留在这一页。';
+    } finally {
+      smallWindow.disabled = false;
+    }
+  }
   async function visit(key) {
-    if (!enabled || !isPartner) return;
+    if (!enabled || !isPartner || together || reader.open || panel.hidden) return;
     const ref = view?.[key];
     const seal = view?.version;
-    byId('open-books').click();
-    await loadStudio(null, ref?.id);
+    if (key !== 'shelf' && !ref) return;
+    window.XiyinMic?.close();
+    byId('reading-tabs').hidden = false;
+    clearStudio();
+    reader.showModal();
+    await loadStudio(null, key === 'project' ? {projectId:ref.id} : ref?.id);
     if (!studioData || !reader.open || !ref || !isPartner) return;
     if (seal !== studioData.version) {
       refresh(true);
       readerStatus.textContent = '书房有新进展，已打开当前版本。';
       return;
     }
+    if (key === 'project') return;
     const card = studioBox.querySelector('[data-step="' + Number(ref.step) + '"]');
     if (card) {
       card.classList.add('marked-card');
@@ -356,7 +518,163 @@
       '是创作，不能拿来证明书里的事情。'));
     target.append(studyPanel('页边的问题 · ' + p.label, box, true));
   }
+  function shared(data) {
+    return data.projectsEnabled === true && !data.projectsPaused && Array.isArray(data.projects) ? data.projects : [];
+  }
+  function projects(target, data) {
+    if (typeof data.projectsEnabled !== 'boolean') return; // Older studios have no project controls.
+    const group = node('section', 'projects');
+    const bar = node('div', 'study-bar');
+    const title = node('h3', '', '汐音的小项目');
+    const off = !data.projectsEnabled;
+    const control = button(off ? '恢复探索' : '暂停探索', () => {
+      if (studioData === data && group.isConnected) loadStudio({action:'projects', allow:off});
+    }, 'quiet project-toggle');
+    control.id = 'project-toggle';
+    bar.append(title, control);
+    group.append(bar);
+    const rows = shared(data);
+    if (!rows.length) {
+      const hint = off ? '小项目已暂停。已有进展仍会保留，恢复后可以继续看。' : data.projectsPaused ?
+        '小项目暂时歇会儿。可以在聊天里恢复暂停的项目、日常或阅读。' :
+        '她偶尔会从读过的书页里摘句、出谜，或试着写一段故事。等她愿意分享时，就能在这里看到。';
+      group.append(node('p', 'study-hint', hint));
+    } else {
+      const more = node('div', 'project-more');
+      rows.forEach((item, index) => {
+        const link = button('', () => renderStudio({projectId:item.id}), 'project-link');
+        const label = node('span', 'project-label', item.status);
+        const detail = node('span', 'project-summary');
+        detail.append(node('strong', '', item.title), node('small', '',
+          (item.steps.at(-1)?.label || item.kindLabel) + ' · ' + item.updated.slice(0,10)));
+        link.append(label, detail);
+        (index < 2 ? group : more).append(link);
+      });
+      if (more.childElementCount) group.append(studyPanel('再翻 ' + more.childElementCount + ' 个项目', more));
+    }
+    target.append(group);
+    if (data.items.length) target.append(node('h3', 'project-materials', '书房材料'));
+  }
+  function projectStep(step, data, puzzle) {
+    const row = node('li', 'project-step');
+    const label = node('div', 'project-event');
+    label.append(node('strong', '', step.label), node('time', '', step.at.slice(0,10).replaceAll('-', '.')));
+    row.append(label);
+    const origin = step.sourceId && data.items.find(item => item.id === step.sourceId);
+    const page = origin?.readPages?.[step.page-1];
+    if (step.quote && page && !puzzle) row.append(node('blockquote', 'study-quote', step.quote));
+    if (step.note) row.append(node('p', 'study-line', step.note));
+    if (step.text) row.append(node('p', 'project-text', step.text));
+    if (step.answer) {
+      const answer = studyPanel('看谜底', node('p', 'study-text', step.answer));
+      answer.classList.add('project-answer');
+      row.append(answer);
+    }
+    if (page) {
+      const source = studyPanel('翻到《' + origin.title + '》第 ' + step.page + ' 页', node('p', 'study-text', page));
+      source.classList.add('source-page');
+      row.append(source);
+    }
+    return row;
+  }
+  function relay(act) {
+    const form = node('form', 'project-relay');
+    form.autocomplete = 'off';
+    const input = node('textarea');
+    input.id = 'project-line';
+    input.rows = 2;
+    input.required = true;
+    input.maxLength = 160; // The server counts Unicode characters, not UTF-16 code units.
+    const label = node('label', '', '接一句');
+    label.htmlFor = input.id;
+    const meter = node('span', 'study-hint', '0 / 80');
+    const head = node('div', 'study-bar');
+    head.append(label, meter);
+    input.placeholder = '写下你想接的那一句…';
+    const allow = node('input');
+    allow.type = 'checkbox';
+    allow.id = 'project-consent';
+    allow.required = true;
+    const consent = node('label', 'studio-consent');
+    consent.append(allow, node('span', '', '只留在这个项目里，允许汐音接着写。'));
+    const submit = node('button', 'primary', '留下这句');
+    submit.type = 'submit';
+    function count() {
+      const line = input.value.trim();
+      const length = Array.from(line).length;
+      const invalid = /[\n\t\u0085\u2028\u2029\u200b-\u200f\ufeff]/u.test(line);
+      meter.textContent = length + ' / 80';
+      const error = invalid ? '只写一行，去掉换行和隐藏字符。' : length > 80 ? '请缩短到 80 字以内。' : '';
+      input.setCustomValidity(error);
+      warning.textContent = error;
+      submit.disabled = !length || !!error || !allow.checked;
+    }
+    const warning = node('small', 'relay-warning');
+    warning.setAttribute('role', 'status');
+    count();
+    input.addEventListener('input', count);
+    allow.addEventListener('change', count);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      count();
+      if (!submit.disabled && form.isConnected && form.checkValidity()) {
+        act('project_join', {text:input.value.trim(), consent:true});
+      }
+    });
+    form.append(head, input, warning, consent, submit);
+    return form;
+  }
+  function project(top, data, id) {
+    const item = shared(data).find(entry => entry.id === id);
+    if (!item) return false;
+    const ref = {projectId:id};
+    const act = (action, args={}) => {
+      if (studioData !== data || !top.isConnected || !isPartner || !reader.open) return;
+      loadStudio({id, action, ...args}, action === 'project_remove' ? null : ref);
+    };
+    top.append(button('‹ 回到书房', () => renderStudio()), button('刷新进度', () => loadStudio(null, ref)));
+    const lead = node('section', 'project-intro');
+    lead.append(node('span', 'study-kicker', item.status + '  /  ' + item.steps.length + ' 步'),
+      node('h3', '', item.title));
+    if (item.question && item.question !== item.title) lead.append(node('p', 'project-question', item.question));
+    if (item.next) lead.append(node('p', 'study-hint', item.next));
+    const tools = node('div', 'study-actions');
+    if (item.canJoin && !item.joined) {
+      tools.append(button('我也接一句', () => {
+        const line = byId('project-line');
+        line?.scrollIntoView({block:'center'});
+        line?.focus({preventScroll:true});
+      }, 'primary'));
+    }
+    const shelved = item.state === 'shelved';
+    if (item.canPause) tools.append(button(shelved ? '先别自动拾起' : '暂停这个项目', () => act('project_pause')));
+    if (item.canResume) tools.append(button(shelved ? '重新拾起' : '继续这个项目', () => act('project_resume')));
+    if (tools.childElementCount) lead.append(tools);
+    const steps = node('ol', 'project-steps');
+    const puzzle = item.steps.some(step => !!step.answer);
+    for (const step of item.steps) steps.append(projectStep(step, data, puzzle));
+    studioBox.append(lead, steps);
+    if (item.canJoin && !item.joined) studioBox.append(relay(act));
+    if (item.joined) {
+      const undo = node('div', 'study-editor');
+      undo.append(node('p', 'study-hint', '也会删掉由这句引出的后续进展。之前的进度会保留。'),
+        button('确认撤回接句', () => act('project_withdraw'), 'quiet danger'));
+      studioBox.append(studyPanel('撤回我的接句', undo));
+    }
+    const remove = node('div', 'study-editor');
+    remove.append(node('p', 'study-hint', '项目、接句和后续进展会永久移除，汐音不会自动补回。原材料、原手稿和其他项目都保留。'),
+      button('确认移除项目', () => act('project_remove'), 'quiet danger'));
+    studioBox.append(studyPanel('移除这个项目', remove));
+    return true;
+  }
   open.addEventListener('click', toggle);
+  focus.addEventListener('click', enterCompanion);
+  companion.addEventListener('click', enterCompanion);
+  leave.addEventListener('click', () => exitCompanion());
+  smallWindow.addEventListener('click', toggleSmallWindow);
+  document.addEventListener('keydown', event => {
+    if (together && event.key === 'Escape') exitCompanion();
+  });
   still.addEventListener('click', () => {
     quiet = !quiet;
     try { localStorage.setItem('xiyin-room-still', quiet ? '1' : '0'); } catch {}
@@ -367,13 +685,20 @@
   reduced.addEventListener('change', syncMotion);
   window.addEventListener('online', showPortrait);
   window.addEventListener('offline', () => { invalidate(); silent(); stopReading(); });
-  window.addEventListener('pagehide', () => { silent(); invalidate(); });
+  window.addEventListener('pagehide', () => { silent(); invalidate(); if (floating && !floating.closed) floating.close(); });
   document.addEventListener('visibilitychange', () => {
     syncMotion();
-    if (document.hidden) { wipe(); sequence++; inFlight = false; }
+    if (together) tickClock();
+    if (document.hidden) {
+      if (reader.open && !studioBox.hidden) reader.setAttribute('data-checking', '');
+      wipe(together);
+      sequence++;
+      inFlight = false;
+    }
     else if (!panel.hidden) refresh(true);
   });
-  window.XiyinRoom = {update, reset, invalidate, refresh, choices, path, original, silent, sound, respond, syncMotion,
+  window.XiyinRoom = {update, reset, invalidate, refresh, choices, path, original, projects, project,
+    silent, sound, respond, syncMotion, isCompanion: () => together,
     listen(value) { listening = value; gaze(); },
     thinking() { look('aside', 5500); }};
 })();

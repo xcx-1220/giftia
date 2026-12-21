@@ -156,6 +156,18 @@ async page => {
       await wait('#reader[open] ' + target);
       await click('#reader [aria-label="关闭书架"]');
     }
+    const project = await visible('#room-project');
+    if (project) {
+      const name = await p.locator('#room-project b').textContent();
+      await click('#room-project');
+      await wait('#reader[open] .project-intro');
+      check(await p.locator('.project-intro h3').textContent() === name, 'Wrong project');
+      if (await visible('.project-step .source-page summary')) {
+        await click('.project-step .source-page summary');
+        await wait('.project-step .source-page[open] .study-text');
+      }
+      await click('#reader [aria-label="关闭书架"]');
+    }
     await p.emulateMedia({reducedMotion:'reduce'});
     await wait('#room[data-still="true"]');
     await p.emulateMedia({reducedMotion:'no-preference'});
@@ -169,6 +181,8 @@ async page => {
     check(await visible('#room .night-trim')&&!await visible('#room .spring-pin'),'Outfit layers did not change');
     const choices=await p.locator('#voice-choice option').allTextContents();
     check(choices[0].includes('潮声')&&choices[1].includes('涟漪'),'Both site voices must be independently selectable');
+    const fifth=choices.some(name=>name.includes('汐语'));
+    check(!fifth || choices[2].includes('汐语'), 'Fifth voice changed the default ordering');
     await p.locator('#voice-choice').selectOption({index:1});
     await p.getByRole('button',{name:'关闭声音与表情设置'}).click();
     await click('#open-mic');
@@ -293,7 +307,7 @@ async page => {
     await p.getByRole('button',{name:'关闭声音与表情设置'}).click();
     check(!await visible('.read-reply'),'Playback controls remained after disabling');
     check(!errors.length,errors.join(' / '));
-    return {status:'PASS',rounds:delays.length,medianMs:delays[Math.floor(delays.length/2)],p95Ms:p95,
+    return {status:'PASS',project,fifth,rounds:delays.length,medianMs:delays[Math.floor(delays.length/2)],p95Ms:p95,
       maxMs:delays.at(-1),recognitionMs,actualTranscripts:1,autoPosted:posted.filter(s=>s==='/api/web/turns').length,
       pausedWithinBudget:delays.filter(n=>n<=250).length};
   }finally{await context.close();}

@@ -27,9 +27,8 @@
     // Only an empty, single-use recognizer. No samples are sent and the microphone isn't opened.
     const warm = current && !activeSpeech && speechEnabled && hostVoiceEnabled && siteVoice() &&
       shell.dataset.presence !== 'text' && byId('auto-speak').checked;
-    const version = byId('voice-choice').value === driftVoice ? 'r4' : '1';
     request('/mic-ready', {method: 'POST', json: {prepare: 'once'},
-      headers: warm ? {'X-Voice-Prepare': version} : {}}).catch(() => {});
+      headers: warm ? {'X-Voice-Prepare': siteVoice()} : {}}).catch(() => {});
   }
   const hint = line => { byId('mic-hint').textContent = line; };
   const valid = code => code === serial && isPartner && conversation && !document.hidden && navigator.onLine && !dock.hidden;
@@ -285,22 +284,28 @@
       if (!valid(code)) return;
       controller = null;
       const text = String(result.text || '').trim().slice(0, 180);
-      const noise = !text || /^[嗯呃呜啊喔哦哎呀唔哈咳哼唉额欸]{1,6}$/.test(text);
-      const echo = item.fromSpeaker && item.echo.replace(/[^\u3400-\u9fff]/gu, '').includes(text);
-      if (noise || echo) {
-        if (item.fromSpeaker && !echo && /^[嗯唔喔哦]{1,3}$/.test(text)) resumeVoice();
+      // Only treat a whole utterance as a playback control. Keep longer corrections for review.
+      const cue = text.replace(/[，。！？、,.!?…\s]/gu, '');
+      const echo = item.fromSpeaker && item.echo.replace(/[^\u3400-\u9fff]/gu, '').includes(cue);
+      const assent = item.fromSpeaker && /^[嗯唔喔哦]{1,3}$/.test(cue);
+      const go = result.uncertain === false && /^(?:你|请)?(?:继续|接着)(?:读|说|讲|往下读)?(?:吧|呀)?$/.test(cue);
+      if (interrupted && !echo && (assent || go)) {
+        resumeVoice();
+        arm();
+        return;
+      }
+      if (!cue || echo || /^[嗯呃呜啊喔哦哎呀唔哈咳哼唉额欸]{1,6}$/.test(cue)) {
         arm();
         if (!resume.hidden) hint('没听清，点一下可以继续听。');
         else if (mode === 'press') hint('没有听到完整的话，这次没发出去。');
         return;
       }
-      if (interrupted && /^(?:等下|等一下|停下|先停|先别说|我来说|我来讲|让我说)/.test(text)) {
+      const stop = /^(?:(?:先)?(?:等一下|等下|停一下|停下|停一停|别说了?|别读了?|别讲了?)|我来说|我来讲|让我说|先停|停$){1,3}/.exec(cue);
+      if (interrupted && stop) {
         stopReading();
         interrupted = null;
         resume.hidden = true;
-        if (/^(?:等下|等一下|停下|先停|先别说|我来说|我来讲|让我说){1,3}$/.test(text)) {
-          arm(); return;
-        }
+        if (stop[0] === cue) { arm(); return; }
       }
       review = {code, text};
       box.value = text;

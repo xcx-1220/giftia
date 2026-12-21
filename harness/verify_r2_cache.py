@@ -41,6 +41,8 @@ class SwitchableOrigin(TLSProxy):
                   '/listening.js': ('listening.js', 'text/javascript'),
                   '/mic-worklet.js': ('mic-worklet.js', 'text/javascript'),
                   '/isla-0659c342.webp': ('isla-0659c342.webp', 'image/webp'),
+                  '/xiyin-avatar-9a44addc.webp': ('xiyin-avatar-9a44addc.webp', 'image/webp'),
+                  '/xiyin-window-8471cd39.webp': ('xiyin-window-8471cd39.webp', 'image/webp'),
                   '/push.js': ('push.js', 'text/javascript'),
                   '/style.css': ('style.css', 'text/css'), '/manifest.json': ('manifest.json', 'application/json'),
                   '/icons/icon-192.png': ('icons/icon-192.png', 'image/png'),

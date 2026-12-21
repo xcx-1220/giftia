@@ -26,6 +26,8 @@
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M10 3a9.1 9.1 0 1 0 11 11A8 8 0 0 1 10 3zM17 3v5m-2.5-2.5h5"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12C7 3 17 3 22 12 17 21 7 21 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-star" viewBox="0 0 32 32"><path d="M16 1Q17 15 30 16 17 17 16 31 15 17 2 16 15 15 16 1Z" stroke="none" fill="currentColor"/></symbol>
+    <symbol id="i-project" viewBox="0 0 24 24"><path d="M9 18C4 17 3 10 7 7c3-2 9-2 13-4-.3 5.5-1 14-7 15H9Zm-6 3c2-4 6-8 12-11m-5 5 4-.5"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><path d="M20 4l-6.5 6.5M12 4h8v8M4 20l6.5-6.5M4 12v8h8"/></symbol>
   </svg>
   <main class="shell" data-feedback-motion="on">
     <div class="seaside" aria-hidden="true">
@@ -59,6 +61,36 @@
               <stop offset="1" stop-color="#f49460" stop-opacity="0"/>
             </radialGradient>
             <path id="window-star" d="M0-13Q1-1 10 0Q1 1 0 13Q-1 1-10 0Q-1-1 0-13"/>
+            <!-- Weather never passes in front of the reader, the lamp or a window frame. -->
+            <clipPath id="window-glass">
+              <path d="M130 199Q226 199 226 156L444 185 444 505Q324 514 309 729H131Z
+                M531 191L608 199Q535 252 564 376L529 392Z
+                M531 0H653L615 142 531 130Z"/>
+            </clipPath>
+            <g id="flurry" fill="#fffaf4">
+              <circle cx="158" cy="204" r="3"/><circle cx="227" cy="254" r="2"/>
+              <circle cx="247" cy="101" r="4"/><circle cx="377" cy="172" r="3"/>
+              <circle cx="411" cy="274" r="4.4"/><circle cx="352" cy="332" r="2.2"/>
+              <circle cx="312" cy="456" r="3.8"/><circle cx="168" cy="451" r="2.7"/>
+              <circle cx="423" cy="427" r="3"/><circle cx="419" cy="489" r="4"/>
+              <circle cx="538" cy="226" r="3.6"/><circle cx="544" cy="71" r="5"/>
+              <circle cx="181" cy="573" r="3"/><circle cx="271" cy="644" r="3.2"/>
+            </g>
+            <path id="wind-petal" d="M-13-2C-4-9 11-7 13 2Q8 1 9 6Q-4 8-13-2"/>
+            <linearGradient id="bookmark-paper" x1="0" x2=".45" y1="0" y2="1">
+              <stop stop-color="#d99768"/><stop offset=".17" stop-color="#fff2cc"/>
+              <stop offset=".49" stop-color="#fbd7a7"/><stop offset="1" stop-color="#e7b685"/>
+            </linearGradient>
+            <linearGradient id="pencil-lacquer" x2="1" y2="0">
+              <stop stop-color="#163d50"/><stop offset=".25" stop-color="#347184"/>
+              <stop offset=".38" stop-color="#8fc1bd"/><stop offset=".56" stop-color="#326273"/>
+              <stop offset="1" stop-color="#132235"/>
+            </linearGradient>
+            <linearGradient id="gold-leaf" x1="0" y1=".35" x2=".87" y2=".65">
+              <stop stop-color="#bc773e"/><stop offset=".25" stop-color="#f2be79"/>
+              <stop offset=".51" stop-color="#ffdf93"/><stop offset=".72" stop-color="#c07948"/>
+              <stop offset="1" stop-color="#edb25b"/>
+            </linearGradient>
             <clipPath id="window-eyes">
               <path d="M767 428Q789 414 812 422L813 436Q788 449 768 443Z
                 M916 396Q929 382 955 382L960 403Q944 412 921 410Z"/>
@@ -77,6 +109,37 @@
             </filter>
           </defs>
           <image id="window-painting" width="1254" height="1254" data-src="/xiyin-window-8471cd39.webp"/>
+          <g clip-path="url(#window-glass)">
+            <rect width="670" height="740" class="sky-color"/>
+            <g class="weather-snow">
+              <g class="drifting"><use href="#flurry"/><use href="#flurry" transform="translate(-52 -183)"/></g>
+              <g class="drifting distant"><use href="#flurry" transform="translate(32 121)"/><use href="#flurry" transform="translate(-12 -81)"/></g>
+            </g>
+            <g class="weather-rain" fill="none" stroke="#def7ff" stroke-linecap="round">
+              <path d="M211 112l-98 666m172-630-94 633m162-632-82 607m170-602-92 610m182-658-93 619M612 0l-99 553"/>
+              <path d="M181 99 85 800M244 132l-91 640m161-653-92 621m180-611-96 636m177-610-96 613M571 0l-91 590"/>
+            </g>
+            <g class="weather-breeze">
+              <g class="drifting">
+                <use href="#wind-petal" transform="translate(461 260) rotate(-32)"/>
+                <use href="#wind-petal" transform="translate(280 145) rotate(12) scale(.88)"/>
+                <use href="#wind-petal" transform="translate(275 372) rotate(23)"/>
+                <use href="#wind-petal" transform="translate(363 514) rotate(-37) scale(.68)"/>
+              </g>
+              <g class="drifting distant">
+                <use href="#wind-petal" transform="translate(351 200) rotate(34)"/>
+                <use href="#wind-petal" transform="translate(456 394) rotate(8) scale(.74)"/>
+                <use href="#wind-petal" transform="translate(520 71) rotate(152)"/>
+                <use href="#wind-petal" transform="translate(203 535) rotate(-28)"/>
+              </g>
+            </g>
+            <g class="weather-summer" fill="#fff289">
+              <circle cx="408" cy="318" r="4"/><circle cx="304" cy="526" r="2"/>
+              <circle cx="345" cy="396" r="3"/><circle cx="234" cy="488" r="3.6"/>
+              <circle cx="381" cy="367" r="34" fill="url(#window-light)"/>
+              <circle cx="281" cy="562" r="28" fill="url(#window-light)"/>
+            </g>
+          </g>
           <g class="harbor-lights">
             <rect width="1254" height="430" fill="url(#evening-sky)"/>
             <circle class="lamp-glow" cx="139" cy="175" r="168" fill="url(#window-light)"/>
@@ -105,6 +168,52 @@
             <use href="#window-star" transform="translate(782 653)"/>
             <use href="#window-star" transform="translate(770 665) scale(.46)"/>
             <use href="#window-star" transform="translate(889 677)"/>
+          </g>
+          <!-- A loose leaf and four desk objects share a fixed point on the book's top edge.
+               Only the advertised object can appear. The portrait and its hands stay intact. -->
+          <path class="loose-page" d="M1064 771Q781 798 728 870Q790 808 1069 777Z" fill="#ffebda" stroke="#ffd7b1"/>
+          <g class="book-object" transform="translate(575 795) rotate(10)">
+            <g class="pressed-leaf">
+              <path d="M3 4Q-1 30-23 52C-50 82-33 119-7 138C20 105 43 74 5 40Q-2 34 3 4Z" fill="#142431" opacity=".48"/>
+              <path d="M0 4Q-4 24-24 46C-48 73-36 108-11 129C16 96 38 69 4 35Q-5 27 0 4Z" fill="url(#gold-leaf)"/>
+              <path d="M0 8Q-9 33-11 129M-8 85-31 65M-8 70 12 51M-11 103 13 79M-6 66-20 54" stroke="#9e633d" stroke-width="1.8" opacity=".74" fill="none"/>
+            </g>
+            <g class="book-ticket">
+              <path d="M-28 6H38V120H-28Z" fill="#0b1e2f" opacity=".56"/>
+              <path d="M-31 0H31V80q-9 6 0 12v20H-31V92q9-6 0-12Z" fill="url(#bookmark-paper)"/>
+              <path d="M-24 12H24V76H-24ZM-18 60H18M-18 65H12M-17 102H17" fill="none" stroke="#bc7751" stroke-width="1.7"/>
+              <path d="M-22 86H22" stroke="#b2774b" stroke-dasharray="4 3" stroke-width="2"/>
+              <path d="M-18 43Q-7 36 0 43T18 43M-18 49Q-7 42 0 49T18 49" stroke="#457176" stroke-width="2.4" fill="none"/>
+              <circle cy="31" r="7" fill="#d07c4d"/>
+            </g>
+            <g class="book-puzzle">
+              <path d="M-25 1H25L29 144 0 126-27 144Z" fill="#0d1e2d" opacity=".48"/>
+              <path d="M-24 1H22V132L-2 115-24 132Z" fill="#883f49"/>
+              <path d="M-19 1V121L-2 108 17 121V1M-2 36 13 60-2 84-16 60Z" fill="none" stroke="#efbc83" stroke-width="1.7"/>
+              <use href="#window-star" transform="translate(-2 60)" fill="#ffe29d"/>
+              <circle cy="28" cx="-2" r="2" fill="#ffe29d"/><circle cy="93" cx="-2" r="2" fill="#ffe29d"/>
+            </g>
+            <g class="book-pencil">
+              <path d="M-25 5H39V102L-22 105Z" fill="#112636" opacity=".53"/>
+              <path d="M-27 0H29V92L-27 95Z" fill="url(#bookmark-paper)"/>
+              <path d="M-21 24H17M-21 33H11M-21 42H17" stroke="#b67e52" stroke-width="2" opacity=".66"/>
+              <path class="pencil-line" d="M-21 56l6-2 2 2 4-5v6l4-3 5 2 5-3 4 2M-21 65l6-3 4 2 8-3 4 3" stroke="#775040" stroke-width="2" fill="none"/>
+              <g transform="translate(24 -7) rotate(-7)">
+                <rect x="-6" y="5" width="19" height="135" rx="5" fill="#102739" opacity=".4"/>
+                <path d="M-9 132V8q0-7 9-7t9 7v124Z" fill="url(#pencil-lacquer)" stroke="#80553a"/>
+                <path d="M-9 21H9V13H-9ZM-9 131 0 154 9 131Q0 125-9 131Z" fill="url(#gold-leaf)"/>
+                <path d="M-3 146 0 154 3 146Z" fill="#202733"/>
+                <path d="M-5 7Q-2 4 0 5" stroke="#fff1b6" stroke-width="1.5" fill="none"/>
+              </g>
+            </g>
+          </g>
+          <g class="fingertips" fill="none" stroke="#fff0ca" stroke-linecap="round" stroke-width="2.4">
+            <path d="M413 861Q461 861 479 879M420 900Q492 894 527 921"/>
+            <path d="M952 906Q1025 880 1045 890M933 955Q987 939 1031 934"/>
+          </g>
+          <g class="tea-steam" stroke="#fff4dd" stroke-linecap="round" fill="none" filter="url(#soft-edges)">
+            <path d="M185 1075C217 1043 142 1019 173 982" stroke-width="6"/>
+            <path d="M214 1067C256 1039 184 1024 220 990" stroke-width="4"/>
           </g>
           <g class="red-cheeks" fill="url(#blush-roses)">
             <ellipse cx="791" cy="467" rx="46" ry="27"/><ellipse cx="953" cy="427" rx="44" ry="25"/>
@@ -138,15 +247,33 @@
         </svg>
       </div>
       <div class="room-brow">
-        <span><svg class="glyph" aria-hidden="true"><use href="#i-star"/></svg><span class="room-title">窗边 · </span><span id="room-phase">汐音</span></span>
-        <button type="button" id="room-still" aria-pressed="false">静态</button>
+        <button type="button" id="room-focus" title="安静陪伴">
+          <svg class="glyph" aria-hidden="true"><use href="#i-star"/></svg><span class="room-title">窗边 · </span><span id="room-phase">汐音</span>
+          <svg class="glyph" aria-hidden="true"><use href="#i-focus"/></svg><span class="sr-only">安静陪伴</span>
+        </button>
+        <div class="room-tools">
+          <button type="button" id="room-pip" hidden aria-pressed="false" title="把画面放到桌面小窗">
+            <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="10" width="8" height="7" rx="1"/></svg>小窗
+          </button>
+          <button type="button" id="room-still" aria-pressed="false">静态</button>
+          <button type="button" id="room-leave" hidden>回到聊天 <svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
+        </div>
+      </div>
+      <div id="room-quiet" hidden>
+        <div class="room-date"><span id="room-day"></span><span id="room-season"></span></div>
+        <time id="room-clock"></time>
+        <p class="room-status"><span id="room-activity"></span></p>
+        <p id="room-status" role="status"></p>
       </div>
       <div class="room-desk">
-        <button id="room-bookmark" type="button" hidden><svg class="glyph" aria-hidden="true"><use href="#i-book"/></svg>
+        <button id="room-project" type="button" hidden>
+          <svg class="glyph" aria-hidden="true"><use href="#i-project"/></svg>
           <span><b></b><small></small></span></button>
+        <button id="room-bookmark" type="button" hidden><svg class="glyph" aria-hidden="true"><use href="#i-book"/></svg>
+          <span><b></b><small></small></span><span class="room-short" aria-hidden="true">书签</span></button>
         <button id="room-draft" type="button" hidden>
           <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="m4 14 11-11a3 3 0 0 1 4.3 4.3l-11 11-5.6 1.4L4 14Zm8.5-8.5 4.3 4.3M12 20h9"/></svg>
-          <span><b></b><small></small></span></button>
+          <span><b></b><small></small></span><span class="room-short" aria-hidden="true">手稿</span></button>
         <button id="room-shelf" type="button"><svg class="glyph" aria-hidden="true"><use href="#i-book"/></svg>去书房 <span aria-hidden="true">↗</span></button>
       </div>
     </aside>
@@ -169,6 +296,7 @@
         </button>
         <div class="options" id="options" hidden>
           <button id="panel-presence" class="quiet" type="button" hidden><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg>声音与表情</button>
+          <button id="open-companion" class="quiet" type="button" hidden><svg class="glyph" aria-hidden="true"><use href="#i-focus"/></svg>安静陪伴</button>
           <button id="theme" class="quiet" type="button"><svg class="glyph" aria-hidden="true"><use href="#i-moon"/></svg><span>外观</span><span id="theme-label"></span></button>
           <button id="push" class="quiet" type="button" hidden><svg class="glyph" aria-hidden="true"><use href="#i-bell"/></svg>通知</button>
           <button id="open-password" class="quiet" type="button" hidden><svg class="glyph" aria-hidden="true"><use href="#i-key"/></svg>口令</button>
@@ -266,6 +394,7 @@
       <button type="button" id="public-books" aria-pressed="true">短篇书架</button>
       <button type="button" id="private-studio" aria-pressed="false">汐音的书房</button>
     </nav>
+    <p id="check-studio" class="study-hint" role="status">正在确认书房…</p>
     <div id="studio" hidden></div>
     <div id="reader-list"></div>
     <div id="reader-page" hidden>
@@ -296,9 +425,15 @@
     </fieldset>
     <p class="presence-note" id="mode-hint">轻表情只显示静态神态。</p>
     <label class="voice-row" for="room-look">窗边衣着<select id="room-look">
+      <option value="auto">让汐音自己选</option>
       <option value="tide">海风 · 米白与青蓝</option><option value="spring">花信 · 浅粉与樱红</option>
       <option value="night">夜航 · 藏蓝与金线</option>
     </select></label>
+    <label class="voice-row" for="room-weather">窗外景色<select id="room-weather">
+      <option value="auto">跟随季节</option><option value="clear">晴空</option>
+      <option value="rain">细雨</option><option value="snow">轻雪</option>
+    </select></label>
+    <p class="presence-note">窗外是画里的天气，不读取你的位置。点窗边的状态，可以安静地待一会儿。</p>
     <section class="speech-settings" aria-labelledby="speech-heading">
       <h3 id="speech-heading"><label class="speech-toggle">语音朗读
         <input id="speech-enabled" type="checkbox" role="switch" aria-controls="voice-controls" aria-describedby="voice-hint" checked>

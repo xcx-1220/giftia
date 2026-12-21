@@ -74,9 +74,12 @@ const speechKey = 'ella-speech';
 const voiceEngine = window.speechSynthesis;
 const islandVoice = 'xiyin-zh';
 const driftVoice = 'xiyin-zh-r4';
-const siteVoice = () => [islandVoice, driftVoice].includes(byId('voice-choice').value);
+const whisperVoice = 'xiyin-zh-r5';
+const siteVoices = new Map([[islandVoice, '1'], [driftVoice, 'r4'], [whisperVoice, 'r5']]);
+const siteVoice = () => siteVoices.get(byId('voice-choice').value);
 let hostVoiceEnabled = false;
 let trialVoiceEnabled = false;
+let fifthVoiceEnabled = false;
 let speechEnabled = true;
 const presentationModes = ['text', 'gentle', 'motion'];
 const expressionNames = {
@@ -194,24 +197,39 @@ function localVoiceList() {
   } catch { return []; }
 }
 
+function voiceHint() {
+  const hint = byId('voice-hint');
+  if (shell.dataset.presence === 'text') hint.textContent = '纯文字模式已关闭朗读。';
+  else if (!speechEnabled) hint.textContent = '已关闭朗读，保留表情和动作设置。';
+  else if (!voiceList.length) hint.textContent = '当前未找到本地中文声音。聊天与表情仍可用。';
+  else if (!siteVoice()) hint.textContent = '使用设备本地的中文声音，可以随时停止。';
+  else {
+    const detail = {
+      '1': '潮声是默认音色。',
+      r4: '涟漪试用连续语气。',
+      r5: '汐语试着读出短句的轻重和长句间的停顿。',
+    };
+    hint.textContent = detail[siteVoice()] + '本站合成，读音存疑时会停下。不保存朗读音频。';
+  }
+}
+
 function updateVoices() {
   const textOnly = shell.dataset.presence === 'text';
   const enabled = speechEnabled && !textOnly;
   speechToggle.disabled = textOnly;
   speechToggle.checked = enabled;
   voiceList = enabled ? localVoiceList() : [];
+  if (enabled && fifthVoiceEnabled) voiceList.unshift({name: speakerName + ' · 汐语（第五版试用）', voiceURI: whisperVoice});
   if (enabled && trialVoiceEnabled) voiceList.unshift({name: speakerName + ' · 涟漪（第四版试用）', voiceURI: driftVoice});
   if (enabled && hostVoiceEnabled) voiceList.unshift({name: speakerName + ' · 潮声', voiceURI: islandVoice});
   const menu = byId('voice-choice');
+  const previous = menu.value;
   menu.replaceChildren(...voiceList.map(voice => new Option(voice.name, voice.voiceURI)));
   if (voiceList.some(v => v.voiceURI === selectedVoice)) menu.value = selectedVoice;
   byId('voice-controls').hidden = !voiceList.length;
-  byId('voice-hint').textContent = textOnly ? '纯文字模式已关闭朗读。' : !speechEnabled ?
-    '已关闭朗读，保留表情和动作设置。' : hostVoiceEnabled ?
-    '本站合成和校对，不保存朗读音频。潮声是当前版本。' + (trialVoiceEnabled ? '涟漪试用连续语气，个别句子可能未读准而停止。' : '') : voiceList.length ?
-    '只用设备本地中文声音。可单独朗读普通回复，也可以随时停止。' :
-    '当前未找到本地中文声音。聊天与表情仍可用。';
-  if (!voiceList.length) {
+  voiceHint();
+  // A voice withdrawn mid-session must not finish playing, or switch to a different voice on its own.
+  if (!voiceList.length || (previous && menu.value !== previous)) {
     stopReading();
     byId('auto-speak').checked = false;
     byId('voice-status').textContent = '';
@@ -221,7 +239,11 @@ function updateVoices() {
 
 function hostSpeech(id, profile, generation, unavailable) {
   const audio = new Audio();
-  const linked = byId('voice-choice').value === driftVoice;
+  const version = siteVoice();
+  // The R5 samples average 1.6 dB above R4. Adjust this new player once, never the device volume.
+  if (version === 'r5' && Number.isFinite(audio.volume)) {
+    try { audio.volume *= .84; } catch { /* Mobile devices can reserve volume control. */ }
+  }
   const controller = new AbortController();
   // 声音本身保留原调。只在浏览器微调语速，避免多次升调或变速。
   const pace = Math.max(.9, Math.min(1.06, 1 + ((profile.rate || 1) - 1) * .63));
@@ -232,7 +254,7 @@ function hostSpeech(id, profile, generation, unavailable) {
   // 留出最多一个分句的预取空间。退出、撤回、切换页面或新输入都会让旧任务失效。
   async function fetchPart(part) {
     const value = id === 'preview' ? {preview: true} : {id, part};
-    if (linked) value.voice = 'r4';
+    if (version !== '1') value.voice = version;
     for (let attempt = 0; attempt < 4 && current(); attempt++) {
       const response = await fetch(api + '/voice', {
         method: 'POST', credentials: 'same-origin', cache: 'no-store',
@@ -305,7 +327,7 @@ function hostSpeech(id, profile, generation, unavailable) {
 function readAloud(id, text, profile = {}) {
   const toggled = activeSpeech?.id === id;
   stopReading();
-  if (toggled || document.hidden || !voiceList.length) return;
+  if (toggled || document.hidden || !voiceList.length || window.XiyinRoom?.isCompanion?.()) return;
   // A late text reply may arrive while the partner is already speaking or checking a transcript.
   if (window.XiyinMic?.busy()) return;
   const generation = speechGeneration;
@@ -396,7 +418,7 @@ function newReplies(incoming) {
   if (['cancelled', 'failed'].includes(requested.status)) pendingReading = null;
   if (requested.status !== 'ready') return;
   pendingReading = null;
-  if (document.hidden || !isPartner || requested.attachmentId) return;
+  if (document.hidden || !isPartner || requested.attachmentId || window.XiyinRoom?.isCompanion?.()) return;
   nextMotion = requested.id;
   window.XiyinRoom?.respond(requested.presence);
   if (byId('auto-speak').checked && !activeSpeech && !presenceDialog.open && !window.XiyinMic?.busy()) {
@@ -436,6 +458,8 @@ window.addEventListener('storage', event => {
 byId('voice-choice').addEventListener('change', event => {
   stopReading();
   selectedVoice = event.target.value;
+  byId('voice-status').textContent = '';
+  voiceHint();
   savePresentation();
 });
 byId('voice-speed').addEventListener('input', event => {
@@ -592,6 +616,7 @@ function setSession(connected) {
   isPartner = false;
   hostVoiceEnabled = false;
   trialVoiceEnabled = false;
+  fifthVoiceEnabled = false;
   updateVoices();
   setDock(false);
   byId('notice').textContent = '';
@@ -754,6 +779,9 @@ function clearStudio() {
   studioVersion++;
   studioData = submission = null;
   writing = false;
+  studioBox.inert = false;
+  reader.removeAttribute('data-checking');
+  studioBox.removeAttribute('aria-busy');
   studioBox.replaceChildren();
   studioBox.hidden = true;
   studioTab.setAttribute('aria-pressed', 'false');
@@ -775,14 +803,18 @@ function studioNotice(info) {
 }
 
 async function loadStudio(change, focus) {
-  if (!conversation || !isPartner || !reader.open || writing) return;
+  if (!conversation || !isPartner || !reader.open || writing || (change && !studioData)) return;
   const ticket = ++studioVersion;
   const who = sessionVersion;
-  const current = () => ticket === studioVersion && sessionVersion === who && isPartner && reader.open;
+  const current = () => ticket === studioVersion && sessionVersion === who && isPartner && reader.open && !studioBox.hidden;
   libraryVersion++;
   activateStudio(true);
-  if (!change) studioBox.replaceChildren(node('p', 'study-hint', '正在翻开手稿…'));
+  if (!change) {
+    studioData = null;
+    studioBox.replaceChildren(node('p', 'study-hint', '正在翻开手稿…'));
+  }
   writing = true;
+  studioBox.inert = true;
   studioBox.setAttribute('aria-busy', 'true');
   try {
     const options = change ? {method: 'POST', json: {...change, version: studioData.version}} : {};
@@ -797,18 +829,18 @@ async function loadStudio(change, focus) {
     renderStudio(focus);
   } catch (error) {
     if (!current()) return;
-    if (error.status === 401 || error.status === 403) {
+    // A revoked project or an inconclusive write cannot leave a clickable copy of the previous view.
+    if (!change || !error.status || [401, 403, 404, 409].includes(error.status)) {
       clearStudio();
       activateStudio(true);
-    }
-    if (!change) studioBox.replaceChildren();
-    if (error.status === 409 || !change || !error.status) {
+      window.XiyinRoom?.refresh(true);
       studioBox.append(button('重新打开书房', () => loadStudio()));
     }
     studioNotice(error.status ? error.message : '暂时没能连上书房，请重新打开确认。');
   } finally {
     if (ticket === studioVersion) {
       writing = false;
+      studioBox.inert = false;
       studioBox.removeAttribute('aria-busy');
     }
   }
@@ -835,13 +867,13 @@ function bringText() {
   story.addEventListener('input', () => { count.textContent = story.value.length + ' / 3600'; });
   allow.type = 'checkbox';
   const agreement = node('label', 'studio-consent');
-  agreement.append(allow, node('span', '', '我有权分享这段文字，允许汐音在书房长期保存、阅读和摘句。'));
+  agreement.append(allow, node('span', '', '我有权分享这段文字，允许汐音在书房长期保存、阅读、摘句，并用于本站的小项目。'));
   const actions = node('div', 'study-actions');
   const submit = node('button', 'primary', '交给汐音');
   submit.type = 'submit';
   actions.append(submit, button('返回', () => renderStudio()));
   form.append(node('h3', '', '新的一页'), title, story, count, agreement,
-    node('p', 'study-hint', '默认只在本站处理。交来的原文不会自动发到聊天、用于语音训练或发给写作模型。'), actions);
+    node('p', 'study-hint', '原文不会自动进入聊天或用于语音训练。只有单独允许后，写作模型才会收到这篇材料。'), actions);
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (form.checkValidity()) loadStudio({action: 'add', title: title.value, text: story.value, consent: allow.checked});
@@ -867,6 +899,7 @@ function renderStudio(id) {
   const current = data.items.find(item => item.id === id);
   const top = node('div', 'study-bar');
   studioBox.replaceChildren(top);
+  if (id?.projectId && window.XiyinRoom?.project?.(top, data, id.projectId)) return;
   if (!current) {
     top.append(node('h3', '', '读过，想过，写下来'), button('刷新', () => loadStudio()));
     const intro = node('section', 'study-lead');
@@ -879,6 +912,7 @@ function renderStudio(id) {
     if (data.items.length < data.limit) intro.append(button(submission ? '继续填写' : '＋ 放入新材料', bringText, 'primary'));
     studioBox.append(intro);
     if (!data.canRead || !data.canWrite) studioBox.append(node('p', 'study-hint', '日常里的阅读或写作已暂停，可以在对话中恢复。'));
+    window.XiyinRoom?.projects?.(studioBox, data);
     for (const entry of [...data.items].reverse()) {
       const link = button('', () => renderStudio(entry.id), 'study-book');
       const draftCount = entry.steps.filter(step => ['poem', 'story'].includes(step.kind)).length;
@@ -958,7 +992,7 @@ function renderStudio(id) {
   if (current.feedback) studioBox.insertBefore(node('p', 'study-hint', '留给下次动笔的建议已收好。'), controls);
   if (!current.steps.length) studioBox.append(node('p', 'study-hint', '这篇已经收好。等她有精神再读，暂时没有笔记。'));
   const remove = node('div', 'study-editor');
-  remove.append(node('p', 'study-hint', '删除这一篇的书房原文、笔记和各版手稿。已发出的聊天内容不会跟着删除。'),
+  remove.append(node('p', 'study-hint', '删除这一篇的书房原文、笔记、各版手稿和依赖它的项目记录。已发出的聊天内容不会跟着删除。'),
     button('确认从书房删除', () => act('remove'), 'quiet danger'));
   studioBox.append(studyPanel('移除这篇材料', remove));
 }
@@ -1034,7 +1068,12 @@ byId('open-books').addEventListener('click', async () => {
     if (version === libraryVersion) readerStatus.textContent = error.status ? error.message : '书架暂时打不开，请稍后再试。';
   }
 });
-reader.addEventListener('close', () => { libraryVersion++; clearStudio(); });
+reader.addEventListener('close', () => {
+  if (reader.open) return;
+  libraryVersion++;
+  clearStudio();
+  readerStatus.textContent = '';
+});
 byId('shelf').addEventListener('click', () => {
   const index = books.indexOf(book);
   showShelf();
@@ -1066,6 +1105,7 @@ function addQuote(quote) {
 }
 
 function setConnection(interrupted) {
+  if (interrupted && shell.dataset.offline !== 'true') window.XiyinRoom?.invalidate();
   shell.dataset.offline = String(interrupted);
   byId('connection').textContent = interrupted ? '连接中断，正在重连' : '';
 }
@@ -1106,7 +1146,7 @@ function openShortcut() {
   const panel = window.location.hash;
   if (!conversation || (panel !== '#voice' && panel !== '#books')) return;
   window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
-  if (document.querySelector('dialog[open]')) return;
+  if (document.querySelector('dialog[open]') || window.XiyinRoom?.isCompanion?.()) return;
   if (panel === '#voice' && !isPartner) {
     byId('notice').textContent = '声音与表情仅向搭档开放。';
     return;
@@ -1122,22 +1162,20 @@ async function refresh({waitFor = ''} = {}) {
     const state = await request('/state', waitFor ? {headers: {'X-Wait-Reply': waitFor}} : {});
     if (version !== refreshVersion) return;
     const followLatest = conversation !== state.conversation || isNearLatest();
-    if (conversation !== state.conversation) {
+    if (conversation !== state.conversation || isPartner !== (state.role === '搭档')) {
       if (conversation !== null) setSession(false);
       conversation = state.conversation;
       items = state.items;
       selection = chooseInitialAttachment();
     }
-    if (isPartner && state.role !== '搭档') {
-      clearBooks();
-      if (reader.open) reader.close();
-    }
     isPartner = state.role === '搭档';
     const available = isPartner && state.voiceEnabled === true && typeof Audio === 'function';
     const trial = available && state.voiceCandidate === true;
-    if (hostVoiceEnabled !== available || trialVoiceEnabled !== trial) {
+    const fifth = available && state.voiceFifth === true;
+    if (hostVoiceEnabled !== available || trialVoiceEnabled !== trial || fifthVoiceEnabled !== fifth) {
       hostVoiceEnabled = available;
       trialVoiceEnabled = trial;
+      fifthVoiceEnabled = fifth;
       if (!available && activeSpeech?.audio) stopReading();
       updateVoices();
     }
@@ -1590,8 +1628,7 @@ composer.addEventListener('submit', async event => {
   try {
     const warmVoice = pendingReading && !document.hidden && speechEnabled && hostVoiceEnabled &&
       shell.dataset.presence !== 'text' && byId('auto-speak').checked && siteVoice();
-    const versionName = byId('voice-choice').value === driftVoice ? 'r4' : '1';
-    await request('/turns', {method: 'POST', json: pending, headers: warmVoice ? {'X-Voice-Prepare': versionName} : {}});
+    await request('/turns', {method: 'POST', json: pending, headers: warmVoice ? {'X-Voice-Prepare': warmVoice} : {}});
     if (version !== sessionVersion) return;
     if (message.value.trim() === text) message.value = '';
     pending = null;
