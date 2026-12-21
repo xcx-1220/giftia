@@ -174,6 +174,9 @@ def reply_focus(text: str, recent: list[dict], *, pacing=False, gap_hours=0) -> 
     return '\n'.join(notes)
 
 
+DEFAULT_FLASH_CUE = "挑他刚说的一处细节，用安静、真切的口语接上。一小段陈述说完就停。"
+
+
 def flash_reply_focus(text: str, recent: list[dict], *, pacing=False, gap_hours=0) -> str:
     """Keep one actionable speech cue close to the current private-chat turn."""
     text = without_address(text)
@@ -210,7 +213,7 @@ def flash_reply_focus(text: str, recent: list[dict], *, pacing=False, gap_hours=
     elif pacing and (re.search(REUNION, text) or gap_hours >= 6):
         line = "重逢先回应他这次说的事。对方提到旧话题时再接下去。"
     else:
-        line = "挑他刚说的一处细节，用安静、真切的口语接上。一小段陈述说完就停。"
+        line = DEFAULT_FLASH_CUE
     if question_restraint(text, recent):
         line += " 他已经请你少问，这轮把问题留住。"
     return (

@@ -74,11 +74,8 @@ def keep(state, reply_id, profile):
     state.store.state_set("presence:v1:" + state.key, json.dumps(rows[-128:], separators=(",", ":")))
 
 
-def perform(text, signals, decision, mind, recent, now, state, *, daily=True, reading=None):
-    if signals.blocked:
-        return Presence("calm", "still", "normal", fixed=True)
-    history = profiles(state.store, state.key)
-    recent_turns, gestures = [], []
+def last_hour(recent, now):
+    recent_turns = []
     for row in recent[-18:]:
         try:
             elapsed = now - timestamp_in_view(row["ts"], now)
@@ -86,21 +83,36 @@ def perform(text, signals, decision, mind, recent, now, state, *, daily=True, re
             continue
         if timedelta() <= elapsed < timedelta(hours=1):
             recent_turns.append(row)
-            if row["id"] in history:
-                gestures.append(history[row["id"]].gesture)
+    return recent_turns
+
+
+def perform(text, signals, decision, mind, recent, now, state, *, daily=True, reading=None):
+    from .attunement import CRITICAL
+    if signals.blocked:
+        return Presence("calm", "still", "normal", fixed=True)
+    history = profiles(state.store, state.key)
+    recent_turns = last_hour(recent, now)
+    gestures = [history[row["id"]].gesture for row in recent_turns if row["id"] in history]
     feelings = mind.feelings_at(now)
     body = rhythm(now, recent_turns, feelings)
     act, affects = decision.action, set(signals.affects)
     fixed = False
-    if signals.hurt or signals.pressure or act in ("boundary", "correct", "mend", "reconsider", "adjust", "own_error", "listen_again"):
+    if CRITICAL.search(text):
+        mood, fixed = "thoughtful", True
+    elif signals.hurt or signals.pressure or act in ("boundary", "correct", "mend", "reconsider", "adjust", "own_error", "listen_again"):
         mood, fixed = ("firm" if signals.pressure or act == "boundary" else "thoughtful"), True
     elif act in ("warm_praise", "receive_praise"):
         mood, fixed = ("bright" if act == "warm_praise" else "shy"), True
-    elif act in ("different_view", "tentative_tone", "consider_choice"):
+    elif act in ("different_view", "tentative_tone", "consider_choice", "contrast", "hesitation", "check_self",
+                 "tendency", "revision", "mixed", "outline", "connection", "consider", "angle_craft", "angle_candor"):
         mood, fixed = "thoughtful", True
+    elif act == "angle_play":
+        mood = "bright"
+    elif act == "angle_patience":
+        mood = "tender"
     elif act in ("relieved", "settle"):
         mood, fixed = "tender", True
-    elif act == "investigate":
+    elif act in ("investigate", "angle_curiosity", "explore_alone", "project"):
         mood, fixed = "curious", True
     elif reading:
         mood, fixed = reading.expression, True

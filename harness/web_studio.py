@@ -92,6 +92,9 @@ class StudioRequests:
                 studio = bound_studio(roles, owner)
                 label = model_label(roles)
                 result = studio.room() if body is ROOM else studio.view(label) if body is None else studio.change(body, label)
+                if isinstance(body, dict) and body.get("action") == "reflection":
+                    # 切换取舍记录后，按新权限重新读取习惯证据，再决定哪些项目仍能展示。
+                    result = bound_studio(roles, owner).view(label)
                 if owner != identity() or binding != roles.binding(owner):
                     raise PermissionError
             answer = (200, result)

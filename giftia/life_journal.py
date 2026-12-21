@@ -265,6 +265,8 @@ class Journal:
                 settings.append((previous, "mute"))
         for topic, choice in settings:
             data["rules"][topic] = [choice, user_id]
+        if settings or action in ("reset_habits", "owner_revision", "release_choice"):
+            self.store.invalidate_studio()
         if action != "hint":
             data.pop("game", None)
         if candidate:

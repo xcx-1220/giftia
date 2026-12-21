@@ -12,11 +12,13 @@ from .formation import ABOUT, RETRACT, MODES, alternatives
 from .provenance import forget_anchors
 from . import reading_path
 from .library import LIBRARY
+from .projects import Portfolio, asks_project
 from .psyche import Decision
 from .reading_room import LENSES, collage, pages, think
 from .routine import rhythm
 
-LIMIT = 8
+LIMIT = 12
+AUTO_LIMIT = 4
 FEEDBACK = {"shorten": "试着少写一点", "reverse": "从结尾往回写", "extend": "再多留一个细节"}
 DIRECTIONS = {
     "draft": "先把尚未写圆的开头拿出来，给下一次相遇留一个缺口。",
@@ -161,18 +163,26 @@ class Studio:
                     break
         reading_path.maintain(self.items)
         self.links = bool(mind.reading_links and self.data.get("links", True))
+        self.portfolio = Portfolio(self)
         self.use_route("")
 
     def use_route(self, route):
         # 只比较配置指纹。同名模型切换到另一提供方也要求重新选择。
         self.route = route
-        self.version = digest([self.key, self.data, self.route, self.mind.notebook.mode, self.links,
-                               [r.source.token for r in self.mind.notebook.choices], self.rules])
+        self.version = digest([self.key, self.revision, self.data, self.route, self.mind.notebook.mode, self.links,
+                               [r.source.token for r in self.mind.notebook.choices], self.rules,
+                               self.project_version()])
         return self
 
+    def current(self):
+        # 接句后撤回可以恢复完全相同的内容，但之前打开的页面仍然过期。
+        return (self.journal.store.meta_get("studio_revision", "") == self.revision and
+                self.journal.store.state_get(self.key, "") == self.snapshot)
+
     def save(self):
-        if self.journal.store.state_get(self.key, "") != self.snapshot:
+        if not self.current():
             raise Stale
+        self.portfolio.save()
         stored = dict(self.data, items=[for_storage(it) for it in self.items])
         self.snapshot = json.dumps(stored, ensure_ascii=False, separators=(",", ":"))
         self.revision = uuid4().hex
@@ -182,6 +192,18 @@ class Studio:
 
     def proof(self, item):
         return tuple(dict.fromkeys(i for s in item["steps"] for key in s.get("proof", ()) for i in self.points[key]))
+
+    def quiet_days(self):
+        return self.portfolio.summary()
+
+    def project_version(self):
+        return self.portfolio.version()
+
+    def project_cue(self, text, signals, decision):
+        return self.portfolio.cue(text, signals, decision)
+
+    def project_opening(self):
+        return self.portfolio.opening()
 
     def disposition(self):
         leaning = self.mind.growth.inclination(self.now)
@@ -231,6 +253,7 @@ class Studio:
             items.append(entry)
         book = self.mind.notebook
         return {"version": self.version, "revision": self.revision, "items": items, "model": model, "outlook": outlook,
+                **self.portfolio.view(),
                 "links": self.links, "linksAvailable": self.mind.reading_links,
                 "choices": [r.fields() for r in book.choices] if book.mode != "off" else [],
                 "patterns": [h.view() for h in book.patterns], "reflection": book.mode,
@@ -239,11 +262,12 @@ class Studio:
                 "canWrite": can_work(self.rules, True)}
 
     def room(self):
-        """仅返回已完成的页码与稿件坐标。房间不需要整本书或对话片段。"""
+        """仅返回已完成的页码、稿件坐标和桌面物件。房间不需要整本书或对话片段。"""
         state = rhythm(self.now, feelings=self.mind.feelings_at(self.now))
         data = {"version": self.version, "revision": self.revision, "phase": state.phase, "energy": state.energy,
                 "hour": self.now.hour, "bookmark": None, "draft": None}
         if not can_work(self.rules):
+            data.update(self.portfolio.room(state, []))
             return data
         recent = {"bookmark": "", "draft": ""}
         for item in self.items:
@@ -260,14 +284,19 @@ class Studio:
                 if recent[slot] < s["at"]:
                     recent[slot] = s["at"]
                     data[slot] = dict(id=item["id"], title=item["title"], step=index, hint=hint)
+        data.update(self.portfolio.room(state, [(recent["bookmark"], "read"), (recent["draft"], "write")]))
         return data
 
     def change(self, payload, model):
         if not isinstance(payload, dict) or self.version != payload.get("version"):
             raise Stale
         action = payload.get("action")
-        if self.journal.store.state_get(self.key, "") != self.snapshot:
+        if not self.current():
             raise Stale
+        if isinstance(action, str) and (action == "projects" or action.startswith("project_")):
+            self.portfolio.change(payload, clean, Stale)
+            self.save()
+            return self.view(model)
         if action == "reflection":
             mode = payload.get("mode")
             book = self.mind.notebook
@@ -305,7 +334,7 @@ class Studio:
             if not self.journal.data["start"]:
                 self.journal.data["start"] = self.journal.data["last"] = self.now.isoformat()
                 self.journal.save()
-            if self.available() and self.data["last"] != self.today:
+            if self.available() and self.data["last"] < self.today:
                 self.step(item)
         else:
             item = self.find(payload.get("id"))
@@ -349,7 +378,8 @@ class Studio:
 
     def adopt(self):
         """空闲时从确实读完的内置作品里挑一本。搭档移除后不会自动放回。"""
-        if len(self.items) >= LIMIT - 1 or self.rules.get("story") in LOCKED:
+        if (len(self.items) >= LIMIT - 1 or self.rules.get("story") in LOCKED
+                or sum(bool(it.get("origin")) for it in self.items) >= AUTO_LIMIT):
             return None
         for key, work in LIBRARY.items():
             prev = self.journal.data["progress"].get(key, {})
@@ -390,10 +420,20 @@ class Studio:
     def advance(self):
         if self.data["last"] >= self.today or not self.available():
             return False
+        if (not any(i["feedback"] for i in self.items if i["state"] == "active")
+                and self.portfolio.continuation()):
+            self.data["last"] = self.today
+            self.save()
+            return True
         item = self.next_item()
         first_reads = any(i["state"] == "active" and rows(i, "poem") and not rows(i, "again") for i in self.items)
         if (self.links and (not item or (not first_reads and not item["feedback"] and rows(item, "again")))
                 and reading_path.consider(self.items, self.now, gap=not item)):
+            self.data["last"] = self.today
+            self.save()
+            return True
+        if ((not item or (item["origin"] and item["steps"] and not item["feedback"]))
+                and self.portfolio.advance(spare=not item)):
             self.data["last"] = self.today
             self.save()
             return True
@@ -479,6 +519,8 @@ class Studio:
             item["feedback"] = ""
             item["ready"] = key == "draft" or len(drafts) >= 1
         item["steps"].append(step)
+        if step["kind"] == "read":
+            self.portfolio.seed(item, step)
         if len(item["steps"]) >= 30:
             item["state"] = "complete"
         self.data["last"] = self.today
@@ -515,6 +557,8 @@ class Studio:
             return Decision("consider_choice", f"只谈选稿。最早一次在{first}，有{len(pattern.supports)}次相近的选择。"
                             + word + changed + "具体哪两句可在书房核对，别编原文。", pattern.ids), ""
         if any(work.title in text for work in LIBRARY.values()):
+            return decision, ""
+        if asks_project(text):
             return decision, ""
         if self.links and reading_path.ASK.search(text):
             trails = [(it, reading_path.view(self.items, it)) for it in self.items if it["state"] in reading_path.OPEN
@@ -609,7 +653,7 @@ class Studio:
     def finish(self, job, result):
         if (job["version"] != self.version or not can_work(self.rules, True)
                 or job.get("scope") != digest(self.key) or job.get("route") != self.route
-                or self.journal.store.state_get(self.key, "") != self.snapshot
+                or not self.current()
                 or any(k not in self.points for k in job["proof"])):
             return False
         item = self.find(job["id"])

@@ -36,7 +36,7 @@ class Source:
         return bool(a and b and self == Source.build(state, self.purpose, a, b))
 
 
-CAPACITY = {"choice": 72, "assisted": 32, "episode": 48, "change": 24}
+CAPACITY = {"choice": 72, "assisted": 32, "episode": 48, "change": 24, "habit": 144, "ritual": 24}
 
 
 def anchors(state, purpose):
@@ -68,9 +68,11 @@ def pin(state, purpose, *ids):
     state.store.state_set("anchor:v1:" + purpose + ":" + state.key, json.dumps(packed, separators=(",", ":")))
 
 
-def forget_anchors(state, purpose):
+def forget_anchors(state, purpose, *, pairs=None):
     if purpose in CAPACITY and state.scope == "private" and not state.subject:
-        state.store.state_set("anchor:v1:" + purpose + ":" + state.key, "[]")
+        remaining = [] if pairs is None else [
+            [*key, source.version] for key, source in anchors(state, purpose).items() if key not in pairs]
+        state.store.state_set("anchor:v1:" + purpose + ":" + state.key, json.dumps(remaining, separators=(",", ":")))
 
 
 def turn_version(hub):
@@ -82,5 +84,15 @@ def turn_version(hub):
     rows = [m for offset in range(0, len(keys), 200)
             for m in hub.store.messages_by_ids(keys[offset:offset+200])]
     scope = hub.conversation_state()
-    return fingerprint(scope.key, hub._context_evidence_floor(), [stamp(r) for r in rows],
+    attention = getattr(hub, "last_attention", None)
+    checks = []
+    if attention and attention.uses_habits:
+        checks.extend(scope.store.state_get(k + scope.key, "") for k in
+                      ("formation:v1:", "anchor:v1:habit:", "anchor:v1:ritual:"))
+    if attention and attention.uses_projects:
+        try:
+            checks.append(hub.studio(hub.handler_id).project_version())
+        except PermissionError:
+            checks.append("unavailable")
+    return fingerprint(scope.key, hub._context_evidence_floor(), [stamp(r) for r in rows], checks,
                        sorted(ids.intersection(hub.store.forgotten_sources(scope.instance, scope.scope, scope.subject))))

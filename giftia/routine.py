@@ -85,6 +85,10 @@ def controls(text, now):
         out.append(("all", "pause"))
     elif re.search(r"恢复(?:你的)?日常|继续做自己的事|继续日常活动", line):
         out.append(("all", "resume"))
+    if re.fullmatch(r"(?:请|麻烦你)?(?:先)?(?:暂停|停止|搁置)(?:一下)?(?:你的)?个人项目[吧啊啦了。！! ]*", line):
+        out.append(("projects", "pause"))
+    elif re.fullmatch(r"(?:请|麻烦你)?(?:恢复|继续)(?:做)?(?:你的)?个人项目[吧啊啦了。！! ]*", line):
+        out.append(("projects", "resume"))
     topic = signal.topic
     if re.search(r"读书|阅读|读小说|再读|继续读|先别读|放弃读|那本书|那本小说|剧透", line):
         topic = "book"

@@ -159,6 +159,8 @@ class Giftia:
         self.last_mood: Mood | None = None
         self._psyche_history = History()
         self.last_decision = Decision()
+        self.last_attention = None
+        self.last_beat = None
         self._activity_id = 0
         self._next_daily_check = 0.
         self.last_presence = None
@@ -267,8 +269,7 @@ class Giftia:
         跟她有过去的，所以绑定之前留下的 private 记忆对他们不存在——前任的私事不会换主人。
         下界只往前推、不往回退（隐私优先：后来的绑定不许把它"洗掉"）。
 
-        - `local=True`：调用方就是本机的搭档本人（本地 CLI 不传 user_id，见 LOCAL_USER_ID）。
-          他看的是自己留下的记忆，所以不设下界；但也不会清掉已有的下界。
+        - `local=True`：首次绑定本机旧库时保留本机历史。已知搭档发生变更时照常隔离。
         - 同一个人 `/unbind` 之后再 `/bind` 回来（`meta['handler_prev_id']` 对得上）：
           保留原来那一道下界——他记得的是自己的过去，不该被自己的解绑清空。
         - 除了时间戳还记两条 **id 水位线**：这个库的时间戳只有秒级精度，
@@ -282,20 +283,22 @@ class Giftia:
         if not uid:
             # /unbind：记下"刚才这一任是谁"，好让下一任判断是"同一个人回来"还是"换人"
             if old:
-                self.store.meta_set("handler_prev_id", old)
+                self.store.meta_set("handler_prev_id", old, commit=False)
             self.store.state_set("handler_id", "")
             return
+        # 只有当前无人绑定时，刚解除的绑定才可用于重连。兼容旧库残留的前任标记。
+        previous = old or str(self.store.meta_get("handler_prev_id", "") or "")
+        changed = bool(previous and previous != uid)
+        if changed:
+            self.store.state_set("handler_name", "", commit=False)
+        if (changed or (not previous and not local)) and self._has_private_history():
+            self.store.meta_set("handler_bound_at", self.clock.iso(), commit=False)
+            for key, latest in (("handler_bound_mem_id", self._max_private_memory_id()),
+                                ("handler_bound_msg_id", self._max_message_id())):
+                self.store.meta_set(key, max(self._int_meta(key), latest), commit=False)
+        # 一次性消费重连标记，和新身份、私聊下界一起提交。
+        self.store.meta_set("handler_prev_id", "", commit=False)
         self.store.state_set("handler_id", uid)
-        if local:
-            return  # 本机调用方 = 搭档本人：不遮
-        if not self._has_private_history():
-            return  # 全新的一任（库里没有历史私事）：没有要遮的东西
-        same_person = uid == str(self.store.meta_get("handler_prev_id", "") or "")
-        if same_person:
-            return  # 同一个人回来：他记得自己的过去，解绑不该清空它
-        self.store.meta_set("handler_bound_at", self.clock.iso())
-        self.store.meta_set("handler_bound_mem_id", self._max_private_memory_id())
-        self.store.meta_set("handler_bound_msg_id", self._max_message_id())
 
     def _int_meta(self, key: str) -> int:
         try:
@@ -369,13 +372,14 @@ class Giftia:
     def _owner_mind(self, now):
         state = self.conversation_state("private", "")
         floor = max(self._int_meta("handler_bound_msg_id"), self.store.history_cut(self.instance_no, "private", ""))
-        old = revisions.superseded(revisions.timeline(self))
+        old = revisions.owner_superseded(self, state, floor, now)
         return self._psyche_history.read(state, now, floor, self.handler_id,
                                          lambda rows: [r for r in self._since_floor(rows, private=True) if r["id"] not in old],
                                          autobiography=self.settings.memory.autobiography,
                                          reflection=self.settings.persona.reflection_mode,
                                          reading_links=self.settings.persona.reading_links,
-                                         relationship_context=self.settings.persona.relationship_context)
+                                         relationship_context=self.settings.persona.relationship_context,
+                                         superseded=old)
 
     def _journal(self, now):
         p = self.settings.persona
@@ -948,6 +952,8 @@ class Giftia:
         self.last_reply_id = None
         self.last_reply_text = ""
         self.last_decision = Decision()
+        self.last_attention = None
+        self.last_beat = None
         self.last_presence = None
         self._activity_id = 0
         self._studio_share = ""
@@ -1145,7 +1151,12 @@ class Giftia:
     def _tick_inner(self, text: str, now) -> None:
         """只有真的说了一句话才推进关系与心情（预览、看状态都不会）。"""
         if self._psyche_enabled():
-            self.advance_daily_life(now)
+            from .routine import controls
+            from .character import reset_requested
+            # 读到停止请求的同一刻，即便正好轮到书房维护，也要先停下。
+            if not reset_requested(text) and not any(action in ("pause", "mute", "abandon", "stop")
+                                                     for _, action in controls(text, now)):
+                self.advance_daily_life(now)
         self.bond.decay(now, self.instance_no)
         self.last_bond = self.bond.touch(
             now,
@@ -1256,6 +1267,8 @@ class Giftia:
         mood = None if private_visitor else self.background_mood(now)
         partner = self.is_handler and self.last_scene == "c2c"
         self.last_decision = Decision()
+        self.last_attention = None
+        self.last_beat = None
         self._activity_id = 0
         self.last_presence = None
         self._studio_share = ""
@@ -1268,6 +1281,7 @@ class Giftia:
             # 待选稿件中的心事并非搭档本人的心情。
             signals = perceive("你想留哪句话？" if literary else text, now)
             mind = Mind()
+            studio = None
             if not signals.blocked:
                 mind = self.psyche_at(now)
                 journal = self._journal(now)
@@ -1281,7 +1295,8 @@ class Giftia:
                     self.last_decision, self._activity_id = journal.candidate(text, signals, mind, self.last_decision)
                     if cfg.autobiography and (literary or (not ambiguous and not pair)):
                         before = self.last_decision
-                        self.last_decision, self._studio_share = Studio(journal, mind).answer(text, signals, before)
+                        studio = Studio(journal, mind)
+                        self.last_decision, self._studio_share = studio.answer(text, signals, before)
                         if self.last_decision is not before:
                             self._activity_id = 0
             active = self.settings.persona.psyche_mode == "active"
@@ -1304,6 +1319,15 @@ class Giftia:
                 if changed is not self.last_decision:
                     self.last_decision = changed
                     self._activity_id, self._studio_share, reading = 0, "", None
+                if cfg.autobiography:
+                    from .attention import choose
+                    from .presence import last_hour
+                    self.last_attention = choose(mind, text, signals, now, self.last_decision,
+                                                 recent=last_hour(visible_recent, now), studio=studio,
+                                                 reading=reading, daily=self.settings.persona.daily_life)
+                    if self.last_attention.decision.action != self.last_decision.action:
+                        self._activity_id, self._studio_share, reading = 0, "", None
+                    self.last_decision = self.last_attention.decision
             if active and self.settings.persona.expressive_delivery:
                 self.last_presence = perform(text, signals, self.last_decision, mind, recent, now,
                                              self.conversation_state(), daily=self.settings.persona.daily_life,
@@ -1330,6 +1354,20 @@ class Giftia:
             focus, window, recalled = self.last_decision.cue, [], []
         self.no_detail = bool(partner and not ambiguous and not pair and
                               missing_detail(text, recalled, window, self.last_decision, known_name=self.handler_name))
+        if (partner and self.settings.persona.natural_dialogue and self.settings.persona.psyche_mode == "active"
+                and self._psyche_enabled() and not life.stage.blur and not self.no_detail
+                and not (uncertain or ambiguous or pair or choosing or specific or literary)):
+            from .cadence import direction
+            self.last_beat, cue = direction(text, signals, self.last_decision, reading, visible_recent,
+                                            neural=cfg.neural_recall,
+                                            jokes=not mind.joke_boundary and mind.character.welcomes_play(now),
+                                            examples=not self.settings.persona.expression_examples)
+            if cue:
+                from .conversation import DEFAULT_FLASH_CUE
+                if focus.startswith("说话分寸：" + DEFAULT_FLASH_CUE):
+                    focus = "说话分寸：" + cue
+                else:
+                    focus = (focus + "\n" + cue).strip()
         if self.no_detail:
             focus = ("现在的记录对不上他问的那个细节。直接说想不起来，不猜内容，不编一个答案反过来问他。"
                      "如果他说想不起就算了，别追问。")
@@ -1511,6 +1549,7 @@ class Giftia:
             remember_turn(self.conversation_state(), self.current_user_message_id, self.last_reply_id,
                           text=self.current_user_text, reply=reply, action=self.last_decision.action, now=now,
                           reflect=p.reflection_mode != "off" and p.psyche_mode == "active",
+                          relationship_context=p.relationship_context,
                           revisions_enabled=self.settings.memory.revision_history,
                           archive=self.settings.memory.autobiography and not self.status().stage.blur)
             if self.last_presence:
@@ -1588,6 +1627,9 @@ class Giftia:
                 self._note_error('落实少问的明确反馈', exc)
         if self.no_detail and reply not in FAILURE_LINES:
             reply = no_guess(text, reply)
+        if self.last_beat and not self.tool_writes and reply not in FAILURE_LINES:
+            from .cadence import grounded
+            reply = grounded(reply, self.last_beat)
         self.turn_timings["generation_ms"] = round((time.monotonic() - generated_at) * 1000)
         if not str(reply or "").strip():
             # 空回复不能写成一条空的 assistant 记录：她"以为自己说了句空话"（P3）

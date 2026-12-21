@@ -78,15 +78,25 @@ def parse(text):
 
 
 def timeline(hub):
-    """调用时重新检查角色、双方消息、版本、可见水位、遗忘和时间。拒绝在模糊期重建细节。"""
-    if not (hub._psyche_enabled() and hub.settings.memory.autobiography and hub.settings.memory.revision_history):
+    """普通聊天只允许正在私聊的搭档读取更正内容。"""
+    if not hub._psyche_enabled():
         return []
-    state = hub.conversation_state()
+    return _entries(hub, hub.conversation_state(), hub._context_evidence_floor(), hub.clock.now())
+
+
+def owner_superseded(hub, state, floor, now):
+    """书房与日常维护沿用搭档回放的视角，只返回应剔除的编号，不依赖最后一次聊天身份。"""
+    return superseded(_entries(hub, state, floor, now))
+
+
+def _entries(hub, state, floor, now):
+    """重新检查双方消息、版本、可见水位、遗忘和时间。拒绝在模糊期重建细节。"""
+    if (state.scope != "private" or state.subject or state.instance != hub.instance_no or not hub.handler_id
+            or not hub.settings.memory.autobiography or not hub.settings.memory.revision_history):
+        return []
     refs = anchors(state, "change")
     if not refs or hub.status().stage.blur:
         return []
-    floor = hub._context_evidence_floor()
-    now = hub.clock.now()
     forgotten = hub.store.forgotten_sources(state.instance, "private", "")
     rows = hub.store.messages_by_ids([i for pair in refs for i in pair if i > floor])
     view = {r["id"]: r for r in hub._since_floor(rows, private=True) if not r["recalled"] and r["id"] not in forgotten

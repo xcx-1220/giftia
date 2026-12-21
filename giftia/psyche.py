@@ -11,6 +11,7 @@ from .experience import Story
 from .growth import Encounter, Growth
 from .formation import Notebook
 from .support import Exchange, Support
+from .character import Character
 
 
 @dataclass(frozen=True)
@@ -85,6 +86,9 @@ def evidence(*parts):
 @dataclass
 class Mind:
     notebook: Notebook = field(default_factory=Notebook)
+    character: Character = field(default_factory=Character)
+    delivered: list[Event] = field(default_factory=list)
+    superseded: frozenset[int] = frozenset()
     reading_links: bool = True
     relationship_context: bool = True
     joke_boundary: tuple[int, ...] = ()

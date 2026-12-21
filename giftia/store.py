@@ -374,6 +374,11 @@ class Store:
         except (TypeError, ValueError):
             return default
 
+    def invalidate_studio(self) -> None:
+        """让其他设备清掉可能失效的书房投影，跟随发起变更的事务一起提交。"""
+        from uuid import uuid4
+        self.meta_set("studio_revision", uuid4().hex, commit=False)
+
     def meta_get_int(self, key: str, default: int = 0) -> int:
         try:
             return int(float(self.meta_get(key, default)))
@@ -386,6 +391,12 @@ class Store:
         if not ids:
             return []
         return self._rows("SELECT * FROM messages WHERE id IN (" + ",".join("?" * len(ids)) + ") ORDER BY id", ids)
+
+    def private_gap(self, instance: int, earlier: int, later: int) -> bool:
+        """游客和群聊共用自增编号。撤回、未送达或未采纳的私聊仍会打断反馈。"""
+        return bool(self.conn.execute(
+            "SELECT 1 FROM messages WHERE id>? AND id<? AND instance_no=? AND scope='private' "
+            "AND subject_id='' LIMIT 1", (earlier, later, instance)).fetchone())
 
     def context_messages(self, instance_no: int, prefix: str, scope: str, subject: str,
                          limit: int = 40) -> list[dict]:
@@ -665,6 +676,9 @@ class Store:
             )
         if cur.rowcount:
             self.meta_set("memory_revision", self.meta_get_int("memory_revision", 0) + 1, commit=False)
+            if self._one("SELECT 1 FROM messages WHERE mid=? AND scope='private' AND subject_id='' LIMIT 1",
+                         (str(msg_id),)):
+                self.invalidate_studio()
         self.conn.commit()
         return int(cur.rowcount or 0)
 
@@ -961,6 +975,8 @@ class Store:
         )
         if cur.rowcount:
             self.meta_set('memory_revision', self.meta_get_int('memory_revision', 0) + 1, commit=False)
+            if self._one("SELECT 1 FROM memories WHERE id=? AND scope='private' AND subject_id=''", (memory_id,)):
+                self.invalidate_studio()
         self.conn.commit()
         return bool(cur.rowcount)
 
@@ -1026,6 +1042,8 @@ class Store:
         return row["value"] if row else default
 
     def state_set(self, key: str, value: Any, *, commit: bool = True) -> None:
+        if key.startswith("harness_history_cut:") and '"private"' in key:
+            self.invalidate_studio()
         self.conn.execute(
             "INSERT INTO state(key, value) VALUES(?, ?) "
             "ON CONFLICT(key) DO UPDATE SET value = excluded.value",

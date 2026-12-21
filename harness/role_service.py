@@ -375,6 +375,9 @@ class RoleService:
                     finally:
                         self.hub.preparing = False
                     reply = finish_flash_reply(text, reply, recent)
+                if self.hub.last_beat and not (turn.document or saw_tool or turn.tool_results or MEMORY_MARKER.search(reply)):
+                    from giftia.cadence import grounded
+                    reply = grounded(reply, self.hub.last_beat)
                 if before_commit is not None:
                     before_commit()
                 result = self.commit(turn, principal, request_id, input_hash, reply)

@@ -17,6 +17,24 @@ from .mood import ironic, personal_text
 from . import semantic
 
 
+# 这些明确表达的意图由注意力、神态与口语共同遵守，先于统计判断。
+SELF_CORRECTION = re.compile(
+    r"^(?:啊|哎|哦|诶|等等|抱歉|对了|不对|刚刚|刚才|前面|上一句|我|那个|，|,| ){0,6}"
+    r"(?:打错(?:字)?了|说反了|写错了|说错了|口误|手误|发错了|打反了)[啊呀，,。！!：:\s]*(?:应该|其实|本来|想说的|我说的)?(?:[是指]|不是|要说|要写)")
+CRITICAL = re.compile(
+    r"救命|受伤|伤人|流血|火灾|报警|心脏|看病|就医|中毒|危险|不想活|想死|自残|自杀|伤害|去世|葬礼|急救|"
+    r"离世|过世|病逝|(?:家人|爷爷|奶奶|姥姥|姥爷|外婆|外公|妈妈?|爸爸?|猫咪?|狗狗?)(?:刚刚?|昨天|今天|上周)?走了|"
+    r"(?<!笑)(?<!累)(?<!烦)(?<!热)(?<!困)死了|住院|急诊|癌症|肿瘤|手术|确诊|出事|车祸|事故|撞人|家暴|被打了|性侵|骚扰|失踪|走失")
+DELICATE = re.compile(
+    r"摔坏|碎了|摔了|摔倒|失去|丢了|哭了|离开|遗憾|舍不得|尴尬|伤心|糟糕|害怕|失败|吵架|没过|落榜|难过|分手|"
+    r"生病|严肃|认真[一点说]|别开玩笑|别打趣|不想听.{0,5}玩笑|不要调侃|疼得|很疼|不舒服|撑不住|心烦|好烦|焦虑|担心|"
+    r"状态不[好行]|心情不好|不想看见|不想见|别管我|失业|被裁|抑郁|失眠|委屈|讨厌|出问题|监听|监视|跟踪|偷拍|偷录|泄露|被盗|诈骗")
+ALONE = re.compile(r"一个人(?:待|呆|静|坐|独处)|独处一会|(?:我想|想要|想|先|让我)(?:先|自己)?(?:静一静|静一会|静静|自己[待呆])|不想被打扰|别打扰|不要打扰")
+PRACTICAL = re.compile(r"几号|星期几|周几|礼拜几|日期|怎么说|怎么读|(?:中|英|日|韩|法|德)语|天气|气温|能不能帮|请[把给说]|只要一句|帮我|告诉我|问一下|我想知道|发现问题")
+FREE = re.compile(r"随便聊|聊点什么|想聊什么|你来开头|换个话题吧|你先起个头|说点什么吧|聊点别的|你起个头|有意思的事|你来挑个话题|从哪儿聊|你想说点什么")
+DIRECT = re.compile(r"只要答案|只(?:用|回|给|要|说|写)(?:一|两|三|[0-9])|(?:请|替我|帮我|麻烦).{0,7}(?:写|回|编|拟|改|算|翻译|整理)|翻译成|改(?:写)?成|换成.{0,4}(?:话|文|语)|不需要解释|不要解释")
+
+
 @dataclass(frozen=True)
 class Reading:
     kind: str
@@ -47,7 +65,7 @@ LISTEN = re.compile(r"借我.{0,2}耳朵|先?听我(?:说完|讲完|说就|讲�
 GOOD = re.compile(r"开心|高兴|松了.{0,2}气|期待|如愿|喜欢|向往|激动|通过|实现|得奖|录取|顺利|赢下|毕业|终于|总算")
 COST = re.compile(r"舍不得|不舍|分开|散伙|离开|见不着|告别|发愁|空落|心里.{0,3}空|茫然|惆怅|难受|想哭|鼻子.{0,3}酸|"
                   r"红了眼|失落|留恋|遗憾|害怕|担心|很怕|有点怕|放不下|好想念")
-TURN = re.compile(r"可[是惜]?|但是?|却|又|一边|同时|也有|另一半|只是|一想到")
+TURN = re.compile(r"可[是惜]?|但是?|却|又|反倒|倒还|一边|同时|也有|另一半|只是|一想到")
 
 
 @lru_cache(maxsize=1)
@@ -94,7 +112,8 @@ def prepare(text, signals):
             or "放下" in signals.tags):
         return None
     raw = without_address(text).strip()
-    if not 5 <= len(raw) <= 100 or RESET.search(raw) or HANDS_OFF.search(raw) or THIRD.search(raw):
+    if (not 5 <= len(raw) <= 100 or RESET.search(raw) or HANDS_OFF.search(raw) or THIRD.search(raw)
+            or CRITICAL.search(raw) or PRACTICAL.search(raw) or DIRECT.search(raw) or SELF_CORRECTION.search(raw)):
         return None
     line = personal_text(raw, keep_negation=True)
     if not line or DENIAL.search(line):
@@ -108,6 +127,8 @@ def prepare(text, signals):
     if (GOOD.search(line) and COST.search(line) and TURN.search(line)
             and not re.search(r"(?:并不|不太|不是|没(?:有)?|不)(?:很|特别|非常)?(?:开心|高兴|喜欢|期待|通过|得奖)", line)):
         return OPTIONS["mixed"]
+    if DELICATE.search(raw):
+        return None
     if (len(line) < 9 or signals.affects or signals.tags
             or re.search(r"^[他她你]|要不要|是不是|有没有|能不能|可不可以|帮我|我准备|我打算|我计划", line)):
         return None

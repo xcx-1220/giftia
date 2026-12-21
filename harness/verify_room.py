@@ -43,8 +43,46 @@ def boundary(check):
     desk = check.api("/room", view=view)
     detail = check.api("/studio", view=view)
     assert desk["version"] == detail["version"] and set(desk) == {
-        "version", "revision", "phase", "energy", "hour", "bookmark", "draft"}
+        "version", "revision", "phase", "energy", "hour", "bookmark", "draft", "project", "desk"}
     assert desk["revision"] == state["studioRevision"]
+    assert set(desk["desk"]) == {"activity", "label", "season", "outfit", "object"}
+    assert desk["desk"]["activity"] in ("read", "think", "write", "sort", "play", "rest")
+    assert desk["desk"]["season"] in ("spring", "summer", "autumn", "winter")
+    assert desk["desk"]["outfit"] in ("tide", "spring", "night")
+    assert desk["desk"]["object"] in ("leaf", "ticket", "pencil", "riddle", "none")
+    assert type(detail["projectsEnabled"]) is bool and type(detail["projectsPaused"]) is bool
+    if project := desk["project"]:
+        assert set(project) == {"title", "id", "hint"}
+        public = next(p for p in detail["projects"] if p["id"] == project["id"])
+        assert (project["title"], project["hint"]) == (public["title"], public["status"])
+        for row in public["steps"]:
+            if "quote" in row:
+                item = next(i for i in detail["items"] if i["id"] == row["sourceId"])
+                assert row["quote"] in item["readPages"][row["page"]-1]
+        if public["canJoin"]:
+            attempt = {"version": detail["version"], "action": "project_join", "id": project["id"],
+                       "text": "书房接口的合成接句"}
+            check.api("/studio", data=attempt, view=view, code=400)
+            attempt["consent"] = True
+            check.api("/studio", identity=GUEST, data=attempt, view=guest["conversation"], code=403)
+            joined = check.api("/studio", data=attempt, view=view)
+            check.api("/studio", data=attempt, view=view, code=409)
+            assert attempt["text"] in str(joined["projects"])
+            assert attempt["text"] not in str(check.api("/room", view=view))
+            assert joined["revision"] == check.state()["studioRevision"] != detail["revision"]
+            restored = check.api("/studio", view=view, data={"action": "project_withdraw",
+                                 "version": joined["version"], "id": project["id"]})
+            assert restored["projects"] == detail["projects"] and attempt["text"] not in str(restored)
+            assert restored["version"] != detail["version"]
+            check.api("/studio", data=attempt, view=view, code=409)
+            hidden = check.api("/studio", view=view, data={"action": "projects", "allow": False,
+                               "version": restored["version"]})
+            assert hidden["projects"] == [] and not hidden["projectsEnabled"]
+            empty = check.api("/room", view=view)
+            assert empty["project"] is None and empty["desk"]["object"] == "none"
+            shown = check.api("/studio", view=view, data={"action": "projects", "allow": True,
+                              "version": hidden["version"]})
+            assert shown["projects"] == detail["projects"]
     for slot in ("bookmark", "draft"):
         ref = desk[slot]
         assert ref and set(ref) == {"title", "id", "step", "hint"}, slot
