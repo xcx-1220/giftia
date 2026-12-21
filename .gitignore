@@ -26,3 +26,4 @@ config/*.local.toml
 # 浏览器验收截图、临时日志和本机离线盲听包由各自的验收程序单独生成。
 /output/playwright/
 /output/voice/
+/output/ninth/

@@ -47,6 +47,19 @@ python -m unittest harness.verify_turns9 harness.verify_after9 harness.verify_ho
 
 用 [turn_budget.py](../../turn_budget.py) 的 `--checkout` 分别指到 `1706af70abe2` 和第九阶段程序所在的独立目录，`--history` 取 240、960，`--turns` 取 48。硬件和并发负载会影响耗时。轨迹按解压后的内容比较，压缩器版本可能影响文件字节。
 
+### 把五份存档做成作品册
+
+下载[作品册](../../../docs/samples/ninth/album.html)后直接用浏览器打开，也可先看[桌面预览](../../../docs/samples/ninth/album-desktop.png)。存档 C 的《等第一拍回来》从数织《第七个转角》取得素材，初稿借用了《等短句回来》的改法。两项来源都能跳回当时的稿次。整册有 115 个题目、77 份小曲、59 份织纹、81 份数织稿件和 167 处跨作品引用。一次改稿计一份，收藏不额外计数。
+
+[导出程序](../../ninth_album.py)只接受上面五条正常路径。它核对临时身份、原始对话、每条轨迹、稿件校验值、题目数量和引用先后顺序。导出时把项目标识换成册内位置，省去对话、原文及数据库。作品和停顿来自当时的版本，音符、图案和数织交互使用[网页书房](../../web/workshop.js)里的绘制和播放逻辑。稿次下方的比较提示在导出时重新计算。网页不会联网或保存试填。
+
+要从回放结果再做一份，接着运行以下命令。默认生成 `output/ninth/汐音-一起度过普通的日子-离线作品册.html`。已有同名文件时用 `--output` 指定新路径。可单独执行第二条核验仓库里的样本，需要本机已装 Edge 和 Playwright CLI。该检查在断网的浏览器上下文中逐个翻开了 217 稿，检查试听及切换、来源跳转、撤销、320 像素宽度和外部请求。
+
+```powershell
+python harness/ninth_album.py "$scratch/lives"
+node harness/verify_ninth_album.js
+```
+
 ## 真实模型样本的边界
 
 [短对话](../../ninth_dialogues.py)和[年末对照](../../ninth_models.py)分别调用同一个[受限测试入口](../../choice_sessions.py)。必须显式启用 `--live` 才请求模型，使用临时角色和纯文字，关闭工具，温度 0.56，上限 175 个生成单元。它和正式网页的完整工具流程有区别。每条成功记录恰好发出一次请求。没有在正式站发送测试聊天。

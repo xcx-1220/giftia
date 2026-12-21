@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';connect-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'">
+<title>汐音的作品册 · 一起度过普通的日子</title>
+<style>
+@@STYLE@@
+:root {
+  color-scheme:light;--ink:#183748;--quiet-ink:#475f69;--accent:#196b70;--accent-dark:#0d5864;
+  --rose:#9a4939;--canvas:#f5faf7;--paper:#fffefa;--line:#d2e0de;--muted:#53676a;--tint:#e3f2f1;
+  --serif:'Songti SC','STSong','Noto Serif CJK SC','SimSun',serif;
+  font:15px/1.65 system-ui,'Microsoft YaHei',sans-serif;color:var(--ink);background:#eef5f4;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% 0,#fff5de77,transparent 55%),linear-gradient(#e1f0ef,#f0f6f3 460px);min-height:100vh}
+main{max-width:1160px;margin:auto;padding:36px 34px 20px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--serif)}
+h1{font-size:clamp(22px,3.1vw,33px);letter-spacing:.06em;line-height:1.4}
+h2{font-size:clamp(24px,3vw,31px);letter-spacing:.03em;line-height:1.5}
+button,select{color:inherit;font:inherit;cursor:pointer;min-height:38px}
+button{border:none;background:transparent;border-radius:9px;padding:5px 11px;line-height:1.5}
+button:disabled{opacity:.46;cursor:default}
+button:hover:not(:disabled){background:var(--tint)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #b55b43;outline-offset:2px}
+.primary,button.primary:hover:not(:disabled){background:var(--accent-dark);color:white}
+.quiet{color:var(--accent-dark)}
+small,summary{font-size:13px;color:var(--quiet-ink)}
+summary{cursor:pointer;min-height:38px}
+header, .switches, .selection, nav, .topline, .title-line,.tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{gap:18px;padding-bottom:24px}
+header img{width:80px;height:80px;border-radius:50%;border:4px solid white;box-shadow:0 5px 12px #2447541b}
+header p{font-size:14px;color:var(--quiet-ink);padding-top:4px}
+header aside{margin-left:auto;font:500 18px var(--serif);text-align:right;letter-spacing:.06em;color:var(--accent-dark)}
+header aside small{display:block;letter-spacing:0;line-height:2.2;font-family:system-ui}
+.switches{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 16px;gap:8px 17px}
+.switches label,#selector{font-weight:600;font-size:14px}
+nav{gap:4px}
+nav button{min-width:40px;color:var(--quiet-ink);font-size:16px;font-family:Georgia,serif}
+nav button[aria-pressed=true],nav button[aria-pressed=true]:hover:not(:disabled){background:var(--accent-dark);color:white}
+#filter{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap}
+#filter button{font-size:14px;padding-inline:10px}
+#filter button[aria-pressed=true],.tabs button[aria-pressed=true]{background:var(--tint);color:var(--accent-dark);font-weight:650}
+#filter span{margin-left:5px;font-size:12px;color:var(--quiet-ink);font-variant-numeric:tabular-nums}
+.shelf{display:grid;grid-template-columns:276px minmax(0,1fr);gap:22px;align-items:start;margin-top:19px}
+#left{position:sticky;top:16px}
+#left .title-line{font-size:13px;color:var(--quiet-ink);justify-content:space-between;margin:0 8px 7px}
+#list{display:grid;gap:5px;overflow:auto;max-height:min(75vh,750px);padding:3px 6px 7px 3px;scrollbar-width:thin;scrollbar-color:#b8d2cf transparent}
+#list button{display:grid;grid-template-columns:54px 1fr;gap:12px;padding:12px;text-align:left;align-items:center;border:1px solid transparent;border-radius:12px}
+#list button[aria-current=true]{background:var(--paper);border-color:#99c2c1;box-shadow:0 3px 9px #163a440d}
+#list b{font:600 16px/1.5 var(--serif);display:block}
+#list small{display:block;margin-top:4px;font-size:12px}
+.icon{aspect-ratio:1;display:grid;padding:4px;place-items:center;background:#fff2d7;border-radius:3px;box-shadow:0 2px 4px #25465614}
+.icon svg{max-width:100%;width:100%;max-height:48px}
+#mobile{display:none}
+#right{min-width:0;padding:21px 27px 28px;border-radius:19px;border:1px solid var(--line);box-shadow:0 8px 24px #12344807;background:var(--paper)}
+.topline{justify-content:space-between;color:var(--accent-dark);font-size:13px;letter-spacing:.04em}
+#counter{font-variant-numeric:tabular-nums}
+.topline button{padding:4px 9px}
+#title{margin:7px 0 9px}
+#lead{font-size:15px;color:var(--quiet-ink);text-wrap:pretty}
+#detail{font-size:14px;border-left:3px solid #92bfbc;padding:3px 10px;margin:11px 0 4px;background:linear-gradient(95deg,#edf6f5,transparent);color:var(--accent-dark)}
+#notice{color:var(--rose)}
+.tabs{margin:15px auto 9px;gap:4px}
+.tabs button:last-child:not(:only-child){margin-left:auto}
+.work-gallery{margin-top:0;scroll-margin-top:12px}
+.drafts[data-compare=true]:not([data-kind=nonogram]){grid-template-columns:repeat(2,minmax(0,1fr))}
+.draft-title{gap:7px}
+.draft-metric,.study-hint{font-size:14px;line-height:1.65;text-wrap:pretty}
+.work-draft summary{color:var(--accent-dark);font-size:14px}
+.work-draft .melody-roll{max-width:570px}
+.work-draft .melody-progress{max-width:570px;margin-inline:auto}
+.melody-actions{margin:7px 0}
+.melody-notation span{font-size:13px;color:var(--quiet-ink)}
+.drafts[data-compare=true][data-kind=melody] .draft-title time{font-size:11px}
+.headline{font:600 19px/1.6 var(--serif);border-top:1px solid var(--line);padding-top:18px;margin-top:23px}
+ol{list-style:none;margin:15px 0 6px;padding:0}
+li{position:relative;display:grid;grid-template-columns:134px 1fr;gap:14px;padding:0 0 18px 22px}
+li:before{content:'';position:absolute;left:4px;top:9px;height:100%;width:1px;background:var(--line)}
+li:last-child:before{display:none}
+li:after{content:'';position:absolute;left:0;top:7px;width:7px;height:7px;border-radius:50%;background:var(--paper);border:1.5px solid var(--accent)}
+li[data-reread=true]:after{background:var(--rose);border-color:var(--rose)}
+li[data-reread=true] b{color:var(--rose)}
+li small{display:block;font:12px/1.8 system-ui;white-space:nowrap}
+li p{font:15px/1.8 var(--serif)}
+li .origin,.child,.rewind{font-size:13px;text-align:left;text-decoration:underline;text-underline-offset:4px;padding:4px 2px;min-height:34px;color:var(--accent-dark)}
+li[data-selected=true]{background:var(--tint);outline:4px solid var(--tint);border-radius:6px}
+#children{display:flex;flex-wrap:wrap;gap:5px 16px}
+#return:empty,#notice:empty{display:none}
+footer{margin:19px 6px 0;text-align:center;font-size:13px;color:var(--quiet-ink)}
+@media (max-width:910px){
+  main{padding:22px 17px}
+  .shelf{grid-template-columns:214px minmax(0,1fr);gap:14px}
+  #right{padding:18px}
+  #list button{grid-template-columns:40px 1fr;gap:10px;padding:8px}
+  .switches{gap:8px 13px}
+  #filter{gap:2px}
+  #filter button{padding-inline:7px}
+  header aside{display:none}
+  .drafts[data-compare=true][data-kind=melody]{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:745px){
+  main{padding:16px 11px}
+  .shelf{display:block;margin-top:10px}
+  #left{display:none}
+  #mobile{display:block;max-width:100%;min-width:0;width:100%;border-radius:9px;color:var(--ink);background:var(--canvas);border:1px solid var(--line);padding:6px 8px}
+  header{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:0 4px 15px}
+  header img{width:52px;height:52px;border-width:2px}
+  header p{font-size:12px;line-height:1.55}
+  .switches{padding:9px 12px 13px;justify-content:space-between}
+  #filter{margin:0;width:100%;justify-content:space-between;gap:0}
+  #filter button,#filter button[aria-pressed=true]{font-size:13px;padding:4px 7px}
+  .topline{gap:3px;font-size:12px}
+  .topline button{padding:3px 5px}
+  #title{margin-top:3px}
+  #lead{font-size:14px}
+  #right{padding:11px 13px}
+  li{grid-template-columns:1fr;gap:3px;padding:0 0 13px 18px}
+  li small{display:inline;margin-left:8px}
+  .tabs{margin-top:10px}
+  .tabs button{font-size:14px;padding-inline:7px}
+  nav button{min-width:34px;padding-inline:9px}
+  footer{text-align:left}
+}
+@media (max-width:374px){
+  #filter span{font-size:11px;margin-left:3px}
+  #filter button,#filter button[aria-pressed=true]{padding-inline:5px}
+  .topline,.topline button{letter-spacing:0}
+  #right{padding:9px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="data:image/webp;base64,@@AVATAR@@" alt="">
+    <div><h1>汐音的作品册</h1><p>从同一天出发，看看一年后留下了什么。</p></div>
+    <aside>一起度过普通的日子<small>第九阶段　·　模拟年录　/　离线版</small></aside>
+  </header>
+  <div class="switches">
+    <div id="selector">模拟存档</div><nav aria-labelledby="selector" id="arms"></nav>
+    <div role="group" id="filter" aria-label="按作品类型筛选"></div>
+    <select id="mobile" aria-label="按日期选题"></select>
+  </div>
+  <div class="shelf">
+    <section id="left"><div class="title-line"><span>按起念时间</span><span id="counts"></span></div><div id="list"></div></section>
+    <section id="right" aria-labelledby="title">
+      <div class="topline"><span id="counter"></span><div><button id="prev">‹ 上一件</button><button id="next">下一件 ›</button></div></div>
+      <div id="return"></div>
+      <h2 id="title" aria-live="polite" tabindex="-1"></h2>
+      <p id="lead"></p>
+      <div id="studio" class="work-gallery"><div id="tabs" class="tabs" role="group" aria-label="选择稿次"></div>
+        <p id="detail"></p><div id="drafts" class="drafts"></div><div id="notice" role="status"></div>
+      </div>
+      <section><h3 class="headline">这一路，她试过什么</h3><ol id="history"></ol></section>
+      <section id="later"><h3 class="headline">还有哪些作品用上了它</h3><div id="children"></div></section>
+    </section>
+  </div>
+  <footer>取自 5 份虚构存档，日期按各自的模拟时钟计算。共 115 个题目，217 份稿件。试填只留在当前页面，换作品后清空。不会联网或改变你的书房。</footer>
+</main>
+<script>
+'use strict';
+(() => {
+const albums = @@BOOKS@@;
+const $ = id => document.getElementById(id);
+function node(tag, cls, text) {
+  const el = document.createElement(tag);
+  if (cls) el.className=cls;
+  if (text != null) el.textContent=text;
+  return el;
+}
+function button(text, f, cls='quiet') {
+  const el=node('button', cls, text);
+  el.type='button'; el.addEventListener('click',f);
+  return el;
+}
+function studyPanel(name, child) {
+  const details=node('details','study-panel');
+  details.append(node('summary','',name),child);
+  return details;
+}
+const kinds={all:'全部',melody:'小曲',weave:'织纹',nonogram:'数织'};
+const draftName = n => ['起念','初稿','第二稿','第三稿'][n];
+@@DRAW@@
+
+let playing;
+function stop() {
+  if(!playing) return;
+  const j=playing;playing=null;
+  cancelAnimationFrame(j.frame);clearTimeout(j.timer);
+  j.out.disconnect(); j.ctx.close().catch(()=>{}); j.reset();
+}
+function tune(box, piece, version) {
+  const {sheet,marks}=score(piece),{bpm,notes}=piece,beat=15/bpm;
+  const progress=node('progress','melody-progress');
+  progress.max=128; progress.value=0;progress.setAttribute('aria-label','试听进度');
+  const bar=node('div','melody-actions');
+  const label='试听'+draftName(version);
+  const startButton=button(label,play,'primary melody-play');
+  const status=node('small','melody-info',Math.round(beat*128)+' 秒 · '+bpm+' 拍 / 分');
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx){startButton.disabled=true;status.textContent='当前设备可以看乐谱';}
+  bar.append(startButton,status);
+  const list=node('div','melody-notation');
+  let ticks=0, line;
+  for(const [pitch,length] of notes) {
+    if(ticks%16===0){line=node('p');line.append(node('b','',ticks/16+1));list.append(line);}
+    line.append(node('span','',noteName(pitch)+'·'+length));ticks+=length;
+  }
+  list.append(node('small','study-hint','音名后的数字是时长。4 代表一拍，休表示停顿。'));
+  box.append(sheet,progress,bar,studyPanel('看音符',list));
+  function reset() {
+    startButton.textContent=label;startButton.setAttribute('aria-pressed','false');progress.value=0;
+    marks.forEach(el=>el.classList.remove('sounding'));
+  }
+  reset();
+  async function play() {
+    const same=playing?.control===startButton;stop();
+    if(same||document.hidden||!startButton.isConnected)return;
+    let job;
+    try {
+      const ctx=new Ctx(),out=ctx.createGain();
+      job=playing={ctx,out,control:startButton,reset};
+      startButton.textContent='停止';startButton.setAttribute('aria-pressed','true');
+      $('notice').textContent='';
+      await ctx.resume();
+      if(job!==playing)return;
+@@PLAY@@
+      const limited=matchMedia('(prefers-reduced-motion:reduce)').matches;
+      function update(){
+        if(job!==playing)return;
+        if(!startButton.isConnected||document.hidden){stop();return;}
+        const t=Math.max(0,(ctx.currentTime-start)/beat);
+        progress.value=t;
+        const j=changes.findIndex(end=>end>t);
+        marks.forEach((el,i)=>el.classList.toggle('sounding',j===i));
+        if(t<128)job.frame=requestAnimationFrame(update);
+      }
+      job.timer=setTimeout(()=>{if(job===playing)stop();},(tick*beat+.24)*1000);
+      if(!limited)update();
+    }catch(e){
+      if(job&&job!==playing)return;
+      stop();$('notice').textContent='暂时没法播放，可以点开「看音符」。';
+    }
+  }
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+window.addEventListener('pagehide',stop);
+let arm='C', kind='all', selected=4, visible=[], current=1, paired=false, navBack=[], panels=new Map();
+function press(el,value) {el.setAttribute('aria-pressed',String(value));return el;}
+function entries(i){return versions(albums[arm][i]);}
+function label(i){const p=albums[arm][i];return p.steps[0].date.slice(5).replace('-','.')+'　'+p.title;}
+function menu(){
+  $('arms').replaceChildren(...Object.keys(albums).map(a=>press(button(a,()=>{
+    if(arm===a)return;
+    arm=a;navBack=[];selected=undefined;menu();
+  }),arm===a)));
+  const group=albums[arm];
+  const pick=k=>group.map((item,i)=>k==='all'||item.kind===k?i:-1).filter(i=>i>=0);
+  $('filter').replaceChildren(...Object.entries(kinds).map(([k,t])=>{
+    const ids=pick(k), tab=press(button(t,()=>{
+      if(kind===k)return;
+      kind=k;navBack=[];menu();
+    }),kind===k);
+    tab.append(node('span','',ids.length));return tab;
+  }));
+  visible=pick(kind);
+  if(!visible.includes(selected))selected=visible[0];
+  $('counts').textContent=visible.length+' 题 · '+visible.reduce((n,i)=>n+entries(i).length,0)+' 稿';
+  $('list').replaceChildren();$('mobile').replaceChildren();
+  for(const i of visible){
+    const item=group[i], drafts=entries(i), chosen=drafts.find(d=>d.version===item.kept)||drafts.at(-1);
+    const b=button('',()=>{navBack=[];open(i);});
+    b.dataset.id=i;
+    const icon=node('span','icon');icon.setAttribute('aria-hidden','true');
+    icon.append(thumbnail(chosen.artifact));
+    const title=node('span');
+    title.append(node('b','',item.title),node('small','',item.steps[0].date.slice(5).replace('-','.')+' · '+kinds[item.kind]+' · '+drafts.length+' 稿'));
+    b.append(icon,title);$('list').append(b);
+    $('mobile').append(new Option(label(i)+'　'+kinds[item.kind],i));
+  }
+  open(selected);
+}
+function follow(index,step){
+  navBack.push({kind,selected,current,paired});
+  if(!visible.includes(index)){
+    kind='all';selected=index;menu();
+  }
+  open(index,step,true);
+}
+function open(i,focus=-1,jump=false){
+  stop();$('notice').textContent='';panels.clear();selected=i;
+  for(const b of $('list').children){
+    const active=+b.dataset.id===i;
+    b.setAttribute('aria-current',String(active));
+    const top=b.offsetTop-$('list').offsetTop,box=$('list');
+    if(active&&(top<box.scrollTop||top+b.offsetHeight>box.scrollTop+box.clientHeight)){
+      box.scrollTop=Math.max(0,top-(box.clientHeight-b.offsetHeight)/2);
+    }
+  }
+  const item=albums[arm][i], at=visible.indexOf(i);
+  $('mobile').value=i;
+  $('counter').textContent=arm+'　'+(at+1)+' / '+visible.length+'　'+kinds[item.kind]+' · '+item.status;
+  $('prev').disabled=at===0;$('next').disabled=at===visible.length-1;
+  $('title').textContent=item.title;
+  $('lead').textContent=item.steps[0].note;
+  $('return').replaceChildren();
+  if(navBack.length){
+    const prev=navBack.at(-1);
+    $('return').append(button('← 回到《'+albums[arm][prev.selected].title+'》',()=>{
+      navBack.pop();kind=prev.kind;selected=prev.selected;menu();
+      current=prev.current;paired=prev.paired;show();
+      $('right').scrollIntoView({block:'start'});
+    },'rewind'));
+  }
+  const drafts=entries(i), dest=item.steps[focus];
+  current=dest?.version||item.kept||drafts.at(-1).version;
+  paired=focus<0&&drafts.length>1&&item.kind!=='nonogram'&&
+    (item.kind==='weave'||matchMedia('(min-width:911px)').matches);
+  const children=new Map();
+  albums[arm].forEach((later,j)=>later.steps.forEach((s,k)=>{
+    if(s.link?.[0]===i && !children.has(j))children.set(j,k);
+  }));
+  $('later').hidden=!children.size;
+  $('children').replaceChildren(...Array.from(children,([j,k])=>button(label(j)+' ↗',()=>follow(j,k),'child')));
+  $('history').replaceChildren(...item.steps.map((s,index)=>{
+    const row=node('li');
+    row.dataset.selected=String(index===focus);
+    row.dataset.reread=String(s.action==='rediscover');
+    const mark=node('div'),body=node('div');
+    mark.append(node('b','',s.label),node('small','',s.date.replaceAll('-','.')+' · 第'+s.day+'天'));
+    body.append(node('p','',s.note));
+    if(s.version)body.append(button('翻看'+draftName(s.version)+' ↑',()=>{
+      current=s.version;paired=false;show();$('studio').scrollIntoView({block:'start'});
+    },'rewind'));
+    if(s.link){
+      const [j,k]=s.link;
+      const text=(s.version?'沿用的做法':'灵感来自')+'　'+label(j)+' ↗';
+      body.append(button(text,()=>follow(j,k),'origin'));
+    }
+    row.append(mark,body);return row;
+  }));
+  show();
+  if(jump){
+    $('title').focus({preventScroll:true});
+    $('right').scrollIntoView({block:'start'});
+  }
+}
+function show(){
+  stop();
+  const item=albums[arm][selected], all=entries(selected), other=all[0].version===current?all.at(-1).version:all[0].version;
+  const controls=all.map(s=>press(button(draftName(s.version),()=>{
+    current=s.version;paired=false;show();$('tabs').children[all.indexOf(s)].focus({preventScroll:true});
+  }),s.version===current));
+  if(all.length>1)controls.push(press(button(paired?'只看一稿':'和'+draftName(other)+'比',()=>{
+    paired=!paired;show();$('tabs').lastElementChild.focus({preventScroll:true});
+  }),paired));
+  $('tabs').replaceChildren(...controls);
+  const detail=paired?Math.max(current,other):current;
+  $('detail').textContent=(detail===1?'初稿':'初稿与'+draftName(detail))+'　'+all.find(s=>s.version===detail).detail;
+  const holder=$('drafts');
+  holder.dataset.kind=item.kind;holder.dataset.compare=String(paired);
+  holder.replaceChildren();
+  for(const s of all){
+    if(s.version!==current&&(!paired||s.version!==other))continue;
+    if(!panels.has(s.version)){
+      const box=node('article','work-draft'), head=node('div','draft-title');
+      head.append(node('h4','',draftName(s.version)),node('time','',s.date.replaceAll('-','.')));
+      if(s.version===item.kept)head.append(node('span','draft-kept','汐音收藏'));
+      box.append(head);
+      if(item.kind==='melody')tune(box,s.artifact,s.version);
+      if(item.kind==='weave')textile(box,s.artifact);
+      if(item.kind==='nonogram')nonogram(box,s.artifact);
+      box.append(node('p','draft-metric',s.metric));
+      panels.set(s.version,box);
+    }
+    holder.append(panels.get(s.version));
+  }
+}
+$('mobile').addEventListener('change',()=>{navBack=[];open(+$('mobile').value);});
+$('prev').onclick=()=>{navBack=[];open(visible[visible.indexOf(selected)-1]);};
+$('next').onclick=()=>{navBack=[];open(visible[visible.indexOf(selected)+1]);};
+menu();
+})();
+</script>
+</body></html>

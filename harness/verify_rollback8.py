@@ -68,7 +68,7 @@ def payload(path, version):
     if path.suffix == ".json":
         return json.dumps({"version": version}).encode()
     if path.suffix == ".toml":
-        return f'version = "{version}"\n'.encode()
+        return f'version = "{version}"\r\n'.encode()
     return f"{path} {version}".encode()
 
 
@@ -126,7 +126,7 @@ class Rollback8(unittest.TestCase):
                 self.write(self.d.live_path(p), payload(p, "before"))
         self.unrelated = self.d.BASE / "giftia/local-only.py"
         self.write(self.unrelated, b"untouched")
-        return [sha256(payload(p, "before").replace(b"\n", b"\n")).hexdigest() for p in self.d.DEFAULTS]
+        return [sha256(payload(p, "before").replace(b"\r\n", b"\n")).hexdigest() for p in self.d.DEFAULTS]
 
     def live(self):
         return {str(p): p.read_bytes() for p in (self.d.live_path(item) for item in self.paths) if p.is_file()}
