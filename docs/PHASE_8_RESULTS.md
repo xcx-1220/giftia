@@ -1,6 +1,6 @@
 # 汐音第八阶段 · 成为她自己
 
-2026 年 12 月 21 日　[计划书](PHASE_8.md) · [对照材料与复现](../harness/evaluation/eighth/README.md) · [小项目](PROJECTS.md) · [声音](VOICE.md) · [窗边](DESIGN.md)
+2026 年 12 月 21 日　[上线记录](archive/records/2026-12-21-eighth.md) · [计划书](PHASE_8.md) · [对照材料与复现](../harness/evaluation/eighth/README.md) · [小项目](PROJECTS.md) · [声音](VOICE.md) · [窗边](DESIGN.md)
 
 这一次，过去的相处已经能影响汐音在普通聊天里想接哪半句话、愿不愿意接梗，以及她会从书房带来哪个话题。**最容易听出差别的时候，是把开头交给她。** 如果你给她一幅很具体的画面，几组汐音有时还是会想到同一句话。我们还不能凭这些结果说，单靠文字就一定能认出自己的汐音。
 

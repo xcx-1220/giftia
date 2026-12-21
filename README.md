@@ -23,7 +23,7 @@ Giftia 用 Python 和 SQLite 管理人物与记忆，DeepSeek Harness 运行正�
 
 ## 当前状态
 
-**第八阶段已完成[开发与隔离验收](docs/PHASE_8_RESULTS.md)。** 沿用[第七阶段](docs/archive/records/2026-12-21-seventh.md)的 DeepSeek Flash、原有账号和安卓应用。日常取舍和个人项目使用本地状态，书房模型写作仍需逐篇授权。默认声线为第三版「潮声」，可以单独试用「涟漪」或「汐语」。自动朗读、麦克风和窗边默认关闭。[声音训练](docs/VOICE.md) · [按住说话](docs/PRESENCE.md)。实际听感、真机表现和长期相处仍待体验。
+**第八阶段已于北京时间 2026-12-21 11:56 [上线](docs/archive/records/2026-12-21-eighth.md)。** 沿用[第七阶段](docs/archive/records/2026-12-21-seventh.md)的 DeepSeek Flash、原有账号和安卓应用。日常取舍和个人项目使用本地状态，书房模型写作仍需逐篇授权。默认声线为第三版「潮声」，可以单独试用「涟漪」或「汐语」。自动朗读、麦克风和窗边默认关闭。[开发与隔离验收](docs/PHASE_8_RESULTS.md) · [声音训练](docs/VOICE.md) · [按住说话](docs/PRESENCE.md)。实际听感、真机表现和长期相处仍待体验。
 
 - [首次以汐音的名字上线](docs/archive/records/2026-12-20-xiyin.md)后，[声音与陪伴更新](docs/archive/records/2026-12-20-companion.md)增加了连贯语音、当轮语气判断、陪伴反馈、记忆核对和七篇故事的页边记。可对照试听[汐音 · 潮声](docs/samples/xiyin-voice.wav)和[旧声线](docs/samples/isla-soft.wav)，或查看[汐音独立安装包说明](android/README.md)。
 - [giftia.icu](https://giftia.icu) 和现有安卓 App 由 `giftia-harness.service` 提供，QQ 适配器保留为历史运行路径与回退资产。
