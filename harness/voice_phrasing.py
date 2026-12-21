@@ -136,11 +136,19 @@ def boundary_cost(text, i):
     return 8 - max(-4, min(4, score)) * 1.8
 
 
-def phrases(text, *, linked=False):
+def phrases(text, *, linked=False, fifth=False):
     text = clean(text)
     if not text:
         return []
+    linked = linked or fifth
     n = len(text)
+    early = 0
+    if fifth:
+        # 完整的短答可先播，逗号、引文、问号的语气不能拿陈述句录音替代。
+        from voice_engine import short_name
+        end = re.search("[。！？]", text[:12])
+        if end and short_name(text[:end.end()], fifth=True) and len(READABLE.findall(text[end.end():])) >= 5:
+            early = end.end()
     # 动态规划同时看下一口气，避免把最后两三个字单独留给下一次合成。
     cost, cut = [0.] * (n + 1), [n] * n
     units = [0.]
@@ -151,6 +159,9 @@ def phrases(text, *, linked=False):
         target = 15 if not start else 18
         if linked:
             target = 15 if not start else 20
+        if fifth:
+            # 短答可直接播放。它后面的第一段也要尽量趁这口气准备好。
+            target = 11 if early and start == early else 12 if not start else 18
         best = float("inf")
         for end in range(start + 1, min(n, start + LIMIT) + 1):
             size = units[end] - units[start]
@@ -168,13 +179,15 @@ def phrases(text, *, linked=False):
                     loss += 75
                 if text[end-1:end+1] == "汐音" or text[end-1] in "不没未别无":
                     loss += 65
-                if text[end:].startswith(("可我", "可是", "不过", "等一下", "算了")):
+                if text.startswith(("可我", "可是", "不过", "等一下", "算了"), end):
                     loss -= 2.8
+                if fifth and start == early and text[end-1] in END and size >= 6:
+                    loss -= 4
             if loss < best:
                 best, cut[start] = loss, end
         cost[start] = best
-    start = 0
-    parts = []
+    start = early
+    parts = [text[:early]] if early else []
     while start < n:
         part = text[start:cut[start]].strip()
         if READABLE.search(part):
@@ -187,6 +200,16 @@ def pause_ms(text, profile):
     mark = text.rstrip(CLOSING)[-1:]
     base = 270 if mark in END else 295 if mark == "…" else 130 if mark in SOFT else 65
     adjust = min(65, max(-35, ((profile or {}).get("pauseMs", 180) - 180) * .42))
+    if profile and profile.get("fifth"):
+        # 音频本身留有气口。这里只补足标点和当下语势需要的间隔。
+        mood = profile.get("expression")
+        gap = 128 if mark in END else 205 if mark == "…" else 86 if mark in "；：" else 34 if mark in SOFT else 0
+        if mark in END:
+            if mood in ("bright", "curious"):
+                gap -= 42 if mark in "！？" else 18
+            elif mood in ("quiet", "shy", "thoughtful"):
+                gap += 26
+        return max(0, round(gap + adjust * (.82 if mark in END + "…" else .36)))
     if profile and profile.get("linked"):
         base = 218 if mark in END else 270 if mark == "…" else 104 if mark in SOFT else 58
         if mark in "！？" and profile.get("expression") in ("curious", "bright"):

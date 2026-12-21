@@ -6,7 +6,7 @@ import shutil
 
 import numpy as np
 
-from synthesize import examples, key, SCRIPT, FOURTH, partition
+from synthesize import examples, key, SCRIPT, FOURTH, FIFTH, partition
 from merge import HEADS, LOCAL, RANK, projections, merge, array_hash
 
 def split(work, script=SCRIPT):
@@ -20,15 +20,23 @@ def split(work, script=SCRIPT):
             continue
         with np.load(path, allow_pickle=False) as example:
             if ((part == "dev") != bool(example["validation"])
-                    or (script == FOURTH and str(example["split"]) != part)):
+                    or (script in (FOURTH, FIFTH) and str(example["split"]) != part)):
                 raise ValueError("Invalid split")
             group = dev if i % 6 == 5 else train
             group.append((example["hidden"], example["frames"][:, :HEADS]))
     print("pairs", len(train), len(dev), flush=True)
     if len(train) < 100 or len(dev) < 20:
         raise ValueError("Incomplete example bank")
-    return tuple((np.concatenate(xs).astype(np.float32), np.concatenate(ys).astype(np.int64))
+    return tuple((np.concatenate(xs).astype(np.float32), np.concatenate(ys).astype(np.int64), list(map(len, ys)))
                  for xs, ys in (zip(*train), zip(*dev)))
+
+
+def accent(count):
+    """Give attacks and releases extra supervision without increasing short-line weight."""
+    i = np.arange(count)
+    distance = np.minimum(i, count - i - 1)
+    weight = 1. + .6 * np.maximum(0., 1. - distance / 4.)
+    return (weight / weight.mean()).astype(np.float32)
 
 
 def train(base, work, destination, script=SCRIPT):
@@ -37,7 +45,8 @@ def train(base, work, destination, script=SCRIPT):
 
     torch.set_num_threads(3)
     torch.manual_seed(20261220)
-    (x, y), (vx, vy) = split(work, script)
+    (x, y, counts), (vx, vy, _) = split(work, script)
+    emphasis = torch.from_numpy(np.concatenate([accent(n) for n in counts])) if script == FIFTH else None
     print("training frames", len(y), "development frames", len(vy), flush=True)
     report = []
     a, b = [], []
@@ -61,7 +70,12 @@ def train(base, work, destination, script=SCRIPT):
                 student = F.log_softmax(base_logits + delta, dim=-1)
                 # A small trust region discourages copying a single synthetic teacher's quirks.
                 distance = F.kl_div(student, base_logits.softmax(dim=-1), reduction="batchmean")
-                loss = F.nll_loss(student, target[rows]) + .2 * distance + .015 * delta.square().mean()
+                if emphasis is not None:
+                    pointwise = F.nll_loss(student, target[rows], reduction="none")
+                    nll = (pointwise * emphasis[rows]).mean()
+                else:
+                    nll = F.nll_loss(student, target[rows])
+                loss = nll + .2 * distance + .015 * delta.square().mean()
                 optimizer.zero_grad(set_to_none=True)
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_([left, right], 1.)
@@ -94,10 +108,12 @@ if __name__ == "__main__":
     parser.add_argument("--candidate", type=Path)
     parser.add_argument("--gain", type=float, default=1.)
     parser.add_argument("--heads", type=int, default=HEADS)
-    parser.add_argument("--fourth", action="store_true")
+    bank = parser.add_mutually_exclusive_group()
+    bank.add_argument("--fourth", action="store_true")
+    bank.add_argument("--fifth", action="store_true")
     args = parser.parse_args()
     if args.candidate is None:
-        train(args.base, args.work, args.adapter, FOURTH if args.fourth else SCRIPT)
+        train(args.base, args.work, args.adapter, FIFTH if args.fifth else FOURTH if args.fourth else SCRIPT)
     else:
         shutil.copytree(args.base, args.candidate)
         print(merge(args.candidate, args.adapter, args.gain, args.heads))

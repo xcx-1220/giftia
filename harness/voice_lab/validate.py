@@ -1,4 +1,4 @@
-"""Check frozen R4 examples after actual INT8 rounding. Read the holdout only at the locked gain."""
+"""Check R4/R5 examples after actual INT8 rounding. Read the holdout only at the locked gain."""
 import argparse
 from pathlib import Path
 import json
@@ -7,14 +7,14 @@ import numpy as np
 import torch
 from torch.nn.functional import cross_entropy
 
-from synthesize import examples, key, FOURTH, partition
+from synthesize import examples, key, FOURTH, FIFTH, partition
 from merge import projections, HEADS, array_hash, LOCAL
 
 
-def bank(folder, split):
+def bank(folder, split, script=FOURTH):
     result = []
-    for i, (_, text) in enumerate(examples(FOURTH)):
-        if partition(FOURTH, i) != split:
+    for i, (_, text) in enumerate(examples(script)):
+        if partition(script, i) != split:
             continue
         p = folder / "frozen" / (key(text) + ".npz")
         if not p.exists():
@@ -29,9 +29,9 @@ def bank(folder, split):
     return np.concatenate(x).astype(np.float32), np.concatenate(y).astype(np.int64), list(map(len, y))
 
 
-def score(base, work, adapter, split, gains):
+def score(base, work, adapter, split, gains, script=FOURTH):
     torch.set_num_threads(3)
-    x, y, counts = bank(work, split)
+    x, y, counts = bank(work, split, script)
     with np.load(adapter, allow_pickle=False) as p:
         if str(p["weights"]) != array_hash(base / "q.data") or str(p["graph"]) != array_hash(base / LOCAL):
             raise ValueError("Unexpected weights")
@@ -49,6 +49,11 @@ def score(base, work, adapter, split, gains):
         return np.array([part.mean() for part in np.split(arr, np.cumsum(counts)[:-1])])
     rows = [{"gain": g, "frames": len(y), "examples": len(counts), "loss": round(float(val.mean()), 6),
              "improved": int((per_utterance(val) < per_utterance(losses[0])).sum())} for g, val in losses.items()]
+    if script == FIFTH:
+        for row in rows:
+            parts = np.split(losses[row["gain"]], np.cumsum(counts)[:-1])
+            for key, span in (("onset", slice(0, 4)), ("release", slice(-4, None))):
+                row[key] = round(float(np.mean(np.concatenate([p[span] for p in parts]))), 6)
     print(json.dumps({split: rows}, ensure_ascii=False))
     (work / ("evaluation-" + split + ".json")).write_text(json.dumps(rows, indent=2), encoding="utf8")
 
@@ -59,6 +64,7 @@ if __name__ == "__main__":
     parser.add_argument("work", type=Path)
     parser.add_argument("adapter", type=Path)
     parser.add_argument("--check", type=float)
+    parser.add_argument("--fifth", action="store_true")
     args = parser.parse_args()
     score(args.base, args.work, args.adapter, "check" if args.check else "dev",
-          [0, args.check] if args.check else [0, .25, .45, .65, .8, 1.0])
+          [0, args.check] if args.check else [0, .25, .45, .65, .8, 1.0], FIFTH if args.fifth else FOURTH)

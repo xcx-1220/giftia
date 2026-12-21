@@ -461,6 +461,7 @@ class WebGateway(Gateway):
                 state["canChangePassword"] = bool(self.server.sessions and principal == self.server.sessions.owner)
                 state["voiceEnabled"] = history.owner and web_voice.available()
                 state["voiceCandidate"] = bool(state["voiceEnabled"] and web_voice.available(True))
+                state["voiceFifth"] = bool(state["voiceEnabled"] and web_voice.available("r5"))
                 state["speechInput"] = bool(history.owner and web_voice.input_available())
                 if history.owner:
                     state["studioRevision"] = history.store.meta_get("studio_revision", "")
@@ -568,8 +569,8 @@ class WebGateway(Gateway):
                         return
                 web_voice.LISTENER.prepare()
                 requested = self.headers.get("X-Voice-Prepare")
-                if requested in ("1", "r4") and web_voice.input_available():
-                    web_voice.prepare(requested == "r4")
+                if requested in ("1", "r4", "r5") and web_voice.input_available():
+                    web_voice.prepare(requested)
                 self.output(200, {})
             elif self.path == API + "/attachments":
                 self.upload(view)
@@ -727,9 +728,9 @@ class WebGateway(Gateway):
             return
         self.worker.wake.set()
         self.output(202, {"id": value["requestId"]})
-        if (attachment_id is None and self.headers.get("X-Voice-Prepare") in ("1", "r4")
+        if (attachment_id is None and self.headers.get("X-Voice-Prepare") in ("1", "r4", "r5")
                 and self.server.sessions and principal == self.server.sessions.owner):
-            web_voice.prepare(self.headers.get("X-Voice-Prepare") == "r4")
+            web_voice.prepare(self.headers["X-Voice-Prepare"])
 
     def change(self, view, kind, job_id, action):
         state = self.worker.state

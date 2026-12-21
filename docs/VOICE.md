@@ -2,6 +2,110 @@
 
 [试听和使用](PRESENCE.md) · [合成](../harness/voice_engine.py) · [听写校对](../harness/voice_guard.py) · [构建脚本](../harness/prepare_voice.py)
 
+## 第五版 · 汐语
+
+搭档可以在「声音与表情」里试听和选择「汐语」。原来选的声音、朗读开关和设备音量保持不变。第一次使用本站声音仍默认第三版「潮声」，也可以切回第四版「涟漪」。第五版还在等搭档判断听感。
+
+[同文试听](samples/xiyin-suyu.wav) · [同一句话的四种语气](samples/xiyin-suyu-expressions.wav) · [一封没写完的信，约 23 秒](samples/xiyin-suyu-reading.wav) · [训练和测量记录](../harness/evaluation/voice/intonation.json) · [逐句台本与听写](../harness/evaluation/voice/intonation-reads.json)
+
+四种语气依次是害羞、开心、安慰和疲倦。可以先听「你回来啦」的第一个字，再留意结尾。长段从「让我想想」开始，接下来连说六段。样音保留了实际生成的声音和计划停顿，在线还要等下一段合成和网络返回。
+
+### 她怎样开口和收尾
+
+- **短答**　增加「我在听」「让我想想」等 16 句。[固定台词](../harness/voice_lab/first_words.py)现有 47 句，都来自项目合成音色。整句匹配才直接播放。像「我在呢。你可以慢慢说。」这样以完整短答开头时，先给出短答，并预热后面的朗读。逗号连接的半句话不会借用陈述句录音。
+- **语气**　同一个音色按八种情绪选择参考和起落曲线。害羞时第一个字慢慢放开，好奇时保留问句末尾，坚定时收尾较短。程序按有声音节对齐各段音量。长段试读里，「我本来想写一封很长的信」前面有一个很短的杂音。对元音前孤立的短脉冲降音量后，这一处的峰值从 0.175 降到 0.005，整句时长和转写没变。送气音、擦音和读音不确定的开头保留原样。
+- **名字**　初测时她常在开头把「汐音」读成「新音」。现在只有以「汐音」开始的中文分句，才用[公开固定名字](../harness/voice_sources/fifth_short.json)开头五帧引导合成。第二个字和后文接着生成，整句一起校读，不拼接上一条对话的音频。12 条[名字专项台词](../harness/voice_lab/name_check.py)从 6 条通过提高到 12 条通过。
+- **校对**　新增首尾实字检查。开发时「猜错了」被读成过「开错了」，旧校读会因后文相符而放过。第五版会拒绝这种首字替换。中文分句的校对副本在末尾补 100 毫秒静音，给听写器留完整的收尾。播放时不加这段静音。普通中文最多尝试三次，同一情绪的参考不变。仍读不准就停下来，保留文字。
+- **播放**　浏览器保留声调，将本轮语速相对正常值的变化用到 63%。开发集里第五版的有声音量比第四版大约高 1.6 分贝，播放器只对第五版乘 0.84。部分手机浏览器可能忽略网页的音量设置。网页只提前取下一段，打断、撤回、换身份或切走页面时作废旧播放任务。
+
+仅搭档能试听或请求已交付的普通回复。请求只带消息编号、分段编号和声线选择。服务端先核对会话和消息，生成后再查一次。游客、任意输入文本和已撤回消息不能触发朗读。第五版和旧版共用一个按需启动的合成进程，换声线时回收旧进程，没有新增第三方语音服务。
+
+### 训练依据
+
+[240 条原创台词](../harness/voice_sources/intonation.txt)分成八组。训练沿用已有 Kokoro 合成音色和授权模型。没有使用用户的聊天、录音、书房内容、动画原声或搭档偏好。按原始顺序每六句预留第五句做独立检查、第六句选参数。听写筛掉 15 句，剩下 149 句训练、37 句选参数、39 句独立检查。完整筛除编号在测量记录中。
+
+从第四版的 8 位整数权重继续训练，冻结主网络，只更新八个决定声音编码的输出矩阵。每组使用秩为 12 的低秩更新，即用两个小矩阵表示改动，共 172,032 个可训练参数。训练参考与正式朗读使用同一组情绪组合。每句最前和最后四帧的训练权重向边缘逐步增加，随后在句内归一化。实际训练使用 4,542 帧。
+
+交叉熵表示预测目标声音编码的平均误差，越低越好。把模型重新量化后，开发集在合入强度 0.65 时为 3.566919，0.8 时为 3.566849。两者几乎持平，0.65 使 35 句改善，0.8 使 33 句改善，因此在打开独立检查集前选了 0.65。
+
+| 39 句独立检查，共 1,225 帧 | 整句交叉熵 | 起音四帧 | 收尾四帧 |
+|---|---:|---:|---:|
+| 涟漪 | 3.560096 | 2.686211 | 1.254320 |
+| 汐语 | 3.540607 | 2.632488 | 1.209092 |
+
+其中 38 句的整句误差下降。这项指标衡量模型学到了多少目标声音编码，听起来是否自然要另听。
+
+### 读准、停顿和等待
+
+开发用 44 条旧台本，另用 32 条新台本找问题。第一轮新台本里，涟漪首次通过 28 条，含重试通过 30 条。汐语首次通过 24 条，含重试通过 29 条。第五版没通过的三句分别涉及「沾到鼻尖」「两行读成一行」和「汐音写的是第十九页」。改用同一情绪参考重试并处理名字后，三句都通过了复测。原来的失败仍在记录里。
+
+最终盲听另外写了 [32 条台词](../harness/voice_lab/listening_fifth.py)，每种情绪两条短答、两段连读。下表按整条台词统计，任何一段没通过，整条就算失败。每段时长、音量和间隔只统计完整通过的台词。
+
+| 本机同文朗读 | 首次全部通过 | 含常规重试通过 | 首段等待中位数 | 相邻段音量差中位数 | 多段台词中最长静音的中位数 |
+|---|---:|---:|---:|---:|---:|
+| 涟漪 | 29/32 | 30/32 | 1.273 秒 | 0.457 分贝 | 300 毫秒 |
+| 汐语 | 27/32 | 32/32 | 1.244 秒 | 0.036 分贝 | 275 毫秒 |
+
+第五版更常需要重试，连读时各段音量更接近。两版相邻段实际气口中位数都是 204 毫秒。另一次完整复跑里，两版所有通过的 62 个音频文件逐字节相同。以每段有效声音的均方根幅度为基准，前 70 毫秒的相对音量中位数从 +1.206 降到 +0.580 分贝，最后 120 毫秒从 −5.284 降到 −6.043 分贝。计入停顿、未调播放器速度时，语速中位数从每秒 4.12 字到 4.23 字。分情绪结果见测量记录。
+
+**通过自动校读不保证零错读。** 去掉标点后，涟漪 49 段里有 35 段转写逐字相同，汐语 56 段里有 37 段逐字相同。同音字、轻声、儿化和小量听写偏差都会影响这个计数。听写把「她」写成「他」、把「汐音」写成「吸音」，也把「一条缝」写成了「一条风」。字音表没有声调，尤其需要人复核这些地方。英文拼写仍无法靠中文听写确认。
+
+四篇长读各约 21～24 秒，两版都能完成。第五版三篇从现成短答开始，第四篇需要动态合成。相邻段音量差中位数为 0.296 和 0.045 分贝。按实际生成耗时、正常播放速度和提前取一段估算，第五版 26 处衔接有 3 处可能需要额外等候，最长约 2.1 秒。第四版这四篇没有额外等候。网络、真机播放和打断仍要实测。
+
+**独立进程的等待时间**　在 Windows 11 本地运行包上，首次冷启动加第一句为 5.37 和 6.43 秒。提前 1.2 秒准备后，同一句等待约 4.12 和 4.14 秒。四句动态短答预热后中位数为 1.04 和 1.07 秒。新增固定台词中抽四句，第四版现场生成的中位数为 565 毫秒，第五版直接返回约 2 毫秒。冷启动和重试仍可能打断语流。这些数据不含网络、对话模型生成时间和手机扬声器延迟。
+
+### 怎样盲听
+
+本地交付文件为 `output/voice/汐音-窗边的声音-第八阶段离线盲听.html`。打开后每组听两遍再选，16 组后可以休息。页面按说话音量配平，同文两个版本的前后顺序打乱。第四版有两条以「汐音」开头的录音没通过常规校读，分别另试 2 次、3 次后补齐。第五版没有补录。补录不计入上表，揭晓后逐条标出。偏好和笔记只存放在打开页面的浏览器里，可以导出，不会自动改线上声音或用于训练。
+
+### 复现第五版
+
+下面的 `ROOT` 是已校验第四版的上一级目录，`R4` 和 `R5` 是两版各自的完整目录，`WORK` 是全新的实验目录。`KOKORO`、`CODEC` 沿用第三版准备的本地模型。合成教师语音用 CPython 3.12 和 sherpa-onnx。本次训练用 CPython 3.14.3、PyTorch 2.14.1、NumPy 2.5.1、ONNX 1.24.0、ONNX Runtime 1.28.0、SciPy 1.18.1 和 SentencePiece 0.2.3。
+
+只安装时使用仓库已训练的[声学更新](../harness/voice_sources/intonation.npz)和公开短句，不必重训。构建机要有上述本地推理和打包依赖。脚本核对第四版清单，在新目录完成合并、短句校读和音频校验，再创建并列的第五版。已有第五版时拒绝覆盖。
+
+```sh
+python harness/prepare_voice.py "$ROOT" --fifth
+python harness/voice_lab/distribute_fifth.py "$ROOT" "$WORK/r5.delta" --build
+```
+
+本次声学更新 SHA-256 为 `1fc018087fde331d8fe7fd0bdb8aec7f3e15f5376ade2b58d1cc224d1ccc3a85`，合入后 `model/q.data` 为 `378bd8d8f8a30c8ae7d41873fae2f57c11c7b2b2f0969ed0f1d728b233d56b90`。本机从头合并与增量安装都通过了 16 个模型文件、47 个固定短答和 1 个试听文件的校验。
+
+已有第四版的 Linux 服务器只需[增量安装器](../harness/voice_lab/distribute_fifth.py)和本次 4,841,023 字节的差分包。管理员核对发布摘要后运行下列命令。服务器无须装训练依赖。回退时选回旧声线，旧包和历史保留。
+
+```sh
+python3 -IBS distribute_fifth.py /opt/giftia-harness/voice r5.delta --install 80e2e68bc5e2700949fbc6df8c61bf104258b497669a49808b7b0ce7950a2af4
+```
+
+需要重训时使用独立候选目录。重新训练产生的文件不会写入已发布权重。
+
+```sh
+python harness/voice_lab/synthesize.py "$KOKORO" "$WORK/teacher" --fifth
+python harness/voice_lab/teacher_force.py "$R4/model" "$CODEC" "$WORK" --fifth
+python harness/voice_lab/adapt.py "$R4/model" "$WORK" "$WORK/intonation.npz" --fifth
+python harness/voice_lab/validate.py "$R4/model" "$WORK" "$WORK/intonation.npz" --fifth
+python harness/voice_lab/validate.py "$R4/model" "$WORK" "$WORK/intonation.npz" --fifth --check 0.65
+python harness/voice_lab/adapt.py "$R4/model" "$WORK" "$WORK/intonation.npz" --fifth --candidate "$WORK/candidate" --gain 0.65
+python harness/voice_lab/first_words.py "$WORK/candidate" "$WORK/public" --learn
+```
+
+使用完整安装包复跑。`--pilot` 用当前程序重放第一轮台词，修正前结果保留在测量记录里。每次测试选一个空输出目录。
+
+```sh
+python harness/verify_intonation.py
+python harness/verify_presence.py
+python harness/voice_lab/intonation.py "$ROOT" "$WORK/development"
+python harness/voice_lab/intonation.py "$ROOT" "$WORK/pilot" --pilot
+python harness/voice_lab/name_check.py "$R5/model" "$WORK/name-probe.json"
+python harness/voice_lab/intonation.py "$ROOT" "$WORK/retest" --regression --only r5
+python harness/voice_lab/intonation.py "$ROOT" "$WORK/blind" --blind
+python harness/voice_lab/intonation.py "$ROOT" "$WORK/long" --stamina
+python harness/voice_lab/intonation.py "$ROOT" "$WORK/demo" --samples
+python harness/voice_lab/recover_fifth.py "$ROOT" "$WORK/blind" "$WORK/extra"
+python harness/voice_lab/package_listening.py "$WORK/blind" "$WORK/extra" "$WORK/listen.html" --fifth
+GIFTIA_VOICE_ROOT="$ROOT" python harness/voice_lab/latency_fifth.py "$WORK/latency.json"
+```
+
 ## 第四版 · 涟漪
 
 搭档可以在「声音与表情」里选择第四版，随时切回第三版。两版用相同的试听台词。[听潮声](samples/tide-r3/xiyin-voice.wav) · [听涟漪](samples/xiyin-ripple.wav) · [训练、首次合成与失败记录](../harness/evaluation/voice/continuity.json)

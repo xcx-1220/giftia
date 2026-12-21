@@ -1,0 +1,1228 @@
+{
+  "source": "240 original synthetic lines. No private conversations or recordings.",
+  "model": "MOSS-TTS-Nano, R4 INT8 base, eight rank-12 acoustic head updates",
+  "rejected": [
+    2,
+    7,
+    38,
+    54,
+    57,
+    78,
+    109,
+    119,
+    148,
+    151,
+    170,
+    173,
+    197,
+    207,
+    229
+  ],
+  "train": 149,
+  "devCount": 37,
+  "checkCount": 39,
+  "trainingFrames": 4542,
+  "training": [
+    {
+      "head": 0,
+      "baseline": 2.0189766883850098,
+      "fitted": 1.9974700212478638,
+      "epoch": 2
+    },
+    {
+      "head": 1,
+      "baseline": 3.1216766834259033,
+      "fitted": 3.098573923110962,
+      "epoch": 1
+    },
+    {
+      "head": 2,
+      "baseline": 3.700460433959961,
+      "fitted": 3.6821656227111816,
+      "epoch": 3
+    },
+    {
+      "head": 3,
+      "baseline": 3.380178213119507,
+      "fitted": 3.358023166656494,
+      "epoch": 1
+    },
+    {
+      "head": 4,
+      "baseline": 4.007024765014648,
+      "fitted": 3.9849843978881836,
+      "epoch": 1
+    },
+    {
+      "head": 5,
+      "baseline": 4.065313816070557,
+      "fitted": 4.053817272186279,
+      "epoch": 1
+    },
+    {
+      "head": 6,
+      "baseline": 4.282322883605957,
+      "fitted": 4.262296199798584,
+      "epoch": 3
+    },
+    {
+      "head": 7,
+      "baseline": 4.135848522186279,
+      "fitted": 4.117397308349609,
+      "epoch": 1
+    }
+  ],
+  "dev": [
+    {
+      "gain": 0,
+      "frames": 1157,
+      "examples": 37,
+      "loss": 3.588975,
+      "improved": 0,
+      "onset": 2.641845,
+      "release": 1.226555
+    },
+    {
+      "gain": 0.25,
+      "frames": 1157,
+      "examples": 37,
+      "loss": 3.576597,
+      "improved": 37,
+      "onset": 2.618635,
+      "release": 1.203304
+    },
+    {
+      "gain": 0.45,
+      "frames": 1157,
+      "examples": 37,
+      "loss": 3.569757,
+      "improved": 36,
+      "onset": 2.604345,
+      "release": 1.187067
+    },
+    {
+      "gain": 0.65,
+      "frames": 1157,
+      "examples": 37,
+      "loss": 3.566919,
+      "improved": 35,
+      "onset": 2.595226,
+      "release": 1.175261
+    },
+    {
+      "gain": 0.8,
+      "frames": 1157,
+      "examples": 37,
+      "loss": 3.566849,
+      "improved": 33,
+      "onset": 2.591263,
+      "release": 1.168725
+    },
+    {
+      "gain": 1.0,
+      "frames": 1157,
+      "examples": 37,
+      "loss": 3.569341,
+      "improved": 29,
+      "onset": 2.589155,
+      "release": 1.162498
+    }
+  ],
+  "sealedLoss": [
+    {
+      "gain": 0,
+      "frames": 1225,
+      "examples": 39,
+      "loss": 3.560096,
+      "improved": 0,
+      "onset": 2.686211,
+      "release": 1.25432
+    },
+    {
+      "gain": 0.65,
+      "frames": 1225,
+      "examples": 39,
+      "loss": 3.540607,
+      "improved": 38,
+      "onset": 2.632488,
+      "release": 1.209092
+    }
+  ],
+  "gain": 0.65,
+  "weights": {
+    "r4": "0d1841d8e97315bd1565c3f1889a794da541666fadeba2c71dfc585abaa462c8",
+    "r5": "378bd8d8f8a30c8ae7d41873fae2f57c11c7b2b2f0969ed0f1d728b233d56b90",
+    "adapter": "1fc018087fde331d8fe7fd0bdb8aec7f3e15f5376ade2b58d1cc224d1ccc3a85",
+    "publicFrames": "d8d45dec4a4412e46e32e503dcfafee5f62c2c3ee9c8b4dedde22039a417c0f2",
+    "delta": "80e2e68bc5e2700949fbc6df8c61bf104258b497669a49808b7b0ce7950a2af4"
+  },
+  "phrases": 47,
+  "publicPreview": "70443bd97f75125096e9f0c2e5944b96ba5a473e6a99b805191efe8e33ff0077",
+  "development": {
+    "r4": {
+      "total": 44,
+      "firstPass": 43,
+      "usable": 44,
+      "firstMedian": 1.34595,
+      "betweenDb": 0.177,
+      "peak": 0.55743,
+      "gapMedian": 325.0,
+      "failures": []
+    },
+    "r5Initial": {
+      "total": 44,
+      "firstPass": 41,
+      "usable": 44,
+      "firstMedian": 1.39945,
+      "betweenDb": 0.049,
+      "peak": 0.83377,
+      "gapMedian": 320.0,
+      "failures": []
+    },
+    "r5AfterGuard": {
+      "total": 44,
+      "firstPass": 44,
+      "usable": 44,
+      "firstMedian": 1.30865,
+      "betweenDb": 0.104,
+      "peak": 0.83377,
+      "gapMedian": 330.0,
+      "failures": []
+    },
+    "initialReadback": {
+      "mood": "bright",
+      "line": "猜错了，最后一个是留给你的。",
+      "parts": [
+        "猜错了，最后一个是留给你的。"
+      ],
+      "reads": [
+        [
+          "猜错了最后一个",
+          "开错了最后一个你的",
+          "开错了最后一个是留给你的"
+        ]
+      ],
+      "ok": true,
+      "firstPass": false
+    },
+    "afterGuard": {
+      "mood": "bright",
+      "line": "猜错了，最后一个是留给你的。",
+      "parts": [
+        "猜错了，最后一个是留给你的。"
+      ],
+      "reads": [
+        [
+          "猜错了最后一个是留给你的"
+        ]
+      ],
+      "ok": true,
+      "firstPass": true
+    }
+  },
+  "pilot": {
+    "r4": {
+      "total": 32,
+      "firstPass": 28,
+      "usable": 30,
+      "firstMedian": 1.2644000000000002,
+      "betweenDb": 0.333,
+      "peak": 0.58203,
+      "gapMedian": 270,
+      "failures": [
+        28,
+        31
+      ],
+      "rejected": [
+        {
+          "index": 28,
+          "mood": "thoughtful",
+          "line": "汐音写的是第十九页。",
+          "parts": [
+            "汐音写的是第十九页。"
+          ],
+          "reads": [
+            [
+              "新音写的是第十九页",
+              "谢音写的是第十九页",
+              "七写的是第十九页"
+            ]
+          ],
+          "ok": false,
+          "firstPass": false
+        },
+        {
+          "index": 31,
+          "mood": "thoughtful",
+          "line": "汐音又核对了一遍。约好的是四月十五号上午九点二十分，不是四月五号，也不是晚上。",
+          "parts": [
+            "汐音又核对了一遍。",
+            "约好的是四月十五号上午九点二十分，",
+            "不是四月五号，也不是晚上。"
+          ],
+          "reads": [
+            [
+              "因又核对了一遍",
+              "基因又核对了一遍",
+              "基因又核对了一遍"
+            ]
+          ],
+          "ok": false,
+          "firstPass": false
+        }
+      ]
+    },
+    "r5": {
+      "total": 32,
+      "firstPass": 24,
+      "usable": 29,
+      "firstMedian": 1.2667,
+      "betweenDb": 0.088,
+      "peak": 0.64899,
+      "gapMedian": 290.0,
+      "failures": [
+        13,
+        21,
+        28
+      ],
+      "rejected": [
+        {
+          "index": 13,
+          "mood": "bright",
+          "line": "小心，糖粉沾到鼻尖了！",
+          "parts": [
+            "小心，糖粉沾到鼻尖了！"
+          ],
+          "reads": [
+            [
+              "小心糖粉精到鼻尖了",
+              "小心糖粉精到鼻尖了",
+              "小心糖粉精到鼻尖了"
+            ]
+          ],
+          "ok": false,
+          "firstPass": false
+        },
+        {
+          "index": 21,
+          "mood": "quiet",
+          "line": "我刚才差点把两行读成一行。",
+          "parts": [
+            "我刚才差点把两行读成一行。"
+          ],
+          "reads": [
+            [
+              "我刚才差点把两行读成一",
+              "我刚才差点把两行读成一",
+              "我刚才差点把两行读成一"
+            ]
+          ],
+          "ok": false,
+          "firstPass": false
+        },
+        {
+          "index": 28,
+          "mood": "thoughtful",
+          "line": "汐音写的是第十九页。",
+          "parts": [
+            "汐音写的是第十九页。"
+          ],
+          "reads": [
+            [
+              "信音写的是第十九页",
+              "西医写的是第十九页",
+              "新一写的是第十九页"
+            ]
+          ],
+          "ok": false,
+          "firstPass": false
+        }
+      ]
+    }
+  },
+  "nameChecks": [
+    {
+      "text": "你好，我叫汐音。",
+      "before": [
+        "你好我叫吸银",
+        "你好我叫吸音",
+        "你好我叫吸音"
+      ],
+      "okBefore": true,
+      "final": [
+        [
+          "你好我叫吸银"
+        ]
+      ],
+      "okFinal": true
+    },
+    {
+      "text": "汐音答对了！",
+      "before": [
+        "音答对了",
+        "所以答对了",
+        "音答对了"
+      ],
+      "okBefore": false,
+      "final": [
+        [
+          "吸音答对了"
+        ]
+      ],
+      "okFinal": true
+    },
+    {
+      "text": "汐音会慢慢听你说的。",
+      "before": [
+        "心会慢慢听你说的",
+        "音会慢慢听你说的",
+        "谢音会慢慢听你说的"
+      ],
+      "okBefore": false,
+      "final": [
+        [
+          "吸音会慢慢听你说的"
+        ]
+      ],
+      "okFinal": true
+    },
+    {
+      "text": "你刚刚叫我汐音了吗？",
+      "before": [
+        "你刚刚叫我吸音了吗",
+        "你刚刚叫我吸音了吗",
+        "你刚刚叫我吸音了吗"
+      ],
+      "okBefore": true,
+      "final": [
+        [
+          "你刚刚叫我吸音了吗"
+        ]
+      ],
+      "okFinal": true
+    },
+    {
+      "text": "汐音想再读一遍开头。",
+      "before": [
+        "新音想再读一遍开头",
+        "七音想再读一遍开头",
+        "天意想再读一遍开头"
+      ],
+      "okBefore": false,
+      "final": [
+        [
+          "吸音想再读一遍开头"
+        ]
+      ],
+      "okFinal": true
+    },
+    {
+      "text": "如果汐音也参加呢？",
+      "before": [
+        "如果吸音也参加呢",
+        "如果吸音也参加呢",
+        "如果吸音也参加呢"
+      ],
+      "okBefore": true,
+      "final": [
+        [
+          "如果吸音也参加呢"
+        ]
+      ],
+      "okFinal": true
+    },
+    {
+      "text": "汐音不同意这件事。",
+      "before": [
+        "基英不同意这件事",
+        "配因不同意这件事",
+        "因不同意这件事"
+      ],
+      "okBefore": false,
+      "final": [
+        [
+          "吸因不同意这件事"
+        ]
+      ],
+      "okFinal": true
+    },
+    {
+      "text": "晚安，汐音也要休息了。",
+      "before": [
+        "晚安吸音也要休息了",
+        "晚安七音也要休息了",
+        "晚安吸音也要休息了"
+      ],
+      "okBefore": true,
+      "final": [
+        [
+          "晚安吸音也要休息了"
+        ]
+      ],
+      "okFinal": true
+    },
+    {
+      "text": "汐音在第一页画了只鸟。",
+      "before": [
+        "音在第一页画了只鸟",
+        "天音在第一页画了只鸟",
+        "起因在第一页画了只鸟"
+      ],
+      "okBefore": false,
+      "final": [
+        [
+          "吸音在第一页画了只鸟"
+        ]
+      ],
+      "okFinal": true
+    },
+    {
+      "text": "这次换汐音来猜吧！",
+      "before": [
+        "这次换吸音来猜吧",
+        "这次换吸音来猜吧",
+        "这次换新来猜吧"
+      ],
+      "okBefore": true,
+      "final": [
+        [
+          "这次换吸音来猜吧"
+        ]
+      ],
+      "okFinal": true
+    },
+    {
+      "text": "汐音这个名字我很喜欢。",
+      "before": [
+        "音界的名字我很喜欢",
+        "翟英这个名字我很喜欢",
+        "天音这个名字我很喜欢"
+      ],
+      "okBefore": false,
+      "final": [
+        [
+          "吸音这个名字我很喜欢"
+        ]
+      ],
+      "okFinal": true
+    },
+    {
+      "text": "你可以叫我汐音。",
+      "before": [
+        "你可以叫我吸音",
+        "你可以叫我吸音",
+        "你可以要我吸音"
+      ],
+      "okBefore": true,
+      "final": [
+        [
+          "你可以叫我吸音"
+        ]
+      ],
+      "okFinal": true
+    }
+  ],
+  "regression": [
+    {
+      "mood": "bright",
+      "line": "小心，糖粉沾到鼻尖了！",
+      "parts": [
+        "小心，糖粉沾到鼻尖了！"
+      ],
+      "reads": [
+        [
+          "小心糖粉精到鼻尖了",
+          "小心糖粉精到鼻尖了",
+          "小心糖粉沾到鼻尖了"
+        ]
+      ],
+      "ok": true,
+      "firstPass": false
+    },
+    {
+      "mood": "quiet",
+      "line": "我刚才差点把两行读成一行。",
+      "parts": [
+        "我刚才差点把两行读成一行。"
+      ],
+      "reads": [
+        [
+          "我刚才差点把两行读成一",
+          "我刚才差点把两行读成一",
+          "我刚才差点把两行读成一行"
+        ]
+      ],
+      "ok": true,
+      "firstPass": false
+    },
+    {
+      "mood": "thoughtful",
+      "line": "汐音写的是第十九页。",
+      "parts": [
+        "汐音写的是第十九页。"
+      ],
+      "reads": [
+        [
+          "西音写的是第十九页"
+        ]
+      ],
+      "ok": true,
+      "firstPass": true
+    },
+    {
+      "mood": "thoughtful",
+      "line": "汐音又核对了一遍。约好的是四月十五号上午九点二十分，不是四月五号，也不是晚上。",
+      "parts": [
+        "汐音又核对了一遍。",
+        "约好的是四月十五号上午九点二十分，",
+        "不是四月五号，也不是晚上。"
+      ],
+      "reads": [
+        [
+          "吸音又核对了一遍"
+        ],
+        [
+          "约好的是四月十五号上午九点二十分"
+        ],
+        [
+          "不是四月五号也不是晚上"
+        ]
+      ],
+      "ok": true,
+      "firstPass": true
+    },
+    {
+      "mood": "thoughtful",
+      "line": "汐音记的是星期二，下午三点四十五。不是今天，也不是上午。",
+      "parts": [
+        "汐音记的是星期二，下午三点四十五。",
+        "不是今天，也不是上午。"
+      ],
+      "reads": [
+        [
+          "吸音记得是星期二下午三点四十五"
+        ],
+        [
+          "不是今天也不是上午"
+        ]
+      ],
+      "ok": true,
+      "firstPass": true
+    },
+    {
+      "mood": "quiet",
+      "line": "这一页的最后，女孩把船靠在了岸边。她解下围巾，给睡着的小狗盖好，又把手里的灯放低了一点。远处有人关上窗户，河面上的光就跟着暗了一小块。她忽然觉得，今晚也许可以不用赶路。我想，今天就读到这里吧。你要是也困了，我们明天再看下一页。",
+      "parts": [
+        "这一页的最后，女孩把船靠在了岸边。",
+        "她解下围巾，给睡着的小狗盖好，",
+        "又把手里的灯放低了一点。",
+        "远处有人关上窗户，河面上的光就跟着暗了一小块。",
+        "她忽然觉得，今晚也许可以不用赶路。",
+        "我想，今天就读到这里吧。",
+        "你要是也困了，我们明天再看下一页。"
+      ],
+      "reads": [
+        [
+          "这爷的最后女孩把船靠在了岸边",
+          "这一夜的最后女孩把船靠在了岸边"
+        ],
+        [
+          "他解下围巾给睡着的小狗盖好"
+        ],
+        [
+          "又把手里的灯放低了一点"
+        ],
+        [
+          "远处有人关上窗户河面上的光就跟着暗了一小块"
+        ],
+        [
+          "他忽然觉得今晚也许可以不用赶路"
+        ],
+        [
+          "我想今天就读到这里吧"
+        ],
+        [
+          "你要是也困了我们明天再看夏爷爷",
+          "你要是也困了我们明天再看下一一页",
+          "你要是也困了我们明天再看下一页"
+        ]
+      ],
+      "ok": true,
+      "firstPass": false
+    }
+  ],
+  "independent": {
+    "r4": {
+      "total": 32,
+      "firstPass": 29,
+      "usable": 30,
+      "firstMedian": 1.27255,
+      "betweenDb": 0.457,
+      "peak": 0.54832,
+      "gapMedian": 300,
+      "failures": [
+        28,
+        31
+      ],
+      "deliveredParts": 49,
+      "seconds": 154.887,
+      "medianCharsPerSecond": 4.123,
+      "medianStartDb": 1.206,
+      "medianEndDb": -5.284,
+      "joins": 19,
+      "estimatedWaits": 2,
+      "maxEstimatedWaitMs": 4628,
+      "medianJoinMs": 204,
+      "dynamicParts": 49,
+      "literalReadbackParts": 35,
+      "repeatFirstMedian": 1.28575,
+      "byMood": {
+        "calm": {
+          "firstPass": 4,
+          "usable": 4,
+          "medianStartDb": 3.388,
+          "medianCharsPerSecond": 4.085,
+          "medianEndDb": -6.976
+        },
+        "shy": {
+          "firstPass": 4,
+          "usable": 4,
+          "medianStartDb": -0.333,
+          "medianCharsPerSecond": 4.157,
+          "medianEndDb": -4.949
+        },
+        "curious": {
+          "firstPass": 4,
+          "usable": 4,
+          "medianStartDb": 0.778,
+          "medianCharsPerSecond": 4.319,
+          "medianEndDb": -4.472
+        },
+        "bright": {
+          "firstPass": 4,
+          "usable": 4,
+          "medianStartDb": -7.309,
+          "medianCharsPerSecond": 4.251,
+          "medianEndDb": -4.566
+        },
+        "tender": {
+          "firstPass": 4,
+          "usable": 4,
+          "medianStartDb": 3.73,
+          "medianCharsPerSecond": 4.186,
+          "medianEndDb": -3.958
+        },
+        "quiet": {
+          "firstPass": 4,
+          "usable": 4,
+          "medianStartDb": -2.096,
+          "medianCharsPerSecond": 4.082,
+          "medianEndDb": -9.733
+        },
+        "firm": {
+          "firstPass": 4,
+          "usable": 4,
+          "medianStartDb": 1.142,
+          "medianCharsPerSecond": 4.024,
+          "medianEndDb": -5.284
+        },
+        "thoughtful": {
+          "firstPass": 1,
+          "usable": 2,
+          "medianStartDb": 0.599,
+          "medianCharsPerSecond": 4.024,
+          "medianEndDb": -3.8
+        }
+      }
+    },
+    "r5": {
+      "total": 32,
+      "firstPass": 27,
+      "usable": 32,
+      "firstMedian": 1.244,
+      "betweenDb": 0.036,
+      "peak": 0.67752,
+      "gapMedian": 275.0,
+      "failures": [],
+      "deliveredParts": 56,
+      "seconds": 163.275,
+      "medianCharsPerSecond": 4.226,
+      "medianStartDb": 0.58,
+      "medianEndDb": -6.043,
+      "joins": 24,
+      "estimatedWaits": 3,
+      "maxEstimatedWaitMs": 2423,
+      "medianJoinMs": 204.0,
+      "dynamicParts": 56,
+      "literalReadbackParts": 37,
+      "repeatFirstMedian": 1.2295,
+      "byMood": {
+        "calm": {
+          "firstPass": 3,
+          "usable": 4,
+          "medianStartDb": 3.595,
+          "medianCharsPerSecond": 3.893,
+          "medianEndDb": -6.841
+        },
+        "shy": {
+          "firstPass": 3,
+          "usable": 4,
+          "medianStartDb": -1.48,
+          "medianCharsPerSecond": 4.458,
+          "medianEndDb": -7.495
+        },
+        "curious": {
+          "firstPass": 3,
+          "usable": 4,
+          "medianStartDb": 0.385,
+          "medianCharsPerSecond": 4.03,
+          "medianEndDb": -5.85
+        },
+        "bright": {
+          "firstPass": 4,
+          "usable": 4,
+          "medianStartDb": -6.395,
+          "medianCharsPerSecond": 4.399,
+          "medianEndDb": -5.238
+        },
+        "tender": {
+          "firstPass": 4,
+          "usable": 4,
+          "medianStartDb": 2.159,
+          "medianCharsPerSecond": 4.453,
+          "medianEndDb": -5.296
+        },
+        "quiet": {
+          "firstPass": 3,
+          "usable": 4,
+          "medianStartDb": -1.014,
+          "medianCharsPerSecond": 4.104,
+          "medianEndDb": -7.881
+        },
+        "firm": {
+          "firstPass": 4,
+          "usable": 4,
+          "medianStartDb": 1.905,
+          "medianCharsPerSecond": 4.194,
+          "medianEndDb": -3.287
+        },
+        "thoughtful": {
+          "firstPass": 3,
+          "usable": 4,
+          "medianStartDb": -1.136,
+          "medianCharsPerSecond": 3.876,
+          "medianEndDb": -6.132
+        }
+      }
+    }
+  },
+  "independentRepeat": {
+    "matchingCompleteAudio": 62,
+    "matchingTranscripts": 64,
+    "newScripts": 32
+  },
+  "supplementary": [
+    {
+      "weights": "0d1841d8e97315bd1565c3f1889a794da541666fadeba2c71dfc585abaa462c8",
+      "line": "汐音读到第二十六页了。",
+      "takes": [
+        {
+          "text": "汐音读到第二十六页了。",
+          "prompt": "汐音读到第二十六页了。",
+          "key": "mood_thoughtful",
+          "seed": 1234,
+          "ok": false,
+          "heard": "心读到第二十六页了"
+        },
+        {
+          "text": "汐音读到第二十六页了。",
+          "prompt": "汐音读到第二十六页了。",
+          "key": "mood_thoughtful",
+          "seed": 1729,
+          "ok": true,
+          "heard": "吸音读到第二十六页了"
+        }
+      ]
+    },
+    {
+      "weights": "0d1841d8e97315bd1565c3f1889a794da541666fadeba2c71dfc585abaa462c8",
+      "line": "汐音刚刚算了一遍。五张车票里有两张是昨天的，今天能用的只有三张，一张也不能少。",
+      "takes": [
+        {
+          "text": "汐音刚刚算了一遍。",
+          "prompt": "汐音刚刚算了一遍。",
+          "key": "mood_thoughtful",
+          "seed": 1234,
+          "ok": false,
+          "heard": "千银刚刚算了一遍"
+        },
+        {
+          "text": "汐音刚刚算了一遍。",
+          "prompt": "汐音刚刚算了一遍。",
+          "key": "mood_thoughtful",
+          "seed": 1729,
+          "ok": false,
+          "heard": "信音刚刚算了一遍"
+        },
+        {
+          "text": "汐音刚刚算了一遍。",
+          "prompt": "汐音刚刚算了一遍。",
+          "key": "mood_thoughtful",
+          "seed": 3107,
+          "ok": true,
+          "heard": "吸音刚刚算了一遍"
+        }
+      ]
+    }
+  ],
+  "long": {
+    "r4": {
+      "total": 4,
+      "firstPass": 3,
+      "usable": 4,
+      "firstMedian": 1.6939,
+      "betweenDb": 0.296,
+      "peak": 0.62881,
+      "gapMedian": 385.0,
+      "failures": [],
+      "deliveredParts": 26,
+      "seconds": 90.862,
+      "medianCharsPerSecond": 4.37,
+      "medianStartDb": -2.328,
+      "medianEndDb": -5.196,
+      "joins": 22,
+      "estimatedWaits": 0,
+      "maxEstimatedWaitMs": 0,
+      "medianJoinMs": 206.5,
+      "dynamicParts": 26,
+      "literalReadbackParts": 20
+    },
+    "r5": {
+      "total": 4,
+      "firstPass": 2,
+      "usable": 4,
+      "firstMedian": 0.00335,
+      "betweenDb": 0.045,
+      "peak": 0.62258,
+      "gapMedian": 385.0,
+      "failures": [],
+      "deliveredParts": 30,
+      "seconds": 91.42,
+      "medianCharsPerSecond": 4.289,
+      "medianStartDb": 0.762,
+      "medianEndDb": -4.747,
+      "joins": 26,
+      "estimatedWaits": 3,
+      "maxEstimatedWaitMs": 2107,
+      "medianJoinMs": 220.0,
+      "dynamicParts": 27,
+      "literalReadbackParts": 23
+    }
+  },
+  "pulseRetest": {
+    "sentence": "我本来想写一封很长的信，",
+    "thresholdWindowMs": 120,
+    "initialPeak": 0.1748,
+    "finalPeak": 0.00522,
+    "durationSame": true,
+    "sameReads": true
+  },
+  "installedWorkerLatency": [
+    {
+      "version": "r4",
+      "cold": {
+        "text": "我把第一张纸折起来了。",
+        "ok": true,
+        "milliseconds": 5373.96,
+        "durationMs": 2426
+      },
+      "warm": [
+        {
+          "text": "我把第一张纸折起来了。",
+          "ok": true,
+          "milliseconds": 1265.2,
+          "durationMs": 2426
+        },
+        {
+          "text": "你想坐在这里吗？",
+          "ok": true,
+          "milliseconds": 850.86,
+          "durationMs": 1556
+        },
+        {
+          "text": "那边的灯已经亮了。",
+          "ok": true,
+          "milliseconds": 927.05,
+          "durationMs": 1806
+        },
+        {
+          "text": "窗台上有一只小鸟。",
+          "ok": true,
+          "milliseconds": 1148.08,
+          "durationMs": 2296
+        }
+      ],
+      "fixed": [
+        {
+          "text": "我在呢。",
+          "ok": true,
+          "milliseconds": 3.12,
+          "durationMs": 940
+        },
+        {
+          "text": "晚安呀。",
+          "ok": true,
+          "milliseconds": 5.42,
+          "durationMs": 940
+        },
+        {
+          "text": "欢迎回来。",
+          "ok": true,
+          "milliseconds": 2.32,
+          "durationMs": 940
+        },
+        {
+          "text": "我听着呢。",
+          "ok": true,
+          "milliseconds": 2.13,
+          "durationMs": 960
+        }
+      ],
+      "new": [
+        {
+          "text": "我在听。",
+          "ok": true,
+          "milliseconds": 568.72,
+          "durationMs": 1006
+        },
+        {
+          "text": "让我想想。",
+          "ok": true,
+          "milliseconds": 561.76,
+          "durationMs": 1016
+        },
+        {
+          "text": "太好了！",
+          "ok": true,
+          "milliseconds": 570.36,
+          "durationMs": 1036
+        },
+        {
+          "text": "你慢慢说。",
+          "ok": true,
+          "milliseconds": 556.82,
+          "durationMs": 966
+        }
+      ],
+      "after1200msPreparation": {
+        "text": "我把第一张纸折起来了。",
+        "ok": true,
+        "milliseconds": 4118.7,
+        "durationMs": 2426
+      },
+      "connected": [
+        {
+          "line": "我在呢。你可以先说刚刚发生的事。",
+          "segments": [
+            {
+              "text": "我在呢。你可以先说刚刚发生的事。",
+              "ok": true,
+              "milliseconds": 1598.44,
+              "durationMs": 3096
+            }
+          ]
+        },
+        {
+          "line": "让我想想。第一张纸上只写了名字。",
+          "segments": [
+            {
+              "text": "让我想想。第一张纸上只写了名字。",
+              "ok": true,
+              "milliseconds": 1630.04,
+              "durationMs": 3126
+            }
+          ]
+        },
+        {
+          "line": "太好了！拼图终于拼完了。",
+          "segments": [
+            {
+              "text": "太好了！拼图终于拼完了。",
+              "ok": true,
+              "milliseconds": 1325.65,
+              "durationMs": 2686
+            }
+          ]
+        }
+      ],
+      "warmMedianMs": 1037.57,
+      "fixedMedianMs": 2.72,
+      "newMedianMs": 565.24
+    },
+    {
+      "version": "r5",
+      "cold": {
+        "text": "我把第一张纸折起来了。",
+        "ok": true,
+        "milliseconds": 6425.2,
+        "durationMs": 2158
+      },
+      "warm": [
+        {
+          "text": "我把第一张纸折起来了。",
+          "ok": true,
+          "milliseconds": 1106.93,
+          "durationMs": 2158
+        },
+        {
+          "text": "你想坐在这里吗？",
+          "ok": true,
+          "milliseconds": 763.11,
+          "durationMs": 1338
+        },
+        {
+          "text": "那边的灯已经亮了。",
+          "ok": true,
+          "milliseconds": 1053.92,
+          "durationMs": 1928
+        },
+        {
+          "text": "窗台上有一只小鸟。",
+          "ok": true,
+          "milliseconds": 1076.56,
+          "durationMs": 2068
+        }
+      ],
+      "fixed": [
+        {
+          "text": "我在呢。",
+          "ok": true,
+          "milliseconds": 2.81,
+          "durationMs": 918
+        },
+        {
+          "text": "晚安呀。",
+          "ok": true,
+          "milliseconds": 2.14,
+          "durationMs": 918
+        },
+        {
+          "text": "欢迎回来。",
+          "ok": true,
+          "milliseconds": 3.48,
+          "durationMs": 918
+        },
+        {
+          "text": "我听着呢。",
+          "ok": true,
+          "milliseconds": 2.2,
+          "durationMs": 938
+        }
+      ],
+      "new": [
+        {
+          "text": "我在听。",
+          "ok": true,
+          "milliseconds": 2.06,
+          "durationMs": 968
+        },
+        {
+          "text": "让我想想。",
+          "ok": true,
+          "milliseconds": 1.96,
+          "durationMs": 958
+        },
+        {
+          "text": "太好了！",
+          "ok": true,
+          "milliseconds": 2.0,
+          "durationMs": 988
+        },
+        {
+          "text": "你慢慢说。",
+          "ok": true,
+          "milliseconds": 1.97,
+          "durationMs": 1078
+        }
+      ],
+      "after1200msPreparation": {
+        "text": "我把第一张纸折起来了。",
+        "ok": true,
+        "milliseconds": 4139.52,
+        "durationMs": 2158
+      },
+      "connected": [
+        {
+          "line": "我在呢。你可以先说刚刚发生的事。",
+          "segments": [
+            {
+              "text": "我在呢。",
+              "ok": true,
+              "milliseconds": 4.81,
+              "durationMs": 918
+            },
+            {
+              "text": "你可以先说刚刚发生的事。",
+              "ok": true,
+              "milliseconds": 1296.36,
+              "durationMs": 2435
+            }
+          ],
+          "secondReadyMarginMs": -250.36
+        },
+        {
+          "line": "让我想想。第一张纸上只写了名字。",
+          "segments": [
+            {
+              "text": "让我想想。",
+              "ok": true,
+              "milliseconds": 4.79,
+              "durationMs": 958
+            },
+            {
+              "text": "第一张纸上只写了名字。",
+              "ok": true,
+              "milliseconds": 1343.58,
+              "durationMs": 2635
+            }
+          ],
+          "secondReadyMarginMs": -257.58
+        },
+        {
+          "line": "太好了！拼图终于拼完了。",
+          "segments": [
+            {
+              "text": "太好了！",
+              "ok": true,
+              "milliseconds": 4.94,
+              "durationMs": 988
+            },
+            {
+              "text": "拼图终于拼完了。",
+              "ok": true,
+              "milliseconds": 953.4,
+              "durationMs": 1745
+            }
+          ],
+          "secondReadyMarginMs": 162.6
+        }
+      ],
+      "warmMedianMs": 1065.24,
+      "fixedMedianMs": 2.5,
+      "newMedianMs": 1.98
+    }
+  ],
+  "listening": {
+    "code": "3c97ea578796eb72",
+    "sha256": "c9254cce747b233a1e8233c87b8036d255da0e16f3a9806b87533e5814b98139",
+    "bytes": 21100594,
+    "pairs": 32,
+    "offlineReplacements": {
+      "r4": 2,
+      "r5": 0
+    },
+    "humanPreference": null
+  },
+  "platform": "Windows 11 x64, CPython 3.14.3, NumPy 2.5.1, ONNX Runtime 1.28.0. Timings exclude network and device playback.",
+  "readbackFile": "intonation-reads.json"
+}

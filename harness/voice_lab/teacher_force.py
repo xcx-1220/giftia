@@ -16,7 +16,7 @@ import sentencepiece
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import voice_engine as voice
 from voice_guard import Check
-from synthesize import examples, key, SCRIPT, FOURTH, partition
+from synthesize import examples, key, SCRIPT, FOURTH, FIFTH, partition
 
 from merge import HEADS, LOCAL, heads
 
@@ -71,7 +71,7 @@ def local_states(base):
     return run
 
 
-def prompting(base):
+def prompting(base, *, conditioned=False):
     start = session(base / "prefill.onnx")
     spec = json.loads((base / "template.json").read_bytes())
     styles = json.loads((base / "xiyin.json").read_bytes())
@@ -83,6 +83,9 @@ def prompting(base):
     def run(label, text, target):
         combo = (("soft", "everyday") if label in ("quiet", "firm", "tender") else
                  ("soft", "steady") if label == "thoughtful" else ("steady", "soft"))
+        # R5 uses exactly the two references the online primary take will hear.
+        if conditioned:
+            combo = voice.PROFILES[label][:2]
         reference = [[8] + row for k in combo for row in styles[k]]
         ids = intro + reference + voice.Voice.rows(bridge + tokenizer.encode(text) + end)
         ids.extend([[9] + row.tolist() for row in target[:-1]])
@@ -102,7 +105,7 @@ def collect(base, codec, work, smoke=False, script=SCRIPT):
     teacher = work / "teacher"
     target = work / "frozen"
     target.mkdir(exist_ok=True)
-    global_state = prompting(base)
+    global_state = prompting(base, conditioned=script == FIFTH)
     states = local_states(base)
     check = Check(base, session, np)
     encoder = session(codec / "moss_audio_tokenizer_encode.onnx")
@@ -117,7 +120,7 @@ def collect(base, codec, work, smoke=False, script=SCRIPT):
             continue
         if not record.exists():
             pcm = resample_poly(np.load(path, allow_pickle=False), 2, 1)
-            if not check.accepts(line, pcm):
+            if not check.accepts(line, pcm, strict=script == FIFTH):
                 print("skip", index, "transcript", flush=True)
                 continue
             frames = encode(encoder, pcm)
@@ -141,6 +144,8 @@ if __name__ == "__main__":
     parser.add_argument("codec", type=Path)
     parser.add_argument("work", type=Path)
     parser.add_argument("--smoke", action="store_true")
-    parser.add_argument("--fourth", action="store_true")
+    bank = parser.add_mutually_exclusive_group()
+    bank.add_argument("--fourth", action="store_true")
+    bank.add_argument("--fifth", action="store_true")
     args = parser.parse_args()
-    collect(args.base, args.codec, args.work, args.smoke, FOURTH if args.fourth else SCRIPT)
+    collect(args.base, args.codec, args.work, args.smoke, FIFTH if args.fifth else FOURTH if args.fourth else SCRIPT)

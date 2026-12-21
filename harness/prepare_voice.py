@@ -10,7 +10,7 @@ import tempfile
 import unicodedata
 import zipfile
 
-from voice_engine import VERSION, CANDIDATE, PACK, FIXED, load, finish, encode, short_name
+from voice_engine import VERSION, CANDIDATE, FIFTH, PACK, FIXED, load, finish, encode, short_name
 
 PROFILE = Path(__file__).with_name("voice_sources")
 INPUTS = json.loads((PROFILE / "checksums.json").read_text(encoding="utf8"))
@@ -142,6 +142,38 @@ def fourth(folder):
     print(CANDIDATE, marks["q.data"])
 
 
+def fifth(folder):
+    """Build a new R5 from a verified R4 without modifying either of the previous releases."""
+    from voice_lab.merge import merge
+    from voice_lab.first_words import generate
+    from voice_lab.distribute_fifth import ADAPTER, FRAMES, TARGET, audio_files, verify_model
+
+    current, destination = folder / CANDIDATE, folder / FIFTH
+    if destination.exists() or destination.is_symlink():
+        raise FileExistsError(destination)
+    adapter = PROFILE / "intonation.npz"
+    if digest(adapter) != ADAPTER or digest(PROFILE / "fifth_short.json") != FRAMES:
+        raise ValueError("Unexpected R5 adapter or fixed phrases")
+    marks = verify_model(current)
+    with tempfile.TemporaryDirectory(dir=folder) as tmp:
+        staging = Path(tmp) / FIFTH
+        out = staging / PACK
+        out.mkdir(parents=True)
+        for name in marks:
+            shutil.copyfile(current / PACK / name, out / name)
+        marks["q.data"] = merge(out, adapter, gain=.65)
+        if marks["q.data"] != TARGET:
+            raise ValueError("Unexpected R5 weights")
+        (staging / "files.json").write_text(json.dumps(marks, indent=1), encoding="utf8")
+        verify_model(staging)
+        if (current / "python").is_dir():
+            shutil.copytree(current / "python", staging / "python")
+        generate(out, staging)
+        audio_files(staging)
+        staging.rename(destination)
+    print(FIFTH, marks["q.data"])
+
+
 def prepare(folder):
     for path, signature in INPUTS.items():
         if digest(folder / path) != signature:
@@ -240,7 +272,11 @@ if __name__ == "__main__":
     mode.add_argument("--prepare-only", action="store_true")
     mode.add_argument("--bundle-only", action="store_true")
     mode.add_argument("--fourth", action="store_true", help="Derive an opt-in sibling of a completed R3 installation")
+    mode.add_argument("--fifth", action="store_true", help="Derive an opt-in sibling of a completed R4 installation")
     args = parser.parse_args()
+    if args.fifth:
+        fifth(args.folder.resolve())
+        raise SystemExit()
     if args.fourth:
         fourth(args.folder.resolve())
         raise SystemExit()

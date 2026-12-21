@@ -30,7 +30,7 @@ def pair_order(seed):
             yield i, int(i in swaps)
 
 
-def make_pair(blind, extra, logs, i, flip, line, mood):
+def make_pair(blind, extra, logs, i, flip, line, mood, scenes=BANK):
     clips, replacements, active = [], [], []
     for v in ('baseline', 'combined'):
         record = logs[v][i]
@@ -51,21 +51,37 @@ def make_pair(blind, extra, logs, i, flip, line, mood):
     rms = [measure(w)['rms'] for w in normalized]
     assert abs(20*np.log10(rms[0]/rms[1])) < .12
     data = ['data:audio/wav;base64,' + base64.b64encode(encode(w, np)).decode() for w in normalized]
-    return dict(id=i+1, scene=BANK[i//4][0], long=i%4 >= 2, line=line, audio=data[::-1] if flip else data,
+    return dict(id=i+1, scene=scenes[i//4][0], long=i%4 >= 2, line=line, audio=data[::-1] if flip else data,
                 candidate=1-flip, makeup=replacements)
 
 
-def build(blind, extra, output, seed=72049):
+def build(blind, extra, output, seed=None, *, fifth=False):
     logs = {v: json.loads((blind/v/'audit.json').read_text(encoding='utf8')) for v in ('baseline', 'combined')}
     assert all(len(rows)==32 for rows in logs.values())
-    bank = trials()
-    pairs = [make_pair(blind, extra, logs, i, flip, bank[i][1], bank[i][0]) for i, flip in pair_order(seed)]
+    if fifth:
+        from listening_fifth import BANK as scenes, trials as scripts
+        from distribute_fifth import START, TARGET
+        for rows, signature in zip(logs.values(), (START, TARGET), strict=True):
+            if not all(row["weights"] == signature for row in rows):
+                raise ValueError("Expected the pinned R4 and R5 releases")
+    else:
+        scenes, scripts = BANK, trials
+    bank = scripts()
+    if seed is None:
+        seed = 82179 if fifth else 72049
+    pairs = [make_pair(blind, extra, logs, i, flip, bank[i][1], bank[i][0], scenes) for i, flip in pair_order(seed)]
     payload = json.dumps(pairs, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     code = sha256(payload.encode()).hexdigest()[:16]
     template = Path(__file__).with_name('listen_offline.html').read_text(encoding='utf8')
+    titles = (["第四版", "涟漪", "第五版", "汐语"] if fifth else ["第三版", "潮声", "第四版", "涟漪"])
+    count = sum(sum(p["makeup"]) for p in pairs)
+    note = (f"有 {count} 条原始录音没通过自动校对，离线补录后保留在这里，揭晓时会逐一标出。" if count
+            else "本组全部使用常规生成后通过自动校对的音频，没有另行补录。")
+    template = (template.replace("___PHASE___", "08" if fifth else "07").replace("___NOTE___", note)
+                .replace("___TITLES___", json.dumps(titles, ensure_ascii=False)))
     output.parent.mkdir(exist_ok=True, parents=True)
     output.write_text(template.replace('___CODE___', code).replace('___BANK___', payload), encoding='utf8')
-    print('trial', code, 'pairs', len(pairs), 'supplementary takes', sum(sum(p['makeup']) for p in pairs),
+    print('trial', code, 'pairs', len(pairs), 'supplementary takes', count,
           'bytes', output.stat().st_size)
 
 
@@ -73,4 +89,5 @@ if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     for arg in ('blind', 'extra', 'output'):
         cli.add_argument(arg, type=Path)
+    cli.add_argument("--fifth", action="store_true", help="Compare R4 and R5 with the independent R5 script")
     build(**vars(cli.parse_args()))

@@ -9,6 +9,7 @@ import numpy as np
 
 SCRIPT = Path(__file__).resolve().parents[1] / "voice_sources" / "spoken.txt"
 FOURTH = SCRIPT.with_name("continuity.txt")
+FIFTH = SCRIPT.with_name("intonation.txt")
 SPEED = {"bright": 1.17, "shy": 1.11, "curious": 1.15, "tender": 1.1, "thoughtful": 1.08,
          "firm": 1.13, "calm": 1.12, "quiet": 1.06}
 
@@ -30,8 +31,8 @@ def key(text):
 
 
 def partition(script, i):
-    """Every block of six contains separate stories. R4 reserves an additional sealed row."""
-    if script == FOURTH and i % 6 == 4:
+    """Every block of six contains separate stories. R4 and R5 reserve an additional sealed row."""
+    if script in (FOURTH, FIFTH) and i % 6 == 4:
         return "check"
     return "dev" if i % 6 == 5 else "train"
 
@@ -77,6 +78,8 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("kokoro", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument("--fourth", action="store_true", help="Use the separate 240-line continuity bank.")
+    bank = parser.add_mutually_exclusive_group()
+    bank.add_argument("--fourth", action="store_true", help="Use the separate 240-line continuity bank.")
+    bank.add_argument("--fifth", action="store_true", help="Use the separate 240-line intonation bank.")
     args = parser.parse_args()
-    make(args.kokoro, args.out, FOURTH if args.fourth else SCRIPT)
+    make(args.kokoro, args.out, FIFTH if args.fifth else FOURTH if args.fourth else SCRIPT)

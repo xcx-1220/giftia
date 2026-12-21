@@ -11,7 +11,7 @@ CRITICAL = frozenset("不没未勿别莫无非零一二两三四五六七八九�
 CHARS = re.compile(r"[\u3400-\u9fff]")
 
 
-def matches(expected, heard, readings, *, strict=False):
+def matches(expected, heard, readings, *, strict=False, anchored=False):
     """按读音作有权编辑距离。只给短语气词和少量识别噪声留余地。"""
     source = CHARS.findall(expected)
     actual = CHARS.findall(heard)
@@ -23,19 +23,22 @@ def matches(expected, heard, readings, *, strict=False):
         return False
 
     protected = CRITICAL | frozenset("汐音分秒页年号元块停拒") if strict else CRITICAL
+    # 第五版另查首尾实字。即使中间十多个字全部匹配，也不能把「猜错了」念成「开错了」。
+    substantive = [i for i, c in enumerate(source) if c not in SOFT] if anchored else []
+    edges = {substantive[0], substantive[-1]} if substantive else set()
 
     def omission(c):
         if c in protected:
             return 12.
         return .12 if c in SOFT else 1.
 
-    def substitute(a, b):
+    def substitute(a, b, edge):
         target = readings.get(b, ())
         if strict and a in protected:
             target = target[:1]
         if a == b or any(p in target for p in readings.get(a, ())):
             return 0.
-        if a in protected or b in protected:
+        if edge or a in protected or b in protected:
             return 12.
         return .15 if a in SOFT and b in SOFT else 1.
 
@@ -43,11 +46,12 @@ def matches(expected, heard, readings, *, strict=False):
     for b in actual:
         costs.append(costs[-1] + 2 * omission(b))
     for i, a in enumerate(source):
-        new = [costs[0] + omission(a)]
+        edge = i in edges
+        new = [costs[0] + (12. if edge else omission(a))]
         for j, b in enumerate(actual):
             # 多出来的实词和开头、结尾的漏字比句中同音识别误差更值得怀疑。
-            drop = omission(a) * (2 if i in (0, len(source) - 1) else 1)
-            new.append(min(costs[j] + substitute(a, b), costs[j + 1] + drop, new[-1] + 2 * omission(b)))
+            drop = 12. if edge else omission(a) * (2 if i in (0, len(source) - 1) else 1)
+            new.append(min(costs[j] + substitute(a, b, edge), costs[j + 1] + drop, new[-1] + 2 * omission(b)))
         costs = new
     return costs[-1] <= max(.48, min(1.55, len(source) * .095))
 
@@ -114,7 +118,7 @@ class Check:
             confidence = 0.
         return b"".join(self.tokens[i] for i in distinct).decode("utf8", errors="replace" if draft else "ignore"), confidence
 
-    def accepts(self, text, pcm, *, strict=False):
+    def accepts(self, text, pcm, *, strict=False, anchored=False):
         heard = self.transcribe(pcm)
         if not heard and len(pcm) > 48000 * 1.15 and not re.search("[A-Za-z]", text):
             return False
@@ -127,4 +131,4 @@ class Check:
                 return False
             if not count:
                 return not heard
-        return matches(text, heard, self.readings, strict=strict)
+        return matches(text, heard, self.readings, strict=strict, anchored=anchored)

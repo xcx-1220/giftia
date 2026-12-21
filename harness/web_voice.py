@@ -9,7 +9,7 @@ import subprocess
 import sys
 from threading import BoundedSemaphore, Timer
 
-from voice_engine import IDLE_SECONDS, PACK, PREVIEW, VERSION, CANDIDATE, MODELS, Unclear, short_name
+from voice_engine import IDLE_SECONDS, PACK, PREVIEW, VERSION, CANDIDATE, FIFTH, MODELS, Unclear, short_name
 from voice_phrasing import phrases, pause_ms
 from voice_capture import MIN_BYTES, MAX_BYTES
 
@@ -98,8 +98,19 @@ def transcribe(pcm):
         INPUT_SLOT.release()
 
 
+def version(requested):
+    # Older callers pass a boolean. Never interpret a header value as a filesystem path.
+    if requested is False or requested in ("1", "r3"):
+        return "r3"
+    if requested is True or requested == "r4":
+        return "r4"
+    if requested == "r5":
+        return "r5"
+    raise ValueError("未知声线。")
+
+
 def package(linked):
-    return ROOT.with_name(CANDIDATE) if linked else ROOT
+    return {"r3": ROOT, "r4": ROOT.with_name(CANDIDATE), "r5": ROOT.with_name(FIFTH)}[version(linked)]
 
 
 def available(linked=False):
@@ -109,18 +120,24 @@ def available(linked=False):
                 and all((folder / PACK / name).is_file() for name in MODELS)
                 and all((folder / "python" / module / "__init__.py").is_file()
                         for module in ("numpy", "onnxruntime", "sentencepiece")))
-    except OSError:
+    except (OSError, ValueError):
         return False
 
 
 def authorized(history, value):
     if not history.owner:
         raise PermissionError()
-    linked = value.get("voice") == "r4"
+    if not isinstance(value, dict):
+        raise ValueError("无效的朗读请求。")
+    linked = value.get("voice") in ("r4", "r5")
+    fifth = value.get("voice") == "r5"
     if linked:
         value = {k: v for k, v in value.items() if k != "voice"}
     if value == {"preview": True} and value["preview"] is True:
-        return PREVIEW, ({"linked": True, "expression": "shy", "preview": True} if linked else None), False
+        flags = {"linked": True, "expression": "shy", "preview": True} if linked else None
+        if fifth:
+            flags["fifth"] = True
+        return PREVIEW, flags, False
     if (set(value) != {"id", "part"} or not isinstance(value["id"], str)
             or not 0 < len(value["id"]) <= 180 or type(value["part"]) is not int or value["part"] < 0):
         raise ValueError("无效的朗读请求。")
@@ -128,20 +145,24 @@ def authorized(history, value):
     row = history.ordinary([key]).get(key)
     if not row:
         return None
-    parts = phrases(row["reply"], linked=linked)
+    parts = phrases(row["reply"], linked=linked, fifth=fifth)
     if value["part"] >= len(parts):
         return None
-    profile = dict(row.get("presence") or {})
+    # Only display parameters are stored in history. A stale value must not select another reader or a preview.
+    profile = {k: v for k, v in (row.get("presence") or {}).items()
+               if k in ("expression", "gesture", "pitch", "rate", "pauseMs")}
     more = value["part"] + 1 < len(parts)
     if linked:
         profile.update(linked=True, more=more, continuation=value["part"] > 0)
+    if fifth:
+        profile["fifth"] = True
     return parts[value["part"]], profile, more
 
 
 class Reader:
     """只在 SLOT 持有期间使用。超时、异常帧和空闲都会回收独立进程。"""
     process = idle = None
-    linked = False
+    voice = "r3"
 
     def close(self):
         if self.idle:
@@ -159,7 +180,7 @@ class Reader:
                 self.close()
 
     def start(self, linked=False):
-        self.linked = linked
+        self.voice = version(linked)
         folder = package(linked)
         env = {"PATH": os.defpath, "LANG": "C.UTF-8", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
         if os.name == "nt":
@@ -178,10 +199,10 @@ class Reader:
         if self.idle:
             self.idle.cancel()
             self.idle = None
-        linked = bool(request.get("linked"))
-        if self.process is None or self.process.poll() is not None or linked != self.linked:
+        selected = "r5" if request.get("fifth") else version(bool(request.get("linked")))
+        if self.process is None or self.process.poll() is not None or selected != self.voice:
             self.close()
-            self.start(linked)
+            self.start(selected)
         process = self.process
         watchdog = Timer(23, process.kill)
         watchdog.daemon = True
@@ -215,7 +236,7 @@ def prepare(linked=False):
     if not available(linked) or not SLOT.acquire(blocking=False):
         return
     try:
-        if READER.process is None or READER.process.poll() is not None or linked != READER.linked:
+        if READER.process is None or READER.process.poll() is not None or version(linked) != READER.voice:
             READER.close()
             READER.start(linked)
             READER.arm_idle_timer()
@@ -227,20 +248,24 @@ def prepare(linked=False):
 
 def synthesize(text, profile):
     flags = profile or {}
-    linked = bool(flags.get("linked"))
-    folder = package(linked)
-    if not available(linked):
+    fifth = bool(flags.get("fifth"))
+    linked = fifth or bool(flags.get("linked"))
+    selected = "r5" if fifth else linked
+    folder = package(selected)
+    if not available(selected):
         raise OSError("No voice package")
     if (profile is None or flags.get("preview")) and (folder / "preview.wav").is_file():
         return (folder / "preview.wav").read_bytes()
     if profile is not None:
-        clip = short_name(text)
+        clip = short_name(text, fifth=fifth)
         if clip and (folder / "short" / clip).is_file():
+            if fifth and flags.get("more"):
+                prepare("r5")
             return (folder / "short" / clip).read_bytes()
     if not SLOT.acquire(blocking=False):
         raise VoiceBusy()
     try:
-        return READER.read({"text": text, "expression": flags.get("expression", "calm"), "linked": linked,
+        return READER.read({"text": text, "expression": flags.get("expression", "calm"), "linked": linked, "fifth": fifth,
                             "more": bool(flags.get("more")), "continuation": bool(flags.get("continuation"))})
     finally:
         SLOT.release()

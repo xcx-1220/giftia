@@ -21,7 +21,7 @@ input{width:18px;height:18px;vertical-align:middle;accent-color:#116575}label{fo
 @media(min-width:560px){.vote{grid-template-columns:repeat(4,1fr)}}
 </style></head>
 <body><main>
-<header><div><em>Xiyin &nbsp; / &nbsp; 07</em><h1>窗边的声音</h1></div><div id="status"></div></header>
+<header><div><em>Xiyin &nbsp; / &nbsp; ___PHASE___</em><h1>窗边的声音</h1></div><div id="status"></div></header>
 <p class="hint">同一句话，两种读法。哪一个更像你心里的汐音？建议分两次听，每次 16 组。可以随时暂停。</p>
 <progress id="bar" max="32" value="0"></progress>
 <article id="card">
@@ -41,11 +41,12 @@ input{width:18px;height:18px;vertical-align:middle;accent-color:#116575}label{fo
 <article hidden id="result"><h2>这一次，你更喜欢……</h2><div id="stats"></div><details><summary>逐条核对版本、补录和笔记</summary><div id="answers"></div></details></article>
 <nav><small id="save"></small><button id="export">导出记录</button></nav>
 <details><summary>这次试听怎样做的</summary>
-<p class="hint">8 个场景各有两条短答和两段连读。前后顺序已打乱，按说话时的音量配平。三条原始录音没通过自动校对，离线补录后保留在这里，揭晓时会逐一标出。听感票只代表你这次的判断，不会改变线上设置。</p>
+<p class="hint">8 个场景各有两条短答和两段连读。前后顺序已打乱，按说话时的音量配平。___NOTE___听感票只代表你这次的判断，不会改变线上设置。</p>
 <p class="hint">音频和页面都在这个文件里。笔记不上传，也不用于训练。浏览器隐私设置可能阻止保存，重要记录请导出。揭晓后就结束本轮打分。</p></details>
 </main><script>
 'use strict';
 const bank=___BANK___;
+const [baseVersion,baseName,testVersion,testName]=___TITLES___;
 const id=n=>document.getElementById(n), store='xiyin-listening-___CODE___';
 const player=id('player'), buttons=[id('a'),id('b')], labels=Array.from(id('vote').children);
 let ui={cursor:0,done:false,rows:bank.map(()=>({vote:null,bad:[false,false],heard:[false,false],note:''}))};
@@ -105,24 +106,26 @@ function reveal(){
   const rows=report(), wins=rows.filter(x=>x.vote===x.candidatePosition-1);
   const multi=wins.filter(x=>x.long).length,bad=rows.filter(x=>x.bad[x.candidatePosition-1]);
   const ties=rows.filter(x=>x.vote===2).length,neither=rows.filter(x=>x.vote===3).length;
-  const line=['第四版「涟漪」获选 '+wins.length+' / 32，连读 '+multi+' / 16。','第三版「潮声」获选 '+(32-wins.length-ties-neither)+' 次，相当 '+ties+' 次，都不自然 '+neither+' 次。',
-    '涟漪有 '+bad.length+' 处读错或漏字标记。',(wins.length>=20&&multi>=10&&!bad.length?'这次个人偏好达到试听参考线。':'暂时保留原来的声音。')+
-    '试听参考线为总计 20 次、连读 10 次。上线替换还需要复核关键读音和每类退步。'];
-  for(const scene of new Set(rows.map(x=>x.scene)))line.push(scene+'　涟漪获选 '+wins.filter(x=>x.scene===scene).length+' / 4');
+  const line=[testVersion+'「'+testName+'」获选 '+wins.length+' / 32，连读 '+multi+' / 16。',baseVersion+'「'+baseName+'」获选 '+(32-wins.length-ties-neither)+' 次，相当 '+ties+' 次，都不自然 '+neither+' 次。',
+    testName+'有 '+bad.length+' 处读错或漏字标记。'+baseName+'有 '+rows.filter(x=>x.bad[2-x.candidatePosition]).length+' 处。'];
+  if(testVersion==='第四版')line.push((wins.length>=20&&multi>=10&&!bad.length?'这次个人偏好达到试听参考线。':'暂时保留原来的声音。')+
+    '试听参考线为总计 20 次、连读 10 次。上线替换还需要复核关键读音和每类退步。');
+  else line.push('这些结果只记录本次试听。你可以单独核对读错、漏字和补录的部分。');
+  for(const scene of new Set(rows.map(x=>x.scene)))line.push(scene+'　'+testName+'获选 '+wins.filter(x=>x.scene===scene).length+' / 4');
   id('stats').textContent=line.join('\n');
   id('answers').replaceChildren();
   rows.forEach((x,i)=>{
     const p=document.createElement('p');
     const side=x.candidatePosition===1?'前者':'后者';
-    const take=x.makeup.map((v,j)=>v?['潮声','涟漪'][j]+'补录':'').filter(Boolean).join('、');
+    const take=x.makeup.map((v,j)=>v?[baseName,testName][j]+'补录':'').filter(Boolean).join('、');
     const issues=x.bad.map((v,j)=>v?['前者','后者'][j]+'读音待复核':'').filter(Boolean).join('、');
-    p.textContent=[(i+1)+' · '+x.line,'涟漪为'+side,'选了'+x.choice,take,issues,x.note].filter(Boolean).join('　');
+    p.textContent=[(i+1)+' · '+x.line,testName+'为'+side,'选了'+x.choice,take,issues,x.note].filter(Boolean).join('　');
     id('answers').append(p);
   });
 }
 id('show').onclick=reveal;
 id('export').onclick=()=>{
-  const data=JSON.stringify({code:store,complete:ui.done,rows:report()},null,2);
+  const data=JSON.stringify({code:store,complete:ui.done,...(ui.done?{versions:[baseName,testName]}:{}),rows:report()},null,2);
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
   a.download='汐音-个人试听记录.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 };
