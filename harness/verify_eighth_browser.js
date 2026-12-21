@@ -104,7 +104,8 @@ const browser = async page => {
     steps:[{kind:'draft',label:'初稿',note:'猜一个字。',at,text:'孩子把票折成一只□。',answer:'鸟',page:1,sourceId:work.id,sourceTitle:work.title}]};
   const desk = {activity:'write',label:'写了几行',season:'winter',outfit:'tide',object:'pencil'};
   const studio = {projectsEnabled:true,projectsPaused:false,projects:[study,puzzle],items:[work],limit:12,canRead:true,canWrite:true,
-    model:'demo',outlook:'有时我会在书页里夹张票，隔段时间再翻开，想想那天为什么没舍得扔。',reflection:'off'};
+    model:'demo',outlook:'有时我会在书页里夹张票，隔段时间再翻开，想想那天为什么没舍得扔。',reflection:'active',
+    modes:['off','shadow','active'],choices:[],patterns:[]};
   const scene = {hour:16,phase:'午后阅读',energy:.78,desk,
     bookmark:{title:work.title,hint:'第 1 页',id:work.id,step:0},draft:{title:work.title,hint:'剪贴诗 · 第 1 稿',id:work.id,step:1}};
   let revision = 1;
@@ -120,6 +121,7 @@ const browser = async page => {
   function change(data) {
     if (data.version !== ref().version) throw Error('missing version');
     if (data.action === 'projects') studio.projectsEnabled = data.allow;
+    else if (data.action === 'reflection' && studio.modes.includes(data.mode)) studio.reflection = data.mode;
     else {
       const target = publicItems().find(v => v.id === data.id);
       if (!target) throw Error('missing project');
@@ -384,6 +386,17 @@ const browser = async page => {
     check(!await p.locator('#studio').textContent() && !await p.locator('#room-project').getAttribute('aria-label'),'other-device pause cleared private UI');
     await studioNav();
     check(!await shown('.project-link') && (await p.locator('#studio').textContent()).includes('恢复暂停'),'paused in chat');
+    const habits = p.getByRole('group',{name:'选稿和相处习惯'});
+    const expandHabits = async () => {
+      if (!await habits.isVisible()) await p.getByText('汐音的取舍与读书习惯',{exact:true}).click();
+      await habits.waitFor();
+    };
+    await expandHabits();
+    for (const [label,mode] of [['只观察','shadow'],['暂停记录','off'],['用于聊天和改稿','active']]) {
+      await button(label).click();await idle();await expandHabits();
+      check(studio.reflection===mode && await button(label).getAttribute('aria-pressed')==='true' &&
+        await habits.evaluate(el=>el.scrollWidth<=el.clientWidth+1), 'habit control '+mode);
+    }
     await closeReader();studio.projectsPaused=false;bump();await see('#room-project');
     await click('#room-project');await idle();
     await c.setOffline(true);

@@ -32,7 +32,7 @@
 
 ### 浏览器复验
 
-2026 年 12 月 21 日，在安装了 Node.js、Playwright CLI 和 Edge 的 Windows 电脑上从项目根目录运行 `node harness/verify_eighth_browser.js`。[这套检查](../harness/verify_eighth_browser.js)临时在本机打开一个随机端口，只提供固定网页资源和虚构状态。用独立浏览器会话检查 320、390、420、640、740、820、840、970、1024、1366、1920 像素宽下的聊天或陪伴布局。支持画中画的这台电脑通过了 72 项检查，包括原页、接力、撤回、暂停、移除、旧版本失效、换人、断网、语音和停止收音。检查会在 `output/playwright/eighth` 保存截图。本页第八阶段的示例均来自该隔离会话。实际手机的输入法、耗电和小窗支持情况还需要真机体验。
+2026 年 12 月 21 日，在安装了 Node.js、Playwright CLI 和 Edge 的 Windows 电脑上从项目根目录运行 `node harness/verify_eighth_browser.js`。[这套检查](../harness/verify_eighth_browser.js)临时在本机打开一个随机端口，只提供固定网页资源和虚构状态。用独立浏览器会话检查 320、390、420、640、740、820、840、970、1024、1366、1920 像素宽下的聊天或陪伴布局。支持画中画的这台电脑通过了 75 项检查，包括相处习惯三档切换、原页、接力、撤回、暂停、移除、旧版本失效、换人、断网、语音和停止收音。检查会在 `output/playwright/eighth` 保存截图。本页第八阶段的示例均来自该隔离会话。实际手机的输入法、耗电和小窗支持情况还需要真机体验。
 
 第七阶段的[手机横幅](samples/xiyin-window.png)和[桌面侧栏](samples/xiyin-window-desktop.png)保留作对照。当时另用临时 HTTPS 站点验证从 v16 到 v17 的缓存升级、会话保留、离线打开和重连。
 

@@ -2,6 +2,8 @@
 
 2026 年 12 月 21 日　[最初愿景](ISLA_EVOLUTION.md#original-vision) · [第七阶段验收](PHASE_7_RESULTS.md) · [声音](VOICE.md) · [窗边](DESIGN.md)
 
+**交付进展**　开发、声学后训练和隔离验收已完成。[逐项结果与不足](PHASE_8_RESULTS.md) · [匿名对话](../harness/evaluation/eighth/anonymous.md) · [换个话题再试一次](../harness/evaluation/eighth/openers.md) · [个人项目实例](PROJECTS.md)。真机和长期体验仍留给搭档。
+
 第七阶段让不同的选稿经历影响了后来的结尾。第八阶段要看这种变化能否走出选稿题。即使关掉窗边和声音，只剩几段平常的聊天，搭档能不能从取舍、玩笑和相处的分寸里认出自己的汐音？
 
 原先对 60～65 分的估计是主观判断。这里用具体行为、发生条件、反例和未验证项记录进度。几分钟的回放代替不了一年的相处。

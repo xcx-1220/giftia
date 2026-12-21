@@ -1,6 +1,6 @@
 # Giftia · 汐音
 
-**第七阶段**　点「窗边」看汐音正读到哪一页。打开「一起读 → 汐音的书房」，可以对照初稿、改稿和她过去的取舍。点麦克风可以按住说，松手先核对文字。想听新声音，在「声音与表情」里选择「涟漪」。[窗边截图](docs/samples/xiyin-window.png) · [试听涟漪](docs/samples/xiyin-ripple.wav) · [一年回放与试用说明](docs/PHASE_7_RESULTS.md)
+**第八阶段 · 成为她自己**　打开「一起读 → 汐音的书房 → 汐音的小项目」，可以看她搁下了哪篇稿子，也可以接一句。想安静待会儿，点「更多设置 → 安静陪伴」。想听新声音，在「声音与表情」里选「汐语」。[窗边](docs/samples/eighth/room-390.png) · [试听汐语](docs/samples/xiyin-suyu.wav) · [五段不同的生活](docs/PHASE_8_RESULTS.md) · [匿名试读](harness/evaluation/eighth/anonymous.md)
 
 汐音（Xiyin，xī yīn）是一位喜欢小说和淡茶的 AI 伙伴。这个项目最初受《可塑性记忆》启发。寿命、记忆、遗忘、关系成长、梦、主动联系和回收换代由程序与数据库实现。
 
@@ -13,17 +13,17 @@ Giftia 用 Python 和 SQLite 管理人物与记忆，DeepSeek Harness 运行正�
 | 想了解什么 | 文档 |
 |---|---|
 | 汐音怎么接住情绪、记住相处习惯、查找回忆 | [人物与记忆检索架构、示例和本地验收](docs/INNER_LIFE.md) |
-| 她怎样形成愿望、发展关系和安排日常 | [长期演进计划](docs/ISLA_EVOLUTION.md) · [心理与关系](docs/PSYCHE.md) · [日常生活](docs/DAILY_LIFE.md) · [书房与选稿](docs/GROWTH.md) |
+| 她怎样形成愿望、发展关系和安排日常 | [长期演进计划](docs/ISLA_EVOLUTION.md) · [心理与关系](docs/PSYCHE.md) · [日常生活](docs/DAILY_LIFE.md) · [书房与选稿](docs/GROWTH.md) · [个人项目与接力](docs/PROJECTS.md) |
 | 不同说法为什么能想起同一件事 | [记忆、句向量与成长](docs/EXPERIENCE.md) |
 | 如何听她说话、一起读书、改变网页外观 | [语音与表情](docs/PRESENCE.md) · [试听](docs/samples/xiyin-voice.wav) · [界面设计](docs/DESIGN.md) |
 | 如何安装新版安卓应用、保留旧版和签名升级 | [汐音 Android 1.0.2 安装记录与构建说明](android/README.md) |
-| 离最初愿景还有多远 | [十一项愿景对照](docs/PHASE_7_RESULTS.md#vision) · [九十天模拟、失败用例与真实体验清单](docs/LONG_TERM.md) |
-| 接下来做什么、先后顺序和验收标准 | [汐音第七阶段演进计划书](docs/PHASE_7.md) · [汐音后续总计划](docs/ROADMAP.md) |
+| 离最初愿景还有多远 | [十一项愿景对照](docs/PHASE_8_RESULTS.md#vision) · [九十天模拟、失败用例与真实体验清单](docs/LONG_TERM.md) |
+| 接下来做什么、先后顺序和验收标准 | [第八阶段计划书](docs/PHASE_8.md) · [汐音后续总计划](docs/ROADMAP.md) |
 | 项目说明、维护指南、验收记录与历史资料 | [文档归档](docs/archive/README.md) |
 
 ## 当前状态
 
-**汐音第七阶段已于 2026-12-21 [上线](docs/archive/records/2026-12-21-seventh.md)。** 沿用 DeepSeek Flash 和原有账号，增加可更换的对话接口。书房模型写作仍需逐篇授权。默认声线为第三版「潮声」，自动朗读、麦克风和窗边默认关闭。[第四版声音训练](docs/VOICE.md)和[按住说话](docs/PRESENCE.md)可单独体验。真实听感、真机表现和长期相处仍待验证。
+**第八阶段已完成[开发与隔离验收](docs/PHASE_8_RESULTS.md)。** 沿用[第七阶段](docs/archive/records/2026-12-21-seventh.md)的 DeepSeek Flash、原有账号和安卓应用。日常取舍和个人项目使用本地状态，书房模型写作仍需逐篇授权。默认声线为第三版「潮声」，可以单独试用「涟漪」或「汐语」。自动朗读、麦克风和窗边默认关闭。[声音训练](docs/VOICE.md) · [按住说话](docs/PRESENCE.md)。实际听感、真机表现和长期相处仍待体验。
 
 - [首次以汐音的名字上线](docs/archive/records/2026-12-20-xiyin.md)后，[声音与陪伴更新](docs/archive/records/2026-12-20-companion.md)增加了连贯语音、当轮语气判断、陪伴反馈、记忆核对和七篇故事的页边记。可对照试听[汐音 · 潮声](docs/samples/xiyin-voice.wav)和[旧声线](docs/samples/isla-soft.wav)，或查看[汐音独立安装包说明](android/README.md)。
 - [giftia.icu](https://giftia.icu) 和现有安卓 App 由 `giftia-harness.service` 提供，QQ 适配器保留为历史运行路径与回退资产。

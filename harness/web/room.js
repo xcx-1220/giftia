@@ -432,15 +432,16 @@
         () => loadStudio({action: 'links', allow: !data.links})));
     }
     if (data.modes?.length > 1) {
-      const names = {off:'暂停记录', shadow:'只观察', active:'试着改稿'};
+      const names = {off:'暂停记录', shadow:'只观察', active:'用于聊天和改稿'};
       const hints = {
-        off:'新选稿不记录，已有经历只用于核对旧稿。聊天仍然保留。',
-        shadow:'记下独立的选择和反例，暂时不用它们影响新稿。',
-        active:'有了几次跨天的独立选择，汐音可以在自己的剪贴诗里试一试。'
+        off:'暂停记录新选择和相处习惯。保留聊天和旧依据，暂时隐藏依赖这些习惯的小项目。',
+        shadow:'记下新选择和相处习惯，暂时不用在聊天或新稿里。依赖这些习惯的小项目也会隐藏。',
+        active:'相处久了，汐音会记得一起用过的说法，也会把喜欢的写法带进自己的作品。'
       };
       const group = node('div', 'study-actions');
       group.setAttribute('role', 'group');
-      group.setAttribute('aria-label', '选稿经历的用途');
+      const heading = '选稿和相处习惯';
+      group.setAttribute('aria-label', heading);
       for (const mode of data.modes) {
         const option = button(names[mode], () => {
           if (mode !== data.reflection) loadStudio({action: 'reflection', mode});
@@ -448,7 +449,8 @@
         option.setAttribute('aria-pressed', String(mode === data.reflection));
         group.append(option);
       }
-      block.append(node('h4', '', '选稿经历的用途'), group, node('p', 'study-hint', hints[data.reflection]));
+      block.append(node('h4', '', heading), group, node('p', 'study-hint', hints[data.reflection]));
+      block.append(node('p', 'study-hint', '想停用一个暗号，可以直接跟汐音说「以后不要叫……了」，把省略号换成那个词。'));
     }
     if (data.reflection !== 'off') {
       block.append(node('p', 'study-hint', '可以拿两句稿子问她，例如「车站的开场，你会选哪句？A. 火车刚进站 B. 月台亮灯了」。同一组只算一次，有提示的选择不拿来加深偏好。'));
