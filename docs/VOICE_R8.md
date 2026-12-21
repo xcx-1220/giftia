@@ -180,6 +180,8 @@
 
 ## 发布和回退
 
+[第十一阶段正式发布](archive/records/2026-12-21-eleventh.md)时已独立安装并核对晚汐和旧版浅夏。服务器上用公开短句单独启用晚汐，冷启动耗时 3.761 秒。发出打断请求后 33.9 毫秒停下，原进程继续合成下一句耗时 0.887 秒。这里只试了一轮，不含聊天模型、网络和手机播放。默认声线仍为潮声。
+
 声音变化只在明确选择晚汐时生效。状态字段是 `voiceEighth`，预热传 `prepare=r8`，朗读和停止对应 `voice=r8`，浏览器偏好值为 `xiyin-zh-r8`。服务端只为搭档合成仍能访问的已提交回复，试听只允许固定台词。网页不能传入任意正文或表情。停止按当前页面、播放标记和版本核对，避免把另一个窗口的回复也停掉。测试覆盖游客、撤回、伪造参数、跨版本停止和停止后重试。
 
 [安装器](../harness/voice_lab/distribute_sixth.py)从已有浅夏目录建立同级目录，逐项验证原模型、增量、目标权重和全部录音。临时目录验证通过后才改成正式名称，已有目标拒绝覆盖。10,071,543 字节的增量只用于传输，运行仍需完整的单独目录。已在本机分别验证从仓库文件构建、从独立浅夏目录安装增量两条路径。回退可先选回已有声线或关闭语音。服务可以恢复原程序和网页，原有声音包无需改动，勿从服务器的历史聊天或读音缓存重建公开短答。
@@ -200,9 +202,11 @@ python harness/prepare_voice.py "$ROOT" --eighth
 python -IBS harness/voice_lab/distribute_sixth.py "$ROOT" "$WORK/r8.delta" --eighth --build
 ```
 
+在 Linux 发布目录内执行。先解开程序包和声音工具包，确认增量在 `release/r8.delta`。已部署过晚汐的主机跳过安装命令，只执行第二行便可检查。
+
 ```sh
-python3 -IBS distribute_sixth.py /opt/giftia-harness/voice r8.delta --eighth --install eeb355f7f86cfde56f4ef02611c3ed99058f1095d58a64ba15a6c9c20af3bee1
-GIFTIA_VOICE_ROOT=/opt/giftia-harness/voice python3 -IBS -X utf8 harness/voice_lab/latency_sixth.py --eighth --smoke
+sudo -n python3 -IBS harness/voice_lab/distribute_sixth.py /opt/giftia-harness/voice release/r8.delta --eighth --install eeb355f7f86cfde56f4ef02611c3ed99058f1095d58a64ba15a6c9c20af3bee1
+sudo -n -u giftia env GIFTIA_VOICE_ROOT=/opt/giftia-harness/voice python3 -IBS -X utf8 harness/voice_lab/latency_sixth.py --eighth --smoke
 ```
 
 ## 从头复现实验

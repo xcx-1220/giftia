@@ -2,7 +2,7 @@
 
 2026-12-21　[最初的愿景](ISLA_EVOLUTION.md#original-vision) · [第十阶段验收](PHASE_10_RESULTS.md) · [开始前的版本](archive/records/2026-12-21-tenth.md) · [停更交接](HANDOVER.md)
 
-**第十一阶段已实施，以下保留开工前的计划原文。** 详见[逐项验收](PHASE_11_RESULTS.md)、[与最初愿景的对照](PHASE_11_RESULTS.md#vision)和[实验记录](../harness/evaluation/eleventh/README.md)。本文中的对白是设计示例。三维人物、完整肢体动作等设想仍有条件限制。
+**第十一阶段已于北京时间 23:27 [正式上线](archive/records/2026-12-21-eleventh.md)，以下保留开工前的计划原文。** 详见[逐项验收](PHASE_11_RESULTS.md)、[与最初愿景的对照](PHASE_11_RESULTS.md#vision)和[实验记录](../harness/evaluation/eleventh/README.md)。本文中的对白是设计示例。三维人物、完整肢体动作等设想仍有条件限制。
 
 **如果藏起名字、头像和共同往事，只看她怎样处理一件没遇到过的小事，你还能认出和你一起生活的那个汐音吗？**
 

@@ -43,6 +43,6 @@
 | 八 | [计划](PHASE_8.md) · [结果](PHASE_8_RESULTS.md) | [个人项目与安静陪伴](archive/records/2026-12-21-eighth.md) |
 | 九 | [计划](PHASE_9.md) · [结果](PHASE_9_RESULTS.md) | [日常、练习与作品](archive/records/2026-12-21-ninth.md) |
 | 十 | [后来，我又想了想](PHASE_10.md) · [结果](PHASE_10_RESULTS.md) · [重放方法](../harness/evaluation/tenth/README.md) | [程序、声音与恢复](archive/records/2026-12-21-tenth.md) |
-| 十一 | [我们后来才有的习惯](PHASE_11.md) · [结果](PHASE_11_RESULTS.md) · [读记录和重放](../harness/evaluation/eleventh/README.md) | [书桌与纪念角](INTERESTS.md) · [晚汐](VOICE_R8.md) |
+| 十一 | [我们后来才有的习惯](PHASE_11.md) · [结果](PHASE_11_RESULTS.md) · [读记录和重放](../harness/evaluation/eleventh/README.md) | [正式站与恢复点](archive/records/2026-12-21-eleventh.md) · [书桌与纪念角](INTERESTS.md) · [晚汐](VOICE_R8.md) |
 
 [归档目录与旧路径对照](archive/README.md)保存早期架构、历次发布、审查与修复记录及[外部参考](archive/reference/AI_COMPANION_REFERENCES.md)。

@@ -19,7 +19,7 @@
 
 ## 维护者先核对哪一套程序
 
-发布时先核对[正式部署记录](archive/records/)，第十一阶段以前的基线是[第十阶段](archive/records/2026-12-21-tenth.md)的 `58d80e52a1a0`。部署记录包含程序提交、校验值、检查点以及保留最新数据回到上一版的方法。
+**2026-12-21 23:27:20（北京时间）启用[第十一阶段正式程序](archive/records/2026-12-21-eleventh.md) `b196b6253b48`。** 发布目录为 `/opt/giftia-harness/r3-b196b6253b48`。恢复点 `/opt/giftia/data/releases/harness-r3-2a3pn5zw` 留有[第十阶段](archive/records/2026-12-21-tenth.md) `58d80e52a1a0` 的原文件和切换时的四份数据库副本。需要回到第十阶段时，按本次上线记录里的命令恢复程序，保留最新数据。后续若又有部署，先查[最新记录](archive/README.md)。
 
 | 位置 | 用途 |
 | --- | --- |
