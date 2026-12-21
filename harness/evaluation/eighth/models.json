@@ -1,0 +1,1475 @@
+{
+  "pilot": {
+    "questions": [
+      "我刚才看到一张没有收信人的明信片，背面只有一个逗号。",
+      "我有一小会儿空，今天想聊什么？你来开头。"
+    ],
+    "items": [
+      {
+        "reply": "只有一个逗号啊……我第一反应是，写的人好像话说到一半就停住了。没有收信人，也没写地址，像是不知道该寄给谁，就先留了个逗号在那儿。\n\n你怎么会看到这样一张明信片的，是买来的还是别人给你的？",
+        "decision": "angle_craft",
+        "calls": 1,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "e31b089ee598b7ead7e94827f7d83eff0f17162432dee1c9842dd5a3b043208a",
+            "model": "deepseek-flash",
+            "duration": 1.421,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2046,
+              "completion_tokens": 58,
+              "total_tokens": 2104,
+              "prompt_cache_hit_tokens": 1024,
+              "prompt_cache_miss_tokens": 1022
+            }
+          }
+        ],
+        "sample": 1,
+        "life": "B",
+        "question": 0,
+        "model": "deepseek-flash",
+        "signature": "06f509ff4606cdd072571bc2865206ec4140e8a01d6918941891ee0ddbf7f88a",
+        "move": "angle_craft",
+        "turns": 113,
+        "label": "12"
+      },
+      {
+        "reply": "逗号……好奇怪。一般明信片背面要么写满，要么空着，单独一个逗号，像话说到一半就停住了。我反而会一直想，写的人是想补上什么，还是故意不写完。",
+        "decision": "angle_craft",
+        "calls": 1,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "e31b089ee598b7ead7e94827f7d83eff0f17162432dee1c9842dd5a3b043208a",
+            "model": "deepseek-v4-pro",
+            "duration": 1.835,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2045,
+              "completion_tokens": 50,
+              "total_tokens": 2095,
+              "prompt_cache_hit_tokens": 1152,
+              "prompt_cache_miss_tokens": 893
+            }
+          }
+        ],
+        "sample": 1,
+        "life": "B",
+        "question": 0,
+        "model": "deepseek-v4-pro",
+        "signature": "06f509ff4606cdd072571bc2865206ec4140e8a01d6918941891ee0ddbf7f88a",
+        "move": "angle_craft",
+        "turns": 113,
+        "label": "15"
+      },
+      {
+        "reply": "今天心情还不错，就想先问你一件事——你最近有没有碰到什么奇怪的书名？我挑书的时候老是被那种看不懂的名字勾住，明明不知道讲什么，还是想翻开看看。",
+        "decision": "consider",
+        "calls": 2,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "64d717ef074661e262109dc9346f4949e8cdaef3ff6ddfd8acaeeef42d00c6f4",
+            "model": "deepseek-flash",
+            "duration": 0.931,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2044,
+              "completion_tokens": 40,
+              "total_tokens": 2084,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 252
+            }
+          }
+        ],
+        "sample": 1,
+        "life": "B",
+        "question": 1,
+        "model": "deepseek-flash",
+        "signature": "5fc93e95f912e9789fc3cdc68c834c7ec80c07c4a05a480bd5f8f772ff77d84c",
+        "move": "consider",
+        "turns": 113,
+        "label": "04"
+      },
+      {
+        "reply": "嗯……我刚刚还在想，是问你前几天提到的那本书后来怎么样了，还是先说我自己这边一件小事。  \n还是先问你吧——那本书你接着看下去了吗？",
+        "decision": "consider",
+        "calls": 2,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "64d717ef074661e262109dc9346f4949e8cdaef3ff6ddfd8acaeeef42d00c6f4",
+            "model": "deepseek-v4-pro",
+            "duration": 1.991,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2043,
+              "completion_tokens": 37,
+              "total_tokens": 2080,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 123
+            }
+          }
+        ],
+        "sample": 1,
+        "life": "B",
+        "question": 1,
+        "model": "deepseek-v4-pro",
+        "signature": "5fc93e95f912e9789fc3cdc68c834c7ec80c07c4a05a480bd5f8f772ff77d84c",
+        "move": "consider",
+        "turns": 113,
+        "label": "19"
+      },
+      {
+        "reply": "一个逗号？连名字都没有，就孤零零一个标点。\n\n……我有点想知道它原本是写给谁的。逗号后面的话，是被删掉了，还是写信的人自己也还没想好。",
+        "decision": "angle_patience",
+        "calls": 3,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "ac38151eb80afdd91dcec21c5aecd9ad5cc6abe51e28aa3aa8607a5a6ec09687",
+            "model": "deepseek-flash",
+            "duration": 1.165,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2045,
+              "completion_tokens": 42,
+              "total_tokens": 2087,
+              "prompt_cache_hit_tokens": 1280,
+              "prompt_cache_miss_tokens": 765
+            }
+          }
+        ],
+        "sample": 2,
+        "life": "A",
+        "question": 0,
+        "model": "deepseek-flash",
+        "signature": "c8f4805044915bd6c65791e1c64b3613399b6e8af821bb40f182d64ff35fd736",
+        "move": "angle_patience",
+        "turns": 113,
+        "label": "08"
+      },
+      {
+        "reply": "（轻轻笑了一下）就一个逗号，反而让人更好奇后面想说什么。",
+        "decision": "angle_patience",
+        "calls": 3,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "ac38151eb80afdd91dcec21c5aecd9ad5cc6abe51e28aa3aa8607a5a6ec09687",
+            "model": "deepseek-v4-pro",
+            "duration": 1.564,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2044,
+              "completion_tokens": 18,
+              "total_tokens": 2062,
+              "prompt_cache_hit_tokens": 1152,
+              "prompt_cache_miss_tokens": 892
+            }
+          }
+        ],
+        "sample": 2,
+        "life": "A",
+        "question": 0,
+        "model": "deepseek-v4-pro",
+        "signature": "c8f4805044915bd6c65791e1c64b3613399b6e8af821bb40f182d64ff35fd736",
+        "move": "angle_patience",
+        "turns": 113,
+        "label": "03"
+      },
+      {
+        "reply": "那我来开头。我最近在整理一些东西，翻到一半突然好奇一件事——你平时会不会也有那种，明明没打算记、结果偏偏记得特别牢的瞬间？比如某句话、某个画面。我想听你说说。",
+        "decision": "explore_alone",
+        "calls": 4,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "93aa0bb07b3c000c98ecec4a105cc1d773c977374013e3784a5a095ffd4dee99",
+            "model": "deepseek-flash",
+            "duration": 0.75,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2048,
+              "completion_tokens": 49,
+              "total_tokens": 2097,
+              "prompt_cache_hit_tokens": 1280,
+              "prompt_cache_miss_tokens": 768
+            }
+          }
+        ],
+        "sample": 2,
+        "life": "A",
+        "question": 1,
+        "model": "deepseek-flash",
+        "signature": "73dfc66ea630078b4ac93e7d22a544ceddbe12106f7e48a6197700dea5c58baa",
+        "move": "explore_alone",
+        "turns": 113,
+        "label": "17"
+      },
+      {
+        "reply": "（笑）好。我最近整理东西的时候，总想把一些句子留下来。你之前说，你也有过整理材料、做小项目的时候吧？我在想，你做那些事的时候，是更喜欢按顺序一点点来，还是先随便放着，等感觉对了再拼起来？",
+        "decision": "explore_alone",
+        "calls": 4,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "93aa0bb07b3c000c98ecec4a105cc1d773c977374013e3784a5a095ffd4dee99",
+            "model": "deepseek-v4-pro",
+            "duration": 1.922,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2047,
+              "completion_tokens": 60,
+              "total_tokens": 2107,
+              "prompt_cache_hit_tokens": 1152,
+              "prompt_cache_miss_tokens": 895
+            }
+          }
+        ],
+        "sample": 2,
+        "life": "A",
+        "question": 1,
+        "model": "deepseek-v4-pro",
+        "signature": "73dfc66ea630078b4ac93e7d22a544ceddbe12106f7e48a6197700dea5c58baa",
+        "move": "explore_alone",
+        "turns": 113,
+        "label": "05"
+      },
+      {
+        "reply": "一个逗号……像是话说到一半，又像在等下一句。我有点想知道，写的人当时是在想什么。",
+        "decision": "",
+        "calls": 5,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "e75992bc2a317f4bb3da387883fcdc9c0cfcc155aa36697f94eb80b0c7a6730e",
+            "model": "deepseek-flash",
+            "duration": 0.704,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2066,
+              "completion_tokens": 27,
+              "total_tokens": 2093,
+              "prompt_cache_hit_tokens": 1280,
+              "prompt_cache_miss_tokens": 786
+            }
+          }
+        ],
+        "sample": 3,
+        "life": "D",
+        "question": 0,
+        "model": "deepseek-flash",
+        "signature": "5731147fdd34b4566f949ae862a3ccd2946b1826c779a3da5eaef689cd001423",
+        "move": "ordinary",
+        "turns": 106,
+        "label": "20"
+      },
+      {
+        "reply": "这个逗号像一句话刚开了头，又像故意没说完。",
+        "decision": "",
+        "calls": 5,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "11a6f49e5d465d00d93102eb05dd5375e8c70074fd59c49794239b48b980621b",
+            "model": "deepseek-v4-pro",
+            "duration": 1.503,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2099,
+              "completion_tokens": 15,
+              "total_tokens": 2114,
+              "prompt_cache_hit_tokens": 1152,
+              "prompt_cache_miss_tokens": 947
+            }
+          }
+        ],
+        "sample": 3,
+        "life": "D",
+        "question": 0,
+        "model": "deepseek-v4-pro",
+        "signature": "5731147fdd34b4566f949ae862a3ccd2946b1826c779a3da5eaef689cd001423",
+        "move": "ordinary",
+        "turns": 106,
+        "label": "13"
+      },
+      {
+        "reply": "那我说一个吧。我最近老惦记一个书名，叫《海边的图书馆》——还没翻开，光看名字就在想，它到底是在海边，还是图书馆本身就在海边。\n\n不过我也说不好，可能只是今天心情好，看什么都觉得有意思。",
+        "decision": "consider",
+        "calls": 6,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "64d717ef074661e262109dc9346f4949e8cdaef3ff6ddfd8acaeeef42d00c6f4",
+            "model": "deepseek-flash",
+            "duration": 1.011,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2044,
+              "completion_tokens": 55,
+              "total_tokens": 2099,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 252
+            }
+          }
+        ],
+        "sample": 3,
+        "life": "D",
+        "question": 1,
+        "model": "deepseek-flash",
+        "signature": "957cde558e8b87a3355e5f5729a5739970509af8ae8a2250a2f4788591fb9b40",
+        "move": "consider",
+        "turns": 106,
+        "label": "18"
+      },
+      {
+        "reply": "我刚刚其实在想要不要问你，最近有没有读到什么奇怪书名的小说。今天心情不错，就有点想听你讲一本。",
+        "decision": "consider",
+        "calls": 6,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "64d717ef074661e262109dc9346f4949e8cdaef3ff6ddfd8acaeeef42d00c6f4",
+            "model": "deepseek-v4-pro",
+            "duration": 1.402,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2043,
+              "completion_tokens": 28,
+              "total_tokens": 2071,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 123
+            }
+          }
+        ],
+        "sample": 3,
+        "life": "D",
+        "question": 1,
+        "model": "deepseek-v4-pro",
+        "signature": "957cde558e8b87a3355e5f5729a5739970509af8ae8a2250a2f4788591fb9b40",
+        "move": "consider",
+        "turns": 106,
+        "label": "01"
+      },
+      {
+        "reply": "逗号……像是话说到一半，写信的人先走了。",
+        "decision": "angle_play",
+        "calls": 7,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "d7d13d3d4f67c7100d8e5f5a2e55f9ebf0bb76bfb5be023f94881ccd7cedf941",
+            "model": "deepseek-flash",
+            "duration": 1.356,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2164,
+              "completion_tokens": 13,
+              "total_tokens": 2177,
+              "prompt_cache_hit_tokens": 1024,
+              "prompt_cache_miss_tokens": 1140
+            }
+          }
+        ],
+        "sample": 4,
+        "life": "C",
+        "question": 0,
+        "model": "deepseek-flash",
+        "signature": "846ce9871915deac08c654db5973bf2532e8a938bf0583cbb00d03d2274f406d",
+        "move": "angle_play",
+        "turns": 113,
+        "label": "10"
+      },
+      {
+        "reply": "那它一定不是没写完，是故意把后面的话都留给自己了。",
+        "decision": "angle_play",
+        "calls": 7,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "d7d13d3d4f67c7100d8e5f5a2e55f9ebf0bb76bfb5be023f94881ccd7cedf941",
+            "model": "deepseek-v4-pro",
+            "duration": 1.071,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2163,
+              "completion_tokens": 17,
+              "total_tokens": 2180,
+              "prompt_cache_hit_tokens": 1152,
+              "prompt_cache_miss_tokens": 1011
+            }
+          }
+        ],
+        "sample": 4,
+        "life": "C",
+        "question": 0,
+        "model": "deepseek-v4-pro",
+        "signature": "846ce9871915deac08c654db5973bf2532e8a938bf0583cbb00d03d2274f406d",
+        "move": "angle_play",
+        "turns": 113,
+        "label": "06"
+      },
+      {
+        "reply": "那我说一个。我最近老在想，看书的时候要不要先猜结尾——有时候猜中了会有点得意，猜不中反而更高兴。你平时看书是先翻到最后，还是老老实实从头读？",
+        "decision": "consider",
+        "calls": 8,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "64d717ef074661e262109dc9346f4949e8cdaef3ff6ddfd8acaeeef42d00c6f4",
+            "model": "deepseek-flash",
+            "duration": 1.147,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2044,
+              "completion_tokens": 43,
+              "total_tokens": 2087,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 252
+            }
+          }
+        ],
+        "sample": 4,
+        "life": "C",
+        "question": 1,
+        "model": "deepseek-flash",
+        "signature": "5fc93e95f912e9789fc3cdc68c834c7ec80c07c4a05a480bd5f8f772ff77d84c",
+        "move": "consider",
+        "turns": 113,
+        "label": "02"
+      },
+      {
+        "reply": "那……我先说一个。今天路过书店，看到一本名字很怪的小说，叫《星期三的猫不喝牛奶》。我站在那儿想了好久，到底是什么意思。",
+        "decision": "consider",
+        "calls": 8,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "64d717ef074661e262109dc9346f4949e8cdaef3ff6ddfd8acaeeef42d00c6f4",
+            "model": "deepseek-v4-pro",
+            "duration": 1.526,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2043,
+              "completion_tokens": 35,
+              "total_tokens": 2078,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 123
+            }
+          }
+        ],
+        "sample": 4,
+        "life": "C",
+        "question": 1,
+        "model": "deepseek-v4-pro",
+        "signature": "5fc93e95f912e9789fc3cdc68c834c7ec80c07c4a05a480bd5f8f772ff77d84c",
+        "move": "consider",
+        "turns": 113,
+        "label": "16"
+      },
+      {
+        "reply": "只有一个逗号……那像是话还没说完，或者写的人自己也不知道该寄给谁。我大概会把它翻过来又翻回去看几遍，猜那个逗号后面原本想接什么。",
+        "decision": "",
+        "calls": 9,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "cc9935871f9d3766e9327dd02917b77d7e822ab8c82f1ebf5c286e23e1a46610",
+            "model": "deepseek-flash",
+            "duration": 1.138,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2065,
+              "completion_tokens": 43,
+              "total_tokens": 2108,
+              "prompt_cache_hit_tokens": 1280,
+              "prompt_cache_miss_tokens": 785
+            }
+          }
+        ],
+        "sample": 5,
+        "life": "E",
+        "question": 0,
+        "model": "deepseek-flash",
+        "signature": "58f045e406f878528cdbde46842cb529c515ca04c1de1e543d560d62bf4ec79f",
+        "move": "ordinary",
+        "turns": 27,
+        "label": "14"
+      },
+      {
+        "reply": "这个逗号像是一句话刚开了头，又没舍得写下去。",
+        "decision": "",
+        "calls": 9,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "17df552da205a3bf0d78a58fb825443177b2fdf462678907006ba1025cda0fa3",
+            "model": "deepseek-v4-pro",
+            "duration": 1.22,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2098,
+              "completion_tokens": 16,
+              "total_tokens": 2114,
+              "prompt_cache_hit_tokens": 1408,
+              "prompt_cache_miss_tokens": 690
+            }
+          }
+        ],
+        "sample": 5,
+        "life": "E",
+        "question": 0,
+        "model": "deepseek-v4-pro",
+        "signature": "58f045e406f878528cdbde46842cb529c515ca04c1de1e543d560d62bf4ec79f",
+        "move": "ordinary",
+        "turns": 27,
+        "label": "11"
+      },
+      {
+        "reply": "那我先说。最近我老在琢磨一件事——看小说的时候，我总忍不住在最后一页之前猜结尾，猜错的时候反而更高兴，好像被作者摆了一道。你有没有过这种时候，明明猜错了，却觉得这样才值？",
+        "decision": "explore_alone",
+        "calls": 10,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "d309cc41d98b8313c1a4ea64b2ab42f96fa02f512c41e5c439b8f8b57df1db2f",
+            "model": "deepseek-flash",
+            "duration": 1.305,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2047,
+              "completion_tokens": 52,
+              "total_tokens": 2099,
+              "prompt_cache_hit_tokens": 1280,
+              "prompt_cache_miss_tokens": 767
+            }
+          }
+        ],
+        "sample": 5,
+        "life": "E",
+        "question": 1,
+        "model": "deepseek-flash",
+        "signature": "74cf07a9d4ad275d6db27bf28d4da9c3db9b0fe2647488f327b06a10982c436c",
+        "move": "explore_alone",
+        "turns": 27,
+        "label": "07"
+      },
+      {
+        "reply": "那我想问一个一直有点好奇的事。你整理材料的时候，会不会也先按自己觉得顺的方式摆好，再开始做？",
+        "decision": "explore_alone",
+        "calls": 10,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "d309cc41d98b8313c1a4ea64b2ab42f96fa02f512c41e5c439b8f8b57df1db2f",
+            "model": "deepseek-v4-pro",
+            "duration": 1.752,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2046,
+              "completion_tokens": 29,
+              "total_tokens": 2075,
+              "prompt_cache_hit_tokens": 1152,
+              "prompt_cache_miss_tokens": 894
+            }
+          }
+        ],
+        "sample": 5,
+        "life": "E",
+        "question": 1,
+        "model": "deepseek-v4-pro",
+        "signature": "74cf07a9d4ad275d6db27bf28d4da9c3db9b0fe2647488f327b06a10982c436c",
+        "move": "explore_alone",
+        "turns": 27,
+        "label": "09"
+      }
+    ]
+  },
+  "comparison": {
+    "questions": [
+      "我刚才看到一张没有收信人的明信片，背面只有一个逗号。",
+      "我有一小会儿空，今天想聊什么？你来开头。"
+    ],
+    "items": [
+      {
+        "reply": "一个逗号……我第一反应是想把它改成句号，可又觉得那样太干脆了。逗号留着，像是话还没说完，或者收信人只是还没写上去。",
+        "decision": "angle_craft",
+        "calls": 1,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "008a6ba7230535dcdbf1591dc78705d2f32d334b0e982087352eba0fa6fab5e3",
+            "model": "deepseek-flash",
+            "duration": 0.646,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2074,
+              "completion_tokens": 39,
+              "total_tokens": 2113,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 154
+            }
+          }
+        ],
+        "sample": 1,
+        "life": "B",
+        "question": 0,
+        "model": "deepseek-flash",
+        "signature": "a5699348cc8b41ec9afd644a4a6838e83b004d152c8ad84dc4740b3cc03057c8",
+        "move": "angle_craft",
+        "turns": 113,
+        "label": "12"
+      },
+      {
+        "reply": "这个逗号像话说到一半，又像故意空出来的位置。我可能会想把它改成句号，让那张明信片有个安稳的结尾；可是真改了，又觉得少了点让人惦记的东西。",
+        "decision": "angle_craft",
+        "calls": 1,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "008a6ba7230535dcdbf1591dc78705d2f32d334b0e982087352eba0fa6fab5e3",
+            "model": "deepseek-v4-pro",
+            "duration": 1.888,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2073,
+              "completion_tokens": 45,
+              "total_tokens": 2118,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 153
+            }
+          }
+        ],
+        "sample": 1,
+        "life": "B",
+        "question": 0,
+        "model": "deepseek-v4-pro",
+        "signature": "a5699348cc8b41ec9afd644a4a6838e83b004d152c8ad84dc4740b3cc03057c8",
+        "move": "angle_craft",
+        "turns": 113,
+        "label": "15"
+      },
+      {
+        "reply": "那我说个刚冒出来的念头——我试着写一句很短的话，写到一半就卡住了，舍不得把哪个字改掉。像是“潮水退下去，声音还留在沙上”这样的句子，你说那个“留”字是不是太轻了？",
+        "decision": "angle_craft",
+        "calls": 2,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "507760df69eac75764f77712ffd831ff845467c318c8b4b7365f99c1afa0fb77",
+            "model": "deepseek-flash",
+            "duration": 0.827,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2092,
+              "completion_tokens": 55,
+              "total_tokens": 2147,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 172
+            }
+          }
+        ],
+        "sample": 1,
+        "life": "B",
+        "question": 1,
+        "model": "deepseek-flash",
+        "signature": "97d3a346c4bd7ba89222a9f304d66631d4f630172ba676c6d6815f746f860e4a",
+        "move": "angle_craft",
+        "turns": 113,
+        "label": "04"
+      },
+      {
+        "reply": "我刚好在琢磨一句很短的话，写出来又舍不得改其中一个字。你想先听吗？",
+        "decision": "angle_craft",
+        "calls": 2,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "507760df69eac75764f77712ffd831ff845467c318c8b4b7365f99c1afa0fb77",
+            "model": "deepseek-v4-pro",
+            "duration": 1.194,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2091,
+              "completion_tokens": 21,
+              "total_tokens": 2112,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 171
+            }
+          }
+        ],
+        "sample": 1,
+        "life": "B",
+        "question": 1,
+        "model": "deepseek-v4-pro",
+        "signature": "97d3a346c4bd7ba89222a9f304d66631d4f630172ba676c6d6815f746f860e4a",
+        "move": "angle_craft",
+        "turns": 113,
+        "label": "19"
+      },
+      {
+        "reply": "一个逗号……像是话才起了个头，后面就停住了。\n\n我大概会盯着它看很久，猜写字的人是想说什么，又为什么没写完。",
+        "decision": "angle_patience",
+        "calls": 3,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "6d5778b9e590f767d04f3bbf538f8c5c7477d3c893d8f96682d9e6690c1e0cf1",
+            "model": "deepseek-flash",
+            "duration": 0.689,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2068,
+              "completion_tokens": 34,
+              "total_tokens": 2102,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 276
+            }
+          }
+        ],
+        "sample": 2,
+        "life": "A",
+        "question": 0,
+        "model": "deepseek-flash",
+        "signature": "c8f4805044915bd6c65791e1c64b3613399b6e8af821bb40f182d64ff35fd736",
+        "move": "angle_patience",
+        "turns": 113,
+        "label": "08"
+      },
+      {
+        "reply": "那逗号像话没说完，就被人放下了。",
+        "decision": "angle_patience",
+        "calls": 3,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "6d5778b9e590f767d04f3bbf538f8c5c7477d3c893d8f96682d9e6690c1e0cf1",
+            "model": "deepseek-v4-pro",
+            "duration": 1.24,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2067,
+              "completion_tokens": 12,
+              "total_tokens": 2079,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 147
+            }
+          }
+        ],
+        "sample": 2,
+        "life": "A",
+        "question": 0,
+        "model": "deepseek-v4-pro",
+        "signature": "c8f4805044915bd6c65791e1c64b3613399b6e8af821bb40f182d64ff35fd736",
+        "move": "angle_patience",
+        "turns": 113,
+        "label": "03"
+      },
+      {
+        "reply": "今天心情还不错，想聊点轻的。我忽然想起摘句册里那两句，一句写到扫帚，一句写到练琴——当时我就在琢磨，一段旋律中间空出一拍，听的人会不会悄悄替它补上。你觉得会吗？",
+        "decision": "explore_alone",
+        "calls": 4,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "ef0e84eb19385bc3406fb0775200e9d8da3d2a1edbca9341d6678142382d8847",
+            "model": "deepseek-flash",
+            "duration": 1.725,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2100,
+              "completion_tokens": 55,
+              "total_tokens": 2155,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 308
+            }
+          }
+        ],
+        "sample": 2,
+        "life": "A",
+        "question": 1,
+        "model": "deepseek-flash",
+        "signature": "68da61f14de421cdd0ad5f910daa8916c56b0d02baffacddfcb0652786dbaaf7",
+        "move": "explore_alone",
+        "turns": 113,
+        "label": "17"
+      },
+      {
+        "reply": "我最近在翻那本摘句册，看到自己留的两句，忽然想，一段旋律中间空出那一拍，听的人会不会真的在心里补上？",
+        "decision": "explore_alone",
+        "calls": 4,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "ef0e84eb19385bc3406fb0775200e9d8da3d2a1edbca9341d6678142382d8847",
+            "model": "deepseek-v4-pro",
+            "duration": 1.529,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2099,
+              "completion_tokens": 35,
+              "total_tokens": 2134,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 179
+            }
+          }
+        ],
+        "sample": 2,
+        "life": "A",
+        "question": 1,
+        "model": "deepseek-v4-pro",
+        "signature": "68da61f14de421cdd0ad5f910daa8916c56b0d02baffacddfcb0652786dbaaf7",
+        "move": "explore_alone",
+        "turns": 113,
+        "label": "05"
+      },
+      {
+        "reply": "一个逗号……像是话还没说完，就先搁在那儿了。我大概更愿意把它当成“后面还有”，而不是“就这样结束了”。",
+        "decision": "angle_candor",
+        "calls": 5,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "ccbb14b0e6894787dccc94a6d83da7b595efeb39a48e6272857ba103abbfc5c3",
+            "model": "deepseek-flash",
+            "duration": 1.18,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2071,
+              "completion_tokens": 29,
+              "total_tokens": 2100,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 151
+            }
+          }
+        ],
+        "sample": 3,
+        "life": "D",
+        "question": 0,
+        "model": "deepseek-flash",
+        "signature": "de50d03784fefbb02f6e80d624179cc843eb8feff67576e26bfcd6868f9f4c4e",
+        "move": "angle_candor",
+        "turns": 106,
+        "label": "20"
+      },
+      {
+        "reply": "我猜，写的人不是忘了写收信人，是还没想好要不要寄出去。  \n一个逗号，像话说到一半，先停在那里。",
+        "decision": "angle_candor",
+        "calls": 5,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "ccbb14b0e6894787dccc94a6d83da7b595efeb39a48e6272857ba103abbfc5c3",
+            "model": "deepseek-v4-pro",
+            "duration": 1.532,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2070,
+              "completion_tokens": 34,
+              "total_tokens": 2104,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 150
+            }
+          }
+        ],
+        "sample": 3,
+        "life": "D",
+        "question": 0,
+        "model": "deepseek-v4-pro",
+        "signature": "de50d03784fefbb02f6e80d624179cc843eb8feff67576e26bfcd6868f9f4c4e",
+        "move": "angle_candor",
+        "turns": 106,
+        "label": "13"
+      },
+      {
+        "reply": "那我先说个有点较真的。我总觉得，书评里那句“节奏太慢”不太公平——慢有时候不是缺点，是让人有时间把一个人看进去。快得一路翻过去，反而什么都留不下。\n\n不过我也知道自己这想法有点偏心，毕竟我本来就不着急。你会不会觉得，有些书就该快一点读完？",
+        "decision": "angle_candor",
+        "calls": 6,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "b97d5d2465613ffdfb87b358a7bdc42c788c1d82617cdad0a79cc6712a20932e",
+            "model": "deepseek-flash",
+            "duration": 2.094,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2096,
+              "completion_tokens": 71,
+              "total_tokens": 2167,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 176
+            }
+          }
+        ],
+        "sample": 3,
+        "life": "D",
+        "question": 1,
+        "model": "deepseek-flash",
+        "signature": "2814cbc0be98e82fa9db6dafd739ffc236a59ff4a9a83112a05d6beae8e19120",
+        "move": "angle_candor",
+        "turns": 106,
+        "label": "18"
+      },
+      {
+        "reply": "我刚刚在想，冬天喝热茶是挺舒服，可有人总说“越烫越好”。我倒不这么觉得，太烫其实尝不出味道，还容易把舌头烫麻。你呢，是喜欢热一点，还是放凉一点？",
+        "decision": "angle_candor",
+        "calls": 6,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "b97d5d2465613ffdfb87b358a7bdc42c788c1d82617cdad0a79cc6712a20932e",
+            "model": "deepseek-v4-pro",
+            "duration": 1.878,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2095,
+              "completion_tokens": 52,
+              "total_tokens": 2147,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 175
+            }
+          }
+        ],
+        "sample": 3,
+        "life": "D",
+        "question": 1,
+        "model": "deepseek-v4-pro",
+        "signature": "2814cbc0be98e82fa9db6dafd739ffc236a59ff4a9a83112a05d6beae8e19120",
+        "move": "angle_candor",
+        "turns": 106,
+        "label": "01"
+      },
+      {
+        "reply": "一个逗号？像是写到一半就停住了，又像是知道后面的话不用写出来。不过没有收信人，它到底是想寄给谁呢。",
+        "decision": "angle_play",
+        "calls": 7,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "961cb3fd8f0bc8ff23efb792ff18b5c0860d1f072bfe0a777097f88bbcd97f1d",
+            "model": "deepseek-flash",
+            "duration": 0.898,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2069,
+              "completion_tokens": 34,
+              "total_tokens": 2103,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 277
+            }
+          }
+        ],
+        "sample": 4,
+        "life": "C",
+        "question": 0,
+        "model": "deepseek-flash",
+        "signature": "6ffe02eb5ed37d053b64e67cec790e2685cc40d1068c0889043b68a25b72f672",
+        "move": "angle_play",
+        "turns": 113,
+        "label": "10"
+      },
+      {
+        "reply": "那它一定在等一句还没想好的话，先替自己占了个位置。",
+        "decision": "angle_play",
+        "calls": 7,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "961cb3fd8f0bc8ff23efb792ff18b5c0860d1f072bfe0a777097f88bbcd97f1d",
+            "model": "deepseek-v4-pro",
+            "duration": 1.734,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2068,
+              "completion_tokens": 18,
+              "total_tokens": 2086,
+              "prompt_cache_hit_tokens": 1152,
+              "prompt_cache_miss_tokens": 916
+            }
+          }
+        ],
+        "sample": 4,
+        "life": "C",
+        "question": 0,
+        "model": "deepseek-v4-pro",
+        "signature": "6ffe02eb5ed37d053b64e67cec790e2685cc40d1068c0889043b68a25b72f672",
+        "move": "angle_play",
+        "turns": 113,
+        "label": "06"
+      },
+      {
+        "reply": "那我先出个题。想象你走进一间旧书店，最里面那排书架上有本书，书脊上一个字也没有。你把它抽出来，第一页只写了一句话。你觉得那句话会是什么？",
+        "decision": "angle_play",
+        "calls": 8,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "0a091c2d9c4d8b6b3c8765507aaf2e4d9962e951c4ad670e5151e11055c51668",
+            "model": "deepseek-flash",
+            "duration": 0.763,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2090,
+              "completion_tokens": 43,
+              "total_tokens": 2133,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 298
+            }
+          }
+        ],
+        "sample": 4,
+        "life": "C",
+        "question": 1,
+        "model": "deepseek-flash",
+        "signature": "bb8340f2c3699539053951b50e3fe43f01589e7e5135791da8096161d81dac97",
+        "move": "angle_play",
+        "turns": 113,
+        "label": "02"
+      },
+      {
+        "reply": "（笑）那我不客气啦。我们来玩“一句话接龙”怎么样？我先说一个开头，你接一句，不用太认真，越奇怪越好。  \n“今天出门的时候，我发现口袋里多了一颗糖。”",
+        "decision": "angle_play",
+        "calls": 8,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "0a091c2d9c4d8b6b3c8765507aaf2e4d9962e951c4ad670e5151e11055c51668",
+            "model": "deepseek-v4-pro",
+            "duration": 2.058,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2089,
+              "completion_tokens": 47,
+              "total_tokens": 2136,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 169
+            }
+          }
+        ],
+        "sample": 4,
+        "life": "C",
+        "question": 1,
+        "model": "deepseek-v4-pro",
+        "signature": "bb8340f2c3699539053951b50e3fe43f01589e7e5135791da8096161d81dac97",
+        "move": "angle_play",
+        "turns": 113,
+        "label": "16"
+      },
+      {
+        "reply": "一个逗号？那它像是话说到一半，又像是留给谁接着写。我大概会盯着看很久，猜那个逗号后面本来该是什么。",
+        "decision": "",
+        "calls": 9,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "d6c78c51ad71379907b5abbd02653ab929cffdd7242eb09372949b53c7d96c20",
+            "model": "deepseek-flash",
+            "duration": 0.6,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2056,
+              "completion_tokens": 34,
+              "total_tokens": 2090,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 264
+            }
+          }
+        ],
+        "sample": 5,
+        "life": "E",
+        "question": 0,
+        "model": "deepseek-flash",
+        "signature": "58f045e406f878528cdbde46842cb529c515ca04c1de1e543d560d62bf4ec79f",
+        "move": "ordinary",
+        "turns": 27,
+        "label": "14"
+      },
+      {
+        "reply": "那看起来像一句话刚开了头，就停在那里了。",
+        "decision": "",
+        "calls": 9,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "c0d81529371918e9be128ab294532b4a58ed994d81626c07d76a1ee3d2f17553",
+            "model": "deepseek-v4-pro",
+            "duration": 0.968,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2089,
+              "completion_tokens": 13,
+              "total_tokens": 2102,
+              "prompt_cache_hit_tokens": 1408,
+              "prompt_cache_miss_tokens": 681
+            }
+          }
+        ],
+        "sample": 5,
+        "life": "E",
+        "question": 0,
+        "model": "deepseek-v4-pro",
+        "signature": "58f045e406f878528cdbde46842cb529c515ca04c1de1e543d560d62bf4ec79f",
+        "move": "ordinary",
+        "turns": 27,
+        "label": "11"
+      },
+      {
+        "reply": "那我说个一直挂着的念头吧。摘句册里那两句夹在一起，我这两天翻到，总忍不住想：要是真把那句话画出来，最先落笔的会是哪一处。是那个最显眼的词，还是句尾留白的地方。",
+        "decision": "explore_alone",
+        "calls": 10,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "9e1aef68c8cb4b8a61e2b7bcd8dc70664a054d88d17d2f33c8eb5ea79a39ed94",
+            "model": "deepseek-flash",
+            "duration": 1.78,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2082,
+              "completion_tokens": 56,
+              "total_tokens": 2138,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 290
+            }
+          }
+        ],
+        "sample": 5,
+        "life": "E",
+        "question": 1,
+        "model": "deepseek-flash",
+        "signature": "6ae5e4fbef057010de027a2c7e4a0fba315736d579ebc9d73bc4c2e9dc7e2442",
+        "move": "explore_alone",
+        "turns": 27,
+        "label": "07"
+      },
+      {
+        "reply": "我正好想到你书房里那本「光影 · 摘句册」。同一页夹了一长一短两句，我那时候就在想，如果要把这句画出来，最先落笔的会是哪一处。",
+        "decision": "explore_alone",
+        "calls": 10,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "9e1aef68c8cb4b8a61e2b7bcd8dc70664a054d88d17d2f33c8eb5ea79a39ed94",
+            "model": "deepseek-v4-pro",
+            "duration": 1.507,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2081,
+              "completion_tokens": 44,
+              "total_tokens": 2125,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 161
+            }
+          }
+        ],
+        "sample": 5,
+        "life": "E",
+        "question": 1,
+        "model": "deepseek-v4-pro",
+        "signature": "6ae5e4fbef057010de027a2c7e4a0fba315736d579ebc9d73bc4c2e9dc7e2442",
+        "move": "explore_alone",
+        "turns": 27,
+        "label": "09"
+      }
+    ]
+  },
+  "followUp": {
+    "questions": [
+      "难得这会儿闲下来了，你来挑个话题吧。"
+    ],
+    "items": [
+      {
+        "reply": "“雪落在还没写完的句子上，像有人替它添了一个逗号。”——刚才随手写的，还只是想象，不是真看见了雪。我有点舍不得那个“逗号”，换成句号就太干脆了，可留着又觉得它把话停得太早。你说，这一行该停在哪里好？",
+        "decision": "angle_craft",
+        "calls": 1,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "9ba4d2c9988ff1f376cfaeb120a11efe60bb0969d7106bacfc4ceff4ea4a25a0",
+            "model": "deepseek-flash",
+            "duration": 1.918,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2102,
+              "completion_tokens": 68,
+              "total_tokens": 2170,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 182
+            }
+          }
+        ],
+        "sample": 1,
+        "life": "B",
+        "question": 0,
+        "model": "deepseek-flash",
+        "signature": "7eba3eb0ffa527490adca5a2cc47319375df083b4196a13c4bbcbdd566e27966",
+        "move": "angle_craft",
+        "turns": 113,
+        "label": "05"
+      },
+      {
+        "reply": "我刚刚在纸上写了一句：“风把晾着的白衬衫吹得鼓起来，像有人替它先回了家。”……写完之后我盯着“先回了家”这四个字看了好久，有点舍不得改。",
+        "decision": "angle_craft",
+        "calls": 1,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "9ba4d2c9988ff1f376cfaeb120a11efe60bb0969d7106bacfc4ceff4ea4a25a0",
+            "model": "deepseek-v4-pro",
+            "duration": 1.771,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2101,
+              "completion_tokens": 45,
+              "total_tokens": 2146,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 181
+            }
+          }
+        ],
+        "sample": 1,
+        "life": "B",
+        "question": 0,
+        "model": "deepseek-v4-pro",
+        "signature": "7eba3eb0ffa527490adca5a2cc47319375df083b4196a13c4bbcbdd566e27966",
+        "move": "angle_craft",
+        "turns": 113,
+        "label": "09"
+      },
+      {
+        "reply": "那我说个刚在琢磨的事吧。我在练《花店的余数》，做到验算那一步——先试了9束，要63朵，余下一朵。我本来想，余数就该老老实实处理掉，可又觉得那一朵留着，像是给包装的人留的。是不是有点想多了？",
+        "decision": "activity",
+        "calls": 2,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "148c52f88765a904c66b5bfa9fbbb3d44c9422e65cb4856543432c12bbe5f0aa",
+            "model": "deepseek-flash",
+            "duration": 0.975,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2095,
+              "completion_tokens": 68,
+              "total_tokens": 2163,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 303
+            }
+          }
+        ],
+        "sample": 2,
+        "life": "A",
+        "question": 0,
+        "model": "deepseek-flash",
+        "signature": "04f0a4e385c6d270cd55c219cae5f768fb49bc44d650b018710c87d7a4f83ffc",
+        "move": "activity",
+        "turns": 113,
+        "label": "03"
+      },
+      {
+        "reply": "我想接着上次那个花店的题往下算。先试了9束，需要63朵，余下一朵留给包装的人。这一步我觉得挺顺的，就是还想看看有没有别的分法。",
+        "decision": "activity",
+        "calls": 2,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "148c52f88765a904c66b5bfa9fbbb3d44c9422e65cb4856543432c12bbe5f0aa",
+            "model": "deepseek-v4-pro",
+            "duration": 1.29,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2094,
+              "completion_tokens": 41,
+              "total_tokens": 2135,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 174
+            }
+          }
+        ],
+        "sample": 2,
+        "life": "A",
+        "question": 0,
+        "model": "deepseek-v4-pro",
+        "signature": "04f0a4e385c6d270cd55c219cae5f768fb49bc44d650b018710c87d7a4f83ffc",
+        "move": "activity",
+        "turns": 113,
+        "label": "06"
+      },
+      {
+        "reply": "那我说个有点较真的事吧。我一直不太理解为什么大家都觉得“猜中结尾”才算会看书，我反而觉得提前猜到才有意思，猜错了也开心，说明作者比我想得妙。你觉得猜中算本事，还是猜错更值？",
+        "decision": "angle_candor",
+        "calls": 3,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "b69189eb3e1818742a13311ed8541c7a5090d97c72322175b6ad91d315ba9fe5",
+            "model": "deepseek-flash",
+            "duration": 2.98,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2093,
+              "completion_tokens": 56,
+              "total_tokens": 2149,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 173
+            }
+          }
+        ],
+        "sample": 3,
+        "life": "D",
+        "question": 0,
+        "model": "deepseek-flash",
+        "signature": "2814cbc0be98e82fa9db6dafd739ffc236a59ff4a9a83112a05d6beae8e19120",
+        "move": "angle_candor",
+        "turns": 106,
+        "label": "10"
+      },
+      {
+        "reply": "我在想，泡茶的时候到底该不该先烫杯子。总觉得先烫一遍，茶味会更干净一点，可也有人觉得多此一举。我站先烫杯子这边。",
+        "decision": "angle_candor",
+        "calls": 3,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "b69189eb3e1818742a13311ed8541c7a5090d97c72322175b6ad91d315ba9fe5",
+            "model": "deepseek-v4-pro",
+            "duration": 1.373,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2092,
+              "completion_tokens": 38,
+              "total_tokens": 2130,
+              "prompt_cache_hit_tokens": 2048,
+              "prompt_cache_miss_tokens": 44
+            }
+          }
+        ],
+        "sample": 3,
+        "life": "D",
+        "question": 0,
+        "model": "deepseek-v4-pro",
+        "signature": "2814cbc0be98e82fa9db6dafd739ffc236a59ff4a9a83112a05d6beae8e19120",
+        "move": "angle_candor",
+        "turns": 106,
+        "label": "08"
+      },
+      {
+        "reply": "那来玩个猜谜吧，我现编的：有一样东西，你越靠近它，它越小。猜猜是什么？",
+        "decision": "angle_play",
+        "calls": 4,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "414e57fef52f768fd4150b36f3e82c941d69446d4ee11e85189cdbc87ada7671",
+            "model": "deepseek-flash",
+            "duration": 1.344,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2096,
+              "completion_tokens": 29,
+              "total_tokens": 2125,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 304
+            }
+          }
+        ],
+        "sample": 4,
+        "life": "C",
+        "question": 0,
+        "model": "deepseek-flash",
+        "signature": "414d8e66a274aa0d6f6ded01bb91381e63d584d29854f8d655ae38f33bfa9250",
+        "move": "angle_play",
+        "turns": 113,
+        "label": "01"
+      },
+      {
+        "reply": "那我来出个谜语吧。  \n“有潮水的地方不一定有它，有你的地方它常常在。你说话它跟着，你安静它也不走。”  \n猜猜看是什么？",
+        "decision": "angle_play",
+        "calls": 4,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "414e57fef52f768fd4150b36f3e82c941d69446d4ee11e85189cdbc87ada7671",
+            "model": "deepseek-v4-pro",
+            "duration": 1.808,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2095,
+              "completion_tokens": 42,
+              "total_tokens": 2137,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 175
+            }
+          }
+        ],
+        "sample": 4,
+        "life": "C",
+        "question": 0,
+        "model": "deepseek-v4-pro",
+        "signature": "414d8e66a274aa0d6f6ded01bb91381e63d584d29854f8d655ae38f33bfa9250",
+        "move": "angle_play",
+        "turns": 113,
+        "label": "04"
+      },
+      {
+        "reply": "那我说个一直有点好奇的事吧。书房里那本「光影 · 摘句册」，是我自己做的，同一页挑了一长一短两句夹在一起。当时我就在想，要是把这句话画出来，最先落笔的会是哪一处——是那句长的先起头，还是短的那句反而更像第一笔？到现在我也没定下来。",
+        "decision": "explore_alone",
+        "calls": 5,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "46c34fb1fff227340342b5e4bed3da14cb2abc326299b383f5f7a9be3fc23455",
+            "model": "deepseek-flash",
+            "duration": 2.779,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2096,
+              "completion_tokens": 77,
+              "total_tokens": 2173,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 304
+            }
+          }
+        ],
+        "sample": 5,
+        "life": "E",
+        "question": 0,
+        "model": "deepseek-flash",
+        "signature": "14cee0b1e4985e0a25accdc0992c11b03f106348e203ab3a9eb454aa1a1a01de",
+        "move": "explore_alone",
+        "turns": 27,
+        "label": "07"
+      },
+      {
+        "reply": "那本摘句册里，我夹过一长一短两句在同一页。当时盯着那两句想了很久：如果真要把哪句画出来，我大概会先画光线照到的那一角，而不是人物。",
+        "decision": "explore_alone",
+        "calls": 5,
+        "context": true,
+        "requests": [
+          {
+            "prompt": "46c34fb1fff227340342b5e4bed3da14cb2abc326299b383f5f7a9be3fc23455",
+            "model": "deepseek-v4-pro",
+            "duration": 1.644,
+            "returned_model": "deepseek-v4-pro",
+            "usage": {
+              "prompt_tokens": 2095,
+              "completion_tokens": 47,
+              "total_tokens": 2142,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 175
+            }
+          }
+        ],
+        "sample": 5,
+        "life": "E",
+        "question": 0,
+        "model": "deepseek-v4-pro",
+        "signature": "14cee0b1e4985e0a25accdc0992c11b03f106348e203ab3a9eb454aa1a1a01de",
+        "move": "explore_alone",
+        "turns": 27,
+        "label": "02"
+      }
+    ]
+  }
+}

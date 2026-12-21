@@ -39,6 +39,10 @@ GROWTH_FILES = (Path("giftia/growth.py"), Path("giftia/reading_room.py"), Path("
                 Path("harness/web_studio.py"))
 COMPANION_FILES = (Path("giftia/attunement.py"), Path("giftia/attunement_weights.json"),
                    Path("giftia/recall_checks.py"), Path("giftia/support.py"), Path("giftia/margins.py"))
+EIGHTH_FILES = tuple(Path("giftia", name) for name in (
+    "attention.py", "cadence.py", "cadence_weights.json", "character.py", "continuity.py",
+    "projects.py", "project_material.py",
+))
 FILES = tuple(
     Path("giftia", name + ".py")
     for name in ("inference", "formation", "provenance", "reading_path", "relating", "revisions",
@@ -50,7 +54,7 @@ FILES = tuple(
     Path("harness", name + ".py")
     for name in ("release_config", "role_gateway", "role_service", "serve_release", "voice_engine", "voice_capture", "web_gateway",
                  "web_history", "web_state", "web_voice")
-) + tuple(Path("harness/web", name) for name in ASSETS.values()) + IDENTITY_FILES + VOICE_FILES + COMPANION_FILES + GROWTH_FILES
+) + tuple(Path("harness/web", name) for name in ASSETS.values()) + IDENTITY_FILES + VOICE_FILES + COMPANION_FILES + GROWTH_FILES + EIGHTH_FILES
 SEVENTH_ASSETS = ("room.css", "room.js", "listening.js", "mic-worklet.js")
 SEVENTH_FILES = (tuple(Path("giftia", name + ".py") for name in
                        ("inference", "formation", "provenance", "reading_path", "relating", "revisions"))
@@ -91,7 +95,13 @@ def read(url):
     command = ["curl", "--fail", "--silent", "--max-time", "25" if url.endswith(".webp") else "8", "-H", "Cache-Control: no-cache"]
     if url.startswith(LOOPBACK + "/"):
         command.extend(["-H", "Host: giftia.icu", "-H", "X-Forwarded-Proto: https"])
-    return subprocess.check_output([*command, url])
+    try:
+        return subprocess.check_output([*command, url])
+    except subprocess.CalledProcessError as error:
+        # Only repeat a timed-out public GET. A mismatched payload or a bad health check still fails.
+        if error.returncode != 28 or not url.startswith(ORIGIN + "/"):
+            raise
+        return subprocess.check_output([*command, url])
 
 
 def healthy(base):
@@ -173,10 +183,15 @@ def check_password_rollback(originals):
 
 
 def restore_code(folder):
-    marks = json.loads((folder / "files.json").read_text(encoding="utf-8"))
+    folder = folder.resolve(strict=True)
+    manifest = folder / "files.json"
+    if manifest.resolve() != manifest or not manifest.is_file():
+        raise RuntimeError("Missing or redirected checkpoint manifest")
+    marks = json.loads(manifest.read_text(encoding="utf-8"))
     required = {str(item) for item in FILES}
     with_defaults = required | {str(item) for item in DEFAULTS}
-    before_window_art = required - {"harness/web/" + name for name in WINDOW_ART}
+    before_eighth = required - {str(item) for item in EIGHTH_FILES}
+    before_window_art = before_eighth - {"harness/web/" + name for name in WINDOW_ART}
     pre_seventh = before_window_art - {str(item) for item in SEVENTH_FILES}
     pre_growth = pre_seventh - {str(item) for item in GROWTH_FILES}
     pre_companion = pre_growth - {str(item) for item in COMPANION_FILES}
@@ -190,7 +205,8 @@ def restore_code(folder):
     phase_one = phase_two - {"giftia/appraisal.py", "giftia/psyche.py", "giftia/psyche_history.py", "giftia/motivation.py"}
     legacy = phase_one - {"giftia/dialogue.py", "giftia/inner_life.py", "giftia/retrieval.py"}
     compatible = legacy - {"harness/serve_release.py"}
-    if set(marks) not in (required, with_defaults, before_window_art, before_window_art | {str(item) for item in DEFAULTS},
+    if not isinstance(marks, dict) or set(marks) not in (required, with_defaults, before_eighth, before_eighth | {str(item) for item in DEFAULTS},
+                          before_window_art, before_window_art | {str(item) for item in DEFAULTS},
                           pre_seventh, pre_seventh | {str(item) for item in DEFAULTS},
                           pre_growth, pre_growth | {str(item) for item in DEFAULTS},
                           pre_companion, pre_companion | {str(item) for item in DEFAULTS},
@@ -201,10 +217,19 @@ def restore_code(folder):
         raise RuntimeError("Unexpected checkpoint file set")
     originals = {}
     for path, fingerprint in marks.items():
-        if Path(path) in DEFAULTS and not fingerprint:
-            raise RuntimeError("Missing configuration backup")
-        data = (folder / "source" / path).read_bytes() if fingerprint else None
-        if data is not None and sha256(data).hexdigest() != fingerprint:
+        backup = folder / "source" / path
+        live = live_path(path)
+        if backup.resolve() != backup or live.resolve() != live or (live.exists() and not live.is_file()):
+            raise RuntimeError(f"Redirected checkpoint entry {path}")
+        if fingerprint is None:
+            if Path(path) in DEFAULTS or backup.exists() or backup.is_symlink():
+                raise RuntimeError(f"Inconsistent missing checkpoint entry {path}")
+            originals[path] = None
+            continue
+        if not isinstance(fingerprint, str) or not re.fullmatch(r"[0-9a-f]{64}", fingerprint) or not backup.is_file():
+            raise RuntimeError(f"Invalid checkpoint entry {path}")
+        data = backup.read_bytes()
+        if sha256(data).hexdigest() != fingerprint:
             raise RuntimeError(f"Corrupt checkpoint entry {path}")
         originals[path] = data
     check_password_rollback(originals)
@@ -215,18 +240,33 @@ def restore_code(folder):
             replace(live_path(path), data)
 
 
+def validate_payload(source, paths):
+    """Fail before stopping the service if a release or its rollback would follow a link."""
+    source = source.absolute()
+    payload = {}
+    for path in paths:
+        incoming, live = source / path, live_path(path)
+        if (incoming.resolve() != incoming or not incoming.is_file() or live.resolve() != live
+                or (live.exists() and not live.is_file())):
+            raise RuntimeError(f"Missing or redirected release entry {path}")
+        body = incoming.read_bytes()
+        if path.suffix == ".py":
+            compile(body, str(path), "exec")
+        elif path.suffix == ".json":
+            json.loads(body)
+        elif path in DEFAULTS:
+            tomllib.loads(body.decode("utf-8"))
+        payload[path] = body
+    return payload
+
+
 def deploy(source, commit, expected_defaults=None):
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise ValueError("Require the reviewed commit SHA")
     paths = FILES + (DEFAULTS if expected_defaults else ())
     if expected_defaults:
         check_defaults(expected_defaults)
-    payload = {path: (source / path).read_bytes() for path in paths}
-    for path, body in payload.items():
-        if path.suffix == ".py":
-            compile(body, str(path), "exec")
-        elif path in DEFAULTS:
-            tomllib.loads(body.decode("utf-8"))
+    payload = validate_payload(source, paths)
     healthy(LOOPBACK)
     pid = tunnel_pid()
     if not pid.isdecimal() or int(pid) < 1:

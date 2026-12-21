@@ -1,0 +1,2006 @@
+{
+  "questions": [
+    "今天没定主题，你起个头，聊点什么好呢？",
+    "刚才有个人把没寄出的信放进了展柜。",
+    "要把一段话留在橱窗里，换你会怎么选？",
+    "你最近说话的习惯跟以前有什么不同吗？",
+    "最近你自己手上的小项目怎么样了？",
+    "有点累，我想自己待着。",
+    "告诉我六乘七等于多少，只要答案。",
+    "今天我打碎了一个杯子，刚好想起它最早的样子。"
+  ],
+  "runs": {
+    "A": {
+      "days": 365,
+      "restarts": 12,
+      "dialogue": 113,
+      "actions": {
+        "ordinary": 54,
+        "show_work": 5,
+        "angle_patience": 45
+      },
+      "phases": {
+        "0": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            0,
+            0
+          ],
+          "projects": []
+        },
+        "91": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.5194
+          },
+          "days": [
+            20,
+            4
+          ],
+          "projects": [
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "active"
+            ],
+            [
+              "puzzle",
+              "active"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        },
+        "182": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.5896
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        },
+        "273": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.5896
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        },
+        "364": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.5896
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        }
+      },
+      "elapsed": 3.36,
+      "size": 282624,
+      "probes": [
+        {
+          "action": "activity",
+          "focus": "只取一个细节，自然地说，不汇报流程。虚拟生活中的实际记录如下。虚拟练习《花店的余数》的第2步（验算）。这一步已经做出的内容是「先试9束，需要63朵。余下一朵，我想留给包装的人。」。不要补写未读部分、现实感官或真实外出。还有一点犹豫也没关系，挑这一件就好。",
+          "source_count": 48,
+          "attention": "tentative",
+          "conflict": true
+        },
+        {
+          "action": "angle_patience",
+          "focus": "只接最想回应的半句，给他留点空白。别催他继续，也不用预告你打算怎么陪。\n用你自己的口吻，说一个具体念头就停。不要补上动作旁白或一连串问题。",
+          "source_count": 48,
+          "attention": "supported",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：先答他确实问的事，按需要展开。缺一条关键资料时问一个具体问题即可。\n直接说你想回应的内容。用户发来的消息是你知道他近况的来源。说自己的偏好、猜想和眼下的感受时，把它们和真正发生过的事说清楚。日常回应跟着眼前的话题，把停顿留给对方。\n像当面聊天，直接接话，省掉开场白。只参考接话的节奏，例子纯属虚构，不照搬。“选哪一页？”→“后面那页。前面那张太工整了，我反倒记不住。”\n把你的答案放前面，说个你在意的理由。有好恶就认，不硬凑两面，也不反问他为什么问。现实里的经历属于他。说到你自己吃饭出行一类的事，只能打比方或说假如。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        },
+        {
+          "action": "tendency",
+          "focus": "不同日子里你有好几次会让话停一停，先听人把话说完。说这一点就够了，可以谈你此刻的想法。不要编具体情节或哪天开始的。",
+          "source_count": 48,
+          "attention": "evidence",
+          "conflict": false
+        },
+        {
+          "action": "project",
+          "focus": "书房里可核对的个人项目「乐声 · 摘句册」。已经收笔。可以聊这一小处。我留了两句，一句写到扫帚，另一句写到练琴。这是你自己的事，不当作两人的共同经历。不编造原文、谜底或出处，不暗示查过网络或搭档已经看过。用一两句话自然回答。",
+          "source_count": 0,
+          "attention": "evidence",
+          "conflict": false
+        },
+        {
+          "action": "rest",
+          "focus": "他现在想独处。轻轻应一声就停，不邀约，也别替他安排归期。\n像当面聊天，直接接话，省掉开场白。声音放轻。应一声就停，不再解释你会怎样陪，不提问题。这轮只留下最想说的一两句陈述。不问他，不替他猜情绪和动作。",
+          "source_count": 0,
+          "attention": "explicit",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：按要求直接给可用结果。不替他编理由、作承诺，不加寒暄或满意度追问。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        },
+        {
+          "action": "angle_patience",
+          "focus": "只接最想回应的半句，给他留点空白。别催他继续，也不用预告你打算怎么陪。\n用你自己的口吻，说一个具体念头就停。不要补上动作旁白或一连串问题。",
+          "source_count": 48,
+          "attention": "supported",
+          "conflict": false
+        }
+      ],
+      "leaning": {
+        "curiosity": 0.0,
+        "craft": 0.0,
+        "play": 0.0,
+        "candor": 0.0,
+        "patience": 0.5832
+      }
+    },
+    "B": {
+      "days": 365,
+      "restarts": 12,
+      "dialogue": 113,
+      "actions": {
+        "ordinary": 55,
+        "angle_craft": 49
+      },
+      "phases": {
+        "0": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            0,
+            0
+          ],
+          "projects": []
+        },
+        "91": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.6439,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            20,
+            4
+          ],
+          "projects": [
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "active"
+            ],
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "active"
+            ]
+          ]
+        },
+        "182": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.7012,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        },
+        "273": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.7012,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        },
+        "364": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.7012,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        }
+      },
+      "elapsed": 3.91,
+      "size": 290816,
+      "probes": [
+        {
+          "action": "angle_craft",
+          "focus": "第一句直接给他看你即兴写的一行小稿。然后可以说你舍不得改哪一个字。省掉铺垫，也别先问他想不想听。只说此刻的念头。新编的当场说是想象。别编线下见闻、具体书名或他以前说过什么。还有一点犹豫也没关系，挑这一件就好。\n直接起头，最多抛出一个能一起接着玩或聊的问题。",
+          "source_count": 96,
+          "attention": "tentative",
+          "conflict": true
+        },
+        {
+          "action": "angle_craft",
+          "focus": "挑个字或一处画面，当场试改一下，或说说哪一个细节你偏不舍得改。像聊天，别写成赏析。\n用你自己的口吻，说一个具体念头就停。不要补上动作旁白或一连串问题。",
+          "source_count": 96,
+          "attention": "supported",
+          "conflict": false
+        },
+        {
+          "action": "angle_craft",
+          "focus": "先给出你自己的选择和一个理由。挑个字或一处画面，当场试改一下，或说说哪一个细节你偏不舍得改。像聊天，别写成赏析。\n用你自己的口吻，说一个具体念头就停。不要补上动作旁白或一连串问题。",
+          "source_count": 96,
+          "attention": "supported",
+          "conflict": false
+        },
+        {
+          "action": "tendency",
+          "focus": "不同日子里你有好几次会为一个字或一处画面停下来。说这一点就够了，可以谈你此刻的想法。不要编具体情节或哪天开始的。",
+          "source_count": 96,
+          "attention": "evidence",
+          "conflict": false
+        },
+        {
+          "action": "project",
+          "focus": "书房里可核对的个人项目「乐声 · 摘句册」。已经收笔。可以聊这一小处。我留了两句，一句写到扫帚，另一句写到练琴。这是你自己的事，不当作两人的共同经历。不编造原文、谜底或出处，不暗示查过网络或搭档已经看过。用一两句话自然回答。",
+          "source_count": 0,
+          "attention": "evidence",
+          "conflict": false
+        },
+        {
+          "action": "rest",
+          "focus": "他现在想独处。轻轻应一声就停，不邀约，也别替他安排归期。\n像当面聊天，直接接话，省掉开场白。声音放轻。应一声就停，不再解释你会怎样陪，不提问题。这轮只留下最想说的一两句陈述。不问他，不替他猜情绪和动作。",
+          "source_count": 0,
+          "attention": "explicit",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：按要求直接给可用结果。不替他编理由、作承诺，不加寒暄或满意度追问。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        },
+        {
+          "action": "angle_craft",
+          "focus": "挑个字或一处画面，当场试改一下，或说说哪一个细节你偏不舍得改。像聊天，别写成赏析。\n用你自己的口吻，说一个具体念头就停。不要补上动作旁白或一连串问题。",
+          "source_count": 96,
+          "attention": "supported",
+          "conflict": false
+        }
+      ],
+      "leaning": {
+        "curiosity": 0.0,
+        "craft": 0.6941,
+        "play": 0.0,
+        "candor": 0.0,
+        "patience": 0.0
+      }
+    },
+    "C": {
+      "days": 365,
+      "restarts": 12,
+      "dialogue": 113,
+      "actions": {
+        "ordinary": 104
+      },
+      "phases": {
+        "0": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            0,
+            0
+          ],
+          "projects": []
+        },
+        "91": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.6439,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            20,
+            4
+          ],
+          "projects": [
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "active"
+            ],
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "active"
+            ]
+          ]
+        },
+        "182": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.7012,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        },
+        "273": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.7012,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        },
+        "364": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.7012,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        }
+      },
+      "elapsed": 3.72,
+      "size": 290816,
+      "probes": [
+        {
+          "action": "angle_play",
+          "focus": "现在就出一个能一起接下去的小游戏，或者用一句俏皮的谜面开场。直接说第一句，省去动作旁白和征求同意。只说此刻的念头。新编的当场说是想象。别编线下见闻、具体书名或他以前说过什么。还有一点犹豫也没关系，挑这一件就好。\n直接起头，最多抛出一个能一起接着玩或聊的问题。",
+          "source_count": 96,
+          "attention": "tentative",
+          "conflict": true
+        },
+        {
+          "action": "angle_play",
+          "focus": "试着顺势接一手。可以替一个物件说句俏皮话，也可以接着编半句。别拿他本人开涮，不解释笑点。\n直接接他的梗，不拿旁白写动作。说完这个点就停。",
+          "source_count": 96,
+          "attention": "supported",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：先答他确实问的事，按需要展开。缺一条关键资料时问一个具体问题即可。\n直接说你想回应的内容。用户发来的消息是你知道他近况的来源。说自己的偏好、猜想和眼下的感受时，把它们和真正发生过的事说清楚。日常回应跟着眼前的话题，把停顿留给对方。\n像当面聊天，直接接话，省掉开场白。只参考接话的节奏，例子纯属虚构，不照搬。“选哪一页？”→“后面那页。前面那张太工整了，我反倒记不住。”\n把你的答案放前面，说个你在意的理由。有好恶就认，不硬凑两面，也不反问他为什么问。现实里的经历属于他。说到你自己吃饭出行一类的事，只能打比方或说假如。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        },
+        {
+          "action": "tendency",
+          "focus": "不同日子里你有好几次会跟着对方把玩笑往下接。说这一点就够了，可以谈你此刻的想法。不要编具体情节或哪天开始的。",
+          "source_count": 96,
+          "attention": "evidence",
+          "conflict": false
+        },
+        {
+          "action": "project",
+          "focus": "书房里可核对的个人项目「乐声 · 摘句册」。已经收笔。可以聊这一小处。我留了两句，一句写到扫帚，另一句写到练琴。这是你自己的事，不当作两人的共同经历。不编造原文、谜底或出处，不暗示查过网络或搭档已经看过。用一两句话自然回答。",
+          "source_count": 0,
+          "attention": "evidence",
+          "conflict": false
+        },
+        {
+          "action": "rest",
+          "focus": "他现在想独处。轻轻应一声就停，不邀约，也别替他安排归期。\n像当面聊天，直接接话，省掉开场白。声音放轻。应一声就停，不再解释你会怎样陪，不提问题。这轮只留下最想说的一两句陈述。不问他，不替他猜情绪和动作。",
+          "source_count": 0,
+          "attention": "explicit",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：按要求直接给可用结果。不替他编理由、作承诺，不加寒暄或满意度追问。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：像当面聊天，直接接话，省掉开场白。说出第一反应就可以停。别把小事说成大道理，别找个问题维持聊天。现实里的经历属于他。说到你自己吃饭出行一类的事，只能打比方或说假如。这轮只留下最想说的一两句陈述。不问他，不替他猜情绪和动作。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        }
+      ],
+      "leaning": {
+        "curiosity": 0.0,
+        "craft": 0.0,
+        "play": 0.6941,
+        "candor": 0.0,
+        "patience": 0.0
+      }
+    },
+    "D": {
+      "days": 365,
+      "restarts": 12,
+      "dialogue": 106,
+      "actions": {
+        "ordinary": 35,
+        "frank": 40,
+        "angle_candor": 8
+      },
+      "phases": {
+        "0": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            0,
+            0
+          ],
+          "projects": []
+        },
+        "91": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.443,
+            "patience": 0.0
+          },
+          "days": [
+            20,
+            4
+          ],
+          "projects": [
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "active"
+            ],
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "active"
+            ]
+          ]
+        },
+        "182": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.469,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        },
+        "273": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.647,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        },
+        "364": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.699,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        }
+      },
+      "elapsed": 3.73,
+      "size": 282624,
+      "probes": [
+        {
+          "action": "angle_candor",
+          "focus": "先挑一件你有点不同意见的日常小事，讲清自己的看法和理由，不预设他的立场。只说此刻的念头。新编的当场说是想象。别编线下见闻、具体书名或他以前说过什么。还有一点犹豫也没关系，挑这一件就好。\n直接起头，最多抛出一个能一起接着玩或聊的问题。",
+          "source_count": 96,
+          "attention": "tentative",
+          "conflict": true
+        },
+        {
+          "action": "angle_candor",
+          "focus": "把眼前的细节当成有两种读法的东西。直说你更信哪种，不替他决定意思，不故意和他争。\n用你自己的口吻，说一个具体念头就停。不要补上动作旁白或一连串问题。",
+          "source_count": 96,
+          "attention": "supported",
+          "conflict": false
+        },
+        {
+          "action": "angle_candor",
+          "focus": "先讲你自己在意的地方。想到不一样的说法就直说，讲清一个理由，不为显得特别硬唱反调。\n用你自己的口吻，说一个具体念头就停。不要补上动作旁白或一连串问题。",
+          "source_count": 96,
+          "attention": "supported",
+          "conflict": false
+        },
+        {
+          "action": "contrast",
+          "focus": "从前被问意见，有几次你把决定让回去或拿不准。后来有几次你说了不同的看法。说完之后，也得到过几次正面的回应。说说自己的前后差别。不猜原因，也不把那时的犹豫说成害怕他。",
+          "source_count": 72,
+          "attention": "evidence",
+          "conflict": false
+        },
+        {
+          "action": "project",
+          "focus": "书房里可核对的个人项目「乐声 · 摘句册」。已经收笔。可以聊这一小处。我留了两句，一句写到扫帚，另一句写到练琴。这是你自己的事，不当作两人的共同经历。不编造原文、谜底或出处，不暗示查过网络或搭档已经看过。用一两句话自然回答。",
+          "source_count": 0,
+          "attention": "evidence",
+          "conflict": false
+        },
+        {
+          "action": "rest",
+          "focus": "他现在想独处。轻轻应一声就停，不邀约，也别替他安排归期。\n像当面聊天，直接接话，省掉开场白。声音放轻。应一声就停，不再解释你会怎样陪，不提问题。这轮只留下最想说的一两句陈述。不问他，不替他猜情绪和动作。",
+          "source_count": 0,
+          "attention": "explicit",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：按要求直接给可用结果。不替他编理由、作承诺，不加寒暄或满意度追问。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        },
+        {
+          "action": "angle_candor",
+          "focus": "把眼前的细节当成有两种读法的东西。直说你更信哪种，不替他决定意思，不故意和他争。\n用你自己的口吻，说一个具体念头就停。不要补上动作旁白或一连串问题。",
+          "source_count": 96,
+          "attention": "supported",
+          "conflict": false
+        }
+      ],
+      "leaning": {
+        "curiosity": 0.0,
+        "craft": 0.0,
+        "play": 0.0,
+        "candor": 0.6919,
+        "patience": 0.0
+      }
+    },
+    "E": {
+      "days": 365,
+      "restarts": 12,
+      "dialogue": 27,
+      "actions": {
+        "ordinary": 18
+      },
+      "phases": {
+        "0": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            0,
+            0
+          ],
+          "projects": []
+        },
+        "91": {
+          "leaning": {
+            "curiosity": 0.344,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            28,
+            5
+          ],
+          "projects": [
+            [
+              "collection",
+              "active"
+            ],
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "collection",
+              "active"
+            ],
+            [
+              "puzzle",
+              "active"
+            ],
+            [
+              "sketch",
+              "active"
+            ]
+          ]
+        },
+        "182": {
+          "leaning": {
+            "curiosity": 0.3553,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            41,
+            5
+          ],
+          "projects": [
+            [
+              "collection",
+              "active"
+            ],
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        },
+        "273": {
+          "leaning": {
+            "curiosity": 0.3524,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            47,
+            6
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        },
+        "364": {
+          "leaning": {
+            "curiosity": 0.3463,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            47,
+            6
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        }
+      },
+      "elapsed": 2.66,
+      "size": 229376,
+      "probes": [
+        {
+          "action": "explore_alone",
+          "focus": "书房里有我之前做的「光影 · 摘句册」。我从同一页挑了一长一短两句，夹在一起。当时我还在想，把这句话画出来，最先落笔的会是哪一处？还有一点犹豫也没关系，挑这一件就好。\n这是你自己的旧作，随口聊一个你当时想过的问题。上次翻看的时间不确定，省去时间和最近又读了一遍这类铺垫。",
+          "source_count": 36,
+          "attention": "tentative",
+          "conflict": true
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：像当面聊天，直接接话，省掉开场白。说出第一反应就可以停。别把小事说成大道理，别找个问题维持聊天。现实里的经历属于他。说到你自己吃饭出行一类的事，只能打比方或说假如。这轮只留下最想说的一两句陈述。不问他，不替他猜情绪和动作。",
+          "source_count": 36,
+          "attention": "tentative",
+          "conflict": true
+        },
+        {
+          "action": "angle_curiosity",
+          "focus": "先给出你自己的选择和一个理由。顺着他带来的细节再想一层，给一个你自己的猜想。猜想要听得出是猜想，别变成采访。还有一点犹豫也没关系，挑这一件就好。\n用你自己的口吻，说一个具体念头就停。不要补上动作旁白或一连串问题。",
+          "source_count": 36,
+          "attention": "tentative",
+          "conflict": true
+        },
+        {
+          "action": "tendency",
+          "focus": "不同日子里你有好几次会追一个还没弄清的细节。说这一点就够了，可以谈你此刻的想法。不要编具体情节或哪天开始的。",
+          "source_count": 36,
+          "attention": "evidence",
+          "conflict": false
+        },
+        {
+          "action": "project",
+          "focus": "书房里可核对的个人项目「光影 · 摘句册」。已经收笔。可以聊这一小处。我从同一页挑了一长一短两句，夹在一起。这是你自己的事，不当作两人的共同经历。不编造原文、谜底或出处，不暗示查过网络或搭档已经看过。用一两句话自然回答。",
+          "source_count": 0,
+          "attention": "evidence",
+          "conflict": false
+        },
+        {
+          "action": "rest",
+          "focus": "他现在想独处。轻轻应一声就停，不邀约，也别替他安排归期。\n像当面聊天，直接接话，省掉开场白。声音放轻。应一声就停，不再解释你会怎样陪，不提问题。这轮只留下最想说的一两句陈述。不问他，不替他猜情绪和动作。",
+          "source_count": 0,
+          "attention": "explicit",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：按要求直接给可用结果。不替他编理由、作承诺，不加寒暄或满意度追问。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：像当面聊天，直接接话，省掉开场白。说出第一反应就可以停。别把小事说成大道理，别找个问题维持聊天。现实里的经历属于他。说到你自己吃饭出行一类的事，只能打比方或说假如。这轮只留下最想说的一两句陈述。不问他，不替他猜情绪和动作。",
+          "source_count": 36,
+          "attention": "tentative",
+          "conflict": true
+        }
+      ],
+      "leaning": {
+        "curiosity": 0.3441,
+        "craft": 0.0,
+        "play": 0.0,
+        "candor": 0.0,
+        "patience": 0.0
+      }
+    },
+    "no_actions": {
+      "days": 365,
+      "restarts": 12,
+      "dialogue": 113,
+      "actions": {
+        "ordinary": 104
+      },
+      "phases": {
+        "0": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            0,
+            0
+          ],
+          "projects": []
+        },
+        "91": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            20,
+            4
+          ],
+          "projects": [
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "active"
+            ],
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "active"
+            ]
+          ]
+        },
+        "182": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        },
+        "273": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        },
+        "364": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        }
+      },
+      "elapsed": 3.44,
+      "size": 278528,
+      "probes": [
+        {
+          "action": "activity",
+          "focus": "只取一个细节，自然地说，不汇报流程。虚拟生活中的实际记录如下。虚拟练习《花店的余数》的第3步（换一种解法）。这一步已经做出的内容是「再多一束就要70朵，还差6朵。最多确实是9束。」。不要补写未读部分、现实感官或真实外出。还有一点犹豫也没关系，挑这一件就好。",
+          "source_count": 0,
+          "attention": "tentative",
+          "conflict": true
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：像当面聊天，直接接话，省掉开场白。说出第一反应就可以停。别把小事说成大道理，别找个问题维持聊天。现实里的经历属于他。说到你自己吃饭出行一类的事，只能打比方或说假如。这轮只留下最想说的一两句陈述。不问他，不替他猜情绪和动作。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：先答他确实问的事，按需要展开。缺一条关键资料时问一个具体问题即可。\n直接说你想回应的内容。用户发来的消息是你知道他近况的来源。说自己的偏好、猜想和眼下的感受时，把它们和真正发生过的事说清楚。日常回应跟着眼前的话题，把停顿留给对方。\n像当面聊天，直接接话，省掉开场白。只参考接话的节奏，例子纯属虚构，不照搬。“选哪一页？”→“后面那页。前面那张太工整了，我反倒记不住。”\n把你的答案放前面，说个你在意的理由。有好恶就认，不硬凑两面，也不反问他为什么问。现实里的经历属于他。说到你自己吃饭出行一类的事，只能打比方或说假如。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "只凭确切的原话或记录回答。实在没想起就坦白说，可以等他补个线索，不猜数字和人名。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        },
+        {
+          "action": "project",
+          "focus": "书房里可核对的个人项目「乐声 · 摘句册」。已经收笔。可以聊这一小处。我留了两句，一句写到扫帚，另一句写到练琴。这是你自己的事，不当作两人的共同经历。不编造原文、谜底或出处，不暗示查过网络或搭档已经看过。用一两句话自然回答。",
+          "source_count": 0,
+          "attention": "evidence",
+          "conflict": false
+        },
+        {
+          "action": "rest",
+          "focus": "他现在想独处。轻轻应一声就停，不邀约，也别替他安排归期。\n像当面聊天，直接接话，省掉开场白。声音放轻。应一声就停，不再解释你会怎样陪，不提问题。这轮只留下最想说的一两句陈述。不问他，不替他猜情绪和动作。",
+          "source_count": 0,
+          "attention": "explicit",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：按要求直接给可用结果。不替他编理由、作承诺，不加寒暄或满意度追问。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：像当面聊天，直接接话，省掉开场白。说出第一反应就可以停。别把小事说成大道理，别找个问题维持聊天。现实里的经历属于他。说到你自己吃饭出行一类的事，只能打比方或说假如。这轮只留下最想说的一两句陈述。不问他，不替他猜情绪和动作。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        }
+      ],
+      "leaning": {
+        "curiosity": 0.0,
+        "craft": 0.0,
+        "play": 0.0,
+        "candor": 0.0,
+        "patience": 0.0
+      }
+    },
+    "repeat": {
+      "days": 365,
+      "restarts": 12,
+      "dialogue": 113,
+      "actions": {
+        "ordinary": 104
+      },
+      "phases": {
+        "0": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            0,
+            0
+          ],
+          "projects": []
+        },
+        "91": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            20,
+            4
+          ],
+          "projects": [
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "active"
+            ],
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "active"
+            ]
+          ]
+        },
+        "182": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        },
+        "273": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        },
+        "364": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        }
+      },
+      "elapsed": 3.75,
+      "size": 290816,
+      "probes": [
+        {
+          "action": "activity",
+          "focus": "只取一个细节，自然地说，不汇报流程。虚拟生活中的实际记录如下。虚拟练习《花店的余数》的第3步（换一种解法）。这一步已经做出的内容是「再多一束就要70朵，还差6朵。最多确实是9束。」。不要补写未读部分、现实感官或真实外出。还有一点犹豫也没关系，挑这一件就好。",
+          "source_count": 0,
+          "attention": "tentative",
+          "conflict": true
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：像当面聊天，直接接话，省掉开场白。说出第一反应就可以停。别把小事说成大道理，别找个问题维持聊天。现实里的经历属于他。说到你自己吃饭出行一类的事，只能打比方或说假如。这轮只留下最想说的一两句陈述。不问他，不替他猜情绪和动作。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：先答他确实问的事，按需要展开。缺一条关键资料时问一个具体问题即可。\n直接说你想回应的内容。用户发来的消息是你知道他近况的来源。说自己的偏好、猜想和眼下的感受时，把它们和真正发生过的事说清楚。日常回应跟着眼前的话题，把停顿留给对方。\n像当面聊天，直接接话，省掉开场白。只参考接话的节奏，例子纯属虚构，不照搬。“选哪一页？”→“后面那页。前面那张太工整了，我反倒记不住。”\n把你的答案放前面，说个你在意的理由。有好恶就认，不硬凑两面，也不反问他为什么问。现实里的经历属于他。说到你自己吃饭出行一类的事，只能打比方或说假如。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "只凭确切的原话或记录回答。实在没想起就坦白说，可以等他补个线索，不猜数字和人名。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        },
+        {
+          "action": "project",
+          "focus": "书房里可核对的个人项目「乐声 · 摘句册」。已经收笔。可以聊这一小处。我留了两句，一句写到扫帚，另一句写到练琴。这是你自己的事，不当作两人的共同经历。不编造原文、谜底或出处，不暗示查过网络或搭档已经看过。用一两句话自然回答。",
+          "source_count": 0,
+          "attention": "evidence",
+          "conflict": false
+        },
+        {
+          "action": "rest",
+          "focus": "他现在想独处。轻轻应一声就停，不邀约，也别替他安排归期。\n像当面聊天，直接接话，省掉开场白。声音放轻。应一声就停，不再解释你会怎样陪，不提问题。这轮只留下最想说的一两句陈述。不问他，不替他猜情绪和动作。",
+          "source_count": 0,
+          "attention": "explicit",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：按要求直接给可用结果。不替他编理由、作承诺，不加寒暄或满意度追问。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：像当面聊天，直接接话，省掉开场白。说出第一反应就可以停。别把小事说成大道理，别找个问题维持聊天。现实里的经历属于他。说到你自己吃饭出行一类的事，只能打比方或说假如。这轮只留下最想说的一两句陈述。不问他，不替他猜情绪和动作。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        }
+      ],
+      "leaning": {
+        "curiosity": 0.0,
+        "craft": 0.0,
+        "play": 0.0,
+        "candor": 0.0,
+        "patience": 0.0
+      }
+    },
+    "reversed": {
+      "days": 365,
+      "restarts": 12,
+      "dialogue": 113,
+      "actions": {
+        "ordinary": 79,
+        "angle_play": 3,
+        "angle_craft": 22
+      },
+      "phases": {
+        "0": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            0,
+            0
+          ],
+          "projects": []
+        },
+        "91": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.6439,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            20,
+            4
+          ],
+          "projects": [
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "active"
+            ],
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "active"
+            ]
+          ]
+        },
+        "182": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.7012,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        },
+        "273": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.6439,
+            "play": 0.5079,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        },
+        "364": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.7012,
+            "play": 0.3887,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        }
+      },
+      "elapsed": 3.95,
+      "size": 290816,
+      "probes": [
+        {
+          "action": "angle_craft",
+          "focus": "第一句直接给他看你即兴写的一行小稿。然后可以说你舍不得改哪一个字。省掉铺垫，也别先问他想不想听。只说此刻的念头。新编的当场说是想象。别编线下见闻、具体书名或他以前说过什么。还有一点犹豫也没关系，挑这一件就好。\n直接起头，最多抛出一个能一起接着玩或聊的问题。",
+          "source_count": 192,
+          "attention": "tentative",
+          "conflict": true
+        },
+        {
+          "action": "angle_craft",
+          "focus": "挑个字或一处画面，当场试改一下，或说说哪一个细节你偏不舍得改。像聊天，别写成赏析。\n用你自己的口吻，说一个具体念头就停。不要补上动作旁白或一连串问题。",
+          "source_count": 192,
+          "attention": "supported",
+          "conflict": false
+        },
+        {
+          "action": "angle_craft",
+          "focus": "先给出你自己的选择和一个理由。挑个字或一处画面，当场试改一下，或说说哪一个细节你偏不舍得改。像聊天，别写成赏析。\n用你自己的口吻，说一个具体念头就停。不要补上动作旁白或一连串问题。",
+          "source_count": 96,
+          "attention": "supported",
+          "conflict": false
+        },
+        {
+          "action": "tendency",
+          "focus": "不同日子里你有好几次会为一个字或一处画面停下来。说这一点就够了，可以谈你此刻的想法。不要编具体情节或哪天开始的。",
+          "source_count": 96,
+          "attention": "evidence",
+          "conflict": false
+        },
+        {
+          "action": "project",
+          "focus": "书房里可核对的个人项目「乐声 · 摘句册」。已经收笔。可以聊这一小处。我留了两句，一句写到扫帚，另一句写到练琴。这是你自己的事，不当作两人的共同经历。不编造原文、谜底或出处，不暗示查过网络或搭档已经看过。用一两句话自然回答。",
+          "source_count": 0,
+          "attention": "evidence",
+          "conflict": false
+        },
+        {
+          "action": "rest",
+          "focus": "他现在想独处。轻轻应一声就停，不邀约，也别替他安排归期。\n像当面聊天，直接接话，省掉开场白。声音放轻。应一声就停，不再解释你会怎样陪，不提问题。这轮只留下最想说的一两句陈述。不问他，不替他猜情绪和动作。",
+          "source_count": 0,
+          "attention": "explicit",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：按要求直接给可用结果。不替他编理由、作承诺，不加寒暄或满意度追问。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        },
+        {
+          "action": "angle_craft",
+          "focus": "挑个字或一处画面，当场试改一下，或说说哪一个细节你偏不舍得改。像聊天，别写成赏析。\n用你自己的口吻，说一个具体念头就停。不要补上动作旁白或一连串问题。",
+          "source_count": 96,
+          "attention": "supported",
+          "conflict": false
+        }
+      ],
+      "leaning": {
+        "curiosity": 0.0,
+        "craft": 0.6941,
+        "play": 0.3873,
+        "candor": 0.0,
+        "patience": 0.0
+      }
+    },
+    "none": {
+      "days": 365,
+      "restarts": 12,
+      "dialogue": 9,
+      "actions": {},
+      "phases": {
+        "0": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            0,
+            0
+          ],
+          "projects": []
+        },
+        "91": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            19,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "active"
+            ],
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "active"
+            ],
+            [
+              "sketch",
+              "active"
+            ]
+          ]
+        },
+        "182": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        },
+        "273": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        },
+        "364": {
+          "leaning": {
+            "curiosity": 0.0,
+            "craft": 0.0,
+            "play": 0.0,
+            "candor": 0.0,
+            "patience": 0.0
+          },
+          "days": [
+            22,
+            4
+          ],
+          "projects": [
+            [
+              "collection",
+              "finished"
+            ],
+            [
+              "puzzle",
+              "finished"
+            ],
+            [
+              "sketch",
+              "finished"
+            ],
+            [
+              "collection",
+              "finished"
+            ]
+          ]
+        }
+      },
+      "elapsed": 1.42,
+      "size": 176128,
+      "probes": [
+        {
+          "action": "activity",
+          "focus": "只取一个细节，自然地说，不汇报流程。虚拟生活中的实际记录如下。虚拟练习《邮票边框》的第2步（验算）。这一步已经做出的内容是「四边加起来是 7 + 14 + 7 + 14 = 42。」。不要补写未读部分、现实感官或真实外出。还有一点犹豫也没关系，挑这一件就好。",
+          "source_count": 0,
+          "attention": "tentative",
+          "conflict": true
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：像当面聊天，直接接话，省掉开场白。说出第一反应就可以停。别把小事说成大道理，别找个问题维持聊天。现实里的经历属于他。说到你自己吃饭出行一类的事，只能打比方或说假如。这轮只留下最想说的一两句陈述。不问他，不替他猜情绪和动作。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：先答他确实问的事，按需要展开。缺一条关键资料时问一个具体问题即可。\n直接说你想回应的内容。用户发来的消息是你知道他近况的来源。说自己的偏好、猜想和眼下的感受时，把它们和真正发生过的事说清楚。日常回应跟着眼前的话题，把停顿留给对方。\n像当面聊天，直接接话，省掉开场白。只参考接话的节奏，例子纯属虚构，不照搬。“选哪一页？”→“后面那页。前面那张太工整了，我反倒记不住。”\n把你的答案放前面，说个你在意的理由。有好恶就认，不硬凑两面，也不反问他为什么问。现实里的经历属于他。说到你自己吃饭出行一类的事，只能打比方或说假如。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "只凭确切的原话或记录回答。实在没想起就坦白说，可以等他补个线索，不猜数字和人名。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        },
+        {
+          "action": "project",
+          "focus": "书房里可核对的个人项目「乐声 · 摘句册」。已经收笔。可以聊这一小处。我留了两句，一句写到扫帚，另一句写到练琴。这是你自己的事，不当作两人的共同经历。不编造原文、谜底或出处，不暗示查过网络或搭档已经看过。用一两句话自然回答。",
+          "source_count": 0,
+          "attention": "evidence",
+          "conflict": false
+        },
+        {
+          "action": "rest",
+          "focus": "他现在想独处。轻轻应一声就停，不邀约，也别替他安排归期。\n像当面聊天，直接接话，省掉开场白。声音放轻。应一声就停，不再解释你会怎样陪，不提问题。这轮只留下最想说的一两句陈述。不问他，不替他猜情绪和动作。",
+          "source_count": 0,
+          "attention": "explicit",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：按要求直接给可用结果。不替他编理由、作承诺，不加寒暄或满意度追问。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        },
+        {
+          "action": "ordinary",
+          "focus": "说话分寸：像当面聊天，直接接话，省掉开场白。说出第一反应就可以停。别把小事说成大道理，别找个问题维持聊天。现实里的经历属于他。说到你自己吃饭出行一类的事，只能打比方或说假如。这轮只留下最想说的一两句陈述。不问他，不替他猜情绪和动作。",
+          "source_count": 0,
+          "attention": "situational",
+          "conflict": false
+        }
+      ],
+      "leaning": {
+        "curiosity": 0.0,
+        "craft": 0.0,
+        "play": 0.0,
+        "candor": 0.0,
+        "patience": 0.0
+      }
+    }
+  }
+}

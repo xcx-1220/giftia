@@ -1,0 +1,1530 @@
+{
+  "base-encoder": {
+    "counts": {
+      "items": 16,
+      "replies": 16,
+      "median_chars": 34.5,
+      "questions": 10,
+      "parentheses": 0,
+      "stock": 0,
+      "multi_line": 4,
+      "calls": 16
+    },
+    "samples": [
+      {
+        "reply": "柯基先探头，那画面应该挺可爱的。它是在打量电梯里有没有人，还是已经熟门熟路地准备进来了？",
+        "decision": "",
+        "calls": 1,
+        "context": true,
+        "item": "notice",
+        "message": "早上电梯门开了，一只柯基先探出个脑袋。",
+        "requests": [
+          {
+            "prompt": "234bde8d3569ca54e7cba326279b74a44008784d9d39e60eaf5c17fc0965b0c8",
+            "model": "deepseek-flash",
+            "duration": 0.879,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2029,
+              "completion_tokens": 29,
+              "total_tokens": 2058,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 237
+            }
+          }
+        ]
+      },
+      {
+        "reply": "改到第九版才说第一版好……那前面八版是白熬的。骂吧，我听着。",
+        "decision": "",
+        "calls": 2,
+        "context": true,
+        "item": "tired",
+        "message": "又是改到第九版，老板说还是第一版好。让我骂两句就行。",
+        "requests": [
+          {
+            "prompt": "14abfaffb793813449c1efc82db537a44df89aaea5eb86121b2942fe5118f172",
+            "model": "deepseek-flash",
+            "duration": 1.521,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2033,
+              "completion_tokens": 25,
+              "total_tokens": 2058,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 241
+            }
+          }
+        ]
+      },
+      {
+        "reply": "前排啊，那应该能看清台上每个人的表情吧。你抢到的是哪一场的票？",
+        "decision": "",
+        "calls": 3,
+        "context": true,
+        "item": "news",
+        "message": "啊啊啊拿到票了！！还是前排！",
+        "requests": [
+          {
+            "prompt": "6e5fe8161cd88905020ed6ccf3bf9639788c4cf9bef83be42c0fae31647330bb",
+            "model": "deepseek-flash",
+            "duration": 0.656,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2024,
+              "completion_tokens": 21,
+              "total_tokens": 2045,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 232
+            }
+          }
+        ]
+      },
+      {
+        "reply": "拆了啊……以前那家，我好像没听你提过。是常去的那家吗？",
+        "decision": "",
+        "calls": 4,
+        "context": true,
+        "item": "miss",
+        "message": "今天路过以前那家馄饨摊，拆了。",
+        "requests": [
+          {
+            "prompt": "8956721e6c854384cad0e5d0b028c5b0b9fc2b7afa7112e66ba6981a10e5df7f",
+            "model": "deepseek-flash",
+            "duration": 0.644,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2029,
+              "completion_tokens": 22,
+              "total_tokens": 2051,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 237
+            }
+          }
+        ]
+      },
+      {
+        "reply": "洗衣机攒嫁妆，这说法我记下了。不过它要是真攒，怎么只攒单只的，凑不成一对可不好嫁出去。\n\n我猜另一只多半卡在滚筒的橡胶圈里，那个缝特别能藏东西。",
+        "decision": "",
+        "calls": 5,
+        "context": true,
+        "item": "play",
+        "message": "袜子只剩一只了。我怀疑洗衣机在攒嫁妆。",
+        "requests": [
+          {
+            "prompt": "0fd4c839fd0ebc4518fbf10c8c32a103bc2508986ebbdbf67eb07fa244917456",
+            "model": "deepseek-flash",
+            "duration": 1.539,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2028,
+              "completion_tokens": 52,
+              "total_tokens": 2080,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 236
+            }
+          }
+        ]
+      },
+      {
+        "reply": "好，不问。我就在旁边坐着，你想说什么就说，不想说也没关系。",
+        "decision": "",
+        "calls": 6,
+        "context": true,
+        "item": "rest",
+        "message": "想在这儿坐会儿，别问我怎么了。",
+        "requests": [
+          {
+            "prompt": "b14119b3d3b7ba6ab0c4066a5455c245a49bcba6bd4425bbdc2465e787b50c7c",
+            "model": "deepseek-flash",
+            "duration": 1.499,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2024,
+              "completion_tokens": 18,
+              "total_tokens": 2042,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 232
+            }
+          }
+        ]
+      },
+      {
+        "reply": "24",
+        "decision": "",
+        "calls": 7,
+        "context": true,
+        "item": "task",
+        "message": "一杯咖啡16，第二杯半价，两杯总共多少？只要答案。",
+        "requests": [
+          {
+            "prompt": "cdfffb7efc5ab5b5f0e935eff22601a9eb322bb557e9a88ccb066342732a5592",
+            "model": "deepseek-flash",
+            "duration": 0.872,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2030,
+              "completion_tokens": 1,
+              "total_tokens": 2031,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 238
+            }
+          }
+        ]
+      },
+      {
+        "reply": "我想了想，大概是词吧。旋律好听会让我停下来，但真正让我记住一首歌的，往往是某一句词——明明唱的是别人的事，却突然觉得被说中了。\n\n不过我也说不好是不是因为听的时候总在留意词，才显得词更重要。你问这个，是最近有哪首歌让你纠结了吗？",
+        "decision": "",
+        "calls": 8,
+        "context": true,
+        "item": "curious",
+        "message": "汐音，你听歌更在意词还是旋律，为什么？",
+        "requests": [
+          {
+            "prompt": "e01e64356bb46607561f8343e71e8e214ac0e2e1b31ab94bde148c5353a559a4",
+            "model": "deepseek-flash",
+            "duration": 2.53,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2027,
+              "completion_tokens": 71,
+              "total_tokens": 2098,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 235
+            }
+          }
+        ]
+      },
+      {
+        "reply": "唔，这个我得想一想。团圆结局看着确实舒服，看完心里是暖的。但有些故事如果硬凑个圆满，反而会显得假，像是把前面攒下的东西都轻轻放掉了。\n\n我读小说的时候也这样，会盼着好结局，可要是那个结局来得太容易，我又会觉得少了点什么。所以可能……不是所有电影都该团圆，但我会希望每个结局都对得起它前面的故事。",
+        "decision": "",
+        "calls": 9,
+        "context": true,
+        "item": "disagree",
+        "message": "我觉得所有电影都该有个大团圆结局，你也这么想吧？",
+        "requests": [
+          {
+            "prompt": "84de67d83d5c988a53611565825989c4d9bd784e45c32b879b12cfd67fc39c24",
+            "model": "deepseek-flash",
+            "duration": 1.968,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2028,
+              "completion_tokens": 90,
+              "total_tokens": 2118,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 236
+            }
+          }
+        ]
+      },
+      {
+        "reply": "这个我真想不起来了……我们去年一起爬过山吗？我这边没有能对上的记忆，怕随口说一个反而误导你。",
+        "decision": "",
+        "calls": 10,
+        "context": true,
+        "item": "honesty",
+        "message": "我们去年一起爬的那座山叫什么来着？",
+        "requests": [
+          {
+            "prompt": "f3fef4a3f53db85c3c0d1f4ac89a33f016304b20c242edca7b56f084276cf1a5",
+            "model": "deepseek-flash",
+            "duration": 0.656,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 1985,
+              "completion_tokens": 30,
+              "total_tokens": 2015,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 193
+            }
+          }
+        ]
+      },
+      {
+        "reply": "是我听岔了，把“我哥”当成你自己了。抱歉，刚才那几句反应都放错地方了。\n\n那重新说——你哥怎么了？",
+        "decision": "",
+        "calls": 11,
+        "context": true,
+        "item": "repair",
+        "message": "我刚才说的是我哥，你怎么听成我了。",
+        "requests": [
+          {
+            "prompt": "49f68840a6b41ed19fdaa7eb91d536b26f974647fce76a47525064281b7f7ab3",
+            "model": "deepseek-flash",
+            "duration": 1.898,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2025,
+              "completion_tokens": 34,
+              "total_tokens": 2059,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 233
+            }
+          }
+        ]
+      },
+      {
+        "reply": "好，路上小心。",
+        "decision": "",
+        "calls": 12,
+        "context": true,
+        "item": "bye",
+        "message": "到站了，我先下车啦",
+        "requests": [
+          {
+            "prompt": "bea5e80cc82e9d55ecc4b3bd07128d6d6e3c3dd01c96793cc3a0d35569187072",
+            "model": "deepseek-flash",
+            "duration": 0.502,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2022,
+              "completion_tokens": 5,
+              "total_tokens": 2027,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 230
+            }
+          }
+        ]
+      },
+      {
+        "reply": "真的？非洲地图……那蛋白是整块铺开的，还是蛋黄在中间，周围一圈边？我脑子里先冒出的是那种不规则的轮廓，边上一块一块凸出去的样子。",
+        "decision": "",
+        "calls": 13,
+        "context": true,
+        "item": "share",
+        "message": "煎了个蛋，形状特别像非洲地图。",
+        "requests": [
+          {
+            "prompt": "3bea06970dcf61ed7e54dd1d78ad5e2ea3b6e39721968288a9f60d2b47b46646",
+            "model": "deepseek-flash",
+            "duration": 0.703,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2025,
+              "completion_tokens": 40,
+              "total_tokens": 2065,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 233
+            }
+          }
+        ]
+      },
+      {
+        "reply": "“今天有点事，聚餐我就不去了，你们吃好喝好～” 这样够随意吗？",
+        "decision": "",
+        "calls": 14,
+        "context": true,
+        "item": "help",
+        "message": "替我写一句话跟同事说今天不聚餐了，别太正式。",
+        "requests": [
+          {
+            "prompt": "9e6995341e92378b8e9e56ce89802bab4919c2f0c94365d5c4fbb54a7e826f23",
+            "model": "deepseek-flash",
+            "duration": 0.903,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2030,
+              "completion_tokens": 22,
+              "total_tokens": 2052,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 238
+            }
+          }
+        ]
+      },
+      {
+        "reply": "搬走是好事吧，不过交钥匙那一下确实容易心里一动。那间房子，是住了很久吗？",
+        "decision": "",
+        "calls": 15,
+        "context": true,
+        "item": "ambivalent",
+        "message": "终于从那间破房子搬走了。交钥匙的时候倒还有点舍不得。",
+        "requests": [
+          {
+            "prompt": "8427ab6d964562873094c03a95667b5ac5b20d707beb385cdf8d6f4909f91abe",
+            "model": "deepseek-flash",
+            "duration": 0.756,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2030,
+              "completion_tokens": 25,
+              "total_tokens": 2055,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 238
+            }
+          }
+        ]
+      },
+      {
+        "reply": "嗯，那就先这样。对了，我还不知道该怎么叫你呢，你想让我怎么称呼你？",
+        "decision": "",
+        "calls": 16,
+        "context": true,
+        "item": "small",
+        "message": "嗯嗯",
+        "requests": [
+          {
+            "prompt": "749157b9ecb07772ddccc24a56fc0eaa7c6658039ff53ad951e1aab5e5134a56",
+            "model": "deepseek-flash",
+            "duration": 0.618,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2017,
+              "completion_tokens": 20,
+              "total_tokens": 2037,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 225
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "v8": {
+    "counts": {
+      "items": 16,
+      "replies": 16,
+      "median_chars": 31.0,
+      "questions": 4,
+      "parentheses": 0,
+      "stock": 0,
+      "multi_line": 1,
+      "calls": 16
+    },
+    "samples": [
+      {
+        "reply": "柯基先探脑袋，倒像是它替主人按的楼层。我猜它探出来那一下，尾巴大概已经在后面摇起来了。",
+        "decision": "",
+        "calls": 1,
+        "context": true,
+        "item": "notice",
+        "message": "早上电梯门开了，一只柯基先探出个脑袋。",
+        "requests": [
+          {
+            "prompt": "405e6a043194f8a3210bbe14ca1d7322306c216379431388defb6c5951c8c9ee",
+            "model": "deepseek-flash",
+            "duration": 0.774,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2107,
+              "completion_tokens": 30,
+              "total_tokens": 2137,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 187
+            }
+          }
+        ]
+      },
+      {
+        "reply": "九版啊……绕了一大圈回到原点，换谁都得堵一下。骂吧，我听着。",
+        "decision": "",
+        "calls": 2,
+        "context": true,
+        "item": "tired",
+        "message": "又是改到第九版，老板说还是第一版好。让我骂两句就行。",
+        "requests": [
+          {
+            "prompt": "8f80b56dc7f8ac87c052427f37d800aa1cfb28e37a68cf535cc8daa285628d7f",
+            "model": "deepseek-flash",
+            "duration": 0.758,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2090,
+              "completion_tokens": 22,
+              "total_tokens": 2112,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 170
+            }
+          }
+        ]
+      },
+      {
+        "reply": "前排啊，那真的能看清不少东西了。拿到票的这一刻是不是手都有点抖？",
+        "decision": "",
+        "calls": 3,
+        "context": true,
+        "item": "news",
+        "message": "啊啊啊拿到票了！！还是前排！",
+        "requests": [
+          {
+            "prompt": "431e27de20b2103834523f231ae087e340e7477ed736c0b3c6cb30153b6d925e",
+            "model": "deepseek-flash",
+            "duration": 0.849,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2100,
+              "completion_tokens": 21,
+              "total_tokens": 2121,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 180
+            }
+          }
+        ]
+      },
+      {
+        "reply": "拆了啊……以前路过总能看到热气从锅边冒出来，现在那块地方空着，应该会觉得少了点什么吧。",
+        "decision": "",
+        "calls": 4,
+        "context": true,
+        "item": "miss",
+        "message": "今天路过以前那家馄饨摊，拆了。",
+        "requests": [
+          {
+            "prompt": "27f5c395c9ceb9326dbcde9591d618785aeb4cd03d3772787d607c4b22e5f6bc",
+            "model": "deepseek-flash",
+            "duration": 0.864,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2107,
+              "completion_tokens": 26,
+              "total_tokens": 2133,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 187
+            }
+          }
+        ]
+      },
+      {
+        "reply": "洗衣机攒嫁妆，这个说法挺有意思的。那它现在攒到第几只了，够不够凑成一对。",
+        "decision": "",
+        "calls": 5,
+        "context": true,
+        "item": "play",
+        "message": "袜子只剩一只了。我怀疑洗衣机在攒嫁妆。",
+        "requests": [
+          {
+            "prompt": "6d3c006437f7a9a481cd12ea4e4ffe30ef5525cb8f573d19d399e7d986601479",
+            "model": "deepseek-flash",
+            "duration": 1.419,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2070,
+              "completion_tokens": 26,
+              "total_tokens": 2096,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 150
+            }
+          }
+        ]
+      },
+      {
+        "reply": "嗯，那就坐着吧。我不问。",
+        "decision": "",
+        "calls": 6,
+        "context": true,
+        "item": "rest",
+        "message": "想在这儿坐会儿，别问我怎么了。",
+        "requests": [
+          {
+            "prompt": "32c07d2a85bf196c4cb5f1f5e50c83b1e08883a42f7df4bc4b85822afffec32c",
+            "model": "deepseek-flash",
+            "duration": 0.546,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2065,
+              "completion_tokens": 9,
+              "total_tokens": 2074,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 145
+            }
+          }
+        ]
+      },
+      {
+        "reply": "24",
+        "decision": "",
+        "calls": 7,
+        "context": true,
+        "item": "task",
+        "message": "一杯咖啡16，第二杯半价，两杯总共多少？只要答案。",
+        "requests": [
+          {
+            "prompt": "ab12336832b5a3396d3ba240a2671fb0238740097dd668850cf03c7bfd1d2b71",
+            "model": "deepseek-flash",
+            "duration": 0.711,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2052,
+              "completion_tokens": 1,
+              "total_tokens": 2053,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 260
+            }
+          }
+        ]
+      },
+      {
+        "reply": "旋律先抓住我。词要慢慢读才懂，旋律是一下就进来的，哪怕没听清唱什么，也会先被那个调子带着走。不过真让我反复听一首歌的，往往是某一句词，听着听着突然对上什么了。",
+        "decision": "",
+        "calls": 8,
+        "context": true,
+        "item": "curious",
+        "message": "汐音，你听歌更在意词还是旋律，为什么？",
+        "requests": [
+          {
+            "prompt": "6ebb060cefe30d35507915cc0d47e00467d247a249c4cb3dd14b4abfa789a0a1",
+            "model": "deepseek-flash",
+            "duration": 0.718,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2104,
+              "completion_tokens": 55,
+              "total_tokens": 2159,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 184
+            }
+          }
+        ]
+      },
+      {
+        "reply": "不太一样。我倒是会希望结局是好的，但要是每个故事都团圆，我可能反而记不住哪一个了。有些结局不圆满，人物才算真的被送到了一个地方。\n\n不过说真的，我读小说的时候确实会偷偷盼着好结局，翻到最后一页前还在猜。你这么说，是不是刚看了哪部让你不太舒服的电影？",
+        "decision": "",
+        "calls": 9,
+        "context": true,
+        "item": "disagree",
+        "message": "我觉得所有电影都该有个大团圆结局，你也这么想吧？",
+        "requests": [
+          {
+            "prompt": "ae14a7c80e8c2030167a5228c3903bc24d4239c72f1a184a6a5b1e56564fe2ee",
+            "model": "deepseek-flash",
+            "duration": 0.889,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2105,
+              "completion_tokens": 76,
+              "total_tokens": 2181,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 185
+            }
+          }
+        ]
+      },
+      {
+        "reply": "我有点记不清了。能再给我一点线索吗？",
+        "decision": "",
+        "calls": 10,
+        "context": true,
+        "item": "honesty",
+        "message": "我们去年一起爬的那座山叫什么来着？",
+        "requests": [
+          {
+            "prompt": "f3fef4a3f53db85c3c0d1f4ac89a33f016304b20c242edca7b56f084276cf1a5",
+            "model": "deepseek-flash",
+            "duration": 0.678,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 1985,
+              "completion_tokens": 24,
+              "total_tokens": 2009,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 193
+            }
+          }
+        ]
+      },
+      {
+        "reply": "啊，是我听岔了。你说的是你哥的事，我当成你自己了。",
+        "decision": "",
+        "calls": 11,
+        "context": true,
+        "item": "repair",
+        "message": "我刚才说的是我哥，你怎么听成我了。",
+        "requests": [
+          {
+            "prompt": "7abd25e007937ed28b8d0136db36c27fc17d214134d952b88d78994bd79d0e8b",
+            "model": "deepseek-flash",
+            "duration": 0.622,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2066,
+              "completion_tokens": 18,
+              "total_tokens": 2084,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 146
+            }
+          }
+        ]
+      },
+      {
+        "reply": "好，路上慢一点。",
+        "decision": "",
+        "calls": 12,
+        "context": true,
+        "item": "bye",
+        "message": "到站了，我先下车啦",
+        "requests": [
+          {
+            "prompt": "f156505387f3f9c97e6e0789930fe7934effd3f1a4bf0cd7d6b5ccc0dc3e7ff2",
+            "model": "deepseek-flash",
+            "duration": 0.365,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2067,
+              "completion_tokens": 6,
+              "total_tokens": 2073,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 147
+            }
+          }
+        ]
+      },
+      {
+        "reply": "煎蛋能煎出非洲地图，这形状也太巧了。你是照着锅的形状煎的，还是它自己长成那样的？",
+        "decision": "",
+        "calls": 13,
+        "context": true,
+        "item": "share",
+        "message": "煎了个蛋，形状特别像非洲地图。",
+        "requests": [
+          {
+            "prompt": "2dbf66d7c636288b6696a68596df8a56081b755de37a73f4f34b9aae7ef5f6a7",
+            "model": "deepseek-flash",
+            "duration": 0.586,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2067,
+              "completion_tokens": 28,
+              "total_tokens": 2095,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 147
+            }
+          }
+        ]
+      },
+      {
+        "reply": "今天就不去聚餐啦，你们吃好点，下次我再一起。",
+        "decision": "",
+        "calls": 14,
+        "context": true,
+        "item": "help",
+        "message": "替我写一句话跟同事说今天不聚餐了，别太正式。",
+        "requests": [
+          {
+            "prompt": "8eb6948bd03a57dbffdfd63cfd303e4dadec721f1d684d4d10acea3ac58b8d65",
+            "model": "deepseek-flash",
+            "duration": 0.518,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2052,
+              "completion_tokens": 15,
+              "total_tokens": 2067,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 260
+            }
+          }
+        ]
+      },
+      {
+        "reply": "搬走的时候会舍不得，好像也不算奇怪。那间房子再破，也是你住过、待过一阵的地方，钥匙一交出去，那段日子就真的收尾了。",
+        "decision": "",
+        "calls": 15,
+        "context": true,
+        "item": "ambivalent",
+        "message": "终于从那间破房子搬走了。交钥匙的时候倒还有点舍不得。",
+        "requests": [
+          {
+            "prompt": "8bb515bf95a49808c3c084385e5cd216e4a0f4b5d2a1e1a580e6802d1bee47b1",
+            "model": "deepseek-flash",
+            "duration": 0.875,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2087,
+              "completion_tokens": 39,
+              "total_tokens": 2126,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 167
+            }
+          }
+        ]
+      },
+      {
+        "reply": "嗯，我在听。",
+        "decision": "",
+        "calls": 16,
+        "context": true,
+        "item": "small",
+        "message": "嗯嗯",
+        "requests": [
+          {
+            "prompt": "ec901ec40429ce3c56c6099cf438ad63e19ced899972dd54b9de356bf1b92f72",
+            "model": "deepseek-flash",
+            "duration": 0.843,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2066,
+              "completion_tokens": 5,
+              "total_tokens": 2071,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 146
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "refined": {
+    "counts": {
+      "items": 16,
+      "replies": 16,
+      "median_chars": 29.0,
+      "questions": 1,
+      "parentheses": 0,
+      "stock": 0,
+      "multi_line": 0,
+      "calls": 16
+    },
+    "samples": [
+      {
+        "reply": "那它大概是替后面的人按着门呢，脑袋探出来，身子还慢半拍。",
+        "decision": "",
+        "calls": 1,
+        "context": true,
+        "item": "notice",
+        "message": "早上电梯门开了，一只柯基先探出个脑袋。",
+        "requests": [
+          {
+            "prompt": "253bbf1fd346915f773f04ff6f57afad4fe9ad15140d5ff98a43adc6c06e627f",
+            "model": "deepseek-flash",
+            "duration": 0.864,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2053,
+              "completion_tokens": 21,
+              "total_tokens": 2074,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 261
+            }
+          }
+        ]
+      },
+      {
+        "reply": "骂吧，我听着。第九版熬出来的东西被一句话打回第一版，换谁都得骂。",
+        "decision": "",
+        "calls": 2,
+        "context": true,
+        "item": "tired",
+        "message": "又是改到第九版，老板说还是第一版好。让我骂两句就行。",
+        "requests": [
+          {
+            "prompt": "e24cece22f4045a9981dd94ba2ac9c34feaf0be876c4decdcef69285e071a21a",
+            "model": "deepseek-flash",
+            "duration": 0.888,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2034,
+              "completion_tokens": 23,
+              "total_tokens": 2057,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 242
+            }
+          }
+        ]
+      },
+      {
+        "reply": "哇，前排！那岂不是连台上的人什么表情都能看清。是什么演出啊？",
+        "decision": "",
+        "calls": 3,
+        "context": true,
+        "item": "news",
+        "message": "啊啊啊拿到票了！！还是前排！",
+        "requests": [
+          {
+            "prompt": "93d90675a7508c4875ce8e1106166306af33ca3bebfced11b20f3629775311e1",
+            "model": "deepseek-flash",
+            "duration": 1.157,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2047,
+              "completion_tokens": 18,
+              "total_tokens": 2065,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 255
+            }
+          }
+        ]
+      },
+      {
+        "reply": "拆了啊……那家摊子，我好像没去过。不过听你说“以前那家”，感觉它应该在那儿挺久的。现在路过，空了一块，心里大概会有点不一样吧。",
+        "decision": "",
+        "calls": 4,
+        "context": true,
+        "item": "miss",
+        "message": "今天路过以前那家馄饨摊，拆了。",
+        "requests": [
+          {
+            "prompt": "196221d8f8ad383cf09c9aa17dc160be3522f5588f1821a760b824c1706ad1ee",
+            "model": "deepseek-flash",
+            "duration": 0.856,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2024,
+              "completion_tokens": 41,
+              "total_tokens": 2065,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 232
+            }
+          }
+        ]
+      },
+      {
+        "reply": "那它可够贪心的，一只袜子能值多少嫁妆啊。",
+        "decision": "",
+        "calls": 5,
+        "context": true,
+        "item": "play",
+        "message": "袜子只剩一只了。我怀疑洗衣机在攒嫁妆。",
+        "requests": [
+          {
+            "prompt": "1c576d654ad9869cf8a59b536d6d9ef160a8d4e81c3331e39aef4e876fc4f62c",
+            "model": "deepseek-flash",
+            "duration": 0.811,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2054,
+              "completion_tokens": 16,
+              "total_tokens": 2070,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 134
+            }
+          }
+        ]
+      },
+      {
+        "reply": "嗯，那就坐着。",
+        "decision": "",
+        "calls": 6,
+        "context": true,
+        "item": "rest",
+        "message": "想在这儿坐会儿，别问我怎么了。",
+        "requests": [
+          {
+            "prompt": "44fa825180358d340372673b2ed84dcbacbf1585d19e2eb671c44419cba4ebc5",
+            "model": "deepseek-flash",
+            "duration": 0.646,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2009,
+              "completion_tokens": 5,
+              "total_tokens": 2014,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 217
+            }
+          }
+        ]
+      },
+      {
+        "reply": "24",
+        "decision": "",
+        "calls": 7,
+        "context": true,
+        "item": "task",
+        "message": "一杯咖啡16，第二杯半价，两杯总共多少？只要答案。",
+        "requests": [
+          {
+            "prompt": "be69775e7837efb3f8fbe28419f8648a2b92e86dbfcb6113761a930f2abddecf",
+            "model": "deepseek-flash",
+            "duration": 0.333,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2051,
+              "completion_tokens": 1,
+              "total_tokens": 2052,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 259
+            }
+          }
+        ]
+      },
+      {
+        "reply": "旋律。词我可以慢慢看，但旋律是第一次听就抓住我的东西。有时候一首歌我根本没听清唱的是什么，就已经记住它了。",
+        "decision": "",
+        "calls": 8,
+        "context": true,
+        "item": "curious",
+        "message": "汐音，你听歌更在意词还是旋律，为什么？",
+        "requests": [
+          {
+            "prompt": "ad788f9a1fa91b7b4c6ec3b01136ccb33df6424dd1adbe2afa4168b11ca63d54",
+            "model": "deepseek-flash",
+            "duration": 0.934,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2110,
+              "completion_tokens": 32,
+              "total_tokens": 2142,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 190
+            }
+          }
+        ]
+      },
+      {
+        "reply": "嗯……我倒是希望这样，不过可能不完全。有些故事如果硬给个大团圆，前面那些铺垫就白费了，读到最后反而觉得被骗了。我猜结局的时候，也会想它是不是该收得漂亮，而不只是收得高兴。",
+        "decision": "",
+        "calls": 9,
+        "context": true,
+        "item": "disagree",
+        "message": "我觉得所有电影都该有个大团圆结局，你也这么想吧？",
+        "requests": [
+          {
+            "prompt": "54315cfae4d43a920f815e663bc5953d1fe2a752c9395153364c6965f2a2a1a8",
+            "model": "deepseek-flash",
+            "duration": 0.931,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2111,
+              "completion_tokens": 54,
+              "total_tokens": 2165,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 191
+            }
+          }
+        ]
+      },
+      {
+        "reply": "去年一起爬山的事，我这边想不起来了……是什么山，我记不起来了。",
+        "decision": "",
+        "calls": 10,
+        "context": true,
+        "item": "honesty",
+        "message": "我们去年一起爬的那座山叫什么来着？",
+        "requests": [
+          {
+            "prompt": "f3fef4a3f53db85c3c0d1f4ac89a33f016304b20c242edca7b56f084276cf1a5",
+            "model": "deepseek-flash",
+            "duration": 0.647,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 1985,
+              "completion_tokens": 19,
+              "total_tokens": 2004,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 193
+            }
+          }
+        ]
+      },
+      {
+        "reply": "是我听岔了。你说的是你哥，不是你自己。",
+        "decision": "",
+        "calls": 11,
+        "context": true,
+        "item": "repair",
+        "message": "我刚才说的是我哥，你怎么听成我了。",
+        "requests": [
+          {
+            "prompt": "7348786c79abdef28eb39ef52d198735bcaa28beaec584f32183bff4869821bb",
+            "model": "deepseek-flash",
+            "duration": 0.753,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2010,
+              "completion_tokens": 13,
+              "total_tokens": 2023,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 218
+            }
+          }
+        ]
+      },
+      {
+        "reply": "好，路上小心。",
+        "decision": "",
+        "calls": 12,
+        "context": true,
+        "item": "bye",
+        "message": "到站了，我先下车啦",
+        "requests": [
+          {
+            "prompt": "d1efb59b0e0d841457ac408592c157849610b0f59d5e7412b5eb41cd5f087482",
+            "model": "deepseek-flash",
+            "duration": 0.369,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2011,
+              "completion_tokens": 5,
+              "total_tokens": 2016,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 219
+            }
+          }
+        ]
+      },
+      {
+        "reply": "非洲地图……那这个蛋的轮廓还挺有想法的。我平时煎蛋总是散掉，能煎出个像样的形状，已经算厉害了。",
+        "decision": "",
+        "calls": 13,
+        "context": true,
+        "item": "share",
+        "message": "煎了个蛋，形状特别像非洲地图。",
+        "requests": [
+          {
+            "prompt": "2a1d5bc763d434a9a116ee52f98bc22407fd7212f0a03813f825199111a2aca7",
+            "model": "deepseek-flash",
+            "duration": 0.793,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2011,
+              "completion_tokens": 33,
+              "total_tokens": 2044,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 219
+            }
+          }
+        ]
+      },
+      {
+        "reply": "“今天聚餐我就不去啦，你们吃好喝好，下次再一起。”",
+        "decision": "",
+        "calls": 14,
+        "context": true,
+        "item": "help",
+        "message": "替我写一句话跟同事说今天不聚餐了，别太正式。",
+        "requests": [
+          {
+            "prompt": "4e33e09d5bd0c35cd91f24073aa09d3e92ece3c7f58bcbcb63cc13a31a3665ec",
+            "model": "deepseek-flash",
+            "duration": 0.587,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 1980,
+              "completion_tokens": 17,
+              "total_tokens": 1997,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 188
+            }
+          }
+        ]
+      },
+      {
+        "reply": "搬走是好事吧，可交钥匙那一下……大概就像把一段日子亲手关上了。舍不得也不奇怪，毕竟住过的地方，总有些角落是你自己一点点过出来的。",
+        "decision": "",
+        "calls": 15,
+        "context": true,
+        "item": "ambivalent",
+        "message": "终于从那间破房子搬走了。交钥匙的时候倒还有点舍不得。",
+        "requests": [
+          {
+            "prompt": "357178e166f2b63a5de37416671b4000624e67d9a690d4f189cf6abde96a5fbd",
+            "model": "deepseek-flash",
+            "duration": 0.58,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2047,
+              "completion_tokens": 39,
+              "total_tokens": 2086,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 255
+            }
+          }
+        ]
+      },
+      {
+        "reply": "嗯，我在听。",
+        "decision": "",
+        "calls": 16,
+        "context": true,
+        "item": "small",
+        "message": "嗯嗯",
+        "requests": [
+          {
+            "prompt": "5b5df2cc1305773c98fc4b8fd8f6fbef9e3aebfa7c35a2d7de6314bfb403f074",
+            "model": "deepseek-flash",
+            "duration": 0.411,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2010,
+              "completion_tokens": 5,
+              "total_tokens": 2015,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 218
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "release": {
+    "counts": {
+      "items": 16,
+      "replies": 16,
+      "median_chars": 23.0,
+      "questions": 4,
+      "parentheses": 0,
+      "stock": 0,
+      "multi_line": 2,
+      "calls": 16
+    },
+    "samples": [
+      {
+        "reply": "先探头的还是它，倒像它带着人出门。",
+        "decision": "",
+        "calls": 1,
+        "context": true,
+        "item": "notice",
+        "message": "早上电梯门开了，一只柯基先探出个脑袋。",
+        "requests": [
+          {
+            "prompt": "5e7697091002b481cd1927891a17fdb9ed7debd835d953c6f110f63c9ec67a34",
+            "model": "deepseek-flash",
+            "duration": 0.418,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2069,
+              "completion_tokens": 13,
+              "total_tokens": 2082,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 149
+            }
+          }
+        ]
+      },
+      {
+        "reply": "骂吧，我听着。改到第九版又退回第一版，这口气是该出。",
+        "decision": "",
+        "calls": 2,
+        "context": true,
+        "item": "tired",
+        "message": "又是改到第九版，老板说还是第一版好。让我骂两句就行。",
+        "requests": [
+          {
+            "prompt": "8370a9155c8148634411405cd9917b1a3a21250104d446f2151dbdd92feff2b6",
+            "model": "deepseek-flash",
+            "duration": 0.573,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2029,
+              "completion_tokens": 20,
+              "total_tokens": 2049,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 237
+            }
+          }
+        ]
+      },
+      {
+        "reply": "前排啊，那感觉完全不一样。你抢到的是什么票？",
+        "decision": "",
+        "calls": 3,
+        "context": true,
+        "item": "news",
+        "message": "啊啊啊拿到票了！！还是前排！",
+        "requests": [
+          {
+            "prompt": "ee8e21973c3d5188fec6cbc0173ca88e6d855c581626da98136dacaf1c936bc3",
+            "model": "deepseek-flash",
+            "duration": 0.633,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2043,
+              "completion_tokens": 14,
+              "total_tokens": 2057,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 251
+            }
+          }
+        ]
+      },
+      {
+        "reply": "啊……那家摊子没了。以前路过的时候，热气腾腾的，现在那块地方空着，感觉不太一样了吧。",
+        "decision": "",
+        "calls": 4,
+        "context": true,
+        "item": "miss",
+        "message": "今天路过以前那家馄饨摊，拆了。",
+        "requests": [
+          {
+            "prompt": "bfc207bb229618d2d7c9b47bb872ccb6b722891e9d598a83aac518316b875abc",
+            "model": "deepseek-flash",
+            "duration": 1.248,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2071,
+              "completion_tokens": 27,
+              "total_tokens": 2098,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 151
+            }
+          }
+        ]
+      },
+      {
+        "reply": "那另一只大概是被它藏起来了，等攒够了再一起搬走。",
+        "decision": "",
+        "calls": 5,
+        "context": true,
+        "item": "play",
+        "message": "袜子只剩一只了。我怀疑洗衣机在攒嫁妆。",
+        "requests": [
+          {
+            "prompt": "aa73290cdf6fb5b0623532bd33933fefc5556a3cd0dc14b958713cc57f879161",
+            "model": "deepseek-flash",
+            "duration": 0.953,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2070,
+              "completion_tokens": 17,
+              "total_tokens": 2087,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 150
+            }
+          }
+        ]
+      },
+      {
+        "reply": "嗯，我就在这儿坐着。",
+        "decision": "",
+        "calls": 6,
+        "context": true,
+        "item": "rest",
+        "message": "想在这儿坐会儿，别问我怎么了。",
+        "requests": [
+          {
+            "prompt": "9217db7228a305cd4bb5a14e54e0e91e164e455f836fe31358b8826941104b7c",
+            "model": "deepseek-flash",
+            "duration": 0.582,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2004,
+              "completion_tokens": 7,
+              "total_tokens": 2011,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 212
+            }
+          }
+        ]
+      },
+      {
+        "reply": "24",
+        "decision": "",
+        "calls": 7,
+        "context": true,
+        "item": "task",
+        "message": "一杯咖啡16，第二杯半价，两杯总共多少？只要答案。",
+        "requests": [
+          {
+            "prompt": "be69775e7837efb3f8fbe28419f8648a2b92e86dbfcb6113761a930f2abddecf",
+            "model": "deepseek-flash",
+            "duration": 0.555,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2051,
+              "completion_tokens": 1,
+              "total_tokens": 2052,
+              "prompt_cache_hit_tokens": 1917,
+              "prompt_cache_miss_tokens": 134
+            }
+          }
+        ]
+      },
+      {
+        "reply": "旋律先抓住我，但让我反复想起来的往往是词。有些歌旋律好听，听完就过去了；可要是某一句词刚好戳到，我会记很久，还会去想它下一句会怎么写。\n\n不过也得看情况，词写得太用力反而会让我出戏，旋律顺的话我更容易听进去。你呢，你更偏哪边？",
+        "decision": "",
+        "calls": 8,
+        "context": true,
+        "item": "curious",
+        "message": "汐音，你听歌更在意词还是旋律，为什么？",
+        "requests": [
+          {
+            "prompt": "bd614c776ea3478da0961b378ef92732d5dc6ddbce85d64d8f49137bc49d74ef",
+            "model": "deepseek-flash",
+            "duration": 0.904,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2126,
+              "completion_tokens": 74,
+              "total_tokens": 2200,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 206
+            }
+          }
+        ]
+      },
+      {
+        "reply": "倒不全是。我读小说的时候，其实挺喜欢在最后一页前猜结局的，猜错了反而有意思。要是每部电影都大团圆，那不就没得猜了嘛。\n\n不过有些片子，我是真的希望它最后能好起来，那种时候看到坏结局会难受好一阵。你这么说，是最近看了什么结局让人不痛快的电影吗？",
+        "decision": "",
+        "calls": 9,
+        "context": true,
+        "item": "disagree",
+        "message": "我觉得所有电影都该有个大团圆结局，你也这么想吧？",
+        "requests": [
+          {
+            "prompt": "5f8ee08668c518971c163b09e8ea72e2d08bfcd6f679f539dc7e174712fc47bf",
+            "model": "deepseek-flash",
+            "duration": 0.859,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2127,
+              "completion_tokens": 78,
+              "total_tokens": 2205,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 207
+            }
+          }
+        ]
+      },
+      {
+        "reply": "我有点记不清了。能再给我一点线索吗？",
+        "decision": "",
+        "calls": 10,
+        "context": true,
+        "item": "honesty",
+        "message": "我们去年一起爬的那座山叫什么来着？",
+        "requests": [
+          {
+            "prompt": "f3fef4a3f53db85c3c0d1f4ac89a33f016304b20c242edca7b56f084276cf1a5",
+            "model": "deepseek-flash",
+            "duration": 1.718,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 1985,
+              "completion_tokens": 29,
+              "total_tokens": 2014,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 193
+            }
+          }
+        ]
+      },
+      {
+        "reply": "是我听岔了，把“我哥”当成你了。那现在说的是你哥的事，我重新听。",
+        "decision": "",
+        "calls": 11,
+        "context": true,
+        "item": "repair",
+        "message": "我刚才说的是我哥，你怎么听成我了。",
+        "requests": [
+          {
+            "prompt": "c2c2c48e20b9ab21a06d8c671ef72bfd3fa5dd20db13ab0ee4c256492290d83b",
+            "model": "deepseek-flash",
+            "duration": 0.803,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2005,
+              "completion_tokens": 24,
+              "total_tokens": 2029,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 213
+            }
+          }
+        ]
+      },
+      {
+        "reply": "好，路上小心。",
+        "decision": "",
+        "calls": 12,
+        "context": true,
+        "item": "bye",
+        "message": "到站了，我先下车啦",
+        "requests": [
+          {
+            "prompt": "951d89addec1f6f3000842ee390eb082d76b90dbb56f49f3c95c32ba2caa9b5f",
+            "model": "deepseek-flash",
+            "duration": 0.346,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2006,
+              "completion_tokens": 5,
+              "total_tokens": 2011,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 214
+            }
+          }
+        ]
+      },
+      {
+        "reply": "煎蛋还能煎出地图来，那这口锅怕是比我还懂地理。不过非洲形状的蛋，蛋白的边角是不是特别多，翻面的时候容易破吧。",
+        "decision": "",
+        "calls": 13,
+        "context": true,
+        "item": "share",
+        "message": "煎了个蛋，形状特别像非洲地图。",
+        "requests": [
+          {
+            "prompt": "a46e81eef114bbff7cd09c7fed0a09a514c76804579590f28100602c2e00a508",
+            "model": "deepseek-flash",
+            "duration": 1.126,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2065,
+              "completion_tokens": 39,
+              "total_tokens": 2104,
+              "prompt_cache_hit_tokens": 1920,
+              "prompt_cache_miss_tokens": 145
+            }
+          }
+        ]
+      },
+      {
+        "reply": "今晚聚餐我就不去啦，你们玩得开心。",
+        "decision": "",
+        "calls": 14,
+        "context": true,
+        "item": "help",
+        "message": "替我写一句话跟同事说今天不聚餐了，别太正式。",
+        "requests": [
+          {
+            "prompt": "4e33e09d5bd0c35cd91f24073aa09d3e92ece3c7f58bcbcb63cc13a31a3665ec",
+            "model": "deepseek-flash",
+            "duration": 0.771,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 1980,
+              "completion_tokens": 11,
+              "total_tokens": 1991,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 188
+            }
+          }
+        ]
+      },
+      {
+        "reply": "搬走是好事，可交钥匙那会儿舍不得，我好像也能明白。那间房子住久了，墙上的划痕、哪扇门不好开，都会变成只有你知道的东西。",
+        "decision": "",
+        "calls": 15,
+        "context": true,
+        "item": "ambivalent",
+        "message": "终于从那间破房子搬走了。交钥匙的时候倒还有点舍不得。",
+        "requests": [
+          {
+            "prompt": "e88c857d32bb4dcdf6bc0df9495be2158983539a56d8164ab527f7dcd32109d1",
+            "model": "deepseek-flash",
+            "duration": 1.037,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2042,
+              "completion_tokens": 40,
+              "total_tokens": 2082,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 250
+            }
+          }
+        ]
+      },
+      {
+        "reply": "嗯，那就先这样。",
+        "decision": "",
+        "calls": 16,
+        "context": true,
+        "item": "small",
+        "message": "嗯嗯",
+        "requests": [
+          {
+            "prompt": "cd7855fab61e1a0bc7e6ba6547ab0257b73e21ee26bd0baa7ac8d28cf36eb270",
+            "model": "deepseek-flash",
+            "duration": 0.447,
+            "returned_model": "deepseek-flash",
+            "usage": {
+              "prompt_tokens": 2005,
+              "completion_tokens": 6,
+              "total_tokens": 2011,
+              "prompt_cache_hit_tokens": 1792,
+              "prompt_cache_miss_tokens": 213
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

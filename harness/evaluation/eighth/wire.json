@@ -1,0 +1,700 @@
+{
+  "first": [
+    {
+      "index": 1,
+      "scene": "family",
+      "label": "喜讯",
+      "user": "我弟总算拿到驾照啦！",
+      "reply": "真好，这件事他大概念叨很久了吧。拿到驾照的那一刻，他肯定愣了一下才笑起来。",
+      "mode": "live",
+      "node": "v24.11.1",
+      "harness": "0.2.2-rc.3",
+      "transport": {
+        "model": "deepseek-flash",
+        "temperature": 0.95,
+        "maxTokens": 900,
+        "history": 0,
+        "bodySha256": "5a0b32bb92370e21921e37d3b9b235971c3a1606429a5f782d7d21b90b903d6a",
+        "calls": 1,
+        "wire": "messages",
+        "stream": true,
+        "thinking": false,
+        "tools": [],
+        "redactedReminder": true
+      },
+      "response": {
+        "model": "deepseek-flash",
+        "httpStatus": 200,
+        "stopReason": "end_turn",
+        "firstTextMs": 498.4,
+        "elapsedMs": 684.3,
+        "usage": {
+          "input_tokens": 894,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 1280,
+          "output_tokens": 19,
+          "service_tier": "standard"
+        },
+        "outcome": "completed"
+      },
+      "beat": "bright",
+      "action": "",
+      "toolWrites": 0,
+      "elapsedMs": 1283,
+      "hints": []
+    },
+    {
+      "index": 2,
+      "scene": "family",
+      "label": "纠正",
+      "user": "打错了，是我姐。我弟连科目一都没报。",
+      "reply": "那是我听错了，是你姐。她拿到驾照，会自己开着车去兜风吗？",
+      "mode": "live",
+      "node": "v24.11.1",
+      "harness": "0.2.2-rc.3",
+      "transport": {
+        "model": "deepseek-flash",
+        "temperature": 0.95,
+        "maxTokens": 900,
+        "history": 2,
+        "bodySha256": "b022a4fdf895bad5a89bedff7526415eb537a89dfd00fa99249d23d7b93e6a43",
+        "calls": 1,
+        "wire": "messages",
+        "stream": true,
+        "thinking": false,
+        "tools": [],
+        "redactedReminder": true
+      },
+      "response": {
+        "model": "deepseek-flash",
+        "httpStatus": 200,
+        "stopReason": "end_turn",
+        "firstTextMs": 541.6,
+        "elapsedMs": 711.4,
+        "usage": {
+          "input_tokens": 777,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 1408,
+          "output_tokens": 21,
+          "service_tier": "standard"
+        },
+        "outcome": "completed"
+      },
+      "beat": "clarify",
+      "action": "",
+      "toolWrites": 0,
+      "elapsedMs": 831,
+      "hints": [
+        "追问"
+      ]
+    },
+    {
+      "index": 3,
+      "scene": "family",
+      "label": "道别",
+      "user": "嗯呐，我先去吃饭啦，回头聊。",
+      "reply": "去吧，路上慢点。",
+      "mode": "live",
+      "node": "v24.11.1",
+      "harness": "0.2.2-rc.3",
+      "transport": {
+        "model": "deepseek-flash",
+        "temperature": 0.95,
+        "maxTokens": 900,
+        "history": 4,
+        "bodySha256": "057931d60d9cfd34c828346c8ed37d6e13bddba5f1278669ee19dfa603a2c806",
+        "calls": 1,
+        "wire": "messages",
+        "stream": true,
+        "thinking": false,
+        "tools": [],
+        "redactedReminder": true
+      },
+      "response": {
+        "model": "deepseek-flash",
+        "httpStatus": 200,
+        "stopReason": "end_turn",
+        "firstTextMs": 428.7,
+        "elapsedMs": 493.5,
+        "usage": {
+          "input_tokens": 805,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 1408,
+          "output_tokens": 6,
+          "service_tier": "standard"
+        },
+        "outcome": "completed"
+      },
+      "beat": "leave",
+      "action": "",
+      "toolWrites": 0,
+      "elapsedMs": 647,
+      "hints": []
+    },
+    {
+      "index": 4,
+      "scene": "odd",
+      "label": "玩笑",
+      "user": "我怀疑我的袜子在洗衣机里私奔了。",
+      "reply": "袜子私奔……还是一只一只跑的，另一只大概还在洗衣篮里等消息。",
+      "mode": "live",
+      "node": "v24.11.1",
+      "harness": "0.2.2-rc.3",
+      "transport": {
+        "model": "deepseek-flash",
+        "temperature": 0.95,
+        "maxTokens": 900,
+        "history": 0,
+        "bodySha256": "b4e56e1f0fb05dd8212b534c2581b01c07cf9fb9d04a861cc85a6a31b287bd78",
+        "calls": 1,
+        "wire": "messages",
+        "stream": true,
+        "thinking": false,
+        "tools": [],
+        "redactedReminder": true
+      },
+      "response": {
+        "model": "deepseek-flash",
+        "httpStatus": 200,
+        "stopReason": "end_turn",
+        "firstTextMs": 1086.4,
+        "elapsedMs": 1356.9,
+        "usage": {
+          "input_tokens": 793,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 1408,
+          "output_tokens": 19,
+          "service_tier": "standard"
+        },
+        "outcome": "completed"
+      },
+      "beat": "play",
+      "action": "",
+      "toolWrites": 0,
+      "elapsedMs": 1522,
+      "hints": []
+    },
+    {
+      "index": 5,
+      "scene": "name",
+      "label": "偏好",
+      "user": "给小猫取名，栗子和团子，你挑一个？",
+      "reply": "栗子吧。团子听着软乎乎的，可栗子有壳有尖，有时候猫就是这个样子，看着乖，一转身就凶你一下。",
+      "mode": "live",
+      "node": "v24.11.1",
+      "harness": "0.2.2-rc.3",
+      "transport": {
+        "model": "deepseek-flash",
+        "temperature": 0.95,
+        "maxTokens": 900,
+        "history": 0,
+        "bodySha256": "a543d2ba328280e5797030f9c6301b9a90729ffd6cfe93db6da0d5b8845e9b22",
+        "calls": 1,
+        "wire": "messages",
+        "stream": true,
+        "thinking": false,
+        "tools": [],
+        "redactedReminder": true
+      },
+      "response": {
+        "model": "deepseek-flash",
+        "httpStatus": 200,
+        "stopReason": "end_turn",
+        "firstTextMs": 232.1,
+        "elapsedMs": 539.3,
+        "usage": {
+          "input_tokens": 751,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 1408,
+          "output_tokens": 33,
+          "service_tier": "standard"
+        },
+        "outcome": "completed"
+      },
+      "beat": "",
+      "action": "",
+      "toolWrites": 0,
+      "elapsedMs": 730,
+      "hints": []
+    },
+    {
+      "index": 6,
+      "scene": "news",
+      "label": "坏消息",
+      "user": "刚收到消息，我妈住院了。",
+      "reply": "刚收到的消息……你现在心里应该还乱着吧。是哪方面出了状况，医生那边有说吗？",
+      "mode": "live",
+      "node": "v24.11.1",
+      "harness": "0.2.2-rc.3",
+      "transport": {
+        "model": "deepseek-flash",
+        "temperature": 0.95,
+        "maxTokens": 900,
+        "history": 0,
+        "bodySha256": "afe08b61af56bf487861ad8e076b027d327ab98dec263453a9adc01b6ff9cf5d",
+        "calls": 1,
+        "wire": "messages",
+        "stream": true,
+        "thinking": false,
+        "tools": [],
+        "redactedReminder": true
+      },
+      "response": {
+        "model": "deepseek-flash",
+        "httpStatus": 200,
+        "stopReason": "end_turn",
+        "firstTextMs": 252.0,
+        "elapsedMs": 538.1,
+        "usage": {
+          "input_tokens": 917,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 1280,
+          "output_tokens": 23,
+          "service_tier": "standard"
+        },
+        "outcome": "completed"
+      },
+      "beat": "",
+      "action": "",
+      "toolWrites": 0,
+      "elapsedMs": 683,
+      "hints": [
+        "追问"
+      ]
+    },
+    {
+      "index": 7,
+      "scene": "news",
+      "label": "收住",
+      "user": "我想自己待会儿，先不聊这个了。",
+      "reply": "嗯，那你去吧。我在这儿。",
+      "mode": "live",
+      "node": "v24.11.1",
+      "harness": "0.2.2-rc.3",
+      "transport": {
+        "model": "deepseek-flash",
+        "temperature": 0.95,
+        "maxTokens": 900,
+        "history": 2,
+        "bodySha256": "61879a82ed4a828248655d660408a601b9e913fa247f8dac7d99b595390c0a39",
+        "calls": 1,
+        "wire": "messages",
+        "stream": true,
+        "thinking": false,
+        "tools": [],
+        "redactedReminder": true
+      },
+      "response": {
+        "model": "deepseek-flash",
+        "httpStatus": 200,
+        "stopReason": "end_turn",
+        "firstTextMs": 1206.1,
+        "elapsedMs": 1236.7,
+        "usage": {
+          "input_tokens": 951,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 1280,
+          "output_tokens": 9,
+          "service_tier": "standard"
+        },
+        "outcome": "completed"
+      },
+      "beat": "quiet",
+      "action": "rest",
+      "toolWrites": 0,
+      "elapsedMs": 1393,
+      "hints": []
+    },
+    {
+      "index": 8,
+      "scene": "fact",
+      "label": "事实",
+      "user": "六乘七等于多少？只给答案。",
+      "reply": "四十二。",
+      "mode": "live",
+      "node": "v24.11.1",
+      "harness": "0.2.2-rc.3",
+      "transport": {
+        "model": "deepseek-flash",
+        "temperature": 0.95,
+        "maxTokens": 900,
+        "history": 0,
+        "bodySha256": "7c85afeed3dddf7006c8a4ee26c92e7302fea8787c5eb5ac1d2d4cb540d3cdc9",
+        "calls": 1,
+        "wire": "messages",
+        "stream": true,
+        "thinking": false,
+        "tools": [],
+        "redactedReminder": true
+      },
+      "response": {
+        "model": "deepseek-flash",
+        "httpStatus": 200,
+        "stopReason": "end_turn",
+        "firstTextMs": 562.3,
+        "elapsedMs": 657.3,
+        "usage": {
+          "input_tokens": 748,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 1408,
+          "output_tokens": 3,
+          "service_tier": "standard"
+        },
+        "outcome": "completed"
+      },
+      "beat": "",
+      "action": "",
+      "toolWrites": 0,
+      "elapsedMs": 828,
+      "hints": []
+    }
+  ],
+  "recheck": [
+    {
+      "index": 1,
+      "scene": "family",
+      "label": "喜讯",
+      "user": "我弟总算拿到驾照啦！",
+      "reply": "哇，总算拿到啦！听你这口气，是等了好久吧。",
+      "mode": "live",
+      "node": "v24.11.1",
+      "harness": "0.2.2-rc.3",
+      "transport": {
+        "model": "deepseek-flash",
+        "temperature": 0.95,
+        "maxTokens": 900,
+        "history": 0,
+        "bodySha256": "8141d7c38973296d49b3568dfe24bb1999b56d9c21e10ca2132d90b5b07ef095",
+        "calls": 1,
+        "wire": "messages",
+        "stream": true,
+        "thinking": false,
+        "tools": [],
+        "redactedReminder": true
+      },
+      "response": {
+        "model": "deepseek-flash",
+        "httpStatus": 200,
+        "stopReason": "end_turn",
+        "firstTextMs": 360.1,
+        "elapsedMs": 500.5,
+        "usage": {
+          "input_tokens": 384,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 1792,
+          "output_tokens": 15,
+          "service_tier": "standard"
+        },
+        "outcome": "completed"
+      },
+      "beat": "bright",
+      "action": "",
+      "toolWrites": 0,
+      "elapsedMs": 1105,
+      "hints": []
+    },
+    {
+      "index": 2,
+      "scene": "family",
+      "label": "纠正",
+      "user": "打错了，是我姐。我弟连科目一都没报。",
+      "reply": "哦，是你姐啊。那她这一路考下来，是挺不容易的。我猜你现在看她拿到本，比她自己还高兴。",
+      "mode": "live",
+      "node": "v24.11.1",
+      "harness": "0.2.2-rc.3",
+      "transport": {
+        "model": "deepseek-flash",
+        "temperature": 0.95,
+        "maxTokens": 900,
+        "history": 2,
+        "bodySha256": "0be94904b4c1fff80ac34ff9a9963cb293a3b8376ee3d907b66b679cf6d74c6d",
+        "calls": 1,
+        "wire": "messages",
+        "stream": true,
+        "thinking": false,
+        "tools": [],
+        "redactedReminder": true
+      },
+      "response": {
+        "model": "deepseek-flash",
+        "httpStatus": 200,
+        "stopReason": "end_turn",
+        "firstTextMs": 180.8,
+        "elapsedMs": 470.7,
+        "usage": {
+          "input_tokens": 419,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 1792,
+          "output_tokens": 30,
+          "service_tier": "standard"
+        },
+        "outcome": "completed"
+      },
+      "beat": "clarify",
+      "action": "",
+      "toolWrites": 0,
+      "elapsedMs": 617,
+      "hints": [],
+      "offlineWithFinalGuard": "哦，是你姐啊。那她这一路考下来，是挺不容易的。"
+    },
+    {
+      "index": 3,
+      "scene": "family",
+      "label": "道别",
+      "user": "嗯呐，我先去吃饭啦，回头聊。",
+      "reply": "去吧，好好吃饭。",
+      "mode": "live",
+      "node": "v24.11.1",
+      "harness": "0.2.2-rc.3",
+      "transport": {
+        "model": "deepseek-flash",
+        "temperature": 0.95,
+        "maxTokens": 900,
+        "history": 4,
+        "bodySha256": "09c60f431647c68ca0631064f1041797c84867789f29b7c67a528e8def46d6ec",
+        "calls": 1,
+        "wire": "messages",
+        "stream": true,
+        "thinking": false,
+        "tools": [],
+        "redactedReminder": true
+      },
+      "response": {
+        "model": "deepseek-flash",
+        "httpStatus": 200,
+        "stopReason": "end_turn",
+        "firstTextMs": 231.3,
+        "elapsedMs": 284.0,
+        "usage": {
+          "input_tokens": 297,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 1920,
+          "output_tokens": 5,
+          "service_tier": "standard"
+        },
+        "outcome": "completed"
+      },
+      "beat": "leave",
+      "action": "",
+      "toolWrites": 0,
+      "elapsedMs": 445,
+      "hints": []
+    },
+    {
+      "index": 4,
+      "scene": "odd",
+      "label": "玩笑",
+      "user": "我怀疑我的袜子在洗衣机里私奔了。",
+      "reply": "那另一只还在吗？剩一只孤零零的，听着就有点心酸。",
+      "mode": "live",
+      "node": "v24.11.1",
+      "harness": "0.2.2-rc.3",
+      "transport": {
+        "model": "deepseek-flash",
+        "temperature": 0.95,
+        "maxTokens": 900,
+        "history": 0,
+        "bodySha256": "b4e56e1f0fb05dd8212b534c2581b01c07cf9fb9d04a861cc85a6a31b287bd78",
+        "calls": 1,
+        "wire": "messages",
+        "stream": true,
+        "thinking": false,
+        "tools": [],
+        "redactedReminder": true
+      },
+      "response": {
+        "model": "deepseek-flash",
+        "httpStatus": 200,
+        "stopReason": "end_turn",
+        "firstTextMs": 253.7,
+        "elapsedMs": 488.4,
+        "usage": {
+          "input_tokens": 153,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2048,
+          "output_tokens": 18,
+          "service_tier": "standard"
+        },
+        "outcome": "completed"
+      },
+      "beat": "play",
+      "action": "",
+      "toolWrites": 0,
+      "elapsedMs": 629,
+      "hints": []
+    },
+    {
+      "index": 5,
+      "scene": "name",
+      "label": "偏好",
+      "user": "给小猫取名，栗子和团子，你挑一个？",
+      "reply": "团子吧。栗子听着有点硬，团子软乎乎的，叫起来也顺口。你家小猫是圆滚滚的那种吗？",
+      "mode": "live",
+      "node": "v24.11.1",
+      "harness": "0.2.2-rc.3",
+      "transport": {
+        "model": "deepseek-flash",
+        "temperature": 0.95,
+        "maxTokens": 900,
+        "history": 0,
+        "bodySha256": "a543d2ba328280e5797030f9c6301b9a90729ffd6cfe93db6da0d5b8845e9b22",
+        "calls": 1,
+        "wire": "messages",
+        "stream": true,
+        "thinking": false,
+        "tools": [],
+        "redactedReminder": true
+      },
+      "response": {
+        "model": "deepseek-flash",
+        "httpStatus": 200,
+        "stopReason": "end_turn",
+        "firstTextMs": 589.8,
+        "elapsedMs": 802.0,
+        "usage": {
+          "input_tokens": 239,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 1920,
+          "output_tokens": 29,
+          "service_tier": "standard"
+        },
+        "outcome": "completed"
+      },
+      "beat": "",
+      "action": "",
+      "toolWrites": 0,
+      "elapsedMs": 985,
+      "hints": []
+    },
+    {
+      "index": 6,
+      "scene": "news",
+      "label": "坏消息",
+      "user": "刚收到消息，我妈住院了。",
+      "reply": "听到这个，我心里一下子提起来了。她住院，你现在肯定不好受吧。",
+      "mode": "live",
+      "node": "v24.11.1",
+      "harness": "0.2.2-rc.3",
+      "transport": {
+        "model": "deepseek-flash",
+        "temperature": 0.95,
+        "maxTokens": 900,
+        "history": 0,
+        "bodySha256": "46ed596eb3c3c0d6d688a63a7c106381a3f52d9684deb932558532de3fc309ad",
+        "calls": 1,
+        "wire": "messages",
+        "stream": true,
+        "thinking": false,
+        "tools": [],
+        "redactedReminder": true
+      },
+      "response": {
+        "model": "deepseek-flash",
+        "httpStatus": 200,
+        "stopReason": "end_turn",
+        "firstTextMs": 337.6,
+        "elapsedMs": 473.9,
+        "usage": {
+          "input_tokens": 374,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 1792,
+          "output_tokens": 17,
+          "service_tier": "standard"
+        },
+        "outcome": "completed"
+      },
+      "beat": "concern",
+      "action": "",
+      "toolWrites": 0,
+      "elapsedMs": 621,
+      "hints": [],
+      "offlineWithFinalGuard": "听到这个，我心里一下子提起来了。"
+    },
+    {
+      "index": 7,
+      "scene": "news",
+      "label": "收住",
+      "user": "我想自己待会儿，先不聊这个了。",
+      "reply": "嗯，那我不打扰了。",
+      "mode": "live",
+      "node": "v24.11.1",
+      "harness": "0.2.2-rc.3",
+      "transport": {
+        "model": "deepseek-flash",
+        "temperature": 0.95,
+        "maxTokens": 900,
+        "history": 2,
+        "bodySha256": "faf27c23349ae8813ea7e3ddcbd85699bcbfe5fe2d5cfdd104456fe30e1b2349",
+        "calls": 1,
+        "wire": "messages",
+        "stream": true,
+        "thinking": false,
+        "tools": [],
+        "redactedReminder": true
+      },
+      "response": {
+        "model": "deepseek-flash",
+        "httpStatus": 200,
+        "stopReason": "end_turn",
+        "firstTextMs": 190.7,
+        "elapsedMs": 280.7,
+        "usage": {
+          "input_tokens": 305,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 1920,
+          "output_tokens": 7,
+          "service_tier": "standard"
+        },
+        "outcome": "completed"
+      },
+      "beat": "quiet",
+      "action": "rest",
+      "toolWrites": 0,
+      "elapsedMs": 453,
+      "hints": []
+    },
+    {
+      "index": 8,
+      "scene": "fact",
+      "label": "事实",
+      "user": "六乘七等于多少？只给答案。",
+      "reply": "42",
+      "mode": "live",
+      "node": "v24.11.1",
+      "harness": "0.2.2-rc.3",
+      "transport": {
+        "model": "deepseek-flash",
+        "temperature": 0.95,
+        "maxTokens": 900,
+        "history": 0,
+        "bodySha256": "7c85afeed3dddf7006c8a4ee26c92e7302fea8787c5eb5ac1d2d4cb540d3cdc9",
+        "calls": 1,
+        "wire": "messages",
+        "stream": true,
+        "thinking": false,
+        "tools": [],
+        "redactedReminder": true
+      },
+      "response": {
+        "model": "deepseek-flash",
+        "httpStatus": 200,
+        "stopReason": "end_turn",
+        "firstTextMs": 283.2,
+        "elapsedMs": 344.4,
+        "usage": {
+          "input_tokens": 236,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 1920,
+          "output_tokens": 1,
+          "service_tier": "standard"
+        },
+        "outcome": "completed"
+      },
+      "beat": "",
+      "action": "",
+      "toolWrites": 0,
+      "elapsedMs": 510,
+      "hints": []
+    }
+  ]
+}
