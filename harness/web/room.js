@@ -409,7 +409,8 @@
     byId('reading-tabs').hidden = false;
     clearStudio();
     reader.showModal();
-    await loadStudio(null, key === 'project' ? {projectId:ref.id, number:ref.number} : ref?.id);
+    await loadStudio(null, key === 'project' ? {projectId:ref.id,number:ref.number,seal,
+      duet:!ref.pinned && ['joint','gift'].includes(ref.variant) ? ref.variant : null} : ref?.id);
     if (!studioData || !reader.open || !ref || !isPartner) return;
     if (seal !== studioData.version) {
       refresh(true);
@@ -419,14 +420,25 @@
     if (key === 'project') return;
     const card = studioBox.querySelector('[data-step="' + Number(ref.step) + '"]');
     if (card) {
+      const later = card.closest('.later-notes');
+      if (later) {
+        const title = later.querySelector('summary');
+        title.focus({preventScroll:true});
+        title.scrollIntoView({block:'center'});
+        return;
+      }
       card.classList.add('marked-card');
       if (key === 'bookmark') card.querySelector('.source-page')?.setAttribute('open', '');
       card.scrollIntoView({block: 'start'});
     }
   }
-  function silent() {
+  function silent(ended=false) {
     portrait?.release();
-    if (!panel.hidden) gaze();
+    if (panel.hidden) return;
+    if (ended && !listening && view && !document.hidden && !together) {
+      const linger = {quiet:410,firm:580,bright:730,tender:1140,shy:860,thoughtful:920,curious:810};
+      look(panel.dataset.look,linger[panel.dataset.emotion] || 670);
+    } else gaze();
   }
   function thinking() {
     if (panel.hidden) return;
@@ -442,7 +454,8 @@
     if (panel.hidden) return;
     const feeling = profile?.expression;
     panel.dataset.emotion = Object.hasOwn(expressionNames, feeling) ? feeling : 'calm';
-    look(expressionLook(feeling), 3600);
+    const stay = {quiet:2280,firm:2690,bright:3060,tender:4000,shy:3380,thoughtful:3760,curious:3140};
+    look(expressionLook(feeling), stay[panel.dataset.emotion] || 3100);
     portrait?.gesture(profile?.gesture);
   }
   function sound(job) {
@@ -554,7 +567,11 @@
     if (!p.checks.length || p.state === 'paused') box.append(node('p', '', p.next));
     if (p.imagined) box.append(node('small', '', '下面的' + (p.imagined.kind === 'poem' ? '剪贴诗' : '短篇') +
       '是创作，不能拿来证明书里的事情。'));
-    target.append(studyPanel('页边的问题 · ' + p.label, box, true));
+    // A link on an early page can cite a later chapter of another book.
+    const ahead = (book, page) => book?.reading?.canAuthor === false && page > book.reading.partner;
+    const future = ahead(current,p.page) ||
+      p.checks.some(c => ahead(studioData.items.find(it => it.id === c.id),c.page));
+    target.append(studyPanel('页边的问题 · ' + (future ? '涉及未读页' : p.label), box, !future));
   }
   function shared(data) {
     if (data.projectsEnabled !== true || data.projectsPaused || !Array.isArray(data.projects)) return [];
@@ -596,7 +613,7 @@
       if (more.childElementCount) group.append(studyPanel('再翻 ' + more.childElementCount + ' 个项目', more));
     }
     target.append(group);
-    if (data.items.length) target.append(node('h3', 'project-materials', '书房材料'));
+    if (data.items.length) target.append(node('h3', 'project-materials', '共读书目'));
   }
   function projectStep(step, data, puzzle) {
     const row = node('li', 'project-step');
@@ -605,9 +622,12 @@
     row.append(label);
     const origin = step.sourceId && data.items.find(item => item.id === step.sourceId);
     const page = origin?.readPages?.[step.page-1];
-    if (step.quote && page && !puzzle) row.append(node('blockquote', 'study-quote', step.quote));
+    const later = origin?.reading?.canAuthor === false && step.page > origin.reading.partner;
+    const excerpt = later ? node('div') : row;
+    if (step.quote && page && !puzzle) excerpt.append(node('blockquote', 'study-quote', step.quote));
     if (step.note) row.append(node('p', 'study-line', step.note));
-    if (step.text) row.append(node('p', 'project-text', step.text));
+    if (step.text) excerpt.append(node('p', 'project-text', step.text));
+    if (later && excerpt.childElementCount) row.append(studyPanel('涉及书签之后的文字',excerpt));
     if (step.answer) {
       const answer = studyPanel('看谜底', node('p', 'study-text', step.answer));
       answer.classList.add('project-answer');
@@ -667,14 +687,16 @@
     form.append(head, input, warning, consent, submit);
     return form;
   }
-  function project(top, data, id, number) {
+  function project(top, data, id, number, duet) {
     const visible = shared(data);
     const item = visible.find(entry => entry.id === id);
     if (!item) return false;
     const ref = {projectId:id};
     const act = (action, args={}) => {
       if (studioData !== data || !top.isConnected || !isPartner || !reader.open) return;
-      const next = action === 'project_pin' ? {...ref, number:args.number || item.pinned} : ref;
+      const next = action === 'project_pin' ? {...ref, number:args.number || item.pinned} :
+        action === 'project_duet' ? {...ref, number:args.number, duet:true} :
+        action === 'project_withdraw' ? {...ref, number:item.duet?.branch?.version} : ref;
       loadStudio({id, action, ...args}, action === 'project_remove' ? null : next);
     };
     top.append(button('‹ 回到书房', () => renderStudio()), button('刷新进度', () => loadStudio(null, ref)));
@@ -699,17 +721,17 @@
     const puzzle = item.steps.some(step => !!step.answer);
     for (const step of item.steps) steps.append(projectStep(step, data, puzzle));
     studioBox.append(lead);
-    window.XiyinWorkshop?.detail(item, visible, act, lead, steps, number);
+    window.XiyinWorkshop?.detail(item, visible, act, lead, steps, number, duet);
     studioBox.append(steps);
     if (item.canJoin && !item.joined) studioBox.append(relay(act));
-    if (item.joined) {
+    if (item.joined && !item.duet?.branch) {
       const undo = node('div', 'study-editor');
       undo.append(node('p', 'study-hint', '也会删掉由这句引出的后续进展。之前的进度会保留。'),
         button('确认撤回接句', () => act('project_withdraw'), 'quiet danger'));
       studioBox.append(studyPanel('撤回我的接句', undo));
     }
     const remove = node('div', 'study-editor');
-    remove.append(node('p', 'study-hint', '项目、接句和后续进展会永久移除，依赖它的练习也会失效。汐音不会自动补回。原材料和原手稿保留。'),
+    remove.append(node('p', 'study-hint', '项目、接句、一起试的稿子和纪念都会永久移除，依赖它的练习也会失效。汐音不会自动补回。原材料和原手稿保留。'),
       button('确认移除项目', () => act('project_remove'), 'quiet danger'));
     studioBox.append(studyPanel('移除这个项目', remove));
     return true;
@@ -746,7 +768,7 @@
   });
   window.XiyinRoom = {update, reset, invalidate, refresh, choices, path, original, projects, project,
     silent, sound, respond, syncMotion, thinking, isCompanion: () => together,
-    breath() { portrait?.release(); },
+    breath(pause) { portrait?.breath(pause); },
     listen(value) {
       listening = value;
       if (activeSpeech?.clip && !activeSpeech.held) respond({expression:activeSpeech.clip.feeling});

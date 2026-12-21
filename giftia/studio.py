@@ -5,17 +5,18 @@ from datetime import timedelta
 from hashlib import sha256
 import json
 import re
+import sqlite3
 from uuid import uuid4
 
-from .growth import EXPERIENCE, quiet_context
+from .growth import quiet_context
 from .formation import ABOUT, RETRACT, MODES, alternatives
 from .provenance import fingerprint, forget_anchors
-from . import reading_path, hobby_practice
+from . import reading_path, hobby_practice, shared_reading, studio_archive
 from .hobbies import Hobbies, asks_hobby
 from .library import LIBRARY
 from .projects import Portfolio, asks_project
 from .psyche import Decision
-from .reading_room import LENSES, collage, pages, think
+from .reading_room import LENSES, MAX_CHARS, SHORT, collage, pages, think
 from .routine import rhythm
 
 LIMIT = 12
@@ -142,54 +143,128 @@ class Studio:
         self.now = journal.now
         self.today = self.now.date().isoformat()
         self.key = "studio:v1:" + journal.state.key
-        self.snapshot = journal.store.state_get(self.key, "")
         self.revision = journal.store.meta_get("studio_revision", "")
-        self.data = json.loads(self.snapshot or '{"items":[],"last":"","attempt":"","seen":[]}')
+        # 先核对身份，再读取书架。以下三个子模块在同一线程内一次性核验，不按材料逐条查库。
+        self.require_access()
+        self._snapshot = journal.store.state_get(self.key, "")
+        empty = {"items": [], "last": "", "attempt": "", "seen": []}
+        withdrawn = set()
+        try:
+            saved = json.loads(self._snapshot) if self._snapshot else empty
+            restored = studio_archive.restore(self.key, saved, withdrawn) if isinstance(saved.get("items"), list) else None
+        except (KeyError, ValueError, TypeError, IndexError, AttributeError, RecursionError):
+            restored = None
+        self.unverified = restored is None
+        # 兼容分区无法核对时不给出半份有效档案，也不把空白书房写回原处。
+        self._data = restored if restored is not None else empty
         self.points = source_points(mind)
         self.route = ""
         self.rules = journal.rules()
-        self.items = self.data["items"]
+        self._items = self._data["items"] = [
+            it for it in self._data["items"]
+            if "bound" not in it or it["bound"] == fingerprint(self.key, it["id"])
+        ]
+        from .life_journal import parse_time
         # 每次使用、展示或给模型取稿前重新核验。撤回上游后丢弃依赖它的后续版本。
-        for item in self.items:
+        for item in self._items:
             unpack_edits(item)
-            if item.get("edition", digest(item["text"])) != digest(item["text"]):
+            if item["id"] in withdrawn:
+                shared_reading.withdraw(item)
+            actual = digest(item["text"])
+            if item.setdefault("edition", actual) != actual:
                 item.update(steps=[], ready=False, shared=0, saved="", feedback="", result="", state="pause",
-                            author=False, route="", edition=digest(item["text"]))
+                            author=False, route="", edition=actual)
+                item.pop("readingV1", None)
+            book, count = pages(item["text"]), 0
             for i, step in enumerate(item["steps"]):
-                if any(key not in self.points for key in step.get("proof", ())):
+                if (any(key not in self.points for key in step.get("proof", ()))
+                        or not parse_time(step.get("at"), self.now)
+                        or step["kind"] in ("read", "again")
+                        and not shared_reading.valid_note(self.key, item, step, book, count)):
                     del item["steps"][i:]
                     item.update(ready=False, shared=0, saved="", feedback="", result="")
                     if item["state"] in ("complete", "shelved"):
                         item["state"] = "active"
                     break
-        reading_path.maintain(self.items)
-        self.links = bool(mind.reading_links and self.data.get("links", True))
-        self.portfolio = Portfolio(self)
+                count += int(step["kind"] == "read")
+        reading_path.maintain(self._items, withdrawn)
+        self.links = bool(mind.reading_links and self._data.get("links", True))
+        self.portfolio = Portfolio(self, withdrawn)
+        self.reading = shared_reading.Reading(self)
         self.hobbies = Hobbies(self)
         self.use_route("")
+
+    def require_access(self):
+        """编辑器和内部读接口都只属于创建它的那一任。每次公开读取复核一次，不逐页查询。"""
+        j = self.journal
+        try:
+            if current_key := getattr(j, "current_key", None):
+                bound = current_key() == j.state.key
+            else:
+                # 独立构造 Journal 的调用方没有回调，按实际的会话结构重建当前私聊键。
+                from .conversation import Conversation, period
+                owner = str(j.store.state_get("handler_id", "") or "")
+                bound_at = str(j.store.meta_get("handler_bound_at", "") or "")
+                water = j.store.meta_get_int("handler_bound_msg_id", 0)
+                epoch = json.dumps([owner, *period(bound_at, water, j.store.meta_get("handler_period", ""))])
+                active = Conversation(j.store, j.store.meta_get_int("instance_no", 1), "private", "", epoch)
+                bound = owner == j.owner and active.key == j.state.key
+            if not bound:
+                raise PermissionError("当前绑定已变化，请重新打开书房。")
+            if j.store.meta_get("studio_revision", "") != self.revision:
+                raise Stale
+        except sqlite3.ProgrammingError as exc:
+            raise Stale from exc
+
+    @property
+    def data(self):
+        self.require_access()
+        return self._data
+
+    @property
+    def items(self):
+        self.require_access()
+        return self._items
+
+    @property
+    def snapshot(self):
+        self.require_access()
+        return self._snapshot
 
     def use_route(self, route):
         # 只比较配置指纹。同名模型切换到另一提供方也要求重新选择。
         self.route = route
-        self.version = digest([self.key, self.revision, self.data, self.route, self.mind.notebook.mode, self.links,
-                               [r.source.token for r in self.mind.notebook.choices], self.rules,
-                               self.project_version()])
+        self._version = None
         return self
+
+    @property
+    def version(self):
+        # 只有交付书房、校验提交时才计算包含整份材料的摘要。普通聊天只取必要的事实版本。
+        if self._version is None:
+            self._version = digest([self.key, self.revision, self._data, self.route,
+                                    self.mind.notebook.mode, self.links,
+                                    [r.source.token for r in self.mind.notebook.choices], self.rules,
+                                    self.project_version()])
+        return self._version
 
     def current(self):
         # 接句后撤回可以恢复完全相同的内容，但之前打开的页面仍然过期。
-        return (self.journal.store.meta_get("studio_revision", "") == self.revision and
-                self.journal.store.state_get(self.key, "") == self.snapshot)
+        try:
+            self.require_access()
+        except (PermissionError, Stale):
+            return False
+        return self.journal.store.state_get(self.key, "") == self._snapshot
 
     def save(self):
-        if not self.current():
+        if self.unverified or not self.current():
             raise Stale
         self.portfolio.save()
+        self.reading.maintain()
         self.hobbies.save()
-        stored = dict(self.data, items=[for_storage(it) for it in self.items])
-        self.snapshot = json.dumps(stored, ensure_ascii=False, separators=(",", ":"))
+        stored = dict(self._data, items=[for_storage(it) for it in self._items])
+        self._snapshot = json.dumps(studio_archive.pack(self.key, stored), ensure_ascii=False, separators=(",", ":"))
         self.revision = uuid4().hex
-        self.journal.store.state_set(self.key, self.snapshot, commit=False)
+        self.journal.store.state_set(self.key, self._snapshot, commit=False)
         self.journal.store.meta_set("studio_revision", self.revision)
         self.use_route(self.route)
 
@@ -197,10 +272,22 @@ class Studio:
         return tuple(dict.fromkeys(i for s in item["steps"] for key in s.get("proof", ()) for i in self.points[key]))
 
     def quiet_days(self):
+        self.require_access()
         return self.portfolio.summary()
 
     def project_version(self):
-        return fingerprint(self.portfolio.version(), self.hobbies.version())
+        self.require_access()
+        return fingerprint(self.revision, self.portfolio.version(), self.hobbies.version(), self.reading.version())
+
+    def living_history(self):
+        """内部只读事实。不含材料原文、书名、搭档输入和未公开的草稿。"""
+        self.require_access()
+        return sorted([*(dict(row) for row in self.reading.history()), *self.hobbies.living_history()],
+                      key=lambda r: r["at"])
+
+    def reading_progress(self):
+        self.require_access()
+        return self.reading.progress()
 
     def set_decision_seed(self, seed, *, learn=None):
         """仅供本地隔离回放。可在同一条轨迹中途切换机会，不改已经做过的事。"""
@@ -211,12 +298,15 @@ class Studio:
         return self.hobbies.history()
 
     def hobby_choices(self):
+        self.require_access()
         return hobby_practice.choices(self.hobbies)
 
     def project_cue(self, text, signals, decision):
+        self.require_access()
         return self.portfolio.cue(text, signals, decision)
 
     def project_opening(self):
+        self.require_access()
         return self.portfolio.opening()
 
     def disposition(self):
@@ -226,15 +316,17 @@ class Studio:
         return leaning.key, [digest([leaning.key, s.at.isoformat(), s.sources, s.reason]) for s in leaning.evidence]
 
     def find(self, key):
-        for item in self.items:
+        self.require_access()
+        for item in self._items:
             if item["id"] == key:
                 return item
         raise Stale
 
     def outlook(self):
         """来自不同材料的初读与反读，单篇不够支撑偏好改变。"""
+        self.require_access()
         found, turns = [], []
-        for item in self.items:
+        for item in self._items:
             if item["state"] in ("pause", "abandon", "shelved"):
                 continue
             notes = rows(item, "read", "again")
@@ -255,14 +347,16 @@ class Studio:
     def view(self, model):
         outlook, refs = self.outlook()
         items = []
-        for item in self.items:
+        for item in self._items:
             entry = {k: item[k] for k in ("id", "title", "text", "created", "state", "author", "feedback",
                                          "saved", "attempts", "result", "ready")}
             entry["approved"] = bool(item["author"] and item["author"] == model and item.get("route", "") == self.route)
-            entry["readPages"] = pages(item["text"])[:count_read(item)]
-            entry.update(status=STATES[item["state"]], pages=len(pages(item["text"])), read=count_read(item),
-                         steps=[{k: v for k, v in step.items() if k not in ("proof", "originalNote")} for step in item["steps"]])
-            if self.links and can_work(self.rules) and (path := reading_path.view(self.items, item)):
+            entry["reading"] = self.reading._view(item)
+            entry["readPages"] = entry["reading"]["pages"][:count_read(item)]
+            entry.update(status=STATES[item["state"]], pages=len(entry["reading"]["pages"]), read=count_read(item),
+                         steps=[{k: v for k, v in step.items() if k not in ("proof", "originalNote", "pageStamp")}
+                                for step in item["steps"]])
+            if self.links and can_work(self.rules) and (path := reading_path.view(self._items, item)):
                 entry["path"] = path
             items.append(entry)
         book = self.mind.notebook
@@ -270,16 +364,19 @@ class Studio:
         portfolio["projects"].extend(self.hobbies.view())
         portfolio["projects"].sort(key=lambda p: p["updated"], reverse=True)
         return {"version": self.version, "revision": self.revision, "items": items, "model": model, "outlook": outlook,
+                **({"archiveUnavailable": True} if self.unverified else {}),
                 **portfolio, "hobbiesEnabled": self.hobbies.enabled, "hobbiesPaused": self.hobbies.paused,
                 "links": self.links, "linksAvailable": self.mind.reading_links,
                 "choices": [r.fields() for r in book.choices] if book.mode != "off" else [],
                 "patterns": [h.view() for h in book.patterns], "reflection": book.mode,
                 "modes": list(MODES[:MODES.index(book.maximum)+1]), "hasChoices": bool(book.choices),
-                "references": [i["id"] for i in refs], "limit": LIMIT, "canRead": can_work(self.rules),
-                "canWrite": can_work(self.rules, True)}
+                "references": [i["id"] for i in refs], "limit": LIMIT,
+                "canRead": not self.unverified and can_work(self.rules),
+                "canWrite": not self.unverified and can_work(self.rules, True)}
 
     def room(self):
         """仅返回已完成的页码、稿件坐标和桌面物件。房间不需要整本书或对话片段。"""
+        self.require_access()
         state = rhythm(self.now, feelings=self.mind.feelings_at(self.now))
         data = {"version": self.version, "revision": self.revision, "phase": state.phase, "energy": state.energy,
                 "hour": self.now.hour, "bookmark": None, "draft": None}
@@ -287,7 +384,7 @@ class Studio:
             data.update(self.portfolio.room(state, []))
             return data
         recent = {"bookmark": "", "draft": ""}
-        for item in self.items:
+        for item in self._items:
             if item["state"] not in ("active", "complete"):
                 continue
             for index, s in enumerate(item["steps"]):
@@ -301,15 +398,20 @@ class Studio:
                 if recent[slot] < s["at"]:
                     recent[slot] = s["at"]
                     data[slot] = dict(id=item["id"], title=item["title"], step=index, hint=hint)
+            for revisit in self.reading.returns[item["id"]]:
+                if recent["bookmark"] < revisit["at"]:
+                    n = revisit["page"]
+                    index = item["steps"].index(self.reading.notes[item["id"]][n-1])
+                    recent["bookmark"] = revisit["at"]
+                    data["bookmark"] = dict(id=item["id"], title=item["title"], step=index, hint=f"第 {n} 页")
         data.update(self.portfolio.room(state, [(recent["bookmark"], "read"), (recent["draft"], "write")]))
         return data
 
     def change(self, payload, model):
-        if not isinstance(payload, dict) or self.version != payload.get("version"):
+        if (self.unverified or not isinstance(payload, dict) or not self.current()
+                or self.version != payload.get("version")):
             raise Stale
         action = payload.get("action")
-        if not self.current():
-            raise Stale
         if isinstance(action, str) and (action == "projects" or action.startswith("project_")):
             if self.hobbies.handles(payload):
                 self.hobbies.change(payload, Stale)
@@ -330,7 +432,7 @@ class Studio:
         if action == "links":
             if type(payload.get("allow")) is not bool or not self.mind.reading_links:
                 raise ValueError
-            self.data["links"] = self.links = payload["allow"]
+            self._data["links"] = self.links = payload["allow"]
             self.save()
             return self.view(model)
         if action == "clear_choices":
@@ -345,29 +447,35 @@ class Studio:
             return fresh.view(model)
         if action == "add":
             title = clean(payload.get("title"), 1, 44)
-            text = clean(payload.get("text"), 30, 3600)
-            if ("\n" in title or payload.get("consent") is not True or len(self.items) >= LIMIT
-                    or any(item["text"] == text for item in self.items) or len(re.sub(r"\s", "", text)) < 24):
+            text = clean(payload.get("text"), 30, MAX_CHARS)
+            if ("\n" in title or payload.get("consent") is not True or len(self._items) >= LIMIT
+                    or set(payload) != {"action", "version", "title", "text", "consent"}
+                    or any(item["text"] == text for item in self._items) or len(re.sub(r"\s", "", text)) < 24):
                 raise ValueError
             item = make_item(title, text, self.now)
-            self.items.append(item)
+            item["bound"] = fingerprint(self.key, item["id"])
+            self._items.append(item)
             if not self.journal.data["start"]:
                 self.journal.data["start"] = self.journal.data["last"] = self.now.isoformat()
                 self.journal.save()
-            if self.available() and self.data["last"] < self.today:
+            if self.available() and self._data["last"] < self.today:
                 self.step(item)
         else:
             item = self.find(payload.get("id"))
-            if action == "remove":
-                self.items.remove(item)
-                reading_path.maintain(self.items)
+            if isinstance(action, str) and action.startswith("reading_"):
+                self.reading.change(item, payload)
+            elif action == "remove":
+                self._items.remove(item)
+                reading_path.maintain(self._items)
             elif action in {"pause", "resume", "abandon"}:
                 item["state"] = "active" if action == "resume" else action
                 if action == "abandon":
-                    item.update(author=False, ready=False)
+                    item.update(author=False, ready=False, route="")
+                    reading_path.maintain(self._items)
             elif action == "author":
                 allow = payload.get("allow")
-                if type(allow) is not bool or (allow and (not model or payload.get("model") != model
+                if type(allow) is not bool or (allow and (len(item["text"]) > SHORT or item["state"] == "abandon"
+                                                           or not model or payload.get("model") != model
                                                            or payload.get("consent") is not True)):
                     raise ValueError
                 item.update(author=model if allow else False, route=self.route if allow else "", result="")
@@ -380,7 +488,7 @@ class Studio:
                     raise ValueError
                 item["saved"] = str(selected)
             elif action in FEEDBACK or action == "reread":
-                if item["state"] in ("pause", "abandon") or len(item["steps"]) >= 30:
+                if item["state"] in ("pause", "abandon") or len(item["steps"]) >= shared_reading.step_limit(item):
                     raise ValueError
                 item.update(feedback=action, state="active")
                 if action == "reread" and item.get("path") and self.links:
@@ -393,33 +501,43 @@ class Studio:
 
     def available(self):
         m = self.mind
-        return (can_work(self.rules) and not m.pending_repair and not m.busy and
+        return (not self.unverified and can_work(self.rules) and not m.pending_repair and not m.busy and
                 not m.growth.unresolved(self.now) and rhythm(self.now, feelings=m.feelings_at(self.now)).energy >= .43)
 
     def adopt(self):
         """空闲时从确实读完的内置作品里挑一本。搭档移除后不会自动放回。"""
-        if (len(self.items) >= LIMIT - 1 or self.rules.get("story") in LOCKED
-                or sum(bool(it.get("origin")) for it in self.items) >= AUTO_LIMIT):
+        self.require_access()
+        return self._adopt()
+
+    def _adopt(self):
+        if (len(self._items) >= LIMIT - 1 or self.rules.get("story") in LOCKED
+                or sum(bool(it.get("origin")) for it in self._items) >= AUTO_LIMIT):
             return None
         for key, work in LIBRARY.items():
             prev = self.journal.data["progress"].get(key, {})
-            if (work.topic != "book" or key in self.data["seen"] or prev.get("version") != work.version
+            if (work.topic != "book" or key in self._data["seen"] or prev.get("version") != work.version
                     or prev.get("page") != len(work.pages)):
                 continue
             text = "\n".join(page.text for page in work.pages)
-            self.data["seen"].append(key)
-            if any(it["text"] == text for it in self.items):
+            self._data["seen"].append(key)
+            if any(it["text"] == text for it in self._items):
                 continue
             item = make_item(work.title, text, self.now, origin=key)
-            self.items.append(item)
+            item["bound"] = fingerprint(self.key, item["id"])
+            self._items.append(item)
             return item
 
     def next_item(self):
-        choices = [it for it in self.items if it["state"] == "active" and len(it["steps"]) < 30
+        self.require_access()
+        return self._next_item()
+
+    def _next_item(self):
+        choices = [it for it in self._items if it["state"] == "active"
+                   and len(it["steps"]) < shared_reading.step_limit(it)
                    and (can_work(self.rules, True) or count_read(it) < len(pages(it["text"])))]
         choices = [it for it in choices if self.due(it)]
         if not choices:
-            return self.adopt()
+            return self._adopt()
 
         def priority(item):
             activity = item["steps"][-1]["at"] if item["steps"] else ""
@@ -438,23 +556,33 @@ class Studio:
         return age >= (0, 3, 7, 14)[len(drafts)]
 
     def advance(self):
-        if self.data["last"] >= self.today or not self.available():
+        self.require_access()
+        if self._data["last"] >= self.today or not self.available():
             return False
-        if (not any(i["feedback"] for i in self.items if i["state"] == "active")
-                and self.portfolio.continuation()):
-            self.data["last"] = self.today
+        if (not any(i["feedback"] for i in self._items if i["state"] == "active")
+                and (self.portfolio.continuation() or self.reading.revisit())):
+            self._data["last"] = self.today
             self.save()
             return True
-        item = self.next_item()
-        first_reads = any(i["state"] == "active" and rows(i, "poem") and not rows(i, "again") for i in self.items)
+        item = self._next_item()
+        if (item and not item["feedback"] and any(self.hobbies.duets.pending(p) for p in self.hobbies.public())
+                and hobby_practice.Practice(self.hobbies).advance(spare=True, joint_only=True)):
+            self._data["last"] = self.today
+            self.save()
+            return True
+        first_reads = any(i["state"] == "active" and rows(i, "poem") and not rows(i, "again") for i in self._items)
         if (self.links and (not item or (not first_reads and not item["feedback"] and rows(item, "again")))
-                and reading_path.consider(self.items, self.now, gap=not item)):
-            self.data["last"] = self.today
+                and reading_path.consider(self._items, self.now, gap=not item)):
+            self._data["last"] = self.today
             self.save()
             return True
-        if not item or (item["origin"] and item["steps"] and not item["feedback"]):
+        # 长篇在两次自然段之间留些独处时间，避免一本书连续占用几个月。
+        interlude = (item and len(item["text"]) > SHORT and count_read(item) >= 3
+                     and count_read(item) % 3 == 0 and item["steps"][-1]["at"][:10] == (
+                         self.now.date() - timedelta(days=1)).isoformat())
+        if not item or ((item["origin"] or interlude) and item["steps"] and not item["feedback"]):
             if hobby_practice.Practice(self.hobbies).advance(spare=not item) or self.portfolio.advance(spare=not item):
-                self.data["last"] = self.today
+                self._data["last"] = self.today
                 self.save()
                 return True
         if not item or not self.step(item):
@@ -505,6 +633,7 @@ class Studio:
                     break
             step = stamp("again" if revisit else "read", self.now, page=page, connection=connection,
                          proof=proof, **note)
+            step["pageStamp"] = shared_reading.page_stamp(self.key, item, step)
             if self.links and not revisit:
                 reading_path.seed(item, step)
         else:
@@ -515,7 +644,7 @@ class Studio:
                 if item["author"] and len(rows(item, "story")) < 3 and item["attempts"] < 5:
                     return False
                 item["state"] = "complete"
-                self.data["last"] = self.today
+                self._data["last"] = self.today
                 return True
             if drafts and not feedback and age < (0, 3, 7, 14)[min(3, len(drafts))]:
                 return False
@@ -526,7 +655,7 @@ class Studio:
                 item["state"] = "shelved"
                 item["feedback"] = ""
                 item["result"] = "可摘出的句子太少，先把读到的那一行留在这里。"
-                self.data["last"] = self.today
+                self._data["last"] = self.today
                 return True
             text, why = poem
             extra = {}
@@ -543,14 +672,24 @@ class Studio:
         item["steps"].append(step)
         if step["kind"] == "read":
             self.portfolio.seed(item, step)
-        if len(item["steps"]) >= 30:
+        if len(item["steps"]) >= shared_reading.step_limit(item):
             item["state"] = "complete"
-        self.data["last"] = self.today
+        self._data["last"] = self.today
         return True
 
     def answer(self, text, u, decision):
+        self.require_access()
+        if self.unverified:
+            return decision, ""
         if RETRACT.search(text) and self.mind.notebook.choices:
             return Decision("release_choice", "他在纠正选稿依据。这些取舍不再用来推断你的偏好。别复述内容，也不声称删除聊天。"), ""
+        if (not quiet_context(u) and not self.mind.pending_repair and not alternatives(text)
+                and decision.action in ("", "motive", "future", "uncertain", "activity", "daily",
+                                        "no_activity", "frank", "preference", "reflect")):
+            if reading := self.reading.cue(text):
+                return reading
+            if work := self.hobbies.duets.cue(text) or self.hobbies.preference(text):
+                return work, ""
         if (quiet_context(u) or self.mind.pending_repair or not can_work(self.rules, True)
                 or not alternatives(text) and
                 decision.action in ("correct", "plan_activity", "pause_activity", "stop_contact", "recall",
@@ -583,7 +722,7 @@ class Studio:
         if asks_project(text) or asks_hobby(text):
             return decision, ""
         if self.links and reading_path.ASK.search(text):
-            trails = [(it, reading_path.view(self.items, it)) for it in self.items if it["state"] in reading_path.OPEN
+            trails = [(it, reading_path.view(self._items, it)) for it in self._items if it["state"] in reading_path.OPEN
                       and it.get("path")]
             trails = [(it, p) for it, p in trails if p and p["state"] != "paused"]
             if trails:
@@ -609,7 +748,7 @@ class Studio:
         if not (ask or ((u.ask_motive or u.invited or u.listening) and decision.action in ("", "motive", "future")
                         and not self.mind.busy and not u.topic)):
             return decision, ""
-        books = [it for it in self.items if it["state"] in ("active", "complete")]
+        books = [it for it in self._items if it["state"] in ("active", "complete")]
         if not books:
             return decision, ""
         item = next((it for it in books if it["title"] in text), None)
@@ -639,7 +778,13 @@ class Studio:
             return Decision("studio_read", cue, ids), ""
         return Decision("studio_new", "接到书房里的一篇新材料，还没开始读。不要虚构进度。"), ""
 
-    def shared(self, key, reply, reply_id):
+    def shared(self, key, reply, reply_id, user_id=None):
+        if self.unverified or not self.current():
+            return
+        if isinstance(key, shared_reading.Exchange):
+            if self.reading.delivered(key, reply, reply_id, user_id):
+                self.save()
+            return
         if key and re.search(r"书房|草稿|初稿|剪贴诗|手稿|稿子|几稿|短篇|第.{1,2}稿", reply):
             self.find(key)["shared"] = reply_id
             self.save()
@@ -647,12 +792,13 @@ class Studio:
     def commission(self, model):
         """写作请求不携带账号、工具、私聊、记忆文本或其他材料。先记额度，重启不重复申请。"""
         from .life_journal import parse_time
-        if (not model or self.data["attempt"] >= self.today or not self.available()
+        self.require_access()
+        if (not model or self._data["attempt"] >= self.today or not self.available()
                 or not can_work(self.rules, True)):
             return None
-        for item in self.items:
+        for item in self._items:
             if (item["state"] != "active" or item["author"] != model or item.get("route", "") != self.route
-                    or len(item["steps"]) >= 30
+                    or len(item["text"]) > SHORT or len(item["steps"]) >= shared_reading.step_limit(item)
                     or count_read(item) != len(pages(item["text"])) or item["attempts"] >= 5):
                 continue
             stories = rows(item, "story")
@@ -664,7 +810,7 @@ class Studio:
                     "前稿": stories[-1]["text"] if stories else "", "方向": DIRECTIONS[key],
                     "取舍": FEEDBACK.get(item["feedback"], "")}
             item["attempts"] += 1
-            item["lastAttempt"] = self.data["attempt"] = self.today
+            item["lastAttempt"] = self._data["attempt"] = self.today
             item["result"] = "这一轮已安排，等落笔后再翻开看看。"
             self.save()
             return {"id": item["id"], "version": self.version, "model": model, "proof": proof,
@@ -673,13 +819,12 @@ class Studio:
         return None
 
     def finish(self, job, result):
-        if (job["version"] != self.version or not can_work(self.rules, True)
+        if (not self.current() or job["version"] != self.version or not can_work(self.rules, True)
                 or job.get("scope") != digest(self.key) or job.get("route") != self.route
-                or not self.current()
                 or any(k not in self.points for k in job["proof"])):
             return False
         item = self.find(job["id"])
-        if (item["author"] != job["model"] or item["state"] != "active"
+        if (len(item["text"]) > SHORT or item["author"] != job["model"] or item["state"] != "active"
                 or job.get("edition") != digest(item["text"]) or item.get("route", "") != self.route
                 or len(rows(item, "story")) >= 3 or len(item["steps"]) >= 30):
             return False

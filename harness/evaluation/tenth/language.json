@@ -1,0 +1,993 @@
+{
+  "sha256": "7cb3992b9abaddff851bb984af9eb7c7e9f5cbaeff7e6b920c4731b3538d3496",
+  "dev": {
+    "total": 40,
+    "raw": 38,
+    "accepted": 28,
+    "correct": 28,
+    "preferred": 34,
+    "ties": 0,
+    "rows": [
+      {
+        "text": "哎不是，我换了把小的。",
+        "expected": "repair",
+        "prediction": "repair",
+        "best": "repair",
+        "margin": 2.1026,
+        "preference": 3.8589
+      },
+      {
+        "text": "说气话的，我还是喜欢。",
+        "expected": "repair",
+        "prediction": "repair",
+        "best": "repair",
+        "margin": 3.6527,
+        "preference": 4.0463
+      },
+      {
+        "text": "说反话啊我。",
+        "expected": "repair",
+        "prediction": "repair",
+        "best": "repair",
+        "margin": 1.8345,
+        "preference": 3.3324
+      },
+      {
+        "text": "小陈是个男生啦",
+        "expected": "repair",
+        "prediction": "",
+        "best": "repair",
+        "margin": 0.0789,
+        "preference": 3.0605
+      },
+      {
+        "text": "我是说最近失眠难受。",
+        "expected": "repair",
+        "prediction": "",
+        "best": "wink",
+        "margin": 0.2324,
+        "preference": -0.0611
+      },
+      {
+        "text": "现在刚发到一半啊",
+        "expected": "floor",
+        "prediction": "floor",
+        "best": "floor",
+        "margin": 2.0592,
+        "preference": 4.2932
+      },
+      {
+        "text": "下面还有一句没打完。",
+        "expected": "floor",
+        "prediction": "floor",
+        "best": "floor",
+        "margin": 5.3327,
+        "preference": 2.9236
+      },
+      {
+        "text": "我刚下地铁的时候",
+        "expected": "floor",
+        "prediction": "floor",
+        "best": "floor",
+        "margin": 3.1759,
+        "preference": 2.9215
+      },
+      {
+        "text": "然后我们还没进门",
+        "expected": "floor",
+        "prediction": "floor",
+        "best": "floor",
+        "margin": 1.9149,
+        "preference": 4.0056
+      },
+      {
+        "text": "第二段是小何先开口。",
+        "expected": "floor",
+        "prediction": "floor",
+        "best": "floor",
+        "margin": 4.1596,
+        "preference": 0.2154
+      },
+      {
+        "text": "你是名誉企鹅，可以。",
+        "expected": "wink",
+        "prediction": "",
+        "best": "wink",
+        "margin": 0.6822,
+        "preference": -0.4171
+      },
+      {
+        "text": "靠枕的首席体验官。",
+        "expected": "wink",
+        "prediction": "wink",
+        "best": "wink",
+        "margin": 1.8051,
+        "preference": -0.0338
+      },
+      {
+        "text": "讨论我的发型像不像窝。",
+        "expected": "wink",
+        "prediction": "wink",
+        "best": "wink",
+        "margin": 2.1269,
+        "preference": -0.4509
+      },
+      {
+        "text": "一声嘎。",
+        "expected": "wink",
+        "prediction": "",
+        "best": "wink",
+        "margin": 0.4495,
+        "preference": 1.4213
+      },
+      {
+        "text": "我的橡皮又畏罪潜逃了。",
+        "expected": "wink",
+        "prediction": "wink",
+        "best": "wink",
+        "margin": 1.1278,
+        "preference": -0.135
+      },
+      {
+        "text": "全部石沉大海，还挺整齐。",
+        "expected": "wry",
+        "prediction": "",
+        "best": "wry",
+        "margin": 0.9072,
+        "preference": 1.4854
+      },
+      {
+        "text": "免费欣赏郊区风光。",
+        "expected": "wry",
+        "prediction": "wry",
+        "best": "wry",
+        "margin": 2.0398,
+        "preference": 0.6208
+      },
+      {
+        "text": "好样的，白走两公里",
+        "expected": "wry",
+        "prediction": "wry",
+        "best": "wry",
+        "margin": 3.2604,
+        "preference": 2.7579
+      },
+      {
+        "text": "早就吃了，正好省了咀嚼。",
+        "expected": "wry",
+        "prediction": "wry",
+        "best": "wry",
+        "margin": 3.5204,
+        "preference": 1.7641
+      },
+      {
+        "text": "行吧，我的钱比我有福气",
+        "expected": "wry",
+        "prediction": "",
+        "best": "wry",
+        "margin": 0.5449,
+        "preference": 1.2482
+      },
+      {
+        "text": "终于听见弟弟的声音了！",
+        "expected": "spark",
+        "prediction": "spark",
+        "best": "spark",
+        "margin": 3.3301,
+        "preference": 2.9115
+      },
+      {
+        "text": "她已经穿出去跟邻居显摆了。",
+        "expected": "spark",
+        "prediction": "",
+        "best": "spark",
+        "margin": 0.295,
+        "preference": 0.9521
+      },
+      {
+        "text": "够到那块黄色的了！",
+        "expected": "spark",
+        "prediction": "",
+        "best": "spark",
+        "margin": 0.7734,
+        "preference": 2.7488
+      },
+      {
+        "text": "居然有金色的印章。",
+        "expected": "spark",
+        "prediction": "spark",
+        "best": "spark",
+        "margin": 2.3101,
+        "preference": 3.2678
+      },
+      {
+        "text": "刚才落了最后一笔。",
+        "expected": "spark",
+        "prediction": "spark",
+        "best": "spark",
+        "margin": 2.7966,
+        "preference": 3.1393
+      },
+      {
+        "text": "想听你应个声而已。",
+        "expected": "plain",
+        "prediction": "plain",
+        "best": "plain",
+        "margin": 2.6901,
+        "preference": 3.739
+      },
+      {
+        "text": "不说了啊。",
+        "expected": "plain",
+        "prediction": "plain",
+        "best": "plain",
+        "margin": 2.6722,
+        "preference": 3.2864
+      },
+      {
+        "text": "汐音——",
+        "expected": "plain",
+        "prediction": "plain",
+        "best": "plain",
+        "margin": 1.7348,
+        "preference": 3.6213
+      },
+      {
+        "text": "晚安啦",
+        "expected": "plain",
+        "prediction": "",
+        "best": "plain",
+        "margin": 0.8021,
+        "preference": 2.6219
+      },
+      {
+        "text": "我们就坐这儿一会儿",
+        "expected": "plain",
+        "prediction": "",
+        "best": "plain",
+        "margin": 0.2119,
+        "preference": 1.8099
+      },
+      {
+        "text": "对，选一个给我。",
+        "expected": "choose",
+        "prediction": "choose",
+        "best": "choose",
+        "margin": 3.4682,
+        "preference": 2.926
+      },
+      {
+        "text": "只能选一个，说说你想去哪。",
+        "expected": "choose",
+        "prediction": "choose",
+        "best": "choose",
+        "margin": 4.4164,
+        "preference": 1.4546
+      },
+      {
+        "text": "换你自己会放哪个？",
+        "expected": "choose",
+        "prediction": "choose",
+        "best": "choose",
+        "margin": 4.5693,
+        "preference": 1.9697
+      },
+      {
+        "text": "红和白，你喜欢哪个就哪个。",
+        "expected": "choose",
+        "prediction": "choose",
+        "best": "choose",
+        "margin": 3.2305,
+        "preference": 1.5057
+      },
+      {
+        "text": "所以你会选这一版吗？",
+        "expected": "choose",
+        "prediction": "choose",
+        "best": "choose",
+        "margin": 3.2553,
+        "preference": 3.7727
+      },
+      {
+        "text": "一百乘十二，直接回数",
+        "expected": "pass",
+        "prediction": "pass",
+        "best": "pass",
+        "margin": 2.3087,
+        "preference": 0.567
+      },
+      {
+        "text": "第十五页你找到关键词了吗？",
+        "expected": "pass",
+        "prediction": "pass",
+        "best": "pass",
+        "margin": 1.3732,
+        "preference": 1.0204
+      },
+      {
+        "text": "家里有事，明天一天。",
+        "expected": "pass",
+        "prediction": "",
+        "best": "pass",
+        "margin": 0.2627,
+        "preference": 1.5946
+      },
+      {
+        "text": "你真的想去。",
+        "expected": "pass",
+        "prediction": "",
+        "best": "choose",
+        "margin": 0.9488,
+        "preference": -1.8241
+      },
+      {
+        "text": "先别设了，告诉我怎么设。",
+        "expected": "pass",
+        "prediction": "pass",
+        "best": "pass",
+        "margin": 2.034,
+        "preference": 0.0537
+      }
+    ]
+  },
+  "test": {
+    "total": 48,
+    "raw": 44,
+    "accepted": 32,
+    "correct": 31,
+    "preferred": 40,
+    "ties": 0,
+    "rows": [
+      {
+        "text": "反话，迟到了半个钟头。",
+        "expected": "repair",
+        "prediction": "repair",
+        "best": "repair",
+        "margin": 1.3866,
+        "preference": 2.6248
+      },
+      {
+        "text": "嘴硬而已，票都买好了。",
+        "expected": "repair",
+        "prediction": "",
+        "best": "repair",
+        "margin": 0.8737,
+        "preference": 2.7552
+      },
+      {
+        "text": "才怪，我就是缺钱。",
+        "expected": "repair",
+        "prediction": "repair",
+        "best": "repair",
+        "margin": 1.8245,
+        "preference": 1.8547
+      },
+      {
+        "text": "不对呀，果果是我邻居。",
+        "expected": "repair",
+        "prediction": "repair",
+        "best": "repair",
+        "margin": 3.1346,
+        "preference": 3.9301
+      },
+      {
+        "text": "你想多了，就去实习两周。",
+        "expected": "repair",
+        "prediction": "repair",
+        "best": "repair",
+        "margin": 1.24,
+        "preference": 1.0044
+      },
+      {
+        "text": "骗你的，还是有一点。",
+        "expected": "repair",
+        "prediction": "repair",
+        "best": "repair",
+        "margin": 2.3947,
+        "preference": 0.1291
+      },
+      {
+        "text": "等我说完第三件再说",
+        "expected": "floor",
+        "prediction": "floor",
+        "best": "floor",
+        "margin": 3.6501,
+        "preference": 3.9456
+      },
+      {
+        "text": "一开始还在客厅，然后我就",
+        "expected": "floor",
+        "prediction": "floor",
+        "best": "floor",
+        "margin": 5.0516,
+        "preference": 2.5312
+      },
+      {
+        "text": "我想想下一句怎么接。",
+        "expected": "floor",
+        "prediction": "",
+        "best": "floor",
+        "margin": 0.8774,
+        "preference": 2.7243
+      },
+      {
+        "text": "先是丢了钥匙，后面还没写完",
+        "expected": "floor",
+        "prediction": "floor",
+        "best": "floor",
+        "margin": 1.7744,
+        "preference": 1.3809
+      },
+      {
+        "text": "第二步他往后退了三米。",
+        "expected": "floor",
+        "prediction": "floor",
+        "best": "floor",
+        "margin": 2.2243,
+        "preference": 2.8496
+      },
+      {
+        "text": "说到这儿停一下，我打几个字。",
+        "expected": "floor",
+        "prediction": "floor",
+        "best": "floor",
+        "margin": 2.5099,
+        "preference": 4.1654
+      },
+      {
+        "text": "能不能把周一删除。",
+        "expected": "wink",
+        "prediction": "",
+        "best": "wink",
+        "margin": 0.7108,
+        "preference": 0.6065
+      },
+      {
+        "text": "扫把赢了，它有分身。",
+        "expected": "wink",
+        "prediction": "",
+        "best": "spark",
+        "margin": 0.5286,
+        "preference": -0.9814
+      },
+      {
+        "text": "煎蛋跳高。",
+        "expected": "wink",
+        "prediction": "wink",
+        "best": "wink",
+        "margin": 1.0162,
+        "preference": -0.3445
+      },
+      {
+        "text": "它一年只翻一次身。",
+        "expected": "wink",
+        "prediction": "wink",
+        "best": "wink",
+        "margin": 3.0156,
+        "preference": -0.2044
+      },
+      {
+        "text": "糖搬过头，腰酸。",
+        "expected": "wink",
+        "prediction": "",
+        "best": "wink",
+        "margin": 0.7619,
+        "preference": 0.1831
+      },
+      {
+        "text": "旋风一号，擅长转圈。",
+        "expected": "wink",
+        "prediction": "",
+        "best": "spark",
+        "margin": 0.0333,
+        "preference": -0.1859
+      },
+      {
+        "text": "替补席终于有我的专座了。",
+        "expected": "wry",
+        "prediction": "spark",
+        "best": "spark",
+        "margin": 1.0094,
+        "preference": 0.4881
+      },
+      {
+        "text": "真不错，体验露营了。",
+        "expected": "wry",
+        "prediction": "wry",
+        "best": "wry",
+        "margin": 4.3836,
+        "preference": 1.8315
+      },
+      {
+        "text": "不愧是我，又给别人让位了。",
+        "expected": "wry",
+        "prediction": "wry",
+        "best": "wry",
+        "margin": 1.7629,
+        "preference": 1.2025
+      },
+      {
+        "text": "没有，清理内存了，多好。",
+        "expected": "wry",
+        "prediction": "",
+        "best": "wry",
+        "margin": 0.5351,
+        "preference": 0.8351
+      },
+      {
+        "text": "没错，五秒完成做旧。",
+        "expected": "wry",
+        "prediction": "",
+        "best": "wry",
+        "margin": 0.5669,
+        "preference": 1.8068
+      },
+      {
+        "text": "是啊，买了盒空气。",
+        "expected": "wry",
+        "prediction": "",
+        "best": "wry",
+        "margin": 0.9306,
+        "preference": -0.0611
+      },
+      {
+        "text": "今天自己飞到我手背上来了！",
+        "expected": "spark",
+        "prediction": "spark",
+        "best": "spark",
+        "margin": 3.3809,
+        "preference": 3.0843
+      },
+      {
+        "text": "一把过！",
+        "expected": "spark",
+        "prediction": "spark",
+        "best": "spark",
+        "margin": 1.528,
+        "preference": 1.9406
+      },
+      {
+        "text": "到了，还寄了回信！",
+        "expected": "spark",
+        "prediction": "spark",
+        "best": "spark",
+        "margin": 2.0993,
+        "preference": 3.8131
+      },
+      {
+        "text": "现在就在我脚底下。",
+        "expected": "spark",
+        "prediction": "",
+        "best": "spark",
+        "margin": 0.2058,
+        "preference": 1.9831
+      },
+      {
+        "text": "刚有了第一条通关留言！",
+        "expected": "spark",
+        "prediction": "spark",
+        "best": "spark",
+        "margin": 2.9935,
+        "preference": 2.5858
+      },
+      {
+        "text": "刚被选去展映了。",
+        "expected": "spark",
+        "prediction": "spark",
+        "best": "spark",
+        "margin": 1.3475,
+        "preference": -0.3714
+      },
+      {
+        "text": "就跟你报个到，没别的。",
+        "expected": "plain",
+        "prediction": "",
+        "best": "plain",
+        "margin": 0.5585,
+        "preference": 5.2032
+      },
+      {
+        "text": "算了算了，不问啦。",
+        "expected": "plain",
+        "prediction": "plain",
+        "best": "plain",
+        "margin": 2.4733,
+        "preference": 3.405
+      },
+      {
+        "text": "叫一下而已。",
+        "expected": "plain",
+        "prediction": "plain",
+        "best": "plain",
+        "margin": 4.3829,
+        "preference": 0.4976
+      },
+      {
+        "text": "先不聊了。",
+        "expected": "plain",
+        "prediction": "plain",
+        "best": "plain",
+        "margin": 4.465,
+        "preference": 2.1011
+      },
+      {
+        "text": "再喊一次，汐音。",
+        "expected": "plain",
+        "prediction": "plain",
+        "best": "plain",
+        "margin": 3.2163,
+        "preference": 3.3804
+      },
+      {
+        "text": "就到这儿，不要给办法",
+        "expected": "plain",
+        "prediction": "",
+        "best": "plain",
+        "margin": 0.7695,
+        "preference": 2.5984
+      },
+      {
+        "text": "对，你会选哪种？",
+        "expected": "choose",
+        "prediction": "choose",
+        "best": "choose",
+        "margin": 4.1273,
+        "preference": 2.0014
+      },
+      {
+        "text": "嗯，剩下你定。",
+        "expected": "choose",
+        "prediction": "choose",
+        "best": "choose",
+        "margin": 2.6804,
+        "preference": 0.8184
+      },
+      {
+        "text": "你只投一票，投谁？",
+        "expected": "choose",
+        "prediction": "choose",
+        "best": "choose",
+        "margin": 4.2807,
+        "preference": 3.002
+      },
+      {
+        "text": "那你挑一个呀",
+        "expected": "choose",
+        "prediction": "choose",
+        "best": "choose",
+        "margin": 4.6308,
+        "preference": 0.9593
+      },
+      {
+        "text": "我想先听你的偏好",
+        "expected": "choose",
+        "prediction": "choose",
+        "best": "choose",
+        "margin": 3.3976,
+        "preference": 2.4787
+      },
+      {
+        "text": "你来做决定，带一句理由。",
+        "expected": "choose",
+        "prediction": "choose",
+        "best": "choose",
+        "margin": 3.0409,
+        "preference": 1.4277
+      },
+      {
+        "text": "把我想安静一会译成英文",
+        "expected": "pass",
+        "prediction": "pass",
+        "best": "pass",
+        "margin": 3.6855,
+        "preference": 1.4601
+      },
+      {
+        "text": "十二，三，九，升序，只要数字。",
+        "expected": "pass",
+        "prediction": "pass",
+        "best": "pass",
+        "margin": 3.8558,
+        "preference": 1.4575
+      },
+      {
+        "text": "我上次说电影约的是几号",
+        "expected": "pass",
+        "prediction": "",
+        "best": "pass",
+        "margin": 0.461,
+        "preference": -0.3438
+      },
+      {
+        "text": "纸，给我步骤。",
+        "expected": "pass",
+        "prediction": "",
+        "best": "pass",
+        "margin": 0.377,
+        "preference": -0.454
+      },
+      {
+        "text": "只起草内容，别发。",
+        "expected": "pass",
+        "prediction": "",
+        "best": "pass",
+        "margin": 0.7647,
+        "preference": 0.0762
+      },
+      {
+        "text": "我的狗是个闹钟。怎么解释这个比喻？",
+        "expected": "pass",
+        "prediction": "",
+        "best": "wink",
+        "margin": 0.0871,
+        "preference": 0.1276
+      }
+    ]
+  },
+  "transfer": {
+    "total": 32,
+    "raw": 26,
+    "accepted": 19,
+    "correct": 16,
+    "preferred": 29,
+    "ties": 0,
+    "rows": [
+      {
+        "text": "是咯，免去我一趟奔波。",
+        "expected": "wry",
+        "prediction": "",
+        "best": "wry",
+        "margin": 0.4133,
+        "preference": 0.0204
+      },
+      {
+        "text": "刻花的那只，白得两块瓷片。",
+        "expected": "wry",
+        "prediction": "",
+        "best": "wry",
+        "margin": 0.3799,
+        "preference": 1.6668
+      },
+      {
+        "text": "看见了，一大块白，值回票价。",
+        "expected": "wry",
+        "prediction": "spark",
+        "best": "spark",
+        "margin": 1.3828,
+        "preference": 1.872
+      },
+      {
+        "text": "可不，咱这也算全垒打。",
+        "expected": "wry",
+        "prediction": "wry",
+        "best": "wry",
+        "margin": 1.4372,
+        "preference": 2.857
+      },
+      {
+        "text": "确认一下信号，完毕。",
+        "expected": "plain",
+        "prediction": "",
+        "best": "plain",
+        "margin": 0.24,
+        "preference": 3.4967
+      },
+      {
+        "text": "先断会儿线",
+        "expected": "plain",
+        "prediction": "plain",
+        "best": "plain",
+        "margin": 1.1383,
+        "preference": 2.0354
+      },
+      {
+        "text": "汐音呐",
+        "expected": "plain",
+        "prediction": "plain",
+        "best": "plain",
+        "margin": 1.6777,
+        "preference": 2.5068
+      },
+      {
+        "text": "咱俩就这么搁一阵儿",
+        "expected": "plain",
+        "prediction": "spark",
+        "best": "spark",
+        "margin": 1.0236,
+        "preference": 0.5601
+      },
+      {
+        "text": "头一桩，昨儿捡了个怀表，待续。",
+        "expected": "floor",
+        "prediction": "",
+        "best": "floor",
+        "margin": 0.6282,
+        "preference": 1.4669
+      },
+      {
+        "text": "这只是铺垫，正题在后头。",
+        "expected": "floor",
+        "prediction": "floor",
+        "best": "floor",
+        "margin": 2.6555,
+        "preference": 0.1883
+      },
+      {
+        "text": "那会儿楼道里亮着的其实是",
+        "expected": "floor",
+        "prediction": "",
+        "best": "repair",
+        "margin": 0.3413,
+        "preference": 1.4084
+      },
+      {
+        "text": "说到这里，且容我换一行。",
+        "expected": "floor",
+        "prediction": "floor",
+        "best": "floor",
+        "margin": 2.4835,
+        "preference": 1.4955
+      },
+      {
+        "text": "逗你的，烧的是光盘。",
+        "expected": "repair",
+        "prediction": "",
+        "best": "repair",
+        "margin": 0.7227,
+        "preference": 3.6345
+      },
+      {
+        "text": "哪儿啊，暂存在他那儿。",
+        "expected": "repair",
+        "prediction": "",
+        "best": "wink",
+        "margin": 0.3294,
+        "preference": 5.2487
+      },
+      {
+        "text": "随口一说，刚又买了块石头。",
+        "expected": "repair",
+        "prediction": "spark",
+        "best": "spark",
+        "margin": 1.3306,
+        "preference": 2.0317
+      },
+      {
+        "text": "刚说的不能作数，我想家了。",
+        "expected": "repair",
+        "prediction": "repair",
+        "best": "repair",
+        "margin": 1.5444,
+        "preference": 4.3552
+      },
+      {
+        "text": "光盘骑士，碗底会反光那种。",
+        "expected": "wink",
+        "prediction": "wink",
+        "best": "wink",
+        "margin": 1.7681,
+        "preference": 0.5102
+      },
+      {
+        "text": "借一片给我的夜灯充电。",
+        "expected": "wink",
+        "prediction": "wink",
+        "best": "wink",
+        "margin": 2.1962,
+        "preference": -0.0675
+      },
+      {
+        "text": "一颗栗子，说是当了学费。",
+        "expected": "wink",
+        "prediction": "wink",
+        "best": "wink",
+        "margin": 1.2182,
+        "preference": -1.4647
+      },
+      {
+        "text": "停靠我那只碗。",
+        "expected": "wink",
+        "prediction": "wink",
+        "best": "wink",
+        "margin": 2.023,
+        "preference": 0.1274
+      },
+      {
+        "text": "刚把鼻尖拱出来闻了闻！",
+        "expected": "spark",
+        "prediction": "spark",
+        "best": "spark",
+        "margin": 2.9631,
+        "preference": -0.5126
+      },
+      {
+        "text": "竟然洗出了爷爷的笑脸。",
+        "expected": "spark",
+        "prediction": "spark",
+        "best": "spark",
+        "margin": 2.2377,
+        "preference": 1.8759
+      },
+      {
+        "text": "能照出睫毛了！",
+        "expected": "spark",
+        "prediction": "",
+        "best": "wink",
+        "margin": 0.0747,
+        "preference": 3.2372
+      },
+      {
+        "text": "他们把主角留给我了呀。",
+        "expected": "spark",
+        "prediction": "",
+        "best": "spark",
+        "margin": 0.8973,
+        "preference": 2.4242
+      },
+      {
+        "text": "我等你拿主意呢。",
+        "expected": "choose",
+        "prediction": "choose",
+        "best": "choose",
+        "margin": 2.9231,
+        "preference": 1.4741
+      },
+      {
+        "text": "按你的口味来，选一个。",
+        "expected": "choose",
+        "prediction": "choose",
+        "best": "choose",
+        "margin": 4.4965,
+        "preference": 2.9632
+      },
+      {
+        "text": "你带路，走哪条？",
+        "expected": "choose",
+        "prediction": "",
+        "best": "choose",
+        "margin": 0.6992,
+        "preference": 2.3768
+      },
+      {
+        "text": "凭你心意，留一个。",
+        "expected": "choose",
+        "prediction": "choose",
+        "best": "choose",
+        "margin": 3.404,
+        "preference": 1.2735
+      },
+      {
+        "text": "说明刚才那句双关的两个意思。",
+        "expected": "pass",
+        "prediction": "",
+        "best": "pass",
+        "margin": 0.4482,
+        "preference": 0.7326
+      },
+      {
+        "text": "我还没讲完，句末用哪种符号表示中断？",
+        "expected": "pass",
+        "prediction": "",
+        "best": "pass",
+        "margin": 0.7091,
+        "preference": 1.0668
+      },
+      {
+        "text": "小满是我哥哥，改为第三人称陈述。",
+        "expected": "pass",
+        "prediction": "",
+        "best": "pass",
+        "margin": 0.9356,
+        "preference": 0.2623
+      },
+      {
+        "text": "三米七换成厘米，省去过程。",
+        "expected": "pass",
+        "prediction": "pass",
+        "best": "pass",
+        "margin": 3.0719,
+        "preference": 1.1952
+      }
+    ]
+  }
+}

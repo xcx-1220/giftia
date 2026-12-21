@@ -1,0 +1,1833 @@
+{
+  "together": [
+    {
+      "day": 0,
+      "event": "opening",
+      "steps": [],
+      "return_counts": [],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 2,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 3,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 4,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "restart",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "rest",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0,
+      "action": "rest"
+    },
+    {
+      "day": 5,
+      "event": "wake",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0,
+      "action": ""
+    },
+    {
+      "day": 6,
+      "event": "result",
+      "steps": [
+        "read",
+        "again",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4,
+        9,
+        10
+      ],
+      "shared": 1,
+      "query": "刚才那段间奏空了半拍，听着有点意外。",
+      "action": "afterthought",
+      "proof": [
+        3,
+        4
+      ],
+      "cue": "先接他眼前那件事。只顺口说你会怎么选，不汇报进度，不强调自己记得。用眼前这件事打个比方就够，别另起话题。只用一个念头。谈起自己要不要读到最后，你自己的心思偏向把剩下的也读完，你们当时想法不同。后来自己读东西时又碰上空出来的地方有多少要补上，只是让你联想到，不能等同。读完和喜欢哪种结局是两件事。让你迟疑的是读下去会错过或看见什么。碰到另一种处理才有些动摇，两边各有道理，还没改口。用你自己的口吻。不复述资料、人物、台词和书名，不编情节、日期、搭档的想法或一起做过的事，不要求对方接话。"
+    },
+    {
+      "day": 6,
+      "event": "not repeated",
+      "steps": [
+        "read",
+        "again",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4,
+        9,
+        10
+      ],
+      "shared": 1,
+      "action": ""
+    }
+  ],
+  "remove-book": [
+    {
+      "day": 0,
+      "event": "opening",
+      "steps": [],
+      "return_counts": [],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 2,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 3,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 4,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "restart",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "rest",
+      "steps": [],
+      "return_counts": [],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0,
+      "action": "rest"
+    },
+    {
+      "day": 5,
+      "event": "wake",
+      "steps": [],
+      "return_counts": [],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0,
+      "action": ""
+    },
+    {
+      "day": 6,
+      "event": "result",
+      "steps": [],
+      "return_counts": [],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0,
+      "query": "刚才那段间奏空了半拍，听着有点意外。",
+      "action": "",
+      "proof": [],
+      "cue": ""
+    }
+  ],
+  "stop": [
+    {
+      "day": 0,
+      "event": "opening",
+      "steps": [],
+      "return_counts": [],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 2,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 3,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 4,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "restart",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "rest",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": null,
+      "sources": [],
+      "shared": 0,
+      "action": "rest"
+    },
+    {
+      "day": 5,
+      "event": "wake",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": null,
+      "sources": [],
+      "shared": 0,
+      "action": ""
+    },
+    {
+      "day": 6,
+      "event": "result",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": null,
+      "sources": [],
+      "shared": 0,
+      "query": "刚才那段间奏空了半拍，听着有点意外。",
+      "action": "",
+      "proof": [],
+      "cue": ""
+    }
+  ],
+  "revoke": [
+    {
+      "day": 0,
+      "event": "opening",
+      "steps": [],
+      "return_counts": [],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 2,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 3,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 4,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "restart",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "rest",
+      "steps": [],
+      "return_counts": [
+        0
+      ],
+      "phase": null,
+      "sources": [],
+      "shared": 0,
+      "action": "rest"
+    },
+    {
+      "day": 5,
+      "event": "wake",
+      "steps": [],
+      "return_counts": [
+        0
+      ],
+      "phase": null,
+      "sources": [],
+      "shared": 0,
+      "action": ""
+    },
+    {
+      "day": 6,
+      "event": "result",
+      "steps": [
+        "read"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": null,
+      "sources": [],
+      "shared": 0,
+      "query": "刚才那段间奏空了半拍，听着有点意外。",
+      "action": "",
+      "proof": [],
+      "cue": ""
+    }
+  ],
+  "unrelated": [
+    {
+      "day": 0,
+      "event": "opening",
+      "steps": [],
+      "return_counts": [],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 2,
+      "event": "day",
+      "steps": [
+        "read"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 3,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 4,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "restart",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "rest",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0,
+      "action": "rest"
+    },
+    {
+      "day": 5,
+      "event": "wake",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0,
+      "action": ""
+    },
+    {
+      "day": 6,
+      "event": "result",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0,
+      "query": "刚才那段间奏空了半拍，听着有点意外。",
+      "action": "",
+      "proof": [],
+      "cue": ""
+    }
+  ],
+  "skip": [
+    {
+      "day": 0,
+      "event": "opening",
+      "steps": [],
+      "return_counts": [],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 2,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 3,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 4,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "restart",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "result",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0,
+      "query": "刚才那段间奏空了半拍，听着有点意外。",
+      "action": "room_again",
+      "proof": [
+        5
+      ],
+      "cue": "轻轻接住这句话本身。先陪他待一会儿，别急着开新话题或问为什么。"
+    }
+  ],
+  "links-off": [
+    {
+      "day": 0,
+      "event": "opening",
+      "steps": [],
+      "return_counts": [],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 2,
+      "event": "day",
+      "steps": [
+        "read"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 3,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 4,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "restart",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "rest",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0,
+      "action": "rest"
+    },
+    {
+      "day": 5,
+      "event": "wake",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0,
+      "action": ""
+    },
+    {
+      "day": 6,
+      "event": "result",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0,
+      "query": "刚才那段间奏空了半拍，听着有点意外。",
+      "action": "",
+      "proof": [],
+      "cue": ""
+    }
+  ],
+  "age": [
+    {
+      "day": 0,
+      "event": "opening",
+      "steps": [],
+      "return_counts": [],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 2,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 3,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 4,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "restart",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 82,
+      "event": "result",
+      "steps": [
+        "read",
+        "again",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0,
+      "query": "上回那本小说的结尾，你后来怎么想的？",
+      "action": "later_outline",
+      "proof": [
+        3,
+        4
+      ],
+      "cue": "你只记得自己以前在意过自己要不要读到最后。具体哪次、以前怎么选的已经说不准。只谈现在的想法，不补原话、经过或作品。"
+    }
+  ],
+  "solo": [
+    {
+      "day": 0,
+      "event": "opening",
+      "steps": [],
+      "return_counts": [],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 2,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 3,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 4,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "restart",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 6,
+      "event": "result",
+      "steps": [
+        "read",
+        "again",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "shared": 1,
+      "query": "上回那本小说的结尾，你后来怎么想的？",
+      "action": "thought",
+      "proof": [
+        3,
+        4
+      ],
+      "cue": "先说此刻最想留下的一点。只用一个念头。谈起自己要不要读到最后，你自己的心思偏向把剩下的也读完，你们当时想法不同。后来自己读东西时又碰上空出来的地方有多少要补上，只是让你联想到，不能等同。读完和喜欢哪种结局是两件事。让你迟疑的是读下去会错过或看见什么。碰到另一种处理才有些动摇，两边各有道理，还没改口。用你自己的口吻。不复述资料、人物、台词和书名，不编情节、日期、搭档的想法或一起做过的事，不要求对方接话。"
+    }
+  ],
+  "alone": [
+    {
+      "day": 0,
+      "event": "opening",
+      "steps": [],
+      "return_counts": [],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 2,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 3,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 4,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "restart",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "result",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0,
+      "query": "刚才那段间奏空了半拍，听着有点意外。",
+      "action": "room_again",
+      "proof": [
+        5
+      ],
+      "cue": "轻轻接住这句话本身。先陪他待一会儿，别急着开新话题或问为什么。"
+    }
+  ],
+  "guest": [
+    {
+      "day": 0,
+      "event": "opening",
+      "steps": [],
+      "return_counts": [],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 2,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 3,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 4,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "restart",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        1
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 6,
+      "event": "result",
+      "steps": [],
+      "return_counts": [],
+      "phase": null,
+      "sources": [],
+      "shared": 0,
+      "query": "上回那本小说的结尾，你后来怎么想的？",
+      "action": "",
+      "proof": [],
+      "cue": ""
+    }
+  ],
+  "no-seed": [
+    {
+      "day": 0,
+      "event": "opening",
+      "steps": [],
+      "return_counts": [],
+      "phase": null,
+      "sources": [],
+      "shared": 0
+    },
+    {
+      "day": 2,
+      "event": "day",
+      "steps": [
+        "read"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": null,
+      "sources": [],
+      "shared": 0
+    },
+    {
+      "day": 3,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": null,
+      "sources": [],
+      "shared": 0
+    },
+    {
+      "day": 4,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": null,
+      "sources": [],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": null,
+      "sources": [],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "restart",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": null,
+      "sources": [],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "rest",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": null,
+      "sources": [],
+      "shared": 0,
+      "action": "rest"
+    },
+    {
+      "day": 5,
+      "event": "wake",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": null,
+      "sources": [],
+      "shared": 0,
+      "action": ""
+    },
+    {
+      "day": 6,
+      "event": "result",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": null,
+      "sources": [],
+      "shared": 0,
+      "query": "刚才那段间奏空了半拍，听着有点意外。",
+      "action": "",
+      "proof": [],
+      "cue": ""
+    }
+  ],
+  "another-sentence": [
+    {
+      "day": 0,
+      "event": "opening",
+      "steps": [],
+      "return_counts": [],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 2,
+      "event": "day",
+      "steps": [
+        "read"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "start",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 3,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 4,
+      "event": "day",
+      "steps": [
+        "read",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "day",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 5,
+      "event": "restart",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0
+    },
+    {
+      "day": 6,
+      "event": "result",
+      "steps": [
+        "read",
+        "again",
+        "again"
+      ],
+      "return_counts": [
+        0
+      ],
+      "phase": "reopen",
+      "sources": [
+        3,
+        4
+      ],
+      "shared": 0,
+      "query": "刚才那段间奏空了半拍，听着有点意外。",
+      "action": "afterthought",
+      "proof": [
+        3,
+        4
+      ],
+      "cue": "先接他眼前那件事。只顺口说你会怎么选，不汇报进度，不强调自己记得。用眼前这件事打个比方就够，别另起话题。只用一个念头。谈起自己要不要读到最后，你自己的心思偏向把剩下的也读完，你们当时想法不同。后来自己重读时又碰上空出来的地方有多少要补上，只是让你联想到，不能等同。读完和喜欢哪种结局是两件事。让你迟疑的是读下去会错过或看见什么。碰到另一种处理才有些动摇，两边各有道理，还没改口。用你自己的口吻。不复述资料、人物、台词和书名，不编情节、日期、搭档的想法或一起做过的事，不要求对方接话。"
+    }
+  ]
+}

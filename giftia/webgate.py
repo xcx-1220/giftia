@@ -548,11 +548,11 @@ class WebGate:
         `settings` 必须显式传：适配器里 hub 是懒创建的，用 get_default()
         可能在它还没建好时拿到一份"另一套配置"的她（那就是两个她了）。
         """
-        from .brain import handle_message, get_default
+        from .brain import get_default
 
         hub = get_default(settings)
-        self._owner_epoch = json.dumps([hub.instance_no, hub.handler_id,
-                                       hub.handler_bound_at, hub._int_meta('handler_bound_msg_id')])
+        owner, bound = hub.handler_binding()
+        self._owner_epoch = json.dumps([hub.instance_no, owner, *bound])
         latest_user = hub.store._one("SELECT * FROM messages WHERE instance_no=? AND scope='private' AND role='user' ORDER BY id DESC LIMIT 1", (hub.instance_no,))
         known = bool(hub._since_floor([dict(latest_user)] if latest_user else [], private=True))
         self._sessions = {'owner': {'known': known, 'greeting': '你来了。' if known else settings.persona.line('opening_line')},

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src data:; base-uri 'none'; form-action 'none'">
+<title>海边的修理铺 · 汐音读给你听</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#173849;--muted:#486274;--accent:#126267;--line:#b7ced0;--page:#fffef9;
+--focus:#f9e5c0;--ring:#aa4f19;--wash:linear-gradient(150deg,#c2e1e5,#edf4f3 48%,#f7ebd8)}
+@media(prefers-color-scheme:dark){
+:root{color-scheme:dark;--ink:#ebf2f4;--muted:#abc2ce;--accent:#88dfdc;--line:#345968;--page:#112e3b;
+--focus:#55402f;--ring:#ffb66d;--wash:linear-gradient(135deg,#214758,#0b1e2a 53%,#2d3541)}}
+body{margin:0;color:var(--ink);background:var(--wash);min-height:100vh;font:16px/1.6 system-ui,'Microsoft YaHei',sans-serif}
+main{width:min(680px,100%);margin:auto;padding:clamp(14px,4vh,48px) clamp(12px,3vw,20px) 44px}
+header,nav,.meta,.spread{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header,.meta{font-size:14px;color:var(--muted)}
+header{padding:0 4px 13px}
+header strong{color:var(--accent);font-weight:650;letter-spacing:.15em}
+article{padding:clamp(15px,4vw,34px);background:var(--page);box-shadow:0 14px 38px #17384913;border-radius:24px}
+h1,h2,.lines{font-family:'Songti SC',STSong,'SimSun',serif}
+h1{font-size:clamp(27px,5vw,38px);letter-spacing:.06em;line-height:1.3;margin:0}
+h2{margin:0;font-size:clamp(19px,4vw,23px)}
+p{margin:6px 0 14px}
+small,.help,footer{font-size:14px;color:var(--muted)}
+audio{display:block;width:100%;margin:13px 0 16px;accent-color:var(--accent)}
+button,select{min-height:44px;border:1px solid var(--line);color:var(--accent);background:transparent;
+font:inherit;font-size:15px;border-radius:12px;cursor:pointer;padding:7px 11px}
+select{min-width:0;flex:1;background:var(--page);text-align:center;font-weight:600;padding:6px}
+nav button{flex:none}
+:is(button,select,[role=button]):focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+@media(hover:hover){button:hover,.line:hover{background:var(--focus)}}
+hr{border:0;height:1px;background:var(--line);margin:20px 0 16px}
+.meta{margin-top:4px;font-variant-numeric:tabular-nums}
+#again{min-height:40px;font-size:14px}
+.lines{font-size:clamp(18px,3.1vw,22px);letter-spacing:.025em;line-height:2.02;margin:10px 0 5px}
+.line{cursor:pointer;border-radius:5px;padding:3px 0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.line[aria-current=true]{background:var(--focus);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+button:disabled{opacity:.52;cursor:default}
+footer{padding:15px 7px}
+@media(max-width:380px){nav{gap:5px}button,select{font-size:14px;padding:6px 8px}header{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+  <header><strong>汐音 · 窗边听书</strong><span>浅夏 &nbsp; / &nbsp; 完整试读</span></header>
+  <article>
+    <h1>海边的修理铺</h1>
+    <p class="help">一只没坏的木盒子，为什么要送来修呢？</p>
+    <audio id="player" preload="metadata" controls aria-label="播放海边的修理铺" src="data:audio/wav;base64,___AUDIO___"></audio>
+    <nav aria-label="选择章节">
+      <button id="previous" type="button">上一节</button>
+      <select id="chapter" aria-label="跳到所选章节"></select>
+      <button id="next" type="button">下一节</button>
+    </nav>
+    <hr>
+    <div class="spread">
+      <h2 id="title"></h2>
+      <button id="again" type="button">回到句首</button>
+    </div>
+    <div class="meta"><span id="position"></span><span id="clock"></span></div>
+    <p id="text" class="lines"></p>
+    <small id="status" role="status">点任意一句可以定位，暂停时不会自动出声。</small>
+  </article>
+  <footer>原创故事，共二十节。音频和文字都在这个文件里，无需联网。保留了朗读的气口，离线回放不包含等待下一段生成的时间。</footer>
+  <noscript>请启用本地脚本使用章节和字幕。仍可用上方播放器收听全文。</noscript>
+</main>
+<script>
+'use strict';
+const {titles,cues}=___STORY___;
+const id=name=>document.getElementById(name);
+const audio=id('player');
+const chapters=titles.map((_,i)=>cues.findIndex(c=>c.chapter===i));
+const clock=ms=>String(Math.floor(ms/60000)).padStart(2,'0')+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
+let section=-1, current=-1;
+function show(index) {
+  if(index===current)return;
+  current=index;
+  const cue=cues[index];
+  if(cue.chapter!==section) {
+    section=cue.chapter;
+    id('chapter').value=String(section);
+    id('title').textContent=titles[section];
+    id('previous').disabled=section===0;
+    id('next').disabled=section===titles.length-1;
+    id('text').replaceChildren();
+    for(let i=chapters[section];i<(chapters[section+1]??cues.length);i++){
+      const span=document.createElement('span');
+      span.className='line';
+      span.id='line-'+i;
+      span.textContent=cues[i].text;
+      span.setAttribute('role','button');
+      span.tabIndex=0;
+      span.addEventListener('click',()=>seek(i));
+      span.addEventListener('keydown',e=>{
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();seek(i);}
+      });
+      id('text').appendChild(span);
+    }
+  }
+  id('text').querySelector('[aria-current]')?.removeAttribute('aria-current');
+  id('line-'+index).setAttribute('aria-current','true');
+  id('position').textContent='第 '+(section+1)+' / '+titles.length+' 节';
+  id('clock').textContent=clock(cue.start)+' – '+clock(cue.end);
+}
+function seek(index) {
+  if(!Number.isInteger(index)||!cues[index])return;
+  audio.currentTime=cues[index].start/1000;
+  show(index);
+}
+function sync(){
+  const ms=Math.round(audio.currentTime*1000);
+  const next=cues.findIndex(c=>c.start>ms);
+  show(next===-1 ? cues.length-1 : Math.max(0,next-1));
+}
+titles.forEach((title,i)=>id('chapter').add(new Option(String(i+1).padStart(2,'0')+' · '+title,String(i))));
+id('chapter').onchange=()=>seek(chapters[Number(id('chapter').value)]);
+id('previous').onclick=()=>seek(chapters[section-1]);
+id('next').onclick=()=>seek(chapters[section+1]);
+id('again').onclick=()=>seek(current);
+for(const event of ['timeupdate','seeked','loadedmetadata'])audio.addEventListener(event,sync);
+audio.addEventListener('error',()=>{id('status').textContent='当前浏览器未能读取音频，可改用单独的 WAV 和 SRT 字幕。';});
+sync();
+</script>
+</body>
+</html>

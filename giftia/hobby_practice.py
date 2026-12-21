@@ -6,7 +6,7 @@ from datetime import date
 import re
 from uuid import uuid4
 
-from . import crafts
+from . import aesthetics, crafts
 from .hobbies import (
     COST,
     MAX_SOURCE_DEPTH,
@@ -66,11 +66,16 @@ def grouping(note, anchor):
 def choices(h):
     if not h.available:
         return []
-    public = {p["key"] for p in h.public()}
+    public = {p["key"]: p for p in h.public()}
+    shared = {(p["key"], row["at"][:10]) for p in public.values() if (branch := h.duets.shown(p))
+              for row in branch["steps"]}
     fields = ("kind", "action", "opportunity", "practice", "need", "cost", "score", "basis")
     out = []
     for day, energy, spent, chosen, key, options in h.data.get("trace", ()):
         if key and key not in public:
+            continue
+        # 实验导出也只给公开过、且当下仍有授权的合稿步骤。旧候选不含具体稿号，无法验证就省去。
+        if options[chosen][1].startswith("duet_") and (key, day) not in shared:
             continue
         out.append(
             dict(
@@ -80,7 +85,8 @@ def choices(h):
                 chosen=options[chosen][1],
                 kind=options[chosen][0],
                 key=key,
-                options=[dict(zip(fields, row)) for row in options],
+                options=[dict(zip(fields, row)) for i, row in enumerate(options)
+                         if i == chosen or not row[1].startswith("duet_")],
             )
         )
     return out
@@ -165,7 +171,10 @@ class Practice:
                 continue
             number = selected(p)
             if number or find_step(p, "compare"):
-                yield reference(p, versions(p)[(number or len(versions(p))) - 1]), 23
+                choice = find_step(p, "keep" if number else "compare")
+                row = versions(p)[(number or len(versions(p))) - 1]
+                if p["steps"].index(choice) > p["steps"].index(row):
+                    yield reference(p, row, picked=choice), 23
 
     def ideas(self):
         if sum(status(p) in ("interested", "active") for p in self.live) >= 2 or any(
@@ -180,7 +189,7 @@ class Practice:
         for source, weight in self.sources():
             if root_key(source) in occupied:
                 continue
-            basis = self.h.resolve(source)
+            basis = self.h._resolve(source)
             if basis and basis.visible:
                 specimens.append((source, basis, weight))
         for kind in crafts.KINDS:
@@ -217,8 +226,10 @@ class Practice:
                 or not selected(previous)
             ):
                 continue
-            row = versions(previous)[selected(previous) - 1]
-            if row["kind"] == "revise" and row["after"] < row["before"]:
+            # 收藏的版本可以更不规整。曾亲手改善过的办法仍然能在别处再试。
+            for row in versions(previous):
+                if row["kind"] != "revise" or row["after"] >= row["before"]:
+                    continue
                 # 更接近本次难点、上一次确实减少过问题的做法优先。
                 distance = abs(crafts.measure(work) - row["before"])
                 gain = row["before"] - row["after"]
@@ -281,7 +292,7 @@ class Practice:
             stalled = compared and latest["before"] <= latest["after"]
             self.offer(kind, "shelf", (34 if stalled else 12) + need, project=p)
 
-    def advance(self, *, spare):
+    def advance(self, *, spare, joint_only=False):
         h, data = self.h, self.data
         if (
             not h.available
@@ -308,9 +319,12 @@ class Practice:
         if self.remaining < 1:
             return False
         self.seed = data.get("seed") or uuid4().hex
-        self.ideas()
+        if not joint_only:
+            self.ideas()
         for p in self.live:
-            self.continue_project(p)
+            if not joint_only:
+                self.continue_project(p)
+            h.duets.propose(self, p)
         if not self.pool:
             return False
         self.offer("", "rest", 15 + max(0, (75 - self.energy) // 2))
@@ -333,11 +347,15 @@ class Practice:
 
     def perform(self, kind, action, p, source):
         h = self.h
+        if action.startswith("duet_"):
+            h.duets.perform(p, action)
+            return
         metric = crafts.METRICS[kind]
         if action == "idea":
             basis = h.resolve(source)
             p = dict(id=uuid4().hex, key=track_key(self.today, kind), kind=kind, paused=False, steps=[])
-            h.record(p, "idea", motivator(source, basis, kind), source=source)
+            h.record(p, "idea", motivator(source, basis, kind), source=source,
+                     goal=aesthetics.goal(kind, basis.pattern))
             self.data["tracks"].append(p)
             return
         pieces = versions(p)
@@ -404,9 +422,24 @@ class Practice:
             note = f"{metric}从 {a} 处减到 {b} 处。" if b < a else f"两稿的{metric}都是 {a} 处，没能再减。"
             h.record(p, action, note, before=a, after=b, technique=last["technique"])
         elif action == "keep":
-            chosen = min(pieces, key=lambda r: r["after"])
-            reason = f"{metric}少一些。" if chosen["version"] > 1 else "改过以后也没有更接近想要的样子。"
-            h.record(p, action, f"我留下第 {chosen['version']} 稿。{reason}", number=chosen["version"])
+            target = p["steps"][0].get("goal", 0)
+            works = [r["artifact"] for r in pieces]
+            judged = aesthetics.choose(works, target)
+            fields, lead = {}, ""
+            if (not target and self.learn
+                    and (hint := self.s.reading.inspiration(aesthetics.THEME[kind]))):
+                direction, ref = hint
+                other = aesthetics.choose(works, target, hint=direction)
+                # 真正改变选择才增加依赖。读到的结构不等于搭档对这份稿子的态度。
+                if other.index != judged.index:
+                    judged = other
+                    fields["source"] = ref
+                    lead = {"melody": "那一页的转折让我想再听听这里的起伏。",
+                            "weave": "想到重读时留白的地方，想给眼睛也留一点空。",
+                            "nonogram": "想到开头就把事情点明的写法，想先给一个落笔的地方。"}[kind]
+            number = judged.index + 1
+            h.record(p, action, f"我留下第 {number} 稿。{lead}{judged.reason}", number=number,
+                     lean=judged.lean, protected=judged.protected, **fields)
         elif action == "finish":
             h.record(p, action, f"第 {selected(p)} 稿收好了，之前的做法也留着。")
         elif action == "shelf":

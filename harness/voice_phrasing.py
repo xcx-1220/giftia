@@ -22,6 +22,9 @@ PIVOTS = ("可是", "不过", "要是", "但是", "只是", "因为", "所以", 
 # 「她撑不过冬天」里的「不过」是动词补语，不能按转折词处理。
 COMPLEMENT = re.compile(r"[撑熬赶听看说读写受压唱拿放忍走跑躲比打记找学想弄挤追转握接等爬忙]"
                         r"[不得](?:下去|出来|明白|起来|清楚|过|见|懂|清|住|起|到|开|完|动|惯|了|下|去|来|出|上|着)")
+SPOKEN_UNIT = re.compile(
+    rf"(?:百分之)?(?:负)?[{NUMERAL}]+(?:摄氏度|平方米|分钟|小时|公里|千米|公斤|厘米|秒|页|号|岁|元|块)?"
+    r"|汐音|重来|重新|不对|说错了|我是说|等一下|对不起|我记错了|原来如此|我想想|更准确地说")
 
 
 def features(text, boundary):
@@ -81,7 +84,28 @@ def quantities(match):
     return ("负" if sign else "") + value
 
 
-def clean(raw):
+def spoken_symbols(raw):
+    """Expand numeric ranges before a minus sign, decimal or percent sign can lose its context."""
+    raw = raw.replace("〇", "零").replace("−", "-")
+    # 先保留时间段的连接词。整零秒和整零分只念一次「零」，05 仍念「零五」。
+    raw = re.sub(r"(?<=\d)\s*[-–—~至]\s*(?=(?:[01]?\d|2[0-3]):[0-5]\d)", "到", raw)
+
+    def precise(match):
+        minute, second = ("零" if value == "00" else number(value) for value in match.groups()[1:])
+        return number(str(int(match[1]))) + "点" + minute + "分" + second + "秒"
+
+    raw = re.sub(r"(?<![\d:])([01]?\d|2[0-3]):([0-5]\d):([0-5]\d)(?!\d)", precise, raw)
+    raw = re.sub(r"(?<![.\d])(-?\d+(?:\.\d+)?)\s*%?\s*[-–—~至到]\s*(-?\d+(?:\.\d+)?)\s*%",
+                 r"\1%到\2%", raw)
+    raw = re.sub(r"(?<=\d)\s*[~–—]\s*(?=-?\d)", "到", raw)
+    raw = re.sub(r"¥\s*(-?\d+(?:,\d{3})*(?:\.\d+)?)(?![\d.]|,\d{3}|\s*元)", r"\1元", raw)
+    raw = re.sub(r"(?<=[0-9])\s*(km|cm|kg|°[cC])\b",
+                 lambda m: {"km":"公里", "cm":"厘米", "kg":"公斤", "°c":"摄氏度"}[m[1].lower()],
+                 raw, flags=re.ASCII | re.I)
+    return raw
+
+
+def clean(raw, *, seventh=False):
     # 不让引文编号、代码块、图片地址、表情或 Markdown 语法变成台词。
     raw = re.sub(r"(?s)(?:```|~~~).*?(?:```|~~~|\Z)", "\n", raw)
     raw = re.sub(r"!?\[([^\]\n]*)\]\((?:https?://|/)[^)\n]*\)", r"\1", raw)
@@ -89,6 +113,8 @@ def clean(raw):
     raw = re.sub(r"\[(?:p|m)\.\d+\]|`[^`\n]*(?:[=/{}<>]|::)[^`\n]*`", "", raw)
     raw = re.sub(r"(?m)^[ \t]*(?:[-+*#>]+|\d{1,3}[.)、])[ \t]+", "", raw)
     raw = unicodedata.normalize("NFKC", raw)
+    if seventh:
+        raw = spoken_symbols(raw)
     raw = re.sub(r"(?<![a-z])xiyin(?![a-z])", "汐音", raw, flags=re.ASCII | re.I)
     raw = re.sub(r"(?<=\d)\s*[-—~至]\s*(?=\d{1,2}:\d\d)", "到", raw)
     raw = re.sub(r"(?<=\d)\s*[-~]\s*(?=\d+%)", "到", raw)
@@ -139,10 +165,11 @@ def boundary_cost(text, i):
     return 8 - max(-4, min(4, score)) * 1.8
 
 
-def phrases(text, *, linked=False, fifth=False, sixth=False, expression=None):
-    text = clean(text)
+def phrases(text, *, linked=False, fifth=False, sixth=False, seventh=False, expression=None, pilot=False):
+    text = clean(text, seventh=seventh)
     if not text:
         return []
+    sixth = sixth or seventh
     fifth = fifth or sixth
     linked = linked or fifth
     n = len(text)
@@ -151,9 +178,10 @@ def phrases(text, *, linked=False, fifth=False, sixth=False, expression=None):
         # 完整的短答可先播，逗号、引文、问号的语气不能拿陈述句录音替代。
         from voice_engine import short_name
         end = re.search("[。！？]", text[:12])
-        if end and short_name(text[:end.end()], fifth=True, sixth=sixth, expression=expression):
+        if end and short_name(text[:end.end()], fifth=True, sixth=sixth, seventh=seventh, expression=expression):
             rest = text[end.end():]
-            if len(READABLE.findall(rest)) >= 5 or (sixth and short_name(rest, sixth=True, expression=expression)):
+            if len(READABLE.findall(rest)) >= 5 or (sixth and short_name(rest, sixth=True, seventh=seventh,
+                                                                       expression=expression)):
                 early = end.end()
     # 动态规划同时看下一口气，避免把最后两三个字单独留给下一次合成。
     cost, cut = [0.] * (n + 1), [n] * n
@@ -165,6 +193,10 @@ def phrases(text, *, linked=False, fifth=False, sixth=False, expression=None):
         for word in COMPLEMENT.finditer(text):
             for boundary in range(word.start()+1, word.end()):
                 breaks[boundary] += 65
+    if seventh:
+        for word in SPOKEN_UNIT.finditer(text):
+            for boundary in range(word.start()+1, word.end()):
+                breaks[boundary] += 75
     for start in range(n - 1, -1, -1):
         target = 15 if not start else 18
         if linked:
@@ -174,6 +206,8 @@ def phrases(text, *, linked=False, fifth=False, sixth=False, expression=None):
             target = 11 if early and start == early else 12 if not start else 18
         if sixth:
             target = 10 if start == early else 16
+        if seventh:
+            target = 10 if start == early else 15
         best = float("inf")
         for end in range(start + 1, min(n, start + LIMIT) + 1):
             size = units[end] - units[start]
@@ -203,6 +237,18 @@ def phrases(text, *, linked=False, fifth=False, sixth=False, expression=None):
                         loss -= 5
                     if text[end-1] in "，；" and size >= 9 and following >= 8:
                         loss -= 2.5
+                    if seventh:
+                        # 下一段不能暖机时只播很长的一口气。修正、转折优先留在标点完整的一侧。
+                        loss += .30 * max(0, following - 1.28 * size) ** 2
+                        if text[end-1] in "。！？，；…" and text.startswith(
+                                ("等等", "不对", "我说错了", "我是说", "我记错了", "还是"), end):
+                            loss -= 3
+                        elif text[end-1] not in END + SOFT + CLOSING + "…":
+                            loss += 3 if pilot else 10
+                # 连读时只预取下一段。长段一旦重读，常会等到上一段结束还没准备好。
+                # 仍允许长专名或数字作为整体，优先把能在标点处分开的两句拆短。
+                if seventh and not pilot:
+                    loss += .4 * max(0, size - 19) ** 2
             if loss < best:
                 best, cut[start] = loss, end
         cost[start] = best
@@ -220,13 +266,20 @@ def pause_ms(text, profile):
     mark = text.rstrip(CLOSING)[-1:]
     base = 270 if mark in END else 295 if mark == "…" else 130 if mark in SOFT else 65
     adjust = min(65, max(-35, ((profile or {}).get("pauseMs", 180) - 180) * .42))
-    if profile and profile.get("sixth"):
+    if profile and (profile.get("sixth") or profile.get("seventh")):
         mood = profile.get("expression")
         gap = 105 if mark in END else 215 if mark == "…" else 84 if mark in "；：" else 29 if mark in SOFT else 0
         if mark in END and mood in ("quiet", "shy", "tender", "thoughtful"):
             gap += 32
         if mark in "！？" and mood in ("bright", "curious"):
             gap -= 30
+        if profile.get("seventh"):
+            if mark in "，、":
+                gap = 17
+            elif mark in END:
+                gap -= 18
+            if text.rstrip(END + SOFT + CLOSING + "…").endswith(("我说错了", "等等", "我记错了", "不对", "等一下")):
+                gap = max(gap, 92)
         return max(0, round(gap + adjust * (.75 if mark in END + "…" else .35)))
     if profile and profile.get("fifth"):
         # 音频本身留有气口。这里只补足标点和当下语势需要的间隔。

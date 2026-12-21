@@ -407,6 +407,7 @@ class Persona:
     daily_life: bool = True
     expressive_delivery: bool = True
     natural_dialogue: bool = True
+    spoken_preferences: bool = True
 
     def core_text(self, handler_title: str | None = None) -> str:
         """填好占位符。handler_title 传运行时称呼；还不知道时用兜底代词。"""
@@ -810,7 +811,8 @@ def load_settings(
     if not isinstance(persona.interests, list) or any(not isinstance(x, str) for x in persona.interests):
         raise _cfg_error('persona.toml interests 必须是字符串列表')
     for key in ("expression_examples", "source_perspective", "conversation_pacing", "flash_chat_style", "inner_life",
-                "daily_life", "expressive_delivery", "reading_links", "relationship_context", "natural_dialogue"):
+                "daily_life", "expressive_delivery", "reading_links", "relationship_context", "natural_dialogue",
+                "spoken_preferences"):
         if type(getattr(persona, key)) is not bool:
             raise _cfg_error(f'persona.toml {key} 必须是布尔值')
     if persona.psyche_mode not in ("off", "shadow", "active"):

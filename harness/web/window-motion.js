@@ -21,7 +21,7 @@
         header.getUint32(24, true) !== 24000 || header.getUint16(34, true) !== 16 ||
         header.getUint32(36) !== 0x64617461) return null;
     const data = new Int16Array(bytes, 44, Math.floor((bytes.byteLength - 44)/2));
-    const hop = 480;
+    const hop = 240; // Ten milliseconds. Only complete frames behind the playhead are used below.
     const count = Math.ceil(data.length/hop);
     const levels = new Float32Array(count);
     const edges = new Float32Array(count);
@@ -36,7 +36,7 @@
       }
       levels[frame] = Math.sqrt(sum/(end-start));
       peak = Math.max(peak, levels[frame]);
-      edges[frame] = clamp((crossings-12) / 105);
+      edges[frame] = clamp((crossings-6) / 52);
     }
     data.fill(0);
     const floor = Math.max(28, Math.min(110, peak*.017));
@@ -45,23 +45,26 @@
     return {levels, edges};
   }
 
+  // Use the expression supplied with this delivered reply, not the text of a
+  // message or a locally guessed emotion. Rest and reading have their own poses.
+  const faces = {
+    bright: {x:.45, y:-.65, lid:.025, lean:.8, dip:-1.9, turn:.37, brow:-1.7, cheek:.53, smile:1},
+    curious:{x:1.8, y:-.5, lean:1.45, dip:-.8, turn:.86, brow:-2.35, smile:.3},
+    firm:   {lid:.08, dip:.35, turn:-.18, brow:1.2, smile:-.96},
+    shy:    {x:-5.4, y:4.1, lid:.21, lean:-3.1, dip:4.55, turn:-.78, brow:.6, cheek:.86, smile:.28},
+    tender: {y:.5, lid:.08, lean:.3, dip:1.4, turn:.46, brow:-.55, cheek:.2, smile:.46},
+    quiet:  {x:-1, y:2.45, lid:.2, lean:-.75, dip:3.5, turn:-.3, brow:.35, smile:-.43},
+    thoughtful:{x:-3.5, y:1.3, lid:.12, lean:-1.5, dip:1.3, turn:-.55, brow:.75, smile:-.53},
+  };
   function destination({look, feeling, tired, activity}) {
     const read = look === 'read' || look === 'write';
-    const shy = feeling === 'shy';
-    const quiet = look === 'rest';
-    const side = look === 'aside';
-    const intent = feeling === 'firm' || look === 'steady';
-    const aimed = !read && !side && !quiet;
-    return {
-      x:read ? (activity === 'weave' ? -3 : -1.5) : side ? -5.5 : quiet ? -1 : 0,
-      y:read ? (activity === 'solve' ? 7.6 : 6.9) : side ? shy ? 4.2 : -.5 : quiet ? 2.9 : 0,
-      lid:read ? (tired ? .34 : .23) : side ? shy ? .21 : .12 : quiet ? tired ? .42 : .23 : intent ? .08 : 0,
-      lean:read ? -1.6 : side ? -3.1 : quiet ? -.8 : 0,
-      dip:read ? 6.5 : side ? shy ? 4.5 : -.4 : quiet ? 4.2 : 0,
-      turn:read ? -.6 : side ? -.78 : quiet ? -.34 : 0,
-      cheek:shy ? .86 : feeling === 'bright' ? .58 : 0,
-      smile:intent ? -.96 : aimed && feeling === 'bright' ? 1 : aimed && feeling === 'tender' ? .42 : 0,
-    };
+    const base = {x:0,y:0,lid:0,lean:0,dip:0,turn:0,cheek:0,smile:0,brow:0};
+    if (read) return {...base,x:activity === 'weave' ? -3 : -1.5,y:activity === 'solve' ? 7.6 : 6.9,
+      lid:tired ? .34 : .23,lean:-1.6,dip:6.5,turn:-.6,brow:.6};
+    if (look === 'rest') return {...base,x:-1,y:2.9,lid:tired ? .42 : .23,lean:-.8,dip:4.2,turn:-.34,brow:.5};
+    if (Object.hasOwn(faces,feeling)) return {...base,...faces[feeling]};
+    if (look === 'aside') return {...base,x:-5.5,y:-.5,lid:.12,lean:-3.1,dip:-.4,turn:-.78};
+    return base;
   }
 
   function create(art) {
@@ -83,7 +86,9 @@
     const path = (id, value) => put(id, 'd', value);
     const move = (id, value) => put(id, 'transform', value);
 
-    function eyes(x, y, lid) {
+    function eyes(x, y, lid, brow) {
+      opacity('brow-rig',Math.min(1,Math.abs(brow)*1.7));
+      move('brow-rig','translate('+n(brow*.08)+' '+n(brow)+')');
       opacity('gaze-rig', Math.max(Math.abs(x), Math.abs(y)) * (1 - ease((lid-.77)/.21)));
       move('pupils', 'translate('+n(x)+' '+n(y)+')');
       opacity('eyelids', lid/.09);
@@ -95,18 +100,24 @@
       const cx=k(909,915), cy=k(400,408), dx=k(985,982), dy=k(385,387);
       const left = 'M'+ax+' '+ay+'C755 '+k(421,454)+' 795 '+k(403,447)+' '+bx+' '+by;
       const right = 'M'+cx+' '+cy+'C923 '+k(381,418)+' 961 '+k(369,409)+' '+dx+' '+dy;
-      const upperLeft = 'C806 '+k(398,443)+' 757 '+k(406,447)+' '+ax+' '+ay;
-      const upperRight = 'C973 '+k(352,403)+' 919 '+k(374,414)+' '+cx+' '+cy;
+      const upperLeft = 'C806 '+k(398,443)+' 757 '+k(405,447)+' '+ax+' '+ay;
+      const upperRight = 'C973 '+k(351,403)+' 919 '+k(374,414)+' '+cx+' '+cy;
       path('lid-cover', left+'L827 421C803 395 757 391 733 438Z '+right+'L988 380C972 345 920 360 906 392Z');
       path('lid-crease','M749 425Q780 '+k(391,400)+' 814 411M912 387Q950 '+k(354,361)+' 975 370');
       path('lid-line', left+upperLeft+'Z '+right+upperRight+'Z');
       const point = (t,a,b,c,d) => n(a*(1-t)**3 + 3*b*t*(1-t)**2 + 3*c*t*t*(1-t) + d*t**3);
       let fans = '';
-      for (const t of [.13,.2,.32]) {
+      function lash(x,y,span,rise) {
+        const mid = n(x+.52*span), lift = n(y+rise*.26);
+        return 'M'+x+' '+n(y+1.2)+'Q'+mid+' '+n(lift+1)+' '+n(x+span)+' '+n(y+rise)+
+          'Q'+mid+' '+n(lift-1)+' '+n(x-.18*span)+' '+n(y-1.1)+'Z';
+      }
+      for (const t of [.105,.195,.34,.48]) {
         const u = 1-t;
-        const sweep = k(-3-17*t,8-t*9);
-        fans += 'M'+point(t,ax,755,795,bx)+' '+point(t,ay,k(414,450),k(399,445),by)+'q-5 1 -10 '+sweep;
-        fans += 'M'+point(u,cx,923,961,dx)+' '+point(u,cy,k(377,416),k(362,405),dy)+'q5 0 9 '+sweep;
+        const sweep = k(-3.4-10*t,8-t*11);
+        const span = n(13-14*t);
+        fans += lash(point(t,ax,755,795,bx),point(t,ay,k(414,450),k(399,445),by),-span,sweep);
+        fans += lash(point(u,cx,923,961,dx),point(u,cy,k(377,416),k(362,405),dy),span,sweep);
       }
       path('lash-fans',fans);
       path('lid-light','M751 '+k(429,442)+'Q765 '+k(415,449)+' 784 '+k(413,445)+
@@ -124,6 +135,7 @@
       const ridge = n(1.2 - 3.7*a + smile*.6);
       const floor = n(ridge + a*17 + Math.max(0, smile)*.74);
       const left = 'M-'+w+' '+edge;
+      put('lip-sync','fill',voiced ? 'url(#lip-velvet)' : 'none');
       path('lip-sync', left+'Q0 '+n(2*ridge-edge)+' '+w+' '+edge+
         (voiced ? 'Q0 '+n(2*floor-edge)+' -'+w+' '+edge+'Z' : ''));
       opacity('tongue', (a-.15)*1.75);
@@ -136,24 +148,76 @@
       path('lower-lip','M4 '+n(floor+3.7)+'l3 -1');
     }
 
-    function head(pose, sway, nod, blink, tilt=0) {
+    // Damped angular joints for the two hair ties, their loose lengths and the
+    // earring. Integrate in short steps so a late frame cannot send a tip flying.
+    const joints = new Map();
+    let stepTime = 0, settling = false;
+    function follow(key,target,frequency,loss) {
+      if (!state.active) return target;
+      const point = joints.get(key) || {value:0, speed:0};
+      let dt = stepTime;
+      while (dt > 0) {
+        const h = Math.min(1/120,dt);
+        const acceleration = frequency*frequency*(target-point.value) - 2*frequency*loss*point.speed;
+        point.speed += h*acceleration;
+        point.value += h*point.speed;
+        dt -= h;
+      }
+      if (Math.abs(target-point.value) < .006 && Math.abs(point.speed) < .04) {
+        point.value = target;
+        point.speed = 0;
+      } else settling = true;
+      joints.set(key,point);
+      return point.value;
+    }
+    function posture(pose,sway,nod,tilt,rise) {
+      // Press both elbows into the table. Shoulders, collar and its pin share one
+      // transform, including the two alternate ribbon colours. The head rises less.
+      const lift = state.active ? n(rise + .15*(6.5-pose.dip) - .6*nod) : 0;
+      const shift = n(.22*pose.lean + .16*tilt);
+      const brace = 'translate('+shift+' '+n(-lift)+')';
+      for (const id of ['collar-rig','ribbon-rig','clasp-rig']) move(id,brace);
+      move('neck-rig','translate('+n(shift*.45)+' '+n(-rise*.64)+')');
+      const drive = pose.turn*.32 - .47*nod + .49*tilt - 1.25*sway;
+      const west = follow('west',drive,17,.66);
+      const east = follow('east',drive*.87,15,.72);
+      const westTip = follow('westTip',west*.79,10,.48);
+      const eastTip = follow('eastTip',east*.95,11,.45);
+      const ring = follow('ring',-.56*pose.turn + 3.8*sway - 1.14*tilt + 1.1*nod,21,.37);
+      move('lock-west','translate('+shift+' '+n(-rise*.32)+') rotate('+n(west)+' 694 521)');
+      move('lock-west-tip','rotate('+n(westTip)+' 601 642)');
+      move('lock-east','translate('+shift+' '+n(-rise*.47)+') rotate('+n(east)+' 1038 488)');
+      move('lock-east-tip','rotate('+n(eastTip)+' 1035 636)');
+      move('ear-rig','rotate('+n(ring)+' 714 476)');
+      opacity('ear-light',.25+Math.abs(ring)*.14);
+      const a = n(west*3.8 + westTip*6.2);
+      const b = n(east*4.2 + eastTip*7.8);
+      path('flyaway-west','M679 549C645 611 '+n(522-a)+' 676 '+n(426-a)+' '+n(712-a)+
+        'Q'+n(370-a)+' '+n(735-a)+' '+n(375-a)+' '+n(768-a));
+      path('flyaway-east','M1047 518C1094 602 '+n(973-b)+' 672 '+n(1006-b)+' 758');
+      return westTip*4.5 + eastTip*2.8;
+    }
+    function head(pose, sway, nod, blink, tilt=0, rise=0, glance=0) {
       const {lean, dip, turn} = pose;
       move('head-rig','translate('+n(lean)+' '+n(dip+nod*4.25)+') rotate('+n(turn-nod*.22+tilt*.68)+' 882 574)');
       opacity('red-cheeks', pose.cheek);
-      const lag = n(sway*7-tilt*3.6);
+      const lag = n(posture(pose,sway,nod,tilt,rise)-tilt*3.6);
       // The hair ends trail the turn, then settle. No part of the face is stretched.
       path('strand-left','M685 521C651 551 702 656 '+n(625+lag)+' 710');
       path('strand-right','M1032 328C1055 406 1019 449 '+n(1014+lag)+' 515');
       path('strand-rim','M1035 493C1059 560 1000 601 '+n(991+lag)+' 690');
-      move('ear-light','rotate('+n(-6*sway)+' 714 477)');
-      opacity('ear-light', .3+Math.abs(sway)*.48);
-      eyes(pose.x, pose.y, clamp(lerp(pose.lid, 1, blink)));
+      eyes(pose.x*(1-glance),pose.y*(1-glance),clamp(lerp(pose.lid*(1-.62*glance),1,blink)),pose.brow+.52*blink);
     }
-    function hand(side, lift) {
+    function hand(side, lift, curl, pressure) {
       const left = side === 'left';
-      opacity(side+'-hand', lift/.16);
+      opacity(side+'-hand', Math.max(lift,curl)/.16);
+      opacity(side+'-brace',pressure/.32);
+      move(side+'-brace','rotate('+n(pressure*(left?1.06:-.98))+(left?' 432 912)':' 1024 944)'));
       move(side+'-knuckle', 'rotate('+n(lift*(left?-3.65:3.35))+(left?' 398 878)':' 1069 914)'));
-      move(side+'-joint', 'rotate('+n(lift*(left?-5.2:5.65))+(left?' 440 877)':' 991 904)'));
+      move(side+'-joint', 'rotate('+n(curl*(left?-5.2:5.65))+(left?' 440 877)':' 991 904)'));
+      move(side+'-pressure', 'translate(1 '+n(1.2+lift*1.6)+') rotate('+n(lift*(left?-4:3.7))+
+        (left?' 398 878)':' 1069 914)'));
+      opacity(side+'-pressure',.32-lift*.15);
     }
     function bookmark(angle) {
       // Both paper samples are fastened at their top, clear of her knuckles.
@@ -179,12 +243,15 @@
         rim.push([n(x), n(y)]);
       }
       const edge = 'M' + rim.join('L');
-      const tail = 'l'+n(12*rise)+' 206H726Z';
+      const tail = 'q'+n(-12*rise)+' 59 '+n(12*rise)+' 206H726Z';
       path('page-surface', edge+tail);
       put('page-surface','fill', t < .62 ? 'url(#paper-front)' : 'url(#paper-back)');
+      path('page-sheen',edge+tail);
+      opacity('page-sheen',.82*rise);
       path('page-edge', edge);
       path('page-shadow', edge+tail);
-      move('page-shadow', 'translate('+n(-13*rise)+' '+n(9*rise)+')');
+      move('page-shadow', 'translate('+n(-9*rise)+' '+n(12*rise)+')');
+      opacity('page-shadow',.1+.18*rise);
       let lines = '';
       for (let row=0; row<5; row++) {
         const offset = 20 + row*12;
@@ -201,7 +268,8 @@
     let nextBlink = 0, scanAt = 0, blinkAt = 0, shut = 0;
     let flipAt = 0, gripAt = 0, markAt = 0, lastFrame = 0;
     let speech, audioTicket = 0;
-    const audioEvents = ['play','pause','playing','waiting','volumechange','seeking','ended'];
+    let inhale, nextBreath = 0, rise = 0;
+    const audioEvents = ['pause','playing','waiting','volumechange','seeking','ended','timeupdate'];
     const studying = () => state.look === 'read' || state.look === 'write';
     function cancelFrame() {
       cancelAnimationFrame(animation);
@@ -213,10 +281,17 @@
       wakeup = 0;
       if (!animation && state.active && !document.hidden) animation = requestAnimationFrame(frame);
     }
+    function audioEvent(event) {
+      if (!speech || speech.audio !== event.currentTarget) return;
+      if (event.type === 'playing') speech.held = false;
+      else if (['pause','waiting','seeking','ended'].includes(event.type)) speech.held = true;
+      if (speech.held || speech.audio.muted || !speech.audio.volume) lips(pose.smile,0,0);
+      wake();
+    }
     function release() {
       audioTicket++;
       if (!speech) return;
-      for (const event of audioEvents) speech.audio.removeEventListener(event, wake);
+      for (const event of audioEvents) speech.audio.removeEventListener(event,audioEvent);
       speech.levels.fill(0);
       speech.edges.fill(0);
       speech = null;
@@ -231,31 +306,62 @@
       if (token !== audioTicket || !state.active || document.hidden) return;
       const shape = envelope(bytes);
       if (!shape || audio.ended) return;
-      speech = {audio, ...shape, index:-1, changed:0};
-      for (const event of audioEvents) audio.addEventListener(event, wake);
+      speech = {audio,...shape,index:-1,changed:0,held:audio.paused};
+      for (const event of audioEvents) audio.addEventListener(event,audioEvent);
       wake();
     }
     function articulate(now) {
       if (!speech) { lips(pose.smile, 0, 0); return false; }
       const {audio, levels, edges} = speech;
-      const i = Math.floor(audio.currentTime*50);
+      const i = Math.floor(audio.currentTime*100)-1;
       if (speech.index !== i) { speech.index = i; speech.changed = now; }
-      const playing = !audio.paused && !audio.ended && !audio.muted && audio.volume > 0 &&
+      const playing = !speech.held && !audio.paused && !audio.ended && !audio.muted && audio.volume > 0 &&
         audio.readyState >= 2 && now-speech.changed < 110;
       if (!playing) { lips(pose.smile, 0, 0); return false; }
-      const blend = data => (data[i-1]||0)*.23 + (data[i]||0)*.45 + (data[i+1]||0)*.25 + (data[i+2]||0)*.07;
+      // No lookahead. A prefetched clip or an upcoming syllable cannot open her
+      // mouth while silent. The trailing 30 ms reduce chatter on quiet consonants.
+      const blend = data => (data[i]||0)*.52 + (data[i-1]||0)*.28 + (data[i-2]||0)*.14 + (data[i-3]||0)*.06;
       lips(pose.smile, blend(levels), blend(edges));
       return true;
+    }
+    function drawBreath(now, interval=0) {
+      const rest = state.look === 'rest' || state.tired || state.feeling === 'quiet';
+      const span = interval ? Math.max(790,interval*3.7) : rest ? between(3300,4250) : between(2520,3360);
+      const height = interval ? .84 : rest ? between(1.55,2.4) : between(1.18,1.82);
+      inhale = {start:now,from:rise,height:Math.max(rise+.22,height),span,
+        peak:interval ? clamp(interval/span) : between(.31,.42)};
+      nextBreath = now+span+(rest ? between(900,1950) : between(730,1540));
+    }
+    function breath(pause) {
+      release();
+      // A very short break is usually punctuation, not a new inhalation.
+      if (!state.active || pause < 135 || !Number.isFinite(pause) || rise > 1.4) return;
+      drawBreath(performance.now(),pause);
+      wake();
+    }
+    function breathe(now) {
+      if (!inhale && now >= nextBreath) {
+        if (speech) nextBreath = now+950;
+        else drawBreath(now);
+      }
+      if (!inhale) return 0;
+      const {start,from,height,span,peak} = inhale;
+      const part = clamp((now-start)/span);
+      rise = lerp(from,height,ease(part/peak)) * (1-ease((part-peak)/(1-peak)));
+      if (part === 1) inhale = null;
+      return rise;
     }
     function nextGaze(now) {
       // The eyes move first, followed by a small turn at the neck and the loose strands.
       const to = destination(state);
       const returning = studying();
-      const duration = returning || state.tired ? 730 : 510;
+      const duration = state.feeling === 'quiet' ? 850 : returning || state.tired ? 730 :
+        state.feeling === 'bright' ? 430 : state.feeling === 'tender' ? 665 : 510;
       transition = {from:{...pose}, to, duration, start:now};
       scan = null;
       scanAt = returning ? now + between(1250,2400) : Infinity;
       if (returning || Math.abs(pose.y-to.y)>3) gripAt = now + (returning ? 250 : 115);
+      if (!inhale && (!nextBreath || nextBreath > now+520)) nextBreath = now+between(135,430);
       if (Math.abs(pose.y-to.y)>4 && !blinkAt) {
         blinkAt = now + (returning ? 95 : 1);
         shut = returning ? 82 : 30;
@@ -265,10 +371,13 @@
       if (transition) {
         const {from,to,start,duration} = transition;
         const elapsed = now - start;
-        const body = ease((elapsed - 48)/duration);
+        const body = ease((elapsed - 65)/duration);
         const eye = ease(elapsed/(duration*.35));
+        const muscle = ease((elapsed-85)/(duration*.74));
         for (const key of Object.keys(to)) {
-          pose[key] = lerp(from[key],to[key],key === 'x' || key === 'y' || key === 'lid' ? eye : body);
+          const u = key === 'x' || key === 'y' || key === 'lid' ? eye :
+            key === 'brow' || key === 'smile' ? muscle : body;
+          pose[key] = lerp(from[key],to[key],u);
         }
         if (elapsed > duration+270) transition = null;
         return (to.dip-from.dip)/7.5 * Math.sin((elapsed/duration)*Math.PI*1.52) *
@@ -308,25 +417,41 @@
     function frame(now) {
       animation = 0;
       if (!state.active || document.hidden) return;
-      if (now-lastFrame < 17 && !speech && !blinkAt) { wake(); return; }
+      if (now-lastFrame < (blinkAt || speech ? 13 : 24)) { wake(); return; }
+      stepTime = Math.min(.12,Math.max(0,now-lastFrame)/1000);
       lastFrame = now;
+      settling = false;
       const sway = track(now);
       const shut = blink(now);
-      let nod = 0, tilt = 0;
+      let nod = 0, tilt = 0, glance = 0;
       if (action) {
         const t = (now-action.start) / action.duration;
-        if (action.tilt) tilt = pulse(t,.46);
-        else nod = action.weight*pulse(t,.39);
+        if (action.kind === 'aside') {
+          // A short glance back while the head is still turned.
+          glance = ease((t-.26)/.11) * (1-ease((t-.66)/.16));
+          tilt = -.38*pulse(t,.3);
+        } else if (action.kind === 'tilt') {
+          const pause = state.feeling === 'thoughtful';
+          tilt = (pause ? -.8 : 1.12)*pulse(t,.37);
+          if (pause) glance = .79*ease((t-.44)/.15)*(1-ease((t-.68)/.26));
+        } else nod = action.weight*pulse(t,.39);
         if (t >= 1) action = null;
       }
-      head(pose,sway,nod,shut,tilt);
+      // Let a half-finished nod or tilt settle even when another turn interrupts it.
+      head(pose,sway,follow('nod',nod,31,.86),shut,follow('tilt',tilt,23,.74),breathe(now),
+        follow('glance',glance,35,.92));
       const speaking = articulate(now);
       if (flipAt || gripAt) {
-        const turn = clamp((now-flipAt)/1370);
+        const turn = flipAt ? clamp((now-flipAt)/1370) : 1;
         if (flipAt) paper(turn);
         const grip = gripAt ? clamp((now-gripAt)/1040) : 1;
-        hand('left', Math.max(.43*pulse(grip,.49), flipAt ? pulse(turn/.62,.31) : 0));
-        hand('right', Math.max(.25*pulse(grip,.28), flipAt ? pulse((turn-.38)/.62,.68) : 0));
+        // Her middle fingers stay braced while the nearer fingertip releases.
+        // The distal joint follows its knuckle, then the other hand catches the sheet.
+        const left = turn/.63, right = (turn-.36)/.64;
+        hand('left',Math.max(.43*pulse(grip,.49),pulse(left,.31)),
+          Math.max(.45*pulse(grip,.55),pulse(left,.39)),Math.max(.35*pulse(grip,.41),pulse(left,.25)));
+        hand('right',Math.max(.25*pulse(grip,.28),pulse(right,.65)),
+          Math.max(.23*pulse(grip,.34),pulse(right,.72)),Math.max(.31*pulse(grip,.57),pulse(right,.57)));
         bookmark((flipAt ? -2.1*pulse(turn,.61)*Math.sin(3*Math.PI*turn) : 0) + .7*pulse(grip,.55));
         if (turn === 1) flipAt = 0;
         if (grip === 1) gripAt = 0;
@@ -336,11 +461,12 @@
         put('rough-notes', 'stroke-dashoffset', n(70*(1-ease(t))));
         if (t === 1) markAt = 0;
       }
-      if (transition || blinkAt || scan || action || flipAt || gripAt || markAt || speaking) wake();
+      if (transition || blinkAt || scan || action || flipAt || gripAt || markAt || speaking || settling) wake();
       else {
-        // There is no permanent character loop. Sleep until the next blink, focus
-        // adjustment, voice event or a real change of activity.
-        wakeup = setTimeout(wake,Math.max(35, Math.min(nextBlink,scanAt)-now));
+        // An isolated breath moves the shoulders by about a pixel at desktop scale.
+        // Between those sparse updates we can sleep until a gesture or audio event.
+        const quietFrame = inhale ? 86 : Infinity;
+        wakeup = setTimeout(wake,Math.max(30,Math.min(quietFrame,nextBlink-now,scanAt-now,nextBreath-now)));
       }
     }
 
@@ -349,14 +475,17 @@
         state = {active:false};
         cancelFrame();
         release();
+        joints.clear();
+        inhale = null;
+        rise = nextBreath = lastFrame = 0;
         pose = destination({look:'listen'});
         transition = scan = action = null;
         flipAt = gripAt = markAt = blinkAt = 0;
         put('', 'data-active', false);
         put('', 'data-speaking', false);
         put('rough-notes','stroke-dashoffset',0);
-        opacity('left-hand',0);
-        opacity('right-hand',0);
+        hand('left',0,0,0);
+        hand('right',0,0,0);
         opacity('page-rig',0);
         bookmark(0);
         lips(0,0,0);
@@ -370,19 +499,23 @@
         nextBlink = now + between(2400,4900);
         put('', 'data-active', true);
       }
+      if (state.look !== next.look || state.feeling !== next.feeling) action = null;
       state = next;
       nextGaze(now);
       wake();
     }
     function gesture(what) {
-      if (!state.active) return;
+      if (!state.active || !what) return;
       const now = performance.now();
+      action = null;
       if (what === 'blink' && !blinkAt) {
         blinkAt = now+125;
         shut = 65;
-      } else if (['nod','lift','tilt','settle'].includes(what)) {
-        action = {start:now+100, tilt:what==='tilt', weight:({nod:1,lift:-.68,settle:.38})[what],
-          duration:what==='nod' ? 620 : 860};
+      } else if (['nod','lift','tilt','settle','aside'].includes(what)) {
+        const durations = {nod:680,lift:825,settle:1300,aside:2650,
+          tilt:state.feeling === 'thoughtful' ? 1990 : 1010};
+        action = {start:now+100, kind:what, weight:({nod:1,lift:-.68,settle:.44})[what],
+          duration:durations[what]};
       }
       wake();
     }
@@ -401,7 +534,7 @@
       nodes.clear();
       wake();
     }
-    return {set, gesture, speak, release, mirror, page, write};
+    return {set, gesture, speak, release, breath, mirror, page, write};
   }
   window.XiyinWindowMotion = {create};
 })();

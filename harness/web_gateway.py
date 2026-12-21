@@ -20,7 +20,7 @@ from legacy_web import LegacyWeb
 from pdf_pages import MAX_BYTES
 from release_config import COOKIE as RELEASE_COOKIE, InvalidPassword, PasswordBusy, SESSION_AGE, Sessions, session_cookie
 from role_gateway import ADMIN, Callbacks, REQUEST_ID, RoleRuntime, auth, body, load_tokens, model_server
-from role_service import Conflict, GenerationFailed, RoleService
+from role_service import GenerationFailed, RoleService
 from secrets import compare_digest, token_urlsafe
 from stage1 import HARNESS_VERSION, HOST, PROFILE, SOURCE, Gateway, TurnCancelled
 from web_history import HistoryViewChanged, history_page, history_snapshot
@@ -33,6 +33,7 @@ COOKIE = "isla_fixture"
 ARTWORK = ("/isla-0659c342.webp", "/xiyin-avatar-9a44addc.webp", "/xiyin-window-8471cd39.webp")
 ASSETS = {"/": ("index.html", "text/html"), "/chat.js": ("chat.js", "text/javascript"),
           "/room.css": ("room.css", "text/css"), "/room.js": ("room.js", "text/javascript"),
+          "/together.js": ("together.js", "text/javascript"), "/together.css": ("together.css", "text/css"),
           "/window-motion.js": ("window-motion.js", "text/javascript"),
           "/workshop.js": ("workshop.js", "text/javascript"), "/workshop.css": ("workshop.css", "text/css"),
           "/listening.js": ("listening.js", "text/javascript"), "/mic-worklet.js": ("mic-worklet.js", "text/javascript"),
@@ -290,7 +291,9 @@ class WebWorker:
 
 class WebGateway(Gateway):
     def output(self, code, value, *, cookie=None):
-        self.write(code, "application/json", json.dumps(value, ensure_ascii=False).encode(), cookie=cookie)
+        self.write(code, "application/json",
+                   json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode(),
+                   cookie=cookie)
 
     def write(self, code, content_type, data, *, cookie=None, voice_more=False, voice_pause=0):
         self.send_response(code)
@@ -468,6 +471,7 @@ class WebGateway(Gateway):
                 state["voiceCandidate"] = bool(state["voiceEnabled"] and web_voice.available(True))
                 state["voiceFifth"] = bool(state["voiceEnabled"] and web_voice.available("r5"))
                 state["voiceSixth"] = bool(state["voiceEnabled"] and web_voice.available("r6"))
+                state["voiceSeventh"] = bool(state["voiceEnabled"] and web_voice.available("r7"))
                 state["speechInput"] = bool(history.owner and web_voice.input_available())
                 if history.owner:
                     state["studioRevision"] = history.store.meta_get("studio_revision", "")
@@ -558,12 +562,14 @@ class WebGateway(Gateway):
             if principal is None:
                 return
             view, binding = self.worker.views[principal]
+            if self.path == API + "/studio":
+                # 先接完有界的导入正文，再由书房复核 view 和绑定。避免写响应时客户端仍在发送。
+                self.worker.studio.handle(self, principal, view, binding, self.worker.studio.payload(self))
+                return
             if self.headers.get("X-Conversation") != view:
                 self.error(409, "当前会话已变化，请刷新。")
                 return
-            if self.path == API + "/studio":
-                self.worker.studio.handle(self, principal, view, binding, body(self))
-            elif self.path == API + "/voice":
+            if self.path == API + "/voice":
                 self.read_voice(principal, view, binding, body(self))
             elif self.path == API + "/listen":
                 self.listen(principal, view, binding)
@@ -575,7 +581,7 @@ class WebGateway(Gateway):
                         return
                 web_voice.LISTENER.prepare()
                 requested = self.headers.get("X-Voice-Prepare")
-                if requested in ("1", "r4", "r5", "r6") and web_voice.input_available():
+                if requested in ("1", "r4", "r5", "r6", "r7") and web_voice.input_available():
                     web_voice.prepare(requested)
                 self.output(200, {})
             elif self.path == API + "/attachments":
@@ -741,7 +747,7 @@ class WebGateway(Gateway):
             return
         self.worker.wake.set()
         self.output(202, {"id": value["requestId"]})
-        if (attachment_id is None and self.headers.get("X-Voice-Prepare") in ("1", "r4", "r5", "r6")
+        if (attachment_id is None and self.headers.get("X-Voice-Prepare") in ("1", "r4", "r5", "r6", "r7")
                 and self.server.sessions and principal == self.server.sessions.owner):
             web_voice.prepare(self.headers["X-Voice-Prepare"])
 

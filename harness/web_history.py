@@ -6,7 +6,7 @@ from hashlib import sha256
 import json
 
 from giftia.clock import MAX_OFFSET_HOURS, Clock
-from giftia.conversation import Conversation
+from giftia.conversation import Conversation, period
 from giftia.presence import profiles
 from giftia.source_perspective import ORIGIN_LABELS
 from giftia.store import Store
@@ -34,12 +34,16 @@ def history_identity(db, principal):
     return instance, owner, bound, bound_id
 
 
+def owner_period(db, bound, watermark):
+    return period(bound, watermark, datum(db, "meta", "handler_period"))
+
+
 class HistoryView:
     def __init__(self, store, principal, expected_binding):
         self.store, self.db, self.principal = store, store.conn, principal
         self.instance, self.owner, self.bound, self.bound_id = history_identity(self.db, principal)
-        self.binding = json.dumps([self.instance, "ordinary-chat", principal,
-                                   [self.bound, self.bound_id] if self.owner else None])
+        self.period = owner_period(self.db, self.bound, self.bound_id) if self.owner else None
+        self.binding = json.dumps([self.instance, "ordinary-chat", principal, self.period])
         if self.binding != expected_binding:
             raise HistoryViewChanged
         self.scope, self.subject = ("private", "") if self.owner else ("person", principal)
@@ -81,7 +85,7 @@ class HistoryView:
         result = {row["request_id"]: {"reply": row["content"], "messageId": row["id"],
                                       "memorySources": sources.get(row["id"], [])} for row in rows}
         if self.owner and result:
-            epoch = json.dumps([self.principal, self.bound, self.bound_id])
+            epoch = json.dumps([self.principal, *self.period])
             state = Conversation(self.store, self.instance, self.scope, self.subject, epoch)
             presentation = profiles(self.store, state.key)
             for item in result.values():
@@ -130,7 +134,7 @@ class HistoryView:
     def open_items(self):
         if not self.owner:
             return []
-        epoch = json.dumps([self.principal, self.bound, self.bound_id])
+        epoch = json.dumps([self.principal, *self.period])
         state = Conversation(self.store, self.instance, self.scope, self.subject, epoch)
         offset = self.store.meta_get_float(Clock.META_KEY)
         now = datetime.now() + timedelta(hours=offset if abs(offset) <= MAX_OFFSET_HOURS else 0)

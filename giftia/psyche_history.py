@@ -14,7 +14,7 @@ from .formation import alternatives, RETRACT, mode_for
 from .provenance import anchors, forget_anchors, pin
 from .revisions import parse as revision
 from .character import extract, register
-from . import afterwards
+from . import afterwards, encounters
 
 LIMIT = 256
 STORY_LIMIT = 1024
@@ -47,6 +47,10 @@ def remember_turn(state, user_id: int, reply_id: int, *, text="", reply="", acti
     pairs.append((user_id, reply_id))
     state.store.state_set("psyche:v1:" + state.key, json.dumps(pairs[-STORY_LIMIT:]))
     enabled = archive and reflect and relationship_context and mode_for(state, "active") != "off"
+    encounters.record(state, (user_id, reply_id), text, reply, action, enabled=enabled,
+                      skip=action in ("open_choice", "try_choice", "release_choice", "owner_revision")
+                      or bool(alternatives(text)) or bool(revision(text))
+                      or bool(now and perceive(text, now).blocked))
     afterwards.record(state, (user_id, reply_id), text, reply, enabled=enabled,
                       skip=action in afterwards.SKIP or bool(alternatives(text)) or bool(revision(text))
                       or (enabled and now and perceive(text, now).blocked))
@@ -88,8 +92,12 @@ class History:
         mind.notebook.mode = mode_for(state, reflection) if autobiography else "off"
         mind.character.active = relationship_context and mind.notebook.mode == "active"
         learned = {}
+        moments = {}
         if mind.character.active:
             learned = {**anchors(state, "habit"), **anchors(state, "ritual")}
+            for key in encounters.LOGS:
+                for pair, source in anchors(state, key).items():
+                    moments.setdefault(pair, []).append(source)
         following = {prev[1]: nxt[0] for prev, nxt in zip(pairs, pairs[1:])} if learned else {}
         routine = set(pairs)
         episodes = anchors(state, "episode") if autobiography else {}
@@ -98,7 +106,7 @@ class History:
             selections = {**anchors(state, "choice"), **anchors(state, "assisted")}
         groups = afterwards.windows(state) if mind.character.active else ((), ())
         stitched = {s.pair for group in (*groups[0], groups[1]) for s in group}
-        pairs = sorted(routine | set(episodes) | set(selections) | set(learned) | stitched)
+        pairs = sorted(routine | set(episodes) | set(selections) | set(learned) | stitched | set(moments))
         if not pairs or not owner:
             self._events = {}
             self._habits = {}
@@ -153,6 +161,8 @@ class History:
                 mind.growth.follow = None
                 mind.focus = ""
                 continue
+            for point in moments.get(pair, ()):
+                encounters.collect(mind.later, state, point, a, b, at, end, a["content"], b["content"])
             source = learned.get(pair)
             if source and source.matches(state, a, b):
                 key = (source, at)
@@ -209,5 +219,6 @@ class History:
         self._events = cache
         self._habits = habit_cache
         mind.advance(now)
+        mind.later.rebuild(state, now)
         mind.notebook.refresh(now)
         return mind

@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 import re
 
-from . import crafts
+from . import aesthetics, crafts
 from .library import LIBRARY, read_page
 from .life_journal import parse_time
 from .projects import STATES, TERMINAL, find_step, form, state, title_for
@@ -36,6 +36,9 @@ COST = {
     "rediscover": 1,
     "finish": 1,
     "abandon": 1,
+    "duet_make": 2,
+    "duet_decide": 1,
+    "duet_give": 2,
     "rest": 0,
 }
 LABELS = {
@@ -62,6 +65,10 @@ _NAMES = {
 _HOBBY = re.compile(
     "|".join(_NAMES.values()) + r"|兴趣练习|(?:新|什么|自己|你的)(?:爱好|兴趣)|你最近.{0,4}在学什么"
 )
+_MY_CHOICE = re.compile(r"选(?:了|的|哪)|挑(?:了|哪)|喜欢(?:哪|第)|偏爱|为什么.{0,12}(?:留|选|挑|喜欢)|"
+                        r"想留下|更喜欢|保留(?:哪|第)|选稿|怎么取舍|宁愿|收藏")
+_ELSEWHERE = re.compile(r"我(?:的|喜欢|想要|选了|更想|写的)|[他她](?:的|喜欢|选|说)|假如|如果|假设|"
+                         r"帮我|介绍|代码|怎么写|怎么做|推荐|[「」“”]|暂停|关闭|移除|不要|不想|不用")
 _OTHER = re.compile(
     r"我(?:的|写的|编的|画的|最近|在学|自己|有个)|[他她](?:的|写的|画的|做的)|帮我|教我|推荐|"
     r"怎么(?:写|画|编|玩|学|做)|翻译|代码|介绍一下|是什么(?:意思)?[？?]|举个例子|假设|如果|[「」“”]|"
@@ -85,7 +92,7 @@ _TASKS = (
     (r"重开|重新拿起|重新拾起|又拿起来", ("rediscover", "resume")),
     (r"搁下|搁置|暂时放下", ("shelf",)),
     (r"放弃|放下", ("abandon",)),
-    (r"收藏|保留|留[下了].{0,4}稿", ("keep",)),
+    (r"收藏|保留|留[下了].{0,4}稿|偏爱|(?:喜欢|选|挑).{0,4}稿", ("keep",)),
     (r"写过|写了|做过|做了|谱过|谱了|编过|编了|画过|画了", ("draft", "revise")),
 )
 
@@ -195,8 +202,11 @@ def next_step(p):
     return "想试试" + crafts.TECHNIQUES[p["kind"]] + "。"
 
 
-def reference(p, row, kind="piece"):
-    return {"type": kind, "id": p["id"], "step": p["steps"].index(row) + 1, "seal": row["seal"]}
+def reference(p, row, kind="piece", *, picked=None):
+    result = {"type": kind, "id": p["id"], "step": p["steps"].index(row) + 1, "seal": row["seal"]}
+    if picked:
+        result["choice"] = [p["steps"].index(picked) + 1, picked["seal"]]
+    return result
 
 
 def root_key(ref):
@@ -248,16 +258,18 @@ class Hobbies:
         )
 
     def __init__(self, studio):
+        from .duet import Duets
         self.s, self.p = studio, studio.portfolio
         self.now, self.today = studio.now, studio.today
         self.dirty = False
-        data = studio.data.get("hobbiesV1")
+        data = studio._data.get("hobbiesV1")
         self.quarantined = data is not None and not self.inspectable(data)
         if data is None:
             data = {"enabled": True, "tracks": []}
         elif self.quarantined:
             data = {"enabled": False, "tracks": []}
         self.data = data
+        self.duets = Duets(self)
         self.maintain()
 
     @property
@@ -310,7 +322,16 @@ class Hobbies:
 
     def resolve(self, ref):
         """来源消失返回 None，暂时不许使用只关闭 visible。只读已验证项目的指定旧版。"""
+        self.s.require_access()
+        return self._resolve(ref)
+
+    def _resolve(self, ref):
         kind = ref["type"]
+        if kind == "reading":
+            if found := self.s.reading._resolve(ref):
+                title, shown, ids = found
+                return Basis((), title, visible=shown, sources=ids, kind="reading")
+            return None
         if kind == "practice":
             key, page = ref["name"], ref["page"]
             if type(page) is not int or not 1 <= page <= self.progress(key) or ref["seal"] != LIBRARY[key].version:
@@ -349,7 +370,7 @@ class Hobbies:
             ok = self.s.links and self.p.available(p) and state(p) != "paused" and not find_step(p, "join")
             return Basis(
                 crafts.phrasing(row.get("text") or row["quote"]),
-                title_for(form(part), self.p.topic(part)[0]),
+                title_for(form(part), self.p._topic(part)[0]),
                 visible=ok,
                 sources=self.p.source_ids(part),
                 kind=form(part),
@@ -357,11 +378,21 @@ class Hobbies:
         if "artifact" not in row:
             return None
         data = self.bases[p["id"]]
+        # 用过这份作品，不等于用过她挑中的版本。后者还要核验作出选择的那一步。
+        through = step
+        if "choice" in ref:
+            through, seal = ref["choice"]
+            if type(through) is not int or not step < through <= len(data):
+                return None
+            decision = p["steps"][through-1]
+            if (decision["seal"] != seal or decision["kind"] not in ("keep", "compare")
+                    or decision["kind"] == "keep" and decision["number"] != row["version"]):
+                return None
         return Basis(
             crafts.contour(row["artifact"]),
             self.title(p),
             visible=self.disclose(p) and not p["paused"],
-            sources=tuple(dict.fromkeys(i for _, b in data[:step] if b for i in b.sources)),
+            sources=tuple(dict.fromkeys(i for _, b in data[:through] if b for i in b.sources)),
             key=p["key"],
             kind=p["kind"],
             depth=data[0][1].depth + 1,
@@ -370,6 +401,16 @@ class Hobbies:
 
     def title(self, p):
         return crafts.title(p["kind"], self.bases[p["id"]][0][1].pattern)
+
+    def named(self, text, titles):
+        """显式书名号限定完整作品名。未用书名号时兼容题名加上或省去分类的说法。"""
+        selected = []
+        for p in self.public():
+            title = self.title(p)
+            short = title.split(" · ")[0]
+            if title in titles or short in titles or (not titles and short in text):
+                selected.append(p)
+        return selected
 
     def validate(self, p):
         if (
@@ -393,10 +434,14 @@ class Hobbies:
                 break
             if not results and (row["kind"] != "idea" or "source" not in row):
                 break
+            if type(row.get("goal", 0)) is not int or row.get("goal", 0) not in (-1, 0, 1):
+                break
             source = None
             if "source" in row:
-                source = self.resolve(row["source"])
+                source = self._resolve(row["source"])
                 if not source or (not results and source.depth > MAX_SOURCE_DEPTH):
+                    break
+                if source.kind == "reading" and row["kind"] != "keep":
                     break
             if row["kind"] in ("draft", "revise"):
                 number += 1
@@ -409,6 +454,8 @@ class Hobbies:
                 ):
                     break
             elif "artifact" in row:
+                break
+            if row["kind"] == "keep" and (type(row.get("number")) is not int or not 1 <= row["number"] <= number):
                 break
             results.append((row, source))
             previous, last_time = row["seal"], at
@@ -431,6 +478,7 @@ class Hobbies:
                     self.retired.add(root)
                     continue
                 p["steps"] = [r for r, _ in rows]
+                self.duets.validate(p)
                 self.index[p["id"]] = p
                 self.bases[p["id"]] = rows
                 roots.add(root)
@@ -456,6 +504,10 @@ class Hobbies:
         )
 
     def public(self, *, show_paused=False):
+        self.s.require_access()
+        return self._public(show_paused=show_paused)
+
+    def _public(self, *, show_paused=False):
         if not self.available:
             return []
         return [p for p in self.index.values() if (show_paused or not p["paused"]) and self.disclose(p)]
@@ -491,6 +543,13 @@ class Hobbies:
             self.data["enabled"] = payload["allow"]
             self.dirty = True
             return
+        if action in ("project_duet", "project_withdraw"):
+            p = next((p for p in self.public(show_paused=True) if p["id"] == payload.get("id")), None)
+            if not p:
+                raise stale
+            self.duets.change(p, payload)
+            self.dirty = True
+            return
         expected = {"version", "action", "id"}
         if action == "project_pin":
             expected.add("number")
@@ -524,11 +583,17 @@ class Hobbies:
         self.dirty = True
 
     def version(self):
+        shared = any(p.get("duetV1") for p in self.index.values()) and self.duets.enabled
         return fingerprint(
             self.available,
             self.enabled,
             self.paused,
-            [(p["id"], p["paused"], p["steps"][-1]["seal"]) for p in self.public(show_paused=True)],
+            self.duets.enabled,
+            self.duets.occupied() if shared else 0,
+            [(axis, value, self.s.mind.later.sources(axis))
+             for axis in ("draft", "opinion") if shared and (value := self.duets.bias(axis))],
+            [(p["id"], p["paused"], p["steps"][-1]["seal"], self.duets.version(p))
+             for p in self._public(show_paused=True)],
         )
 
     def source_ids(self, p):
@@ -573,8 +638,26 @@ class Hobbies:
                 )
         return sorted(out, key=lambda r: r["at"])
 
+    def living_history(self):
+        """旧档没有记录当时的目标，不能用今天的解释替过去的她重新选一次。"""
+        for p in self.public():
+            yield from self.duets.history(p)
+            key, kind = p["key"], p["kind"]
+            first = p["steps"][0]
+            if "goal" not in first:
+                continue
+            common = dict(key=key, kind=kind, page=0, motif=aesthetics.THEME[kind], joint=False, domain="taste")
+            yield dict(**common, action="goal", at=first["at"], version=0, note=aesthetics.aim(kind, first["goal"]),
+                       lean=0, direction=0, token=first["seal"], sources=self.source_ids(dict(p, steps=[first])))
+            if (chosen := find_step(p, "keep")) and "lean" in chosen:
+                end = p["steps"].index(chosen) + 1
+                yield dict(**common, action="keep", at=chosen["at"], version=chosen["number"], note=chosen["note"],
+                           lean=chosen["lean"], direction=chosen["lean"], token=chosen["seal"],
+                           sources=self.source_ids(dict(p, steps=p["steps"][:end])))
+
     def view(self):
         out = []
+        pending = self.duets.occupied()
         for p in self.public(show_paused=True):
             kind, current = p["kind"], status(p)
             steps = []
@@ -585,7 +668,10 @@ class Hobbies:
                     entry.update(sourceId="", sourceTitle=basis.title)
                     if basis.text:
                         entry["text"] = basis.text
-                    if "id" in row["source"]:
+                    if basis.kind == "reading":
+                        ref = row["source"]
+                        entry.update(sourceId=ref["id"], page=ref["page"])
+                    elif "id" in row["source"]:
                         ref = row["source"]
                         entry["origin"] = dict(id=ref["id"], title=basis.title, step=ref["step"])
                 if piece := row.get("artifact"):
@@ -609,7 +695,14 @@ class Hobbies:
                 kept=selected(p),
                 question=question(p),
                 next=next_step(p),
+                duet=self.duets.view(p, pending),
             )
+            if "goal" in p["steps"][0]:
+                project["aim"] = aesthetics.aim(kind, p["steps"][0]["goal"])
+            if choice := find_step(p, "keep"):
+                project["taste"] = choice["note"]
+            if recent := self.duets.latest(p):
+                project["updated"] = max(recent["at"], project["updated"])
             if origin := steps[0].get("origin"):
                 project["origin"] = origin
             out.append(project)
@@ -617,6 +710,8 @@ class Hobbies:
 
     def events(self):
         for p in self.public():
+            if latest := self.duets.latest(p):
+                yield latest["at"], "think" if latest["kind"] == "decide" else ACTIVITY[p["kind"]]
             last = p["steps"][-1]
             if "artifact" in last:
                 yield last["at"], ACTIVITY[p["kind"]]
@@ -630,6 +725,11 @@ class Hobbies:
         for p in self.public():
             pin = self.pin(p)
             updated = p["steps"][-1]["at"]
+            shared = None if pin else self.duets.latest(p)
+            if shared and shared["at"] > updated:
+                updated = shared["at"]
+            else:
+                shared = None
             if not pin and (status(p) in ("shelved", "abandoned") or updated <= latest):
                 continue
             drafts = versions(p)
@@ -647,6 +747,12 @@ class Hobbies:
             if number:
                 project["artifact"] = deepcopy(drafts[number - 1]["artifact"])
                 decor = OBJECTS[p["kind"]]
+            if shared:
+                gift = shared["kind"] == "give"
+                branch = p["duetV1"]
+                piece = shared if gift else branch["steps"][0]
+                project.update(variant="gift" if gift else "joint", hint="留给你的心意" if gift else "两人合稿",
+                               number=branch["version"], artifact=deepcopy(piece["artifact"]))
             if pin:
                 break
         return project, decor
@@ -690,18 +796,74 @@ class Hobbies:
             )
             yield (p["steps"][-1]["at"], cue, query, p)
 
+    def preference(self, text):
+        """问的是她选过的稿子，不能用最近的某个练习回答搭档或第三人的偏好。"""
+        if (not self.available or not _MY_CHOICE.search(text) or _ELSEWHERE.search(text)
+                or not re.search(r"你|汐音|为什么|哪一稿|第[123一二三]稿", text)):
+            return None
+        titles = re.findall(r"《([^《》]+)》", text)
+        kinds = [k for k, name in _NAMES.items() if re.search(name, text)]
+        named = self.named(text, titles)
+        if len(titles) > 1 and named:
+            return Decision("project", "提到了几份不同的作品。先确认问的是哪一份。", missing="ambiguous")
+        if (titles and not named or len(kinds) > 1 or not named and not (
+                kinds and re.search(r"稿|收藏|你(?:写|做|织|自己)|你(?:那|的).{0,5}(曲子|小曲|织纹|数织)", text))):
+            return None
+        if kinds and self.blocked(kinds[0]):
+            return None
+        try:
+            when = period(text, self.now.date())
+        except (ValueError, OverflowError):
+            return Decision("project", "没法核对这个日期，不用别的时间代答。", missing="period")
+        picks = []
+        for p in named or self.public():
+            if kinds and p["kind"] != kinds[0] or status(p) == "abandoned":
+                continue
+            step = find_step(p, "keep")
+            if when and (not step or not when[0] <= parse_time(step["at"], self.now).date() <= when[1]):
+                continue
+            picks.append((p, step))
+        if not picks:
+            return Decision("project", "没找到这次公开的取舍，不编选过的稿子。", missing="work")
+        first = re.search(r"最早|最初|第一首|头一份", text)
+        if len(picks) > 1 and not first and not re.search(r"最近|最新|最后|刚才|上次|上一首|前一份", text):
+            if len({self.title(p) for p, _ in picks}) == 1:
+                return Decision("project", "有几份同名作品，先分清是哪一次。", missing="ambiguous")
+            return Decision("project", "有几份可能对得上。先确认他说的是哪一份，不代替他决定。")
+        p, choice = (min if first else max)(picks, key=lambda pair: pair[0]["steps"][0]["at"])
+        if choice is None:
+            fact = "还没有挑好要留哪一稿。"
+            if "goal" in p["steps"][0]:
+                fact += aesthetics.aim(p["kind"], p["steps"][0]["goal"])
+        else:
+            fact = choice["note"]
+            if when:
+                at = parse_time(choice["at"], self.now)
+                fact = f"{at.year} 年 {at.month} 月 {at.day} 日，" + fact
+        cue = f"只谈你自己做的「{self.title(p)}」。{fact}不把搭档的收藏、置顶或共同试稿当成你的选择。"
+        return Decision("project", cue, self.source_ids(p))
+
     def cue(self, text, casual, explicit, previous):
         direct = asks_hobby(text)
         if not self.available:
             return None
+        if together := self.duets.cue(text) or self.preference(text):
+            return together
         named = []
+        titles = re.findall(r"《([^《》]+)》", text)
         if not _OTHER.search(text) and re.search(r"你|进展|进度|还在|怎么样|写完|做完|听听|看看|[《》]", text):
-            named = [p for p in self.public() if self.title(p).split(" · ")[0] in text]
+            named = self.named(text, titles)
         if not (named or direct or casual or explicit):
             return None
         if not direct and re.search(r"接力|摘句|字谜|故事小稿|观察札记", text):
             return None
         kinds = [k for k, name in _NAMES.items() if re.search(name, text)]
+        if len(titles) > 1:
+            return Decision("project", "提到了几份作品。先弄清问的是哪一份。", missing="ambiguous")
+        if titles and not named:
+            if direct and kinds and not any(self.blocked(k) for k in kinds):
+                return Decision("project", "没找到这个标题的作品。不借用别的稿子作答。", missing="work")
+            return None
         candidates = named or [p for p in self.public() if not kinds or p["kind"] in kinds]
         direct = direct or bool(named)
         if direct and any(self.blocked(k) for k in kinds):

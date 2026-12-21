@@ -6,7 +6,7 @@ from time import monotonic
 
 from giftia.studio import Stale, digest
 from giftia.inference import capabilities
-from role_gateway import RoleRuntime
+from role_gateway import RoleRuntime, body
 from stage1 import SOURCE
 
 
@@ -50,10 +50,40 @@ def write_story(worker, roles, runtime, principal, job):
         isolated.close()
 
 
+def compact_view(detail):
+    """新版书架只发送一份正文。原文等于各页连接，已读原页等于前 read 页。"""
+    items = [{k: v for k, v in it.items() if k not in ("text", "readPages")} for it in detail["items"]]
+    return dict(detail, format="pages-v1", items=items)
+
+
 class StudioRequests:
     def __init__(self):
         self.requests = Queue(maxsize=6)
         self.next_write = monotonic() + 45
+
+    @staticmethod
+    def payload(handler):
+        """只给已验证的搭档导入长篇开放较大正文。其余命令和聊天维持原有大小。"""
+        size = int(handler.headers.get("Content-Length", "0"))
+        if size <= 16_384:
+            return body(handler)
+        if size > 384 * 1024:
+            raise ValueError
+        # 在上限内先收完请求体。否则操作系统关闭仍有未读数据的连接时，客户端会丢掉 403/409。
+        raw = handler.rfile.read(size)
+        principal = handler.session_identity()
+        view, binding = handler.worker.views.get(principal, ("", ""))
+        if not binding or not json.loads(binding)[3] or view != handler.headers.get("X-Conversation"):
+            return {}  # handle 会按会话和权限返回统一错误，不解析此主体。
+        if len(raw) != size or not raw.lstrip().startswith(b"{"):
+            raise ValueError
+        try:
+            value = json.loads(raw.decode("utf-8"))
+        except RecursionError as exc:
+            raise ValueError from exc
+        if not isinstance(value, dict) or value.get("action") != "add":
+            raise ValueError
+        return value
 
     def handle(self, handler, principal, view, binding, payload=None):
         if handler.headers.get("X-Conversation") != view:
@@ -75,6 +105,8 @@ class StudioRequests:
         if principal != handler.session_identity():
             return handler.error(401, "请重新登录。")
         if status == 200:
+            if payload is not ROOM and handler.headers.get("X-Studio-Format") == "pages-v1":
+                value = compact_view(value)
             return handler.finish_read(principal, view, value)
         handler.error(status, value)
 

@@ -6,10 +6,10 @@ import shutil
 
 import numpy as np
 
-from synthesize import examples, key, SCRIPT, FOURTH, FIFTH, SIXTH, partition
+from synthesize import examples, key, SCRIPT, FOURTH, FIFTH, SIXTH, SEVENTH, partition, options
 from merge import HEADS, LOCAL, RANK, projections, merge, array_hash
 
-def split(work, script=SCRIPT):
+def split(work, script=SCRIPT, *, focus=None):
     train, dev = [], []
     for i, (label, text) in enumerate(examples(script)):
         part = partition(script, i)
@@ -20,10 +20,12 @@ def split(work, script=SCRIPT):
             continue
         with np.load(path, allow_pickle=False) as example:
             if ((part == "dev") != bool(example["validation"])
-                    or (script in (FOURTH, FIFTH, SIXTH) and str(example["split"]) != part)):
+                    or (script in (FOURTH, FIFTH, SIXTH, SEVENTH) and str(example["split"]) != part)):
                 raise ValueError("Invalid split")
             group = dev if i % 6 == 5 else train
             group.append((example["hidden"], example["frames"][:, :HEADS], label))
+            if script == SEVENTH and part == "train" and focus is not None:
+                focus.append(example["focus"])
     print("pairs", len(train), len(dev), flush=True)
     if len(train) < 100 or len(dev) < 20:
         raise ValueError("Incomplete example bank")
@@ -51,16 +53,29 @@ def breath(counts, moods):
     return weights / weights.mean()
 
 
+def emphasis_weights(counts, moods, focus):
+    """Preserve the R6 duration and release supervision while rewarding the marked syllables."""
+    if any(mark.shape != (size,) or not np.all((mark >= 0) & (mark <= 1))
+           for mark, size in zip(focus, counts, strict=True)):
+        raise ValueError("Invalid acoustic annotation")
+    weights = breath(counts, moods) * (1 + .75 * np.concatenate(focus))
+    return weights / weights.mean()
+
+
 def train(base, work, destination, script=SCRIPT):
     import torch
     import torch.nn.functional as F
 
     torch.set_num_threads(3)
     torch.manual_seed(20261220)
-    (x, y, counts, moods), (vx, vy, _, _) = split(work, script)
+    focus = []
+    (x, y, counts, moods), (vx, vy, _, _) = split(work, script, focus=focus)
     emphasis = torch.from_numpy(np.concatenate([accent(n) for n in counts])) if script == FIFTH else None
     if script == SIXTH:
         emphasis = torch.from_numpy(breath(counts, moods))
+    if script == SEVENTH:
+        emphasis = torch.from_numpy(emphasis_weights(counts, moods, focus))
+        print("marked frames", int((np.concatenate(focus) >= .5).sum()), flush=True)
     print("training frames", len(y), "development frames", len(vy), flush=True)
     report = []
     a, b = [], []
@@ -122,14 +137,10 @@ if __name__ == "__main__":
     parser.add_argument("--candidate", type=Path)
     parser.add_argument("--gain", type=float, default=1.)
     parser.add_argument("--heads", type=int, default=HEADS)
-    bank = parser.add_mutually_exclusive_group()
-    bank.add_argument("--fourth", action="store_true")
-    bank.add_argument("--fifth", action="store_true")
-    bank.add_argument("--sixth", action="store_true")
+    options(parser)
     args = parser.parse_args()
     if args.candidate is None:
-        script = SIXTH if args.sixth else FIFTH if args.fifth else FOURTH if args.fourth else SCRIPT
-        train(args.base, args.work, args.adapter, script)
+        train(args.base, args.work, args.adapter, args.script)
     else:
         shutil.copytree(args.base, args.candidate)
         print(merge(args.candidate, args.adapter, args.gain, args.heads))

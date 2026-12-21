@@ -8,7 +8,7 @@ import re
 import sqlite3
 from time import time
 
-from web_history import datum, history_identity
+from web_history import datum, history_identity, owner_period
 
 
 class LegacyWeb:
@@ -17,7 +17,7 @@ class LegacyWeb:
         self.owner = owner
         self.epoch = config["epoch"]
         self.principals = config["principals"]
-        if (len(self.epoch) != 4 or self.epoch[1] != owner or not self.principals.keys() <= accounts.keys()
+        if (len(self.epoch) not in (4, 5) or self.epoch[1] != owner or not self.principals.keys() <= accounts.keys()
                 or any(not re.fullmatch(r"[0-9a-f]{64}", value) for value in self.principals.values())
                 or len({value[:20] for value in self.principals.values()}) != len(self.principals)):
             raise ValueError("Invalid old web identity mapping")
@@ -36,7 +36,7 @@ class LegacyWeb:
 
     def current_epoch(self, db):
         instance, owner, bound, watermark = history_identity(db, self.owner)
-        return owner and self.epoch == [instance, self.owner, bound, watermark]
+        return owner and self.epoch == [instance, self.owner, *owner_period(db, bound, watermark)]
 
     def view(self, principal):
         old = self.principals.get(principal)
@@ -66,7 +66,7 @@ class LegacyWeb:
             db.execute("BEGIN")
             if not self.current_epoch(db):
                 return None
-            instance, _, bound, watermark = self.epoch
+            instance, _, bound, watermark = self.epoch[:4]
             scope, subject = ("private", "") if owner else ("person", principal)
             prefix = f"i{instance}-m-" if owner else f"i{instance}-p{principal[:12]}-"
             cut = "harness_history_cut:" + json.dumps([instance, scope, subject])

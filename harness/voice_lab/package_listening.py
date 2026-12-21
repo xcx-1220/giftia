@@ -55,11 +55,15 @@ def make_pair(blind, extra, logs, i, flip, line, mood, scenes=BANK):
                 candidate=1-flip, makeup=replacements)
 
 
-def build(blind, extra, output, seed=None, *, fifth=False, sixth=False):
+def build(blind, extra, output, seed=None, *, fifth=False, sixth=False, seventh=False):
     logs = {v: json.loads((blind/v/'audit.json').read_text(encoding='utf8')) for v in ('baseline', 'combined')}
     assert all(len(rows)==32 for rows in logs.values())
-    if fifth or sixth:
-        if sixth:
+    if fifth or sixth or seventh:
+        if seventh:
+            from listening_seventh import BANK as scenes, trials as scripts
+            from distribute_sixth import R7
+            START, TARGET = R7.START, R7.TARGET
+        elif sixth:
             from listening_sixth import BANK as scenes, trials as scripts
             from distribute_sixth import START, TARGET
         else:
@@ -72,19 +76,21 @@ def build(blind, extra, output, seed=None, *, fifth=False, sixth=False):
         scenes, scripts = BANK, trials
     bank = scripts()
     if seed is None:
-        seed = 92389 if sixth else 82179 if fifth else 72049
+        seed = 102407 if seventh else 92389 if sixth else 82179 if fifth else 72049
     pairs = [make_pair(blind, extra, logs, i, flip, bank[i][1], bank[i][0], scenes) for i, flip in pair_order(seed)]
     payload = json.dumps(pairs, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     code = sha256(payload.encode()).hexdigest()[:16]
     template = Path(__file__).with_name('listen_offline.html').read_text(encoding='utf8')
-    titles = (["第五版", "汐语", "第六版", "轻澜"] if sixth else ["第四版", "涟漪", "第五版", "汐语"]
+    titles = (["第六版", "轻澜", "第七版", "浅夏"] if seventh else
+              ["第五版", "汐语", "第六版", "轻澜"] if sixth else ["第四版", "涟漪", "第五版", "汐语"]
               if fifth else ["第三版", "潮声", "第四版", "涟漪"])
     count = sum(sum(p["makeup"]) for p in pairs)
     note = (f"有 {count} 条原始录音没通过自动校对，离线补录后保留在这里，揭晓时会逐一标出。" if count
             else "本组全部使用常规生成后通过自动校对的音频，没有另行补录。")
-    if sixth:
+    if sixth or seventh:
         note += "保留每次生成的语速和计划停顿。离线播放不包含网络、服务器等待和手机端的语速微调。"
-    template = (template.replace("___PHASE___", "09" if sixth else "08" if fifth else "07").replace("___NOTE___", note)
+    phase = "10" if seventh else "09" if sixth else "08" if fifth else "07"
+    template = (template.replace("___PHASE___", phase).replace("___NOTE___", note)
                 .replace("___TITLES___", json.dumps(titles, ensure_ascii=False)))
     output.parent.mkdir(exist_ok=True, parents=True)
     output.write_text(template.replace('___CODE___', code).replace('___BANK___', payload), encoding='utf8')
@@ -99,4 +105,5 @@ if __name__ == '__main__':
     release = cli.add_mutually_exclusive_group()
     release.add_argument("--fifth", action="store_true", help="Compare R4 and R5 with the independent R5 script")
     release.add_argument("--sixth", action="store_true", help="Compare R5 and R6 with the independent R6 script")
+    release.add_argument("--seventh", action="store_true", help="Compare R6 and R7 with the independent R7 script")
     build(**vars(cli.parse_args()))

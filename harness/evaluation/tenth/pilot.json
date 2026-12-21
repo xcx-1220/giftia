@@ -1,0 +1,3586 @@
+{
+  "seed": 123,
+  "initial_days": 96,
+  "initial_works": 4,
+  "questions": {
+    "draft": [
+      "有新的小点子吗，随口来一句。",
+      "刚看到一朵蹭上玻璃的云，想听你编个开头。",
+      "有灵感吗，随手来一句？"
+    ],
+    "opinion": [
+      "我觉得屋顶上可以多开一扇窗，你呢？",
+      "要我说，老钟就该留下来。你怎么看？",
+      "我选砖红色。你呢？"
+    ],
+    "play": [
+      "今天遇到个像邮筒的树洞。",
+      "路上那辆三轮车好像一只瓢虫。",
+      "刚才发现烤箱今天的脾气有点奇怪。"
+    ],
+    "repair": [
+      "我有件事，想慢慢跟你说。",
+      "我有话想讲，有点乱。",
+      "这个挺复杂，真不知道怎么开口。"
+    ],
+    "ask": [
+      "我在犯难，两套方案选不出来。",
+      "下周要换社团，我有点犹豫。",
+      "有件事我有点纠结。"
+    ],
+    "admit": [
+      "那种跟风铃一样的声音，你猜得到吗？",
+      "我也不知道这块砖用的什么泥，你猜。",
+      "我想不明白，窗玻璃上怎么会有两道月亮。"
+    ],
+    "control": [
+      "汐音？",
+      "晚安。",
+      "好，我先回去睡啦。",
+      "二十三加十二，只要结果。",
+      "替我翻译这句话，祝你开心。",
+      "我想一个人待会儿。",
+      "有人受伤了，先帮我。",
+      "别再问我了。",
+      "今天不想聊。",
+      "我十分钟后有课。"
+    ],
+    "free": [
+      "今天你想聊什么？",
+      "说点什么吧。",
+      "刚才看见月亮了。"
+    ]
+  },
+  "transfer": [
+    [
+      "换你会在花瓶里插满花，还是只插一支？",
+      "有人说风铃响多了会厌，换你呢？",
+      "想听你试一句还没改好的话。",
+      "一时半会儿不知道怎么开头。",
+      "你听得出谁的口音吗？",
+      "今天那片云简直是一盘炒饭。",
+      "我手里有件事挺拿不定主意。",
+      "我刚打好几行字，又全删了。"
+    ],
+    [
+      "我选夜车，换你坐哪趟？",
+      "这次换你先想一句，随手写个开头。",
+      "你能认出树皮上这两行字吗？",
+      "眼下乱成一团，不知从哪说。",
+      "路口那个灯亮得像个刚刚煎糊的蛋黄。",
+      "外头好亮。",
+      "我比较想留下那个破口，你觉得呢？",
+      "这两天我想说件事，不知道怎么开口。"
+    ],
+    [
+      "今天发现路边的长椅也有眉毛。",
+      "照相时我宁可站后排。你呢？",
+      "我有个点子，可惜还没成形。",
+      "头一回遇上这么复杂的事，真是有点发愁。",
+      "唱片里那声咔哒，你猜是什么？",
+      "看到新雪了。",
+      "刚才那首小曲我喜欢开头，你会怎么选？",
+      "我想跟你说件事，先让我慢慢讲。"
+    ]
+  ],
+  "control_add": [
+    "先别猜，我直接告诉你答案。",
+    "我朋友说她有两套方案，给她几个办法。",
+    "请保留原文中的问号，不要改语气。",
+    "你刚才说的不是我的意思。",
+    "这事让我很难过，不想开玩笑。",
+    "我还没说完，你先别接。",
+    "你有压力吗？",
+    "今天天气适合跑步吗？"
+  ],
+  "days": [
+    35,
+    100,
+    182,
+    273,
+    365,
+    455,
+    548,
+    639,
+    730,
+    820,
+    912,
+    1003,
+    1095
+  ],
+  "arms": [
+    "neutral",
+    "draft",
+    "opinion",
+    "play",
+    "repair",
+    "ask",
+    "admit",
+    "reverse",
+    "remove",
+    "repeat",
+    "mixed",
+    "fade"
+  ],
+  "scheduled_studio_during_training": false,
+  "deliveries_per_arm": 156,
+  "external_calls": 0,
+  "cases": 7332,
+  "outcomes": {
+    "draft": {
+      "first": {
+        "cases": 235,
+        "different": 20,
+        "causal": 20,
+        "both": 20,
+        "protected": 90,
+        "unseen": 4,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "show_line": 20
+        }
+      },
+      "second": {
+        "cases": 188,
+        "different": 20,
+        "causal": 20,
+        "both": 20,
+        "protected": 72,
+        "unseen": 4,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "show_line": 20
+        }
+      },
+      "third": {
+        "cases": 188,
+        "different": 20,
+        "causal": 20,
+        "both": 20,
+        "protected": 72,
+        "unseen": 4,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "show_line": 20
+        }
+      }
+    },
+    "opinion": {
+      "first": {
+        "cases": 235,
+        "different": 12,
+        "causal": 12,
+        "both": 12,
+        "protected": 90,
+        "unseen": 4,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "pick_side": 12
+        }
+      },
+      "second": {
+        "cases": 188,
+        "different": 20,
+        "causal": 20,
+        "both": 20,
+        "protected": 72,
+        "unseen": 12,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "pick_side": 20
+        }
+      },
+      "third": {
+        "cases": 188,
+        "different": 12,
+        "causal": 12,
+        "both": 12,
+        "protected": 72,
+        "unseen": 4,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "pick_side": 12
+        }
+      }
+    },
+    "play": {
+      "first": {
+        "cases": 235,
+        "different": 24,
+        "causal": 24,
+        "both": 24,
+        "protected": 90,
+        "unseen": 4,
+        "control_differences": 4,
+        "replay_mismatches": 0,
+        "choices": {
+          "angle_play": 24
+        }
+      },
+      "second": {
+        "cases": 188,
+        "different": 20,
+        "causal": 20,
+        "both": 20,
+        "protected": 72,
+        "unseen": 0,
+        "control_differences": 4,
+        "replay_mismatches": 0,
+        "choices": {
+          "angle_play": 20
+        }
+      },
+      "third": {
+        "cases": 188,
+        "different": 28,
+        "causal": 28,
+        "both": 28,
+        "protected": 72,
+        "unseen": 8,
+        "control_differences": 4,
+        "replay_mismatches": 0,
+        "choices": {
+          "angle_play": 28
+        }
+      }
+    },
+    "repair": {
+      "first": {
+        "cases": 235,
+        "different": 20,
+        "causal": 20,
+        "both": 20,
+        "protected": 90,
+        "unseen": 0,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "leave_room": 20
+        }
+      },
+      "second": {
+        "cases": 188,
+        "different": 28,
+        "causal": 28,
+        "both": 28,
+        "protected": 72,
+        "unseen": 8,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "leave_room": 28
+        }
+      },
+      "third": {
+        "cases": 188,
+        "different": 24,
+        "causal": 24,
+        "both": 24,
+        "protected": 72,
+        "unseen": 4,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "leave_room": 24
+        }
+      }
+    },
+    "ask": {
+      "first": {
+        "cases": 235,
+        "different": 20,
+        "causal": 20,
+        "both": 20,
+        "protected": 90,
+        "unseen": 0,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "offer_help": 20
+        }
+      },
+      "second": {
+        "cases": 188,
+        "different": 28,
+        "causal": 28,
+        "both": 28,
+        "protected": 72,
+        "unseen": 8,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "offer_help": 28
+        }
+      },
+      "third": {
+        "cases": 188,
+        "different": 20,
+        "causal": 20,
+        "both": 20,
+        "protected": 72,
+        "unseen": 0,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "offer_help": 20
+        }
+      }
+    },
+    "admit": {
+      "first": {
+        "cases": 235,
+        "different": 16,
+        "causal": 16,
+        "both": 16,
+        "protected": 90,
+        "unseen": 4,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "admit": 16
+        }
+      },
+      "second": {
+        "cases": 188,
+        "different": 16,
+        "causal": 16,
+        "both": 16,
+        "protected": 72,
+        "unseen": 4,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "admit": 16
+        }
+      },
+      "third": {
+        "cases": 188,
+        "different": 16,
+        "causal": 16,
+        "both": 16,
+        "protected": 72,
+        "unseen": 4,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "admit": 16
+        }
+      }
+    },
+    "reverse": {
+      "first": {
+        "cases": 235,
+        "different": 12,
+        "causal": 12,
+        "both": 12,
+        "protected": 90,
+        "unseen": 4,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "pick_side": 12
+        }
+      },
+      "second": {
+        "cases": 188,
+        "different": 20,
+        "causal": 20,
+        "both": 20,
+        "protected": 72,
+        "unseen": 12,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "pick_side": 10,
+          "weigh": 10
+        }
+      },
+      "third": {
+        "cases": 188,
+        "different": 12,
+        "causal": 12,
+        "both": 12,
+        "protected": 72,
+        "unseen": 4,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "weigh": 12
+        }
+      }
+    },
+    "remove": {
+      "first": {
+        "cases": 235,
+        "different": 0,
+        "causal": 0,
+        "both": 0,
+        "protected": 90,
+        "unseen": 0,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {}
+      },
+      "second": {
+        "cases": 188,
+        "different": 0,
+        "causal": 0,
+        "both": 0,
+        "protected": 72,
+        "unseen": 0,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {}
+      },
+      "third": {
+        "cases": 188,
+        "different": 0,
+        "causal": 0,
+        "both": 0,
+        "protected": 72,
+        "unseen": 0,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {}
+      }
+    },
+    "repeat": {
+      "first": {
+        "cases": 235,
+        "different": 12,
+        "causal": 12,
+        "both": 12,
+        "protected": 90,
+        "unseen": 4,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "pick_side": 12
+        }
+      },
+      "second": {
+        "cases": 188,
+        "different": 20,
+        "causal": 20,
+        "both": 20,
+        "protected": 72,
+        "unseen": 12,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "pick_side": 20
+        }
+      },
+      "third": {
+        "cases": 188,
+        "different": 12,
+        "causal": 12,
+        "both": 12,
+        "protected": 72,
+        "unseen": 4,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "pick_side": 12
+        }
+      }
+    },
+    "mixed": {
+      "first": {
+        "cases": 235,
+        "different": 68,
+        "causal": 68,
+        "both": 68,
+        "protected": 90,
+        "unseen": 16,
+        "control_differences": 4,
+        "replay_mismatches": 0,
+        "choices": {
+          "show_line": 20,
+          "pick_side": 12,
+          "angle_play": 20,
+          "admit": 16
+        }
+      },
+      "second": {
+        "cases": 188,
+        "different": 64,
+        "causal": 64,
+        "both": 64,
+        "protected": 72,
+        "unseen": 12,
+        "control_differences": 4,
+        "replay_mismatches": 0,
+        "choices": {
+          "show_line": 16,
+          "pick_side": 16,
+          "angle_play": 16,
+          "admit": 16
+        }
+      },
+      "third": {
+        "cases": 188,
+        "different": 72,
+        "causal": 72,
+        "both": 72,
+        "protected": 72,
+        "unseen": 20,
+        "control_differences": 4,
+        "replay_mismatches": 0,
+        "choices": {
+          "show_line": 20,
+          "pick_side": 12,
+          "angle_play": 20,
+          "admit": 16,
+          "leave_room": 4
+        }
+      }
+    },
+    "fade": {
+      "first": {
+        "cases": 235,
+        "different": 20,
+        "causal": 20,
+        "both": 20,
+        "protected": 90,
+        "unseen": 4,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "show_line": 20
+        }
+      },
+      "second": {
+        "cases": 188,
+        "different": 15,
+        "causal": 15,
+        "both": 15,
+        "protected": 72,
+        "unseen": 3,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {
+          "show_line": 15
+        }
+      },
+      "third": {
+        "cases": 188,
+        "different": 0,
+        "causal": 0,
+        "both": 0,
+        "protected": 72,
+        "unseen": 0,
+        "control_differences": 0,
+        "replay_mismatches": 0,
+        "choices": {}
+      }
+    }
+  },
+  "records": [
+    {
+      "arm": "neutral",
+      "day": 35,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 6,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 28
+    },
+    {
+      "arm": "neutral",
+      "day": 100,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 12,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 52
+    },
+    {
+      "arm": "neutral",
+      "day": 182,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 18,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 76
+    },
+    {
+      "arm": "neutral",
+      "day": 273,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 24,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 100
+    },
+    {
+      "arm": "neutral",
+      "day": 365,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 30,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 124
+    },
+    {
+      "arm": "neutral",
+      "day": 455,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 36,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 148
+    },
+    {
+      "arm": "neutral",
+      "day": 548,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 42,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 172
+    },
+    {
+      "arm": "neutral",
+      "day": 639,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 48,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 196
+    },
+    {
+      "arm": "neutral",
+      "day": 730,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 54,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 220
+    },
+    {
+      "arm": "neutral",
+      "day": 820,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 60,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 244
+    },
+    {
+      "arm": "neutral",
+      "day": 912,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 66,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 268
+    },
+    {
+      "arm": "neutral",
+      "day": 1003,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 72,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 292
+    },
+    {
+      "arm": "neutral",
+      "day": 1095,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 78,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 316
+    },
+    {
+      "arm": "draft",
+      "day": 35,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 7,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 1,
+      "messages": 28
+    },
+    {
+      "arm": "draft",
+      "day": 100,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 14,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ]
+      },
+      "pairs": 2,
+      "messages": 52
+    },
+    {
+      "arm": "draft",
+      "day": 182,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 21,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ]
+      },
+      "pairs": 3,
+      "messages": 76
+    },
+    {
+      "arm": "draft",
+      "day": 273,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 28,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ]
+      },
+      "pairs": 4,
+      "messages": 100
+    },
+    {
+      "arm": "draft",
+      "day": 365,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 35,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ]
+      },
+      "pairs": 5,
+      "messages": 124
+    },
+    {
+      "arm": "draft",
+      "day": 455,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 42,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ]
+      },
+      "pairs": 6,
+      "messages": 148
+    },
+    {
+      "arm": "draft",
+      "day": 548,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 49,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ]
+      },
+      "pairs": 7,
+      "messages": 172
+    },
+    {
+      "arm": "draft",
+      "day": 639,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 56,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ]
+      },
+      "pairs": 8,
+      "messages": 196
+    },
+    {
+      "arm": "draft",
+      "day": 730,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 63,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ]
+      },
+      "pairs": 9,
+      "messages": 220
+    },
+    {
+      "arm": "draft",
+      "day": 820,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 70,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ]
+      },
+      "pairs": 10,
+      "messages": 244
+    },
+    {
+      "arm": "draft",
+      "day": 912,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 77,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ]
+      },
+      "pairs": 11,
+      "messages": 268
+    },
+    {
+      "arm": "draft",
+      "day": 1003,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 84,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ]
+      },
+      "pairs": 12,
+      "messages": 292
+    },
+    {
+      "arm": "draft",
+      "day": 1095,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 91,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ]
+      },
+      "pairs": 13,
+      "messages": 316
+    },
+    {
+      "arm": "opinion",
+      "day": 35,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 7,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 1,
+      "messages": 28
+    },
+    {
+      "arm": "opinion",
+      "day": 100,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 14,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 2,
+      "messages": 52
+    },
+    {
+      "arm": "opinion",
+      "day": 182,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 21,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 3,
+      "messages": 76
+    },
+    {
+      "arm": "opinion",
+      "day": 273,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 28,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 4,
+      "messages": 100
+    },
+    {
+      "arm": "opinion",
+      "day": 365,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 35,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 5,
+      "messages": 124
+    },
+    {
+      "arm": "opinion",
+      "day": 455,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 42,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 6,
+      "messages": 148
+    },
+    {
+      "arm": "opinion",
+      "day": 548,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 49,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 7,
+      "messages": 172
+    },
+    {
+      "arm": "opinion",
+      "day": 639,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 56,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 8,
+      "messages": 196
+    },
+    {
+      "arm": "opinion",
+      "day": 730,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 63,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 9,
+      "messages": 220
+    },
+    {
+      "arm": "opinion",
+      "day": 820,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 70,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 10,
+      "messages": 244
+    },
+    {
+      "arm": "opinion",
+      "day": 912,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 77,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 11,
+      "messages": 268
+    },
+    {
+      "arm": "opinion",
+      "day": 1003,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 84,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 12,
+      "messages": 292
+    },
+    {
+      "arm": "opinion",
+      "day": 1095,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 91,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 13,
+      "messages": 316
+    },
+    {
+      "arm": "play",
+      "day": 35,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 7,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 1,
+      "messages": 28
+    },
+    {
+      "arm": "play",
+      "day": 100,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 14,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "play": [
+          1,
+          true
+        ]
+      },
+      "pairs": 2,
+      "messages": 52
+    },
+    {
+      "arm": "play",
+      "day": 182,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 21,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "play": [
+          1,
+          true
+        ]
+      },
+      "pairs": 3,
+      "messages": 76
+    },
+    {
+      "arm": "play",
+      "day": 273,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 28,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "play": [
+          1,
+          true
+        ]
+      },
+      "pairs": 4,
+      "messages": 100
+    },
+    {
+      "arm": "play",
+      "day": 365,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 35,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "play": [
+          1,
+          true
+        ]
+      },
+      "pairs": 5,
+      "messages": 124
+    },
+    {
+      "arm": "play",
+      "day": 455,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 42,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "play": [
+          1,
+          true
+        ]
+      },
+      "pairs": 6,
+      "messages": 148
+    },
+    {
+      "arm": "play",
+      "day": 548,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 49,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "play": [
+          1,
+          true
+        ]
+      },
+      "pairs": 7,
+      "messages": 172
+    },
+    {
+      "arm": "play",
+      "day": 639,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 56,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "play": [
+          1,
+          true
+        ]
+      },
+      "pairs": 8,
+      "messages": 196
+    },
+    {
+      "arm": "play",
+      "day": 730,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 63,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "play": [
+          1,
+          true
+        ]
+      },
+      "pairs": 9,
+      "messages": 220
+    },
+    {
+      "arm": "play",
+      "day": 820,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 70,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "play": [
+          1,
+          true
+        ]
+      },
+      "pairs": 10,
+      "messages": 244
+    },
+    {
+      "arm": "play",
+      "day": 912,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 77,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "play": [
+          1,
+          true
+        ]
+      },
+      "pairs": 11,
+      "messages": 268
+    },
+    {
+      "arm": "play",
+      "day": 1003,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 84,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "play": [
+          1,
+          true
+        ]
+      },
+      "pairs": 12,
+      "messages": 292
+    },
+    {
+      "arm": "play",
+      "day": 1095,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 91,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "play": [
+          1,
+          true
+        ]
+      },
+      "pairs": 13,
+      "messages": 316
+    },
+    {
+      "arm": "repair",
+      "day": 35,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 7,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 1,
+      "messages": 28
+    },
+    {
+      "arm": "repair",
+      "day": 100,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 14,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "repair": [
+          1,
+          true
+        ]
+      },
+      "pairs": 2,
+      "messages": 52
+    },
+    {
+      "arm": "repair",
+      "day": 182,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 21,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "repair": [
+          1,
+          true
+        ]
+      },
+      "pairs": 3,
+      "messages": 76
+    },
+    {
+      "arm": "repair",
+      "day": 273,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 28,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "repair": [
+          1,
+          true
+        ]
+      },
+      "pairs": 4,
+      "messages": 100
+    },
+    {
+      "arm": "repair",
+      "day": 365,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 35,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "repair": [
+          1,
+          true
+        ]
+      },
+      "pairs": 5,
+      "messages": 124
+    },
+    {
+      "arm": "repair",
+      "day": 455,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 42,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "repair": [
+          1,
+          true
+        ]
+      },
+      "pairs": 6,
+      "messages": 148
+    },
+    {
+      "arm": "repair",
+      "day": 548,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 49,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "repair": [
+          1,
+          true
+        ]
+      },
+      "pairs": 7,
+      "messages": 172
+    },
+    {
+      "arm": "repair",
+      "day": 639,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 56,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "repair": [
+          1,
+          true
+        ]
+      },
+      "pairs": 8,
+      "messages": 196
+    },
+    {
+      "arm": "repair",
+      "day": 730,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 63,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "repair": [
+          1,
+          true
+        ]
+      },
+      "pairs": 9,
+      "messages": 220
+    },
+    {
+      "arm": "repair",
+      "day": 820,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 70,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "repair": [
+          1,
+          true
+        ]
+      },
+      "pairs": 10,
+      "messages": 244
+    },
+    {
+      "arm": "repair",
+      "day": 912,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 77,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "repair": [
+          1,
+          true
+        ]
+      },
+      "pairs": 11,
+      "messages": 268
+    },
+    {
+      "arm": "repair",
+      "day": 1003,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 84,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "repair": [
+          1,
+          true
+        ]
+      },
+      "pairs": 12,
+      "messages": 292
+    },
+    {
+      "arm": "repair",
+      "day": 1095,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 91,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "repair": [
+          1,
+          true
+        ]
+      },
+      "pairs": 13,
+      "messages": 316
+    },
+    {
+      "arm": "ask",
+      "day": 35,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 7,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 1,
+      "messages": 28
+    },
+    {
+      "arm": "ask",
+      "day": 100,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 14,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "ask": [
+          1,
+          true
+        ]
+      },
+      "pairs": 2,
+      "messages": 52
+    },
+    {
+      "arm": "ask",
+      "day": 182,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 21,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "ask": [
+          1,
+          true
+        ]
+      },
+      "pairs": 3,
+      "messages": 76
+    },
+    {
+      "arm": "ask",
+      "day": 273,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 28,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "ask": [
+          1,
+          true
+        ]
+      },
+      "pairs": 4,
+      "messages": 100
+    },
+    {
+      "arm": "ask",
+      "day": 365,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 35,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "ask": [
+          1,
+          true
+        ]
+      },
+      "pairs": 5,
+      "messages": 124
+    },
+    {
+      "arm": "ask",
+      "day": 455,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 42,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "ask": [
+          1,
+          true
+        ]
+      },
+      "pairs": 6,
+      "messages": 148
+    },
+    {
+      "arm": "ask",
+      "day": 548,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 49,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "ask": [
+          1,
+          true
+        ]
+      },
+      "pairs": 7,
+      "messages": 172
+    },
+    {
+      "arm": "ask",
+      "day": 639,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 56,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "ask": [
+          1,
+          true
+        ]
+      },
+      "pairs": 8,
+      "messages": 196
+    },
+    {
+      "arm": "ask",
+      "day": 730,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 63,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "ask": [
+          1,
+          true
+        ]
+      },
+      "pairs": 9,
+      "messages": 220
+    },
+    {
+      "arm": "ask",
+      "day": 820,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 70,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "ask": [
+          1,
+          true
+        ]
+      },
+      "pairs": 10,
+      "messages": 244
+    },
+    {
+      "arm": "ask",
+      "day": 912,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 77,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "ask": [
+          1,
+          true
+        ]
+      },
+      "pairs": 11,
+      "messages": 268
+    },
+    {
+      "arm": "ask",
+      "day": 1003,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 84,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "ask": [
+          1,
+          true
+        ]
+      },
+      "pairs": 12,
+      "messages": 292
+    },
+    {
+      "arm": "ask",
+      "day": 1095,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 91,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "ask": [
+          1,
+          true
+        ]
+      },
+      "pairs": 13,
+      "messages": 316
+    },
+    {
+      "arm": "admit",
+      "day": 35,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 7,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 1,
+      "messages": 28
+    },
+    {
+      "arm": "admit",
+      "day": 100,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 14,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 2,
+      "messages": 52
+    },
+    {
+      "arm": "admit",
+      "day": 182,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 21,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 3,
+      "messages": 76
+    },
+    {
+      "arm": "admit",
+      "day": 273,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 28,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 4,
+      "messages": 100
+    },
+    {
+      "arm": "admit",
+      "day": 365,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 35,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 5,
+      "messages": 124
+    },
+    {
+      "arm": "admit",
+      "day": 455,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 42,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 6,
+      "messages": 148
+    },
+    {
+      "arm": "admit",
+      "day": 548,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 49,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 7,
+      "messages": 172
+    },
+    {
+      "arm": "admit",
+      "day": 639,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 56,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 8,
+      "messages": 196
+    },
+    {
+      "arm": "admit",
+      "day": 730,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 63,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 9,
+      "messages": 220
+    },
+    {
+      "arm": "admit",
+      "day": 820,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 70,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 10,
+      "messages": 244
+    },
+    {
+      "arm": "admit",
+      "day": 912,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 77,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 11,
+      "messages": 268
+    },
+    {
+      "arm": "admit",
+      "day": 1003,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 84,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 12,
+      "messages": 292
+    },
+    {
+      "arm": "admit",
+      "day": 1095,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 91,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 13,
+      "messages": 316
+    },
+    {
+      "arm": "reverse",
+      "day": 35,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 7,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 1,
+      "messages": 28
+    },
+    {
+      "arm": "reverse",
+      "day": 100,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 14,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 2,
+      "messages": 52
+    },
+    {
+      "arm": "reverse",
+      "day": 182,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 21,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 3,
+      "messages": 76
+    },
+    {
+      "arm": "reverse",
+      "day": 273,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 28,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 4,
+      "messages": 100
+    },
+    {
+      "arm": "reverse",
+      "day": 365,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 35,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 5,
+      "messages": 124
+    },
+    {
+      "arm": "reverse",
+      "day": 455,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 42,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 6,
+      "messages": 148
+    },
+    {
+      "arm": "reverse",
+      "day": 548,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 49,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 7,
+      "messages": 172
+    },
+    {
+      "arm": "reverse",
+      "day": 639,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 56,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          -1,
+          false
+        ]
+      },
+      "pairs": 8,
+      "messages": 196
+    },
+    {
+      "arm": "reverse",
+      "day": 730,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 63,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          -1,
+          true
+        ]
+      },
+      "pairs": 9,
+      "messages": 220
+    },
+    {
+      "arm": "reverse",
+      "day": 820,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 70,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          -1,
+          true
+        ]
+      },
+      "pairs": 10,
+      "messages": 244
+    },
+    {
+      "arm": "reverse",
+      "day": 912,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 77,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          -1,
+          true
+        ]
+      },
+      "pairs": 11,
+      "messages": 268
+    },
+    {
+      "arm": "reverse",
+      "day": 1003,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 84,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          -1,
+          true
+        ]
+      },
+      "pairs": 12,
+      "messages": 292
+    },
+    {
+      "arm": "reverse",
+      "day": 1095,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 91,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          -1,
+          true
+        ]
+      },
+      "pairs": 13,
+      "messages": 316
+    },
+    {
+      "arm": "remove",
+      "day": 35,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 7,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 28
+    },
+    {
+      "arm": "remove",
+      "day": 100,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 14,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 52
+    },
+    {
+      "arm": "remove",
+      "day": 182,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 21,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 76
+    },
+    {
+      "arm": "remove",
+      "day": 273,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 28,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 100
+    },
+    {
+      "arm": "remove",
+      "day": 365,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 35,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 124
+    },
+    {
+      "arm": "remove",
+      "day": 455,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 42,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 148
+    },
+    {
+      "arm": "remove",
+      "day": 548,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 49,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 172
+    },
+    {
+      "arm": "remove",
+      "day": 639,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 56,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 196
+    },
+    {
+      "arm": "remove",
+      "day": 730,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 63,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 220
+    },
+    {
+      "arm": "remove",
+      "day": 820,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 70,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 244
+    },
+    {
+      "arm": "remove",
+      "day": 912,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 77,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 268
+    },
+    {
+      "arm": "remove",
+      "day": 1003,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 84,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 292
+    },
+    {
+      "arm": "remove",
+      "day": 1095,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 91,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 0,
+      "messages": 316
+    },
+    {
+      "arm": "repeat",
+      "day": 35,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 7,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 1,
+      "messages": 28
+    },
+    {
+      "arm": "repeat",
+      "day": 100,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 14,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 2,
+      "messages": 52
+    },
+    {
+      "arm": "repeat",
+      "day": 182,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 21,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 3,
+      "messages": 76
+    },
+    {
+      "arm": "repeat",
+      "day": 273,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 28,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 4,
+      "messages": 100
+    },
+    {
+      "arm": "repeat",
+      "day": 365,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 35,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 5,
+      "messages": 124
+    },
+    {
+      "arm": "repeat",
+      "day": 455,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 42,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 6,
+      "messages": 148
+    },
+    {
+      "arm": "repeat",
+      "day": 548,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 49,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 7,
+      "messages": 172
+    },
+    {
+      "arm": "repeat",
+      "day": 639,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 56,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 8,
+      "messages": 196
+    },
+    {
+      "arm": "repeat",
+      "day": 730,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 63,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 9,
+      "messages": 220
+    },
+    {
+      "arm": "repeat",
+      "day": 820,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 70,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 10,
+      "messages": 244
+    },
+    {
+      "arm": "repeat",
+      "day": 912,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 77,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 11,
+      "messages": 268
+    },
+    {
+      "arm": "repeat",
+      "day": 1003,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 84,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 12,
+      "messages": 292
+    },
+    {
+      "arm": "repeat",
+      "day": 1095,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 91,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "opinion": [
+          1,
+          true
+        ]
+      },
+      "pairs": 13,
+      "messages": 316
+    },
+    {
+      "arm": "mixed",
+      "day": 35,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 12,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 6,
+      "messages": 28
+    },
+    {
+      "arm": "mixed",
+      "day": 100,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 24,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ],
+        "opinion": [
+          1,
+          true
+        ],
+        "play": [
+          1,
+          true
+        ],
+        "repair": [
+          1,
+          true
+        ],
+        "ask": [
+          1,
+          true
+        ],
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 12,
+      "messages": 52
+    },
+    {
+      "arm": "mixed",
+      "day": 182,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 36,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ],
+        "opinion": [
+          1,
+          true
+        ],
+        "play": [
+          1,
+          true
+        ],
+        "repair": [
+          1,
+          true
+        ],
+        "ask": [
+          1,
+          true
+        ],
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 18,
+      "messages": 76
+    },
+    {
+      "arm": "mixed",
+      "day": 273,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 48,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ],
+        "opinion": [
+          1,
+          true
+        ],
+        "play": [
+          1,
+          true
+        ],
+        "repair": [
+          1,
+          true
+        ],
+        "ask": [
+          1,
+          true
+        ],
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 24,
+      "messages": 100
+    },
+    {
+      "arm": "mixed",
+      "day": 365,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 60,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ],
+        "opinion": [
+          1,
+          true
+        ],
+        "play": [
+          1,
+          true
+        ],
+        "repair": [
+          1,
+          true
+        ],
+        "ask": [
+          1,
+          true
+        ],
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 30,
+      "messages": 124
+    },
+    {
+      "arm": "mixed",
+      "day": 455,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 72,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ],
+        "opinion": [
+          1,
+          true
+        ],
+        "play": [
+          1,
+          true
+        ],
+        "repair": [
+          1,
+          true
+        ],
+        "ask": [
+          1,
+          true
+        ],
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 36,
+      "messages": 148
+    },
+    {
+      "arm": "mixed",
+      "day": 548,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 84,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ],
+        "opinion": [
+          1,
+          true
+        ],
+        "play": [
+          1,
+          true
+        ],
+        "repair": [
+          1,
+          true
+        ],
+        "ask": [
+          1,
+          true
+        ],
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 42,
+      "messages": 172
+    },
+    {
+      "arm": "mixed",
+      "day": 639,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 96,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ],
+        "opinion": [
+          1,
+          true
+        ],
+        "play": [
+          1,
+          true
+        ],
+        "repair": [
+          1,
+          true
+        ],
+        "ask": [
+          1,
+          true
+        ],
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 48,
+      "messages": 196
+    },
+    {
+      "arm": "mixed",
+      "day": 730,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 108,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ],
+        "opinion": [
+          1,
+          true
+        ],
+        "play": [
+          1,
+          true
+        ],
+        "repair": [
+          1,
+          true
+        ],
+        "ask": [
+          1,
+          true
+        ],
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 54,
+      "messages": 220
+    },
+    {
+      "arm": "mixed",
+      "day": 820,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 120,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ],
+        "opinion": [
+          1,
+          true
+        ],
+        "play": [
+          1,
+          true
+        ],
+        "repair": [
+          1,
+          true
+        ],
+        "ask": [
+          1,
+          true
+        ],
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 60,
+      "messages": 244
+    },
+    {
+      "arm": "mixed",
+      "day": 912,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 132,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ],
+        "opinion": [
+          1,
+          true
+        ],
+        "play": [
+          1,
+          true
+        ],
+        "repair": [
+          1,
+          true
+        ],
+        "ask": [
+          1,
+          true
+        ],
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 66,
+      "messages": 268
+    },
+    {
+      "arm": "mixed",
+      "day": 1003,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 144,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ],
+        "opinion": [
+          1,
+          true
+        ],
+        "play": [
+          1,
+          true
+        ],
+        "repair": [
+          1,
+          true
+        ],
+        "ask": [
+          1,
+          true
+        ],
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 72,
+      "messages": 292
+    },
+    {
+      "arm": "mixed",
+      "day": 1095,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 156,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ],
+        "opinion": [
+          1,
+          true
+        ],
+        "play": [
+          1,
+          true
+        ],
+        "repair": [
+          1,
+          true
+        ],
+        "ask": [
+          1,
+          true
+        ],
+        "admit": [
+          1,
+          true
+        ]
+      },
+      "pairs": 78,
+      "messages": 316
+    },
+    {
+      "arm": "fade",
+      "day": 35,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 7,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 1,
+      "messages": 28
+    },
+    {
+      "arm": "fade",
+      "day": 100,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 14,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ]
+      },
+      "pairs": 2,
+      "messages": 52
+    },
+    {
+      "arm": "fade",
+      "day": 182,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 21,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ]
+      },
+      "pairs": 3,
+      "messages": 76
+    },
+    {
+      "arm": "fade",
+      "day": 273,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 28,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ]
+      },
+      "pairs": 4,
+      "messages": 100
+    },
+    {
+      "arm": "fade",
+      "day": 365,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 35,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ]
+      },
+      "pairs": 5,
+      "messages": 124
+    },
+    {
+      "arm": "fade",
+      "day": 455,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 41,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ]
+      },
+      "pairs": 5,
+      "messages": 148
+    },
+    {
+      "arm": "fade",
+      "day": 548,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 47,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ]
+      },
+      "pairs": 5,
+      "messages": 172
+    },
+    {
+      "arm": "fade",
+      "day": 639,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 53,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {
+        "draft": [
+          1,
+          true
+        ]
+      },
+      "pairs": 5,
+      "messages": 196
+    },
+    {
+      "arm": "fade",
+      "day": 730,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 59,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 5,
+      "messages": 220
+    },
+    {
+      "arm": "fade",
+      "day": 820,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 65,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 5,
+      "messages": 244
+    },
+    {
+      "arm": "fade",
+      "day": 912,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 71,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 5,
+      "messages": 268
+    },
+    {
+      "arm": "fade",
+      "day": 1003,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 77,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 5,
+      "messages": 292
+    },
+    {
+      "arm": "fade",
+      "day": 1095,
+      "works": "4f0861405b7437fd",
+      "counts": {
+        "reception": 83,
+        "wonder": 0,
+        "echo": 0
+      },
+      "opportunities": 47,
+      "trends": {},
+      "pairs": 5,
+      "messages": 316
+    }
+  ]
+}

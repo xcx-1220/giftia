@@ -22,6 +22,12 @@ NINTH = {"giftia/" + name for name in (
     "afterwards.py", "biography.py", "hobbies.py", "crafts.py", "hobby_practice.py",
     "turn_model.py", "turn_weights.json", "turntaking.py", "endings.py", "ending_weights.json",
 )} | {"harness/web/"+name for name in ("window-motion.js","workshop.js","workshop.css")}
+TENTH = {"giftia/" + name for name in (
+    "encounters.py", "questions.py", "rapport.py", "rapport_weights.json",
+    "shared_reading.py", "aesthetics.py", "duet.py", "studio_archive.py",
+)} | {"harness/web/together.js", "harness/web/together.css"}
+NINTH_INVENTORY = "047bcbbd2e184bb02657aec3238eb0c4de85b08c16d08ec55282877afbfa93aa"
+EXISTING = {"giftia/webgate.py", "harness/legacy_web.py"}
 EIGHTH_INVENTORY = "4a9a8ea81faef71e7b5cf899b09296fad2e1c20c2ae637811375fbc28f8dc2c2"
 # Sorted, newline-delimited paths in the last pre-R8 inventory after the window art update.
 PREVIOUS_INVENTORY = "57b19b10258ef433a76fe0d1143ec027ff69da7d959d035fdfe630fe75912cff"
@@ -90,6 +96,7 @@ class Rollback8(unittest.TestCase):
         self.names = {str(p) for p in d.FILES}
         self.defaults = {str(p) for p in d.DEFAULTS}
         self.samples = {p for p in self.paths if str(p) in self.defaults | {
+            "giftia/encounters.py", "harness/web/together.css", "giftia/rapport_weights.json",
             "giftia/brain.py", "giftia/cadence.py", "giftia/biography.py", "harness/web/window-motion.js", "harness/release_config.py", "giftia/inference.py",
             "harness/web/room.js", "harness/web/" + d.WINDOW_ART[0], "web/manifest.json",
         }}
@@ -121,8 +128,8 @@ class Rollback8(unittest.TestCase):
 
     def seed(self, *, existing=()):
         for p in self.paths:
-            self.write(self.package / p, payload(p, "nine"))
-            if str(p) not in NINTH or str(p) in existing:
+            self.write(self.package / p, payload(p, "ten"))
+            if str(p) not in TENTH or str(p) in existing:
                 self.write(self.d.live_path(p), payload(p, "before"))
         self.unrelated = self.d.BASE / "giftia/local-only.py"
         self.write(self.unrelated, b"untouched")
@@ -149,6 +156,9 @@ class Rollback8(unittest.TestCase):
     def test_release_inventory_and_source_coverage(self):
         self.assertEqual({str(p) for p in self.d.EIGHTH_FILES}, EIGHTH)
         self.assertEqual({str(p) for p in self.d.NINTH_FILES}, NINTH)
+        self.assertEqual({str(p) for p in self.d.TENTH_FILES}, TENTH | EXISTING)
+        self.assertEqual({str(p) for p in self.d.TENTH_EXISTING}, EXISTING)
+        self.assertEqual(set(self.d.TENTH_ASSETS), {"together.js", "together.css"})
         self.assertEqual(set(self.d.NINTH_ASSETS), {"window-motion.js", "workshop.js", "workshop.css"})
         self.assertEqual(len(self.d.FILES), len(self.names))
         self.assertFalse(self.names & self.defaults)
@@ -161,19 +171,19 @@ class Rollback8(unittest.TestCase):
 
     def test_deploy_then_rollback_keeps_new_database_rows_and_old_files(self):
         d = self.d
-        existed = "giftia/biography.py"
+        existed = "giftia/questions.py"
         known = self.seed(existing={existed})
         original = self.live()
         d.deploy(self.package, COMMIT, known)
         folder, = d.RELEASES.iterdir()
         marks = json.loads((folder / "files.json").read_bytes())
         self.assertEqual(set(marks), self.names | self.defaults)
-        self.assertEqual({key for key, value in marks.items() if value is None}, NINTH - {existed})
+        self.assertEqual({key for key, value in marks.items() if value is None}, TENTH - {existed})
         self.assertEqual(marks[existed], sha256(payload(PurePosixPath(existed), "before")).hexdigest())
         self.assertEqual((folder / "commit").read_text().strip(), COMMIT)
         self.assertEqual(d.sqlite_backup.call_count, 4)
         for path in self.paths:
-            self.assertEqual(d.live_path(path).read_bytes(), payload(path, "nine"))
+            self.assertEqual(d.live_path(path).read_bytes(), payload(path, "ten"))
         for db in self.databases:
             with closing(sqlite3.connect(db)) as conn:
                 conn.execute("INSERT INTO fixture VALUES ('after')")
@@ -188,7 +198,7 @@ class Rollback8(unittest.TestCase):
                 with closing(sqlite3.connect(path)) as conn:
                     self.assertEqual(conn.execute("SELECT v FROM fixture ORDER BY rowid").fetchall(), expected)
 
-    def test_public_failure_restores_all_code_and_removes_all_thirteen_new_files(self):
+    def test_public_failure_restores_all_code_and_removes_all_ten_new_files(self):
         d = self.d
         self.seed()
         original = self.live()
@@ -210,8 +220,8 @@ class Rollback8(unittest.TestCase):
         failed = []
 
         def fail_once(path, data):
-            if path.name == "biography.py" and not failed:
-                self.assertTrue(d.live_path("giftia/afterwards.py").is_file())
+            if path.name == "questions.py" and not failed:
+                self.assertTrue(d.live_path("giftia/encounters.py").is_file())
                 failed.append(path)
                 raise OSError("simulated write failure")
             self.write(path, data)
@@ -244,12 +254,12 @@ class Rollback8(unittest.TestCase):
 
     def test_payload_verifies_json_and_toml_before_touching_the_service(self):
         d = self.d
-        weight, = [p for p in d.EIGHTH_FILES if p.suffix == ".json"]
+        weight, = [p for p in d.TENTH_FILES if p.suffix == ".json"]
         persona = d.DEFAULTS[0]
         paths = (weight, persona)
         for p in paths:
-            self.write(self.package / p, payload(p, "nine"))
-        self.assertEqual(d.validate_payload(self.package, paths), {p: payload(p, "nine") for p in paths})
+            self.write(self.package / p, payload(p, "ten"))
+        self.assertEqual(d.validate_payload(self.package, paths), {p: payload(p, "ten") for p in paths})
         (self.package / weight).write_bytes(b'{"weights":')
         with self.assertRaises(json.JSONDecodeError):
             d.validate_payload(self.package, paths)
@@ -263,14 +273,14 @@ class Rollback8(unittest.TestCase):
     def test_redirected_input_or_live_target_cannot_enter_a_release(self):
         d = self.d
         p = d.EIGHTH_FILES[0]
-        self.write(self.package / p, payload(p, "nine"))
+        self.write(self.package / p, payload(p, "ten"))
         self.write(d.BASE / p, payload(p, "before"))
         self.package = self.redirect(self.package, self.package / p)
         with self.assertRaisesRegex(RuntimeError, "redirected"):
             d.validate_payload(self.package, (p,))
         # Check the destination separately with a pristine incoming file.
         other = self.root / "other"
-        self.write(other / p, payload(p, "nine"))
+        self.write(other / p, payload(p, "ten"))
         d.BASE = self.redirect(d.BASE, d.BASE / p)
         with self.assertRaisesRegex(RuntimeError, "redirected"):
             d.validate_payload(other, (p,))
@@ -291,26 +301,28 @@ class Rollback8(unittest.TestCase):
 
     def test_older_manifests_with_and_without_the_default_pair(self):
         d = self.d
-        pre_ninth = self.names - NINTH
+        pre_tenth = self.names - TENTH - EXISTING
+        self.assertEqual(sha256("\n".join(sorted(pre_tenth)).encode()).hexdigest(), NINTH_INVENTORY)
+        pre_ninth = pre_tenth - NINTH
         self.assertEqual(sha256("\n".join(sorted(pre_ninth)).encode()).hexdigest(), EIGHTH_INVENTORY)
         pre_eighth = pre_ninth - EIGHTH
         self.assertEqual(sha256("\n".join(sorted(pre_eighth)).encode()).hexdigest(), PREVIOUS_INVENTORY)
         pre_art = pre_eighth - {"harness/web/" + name for name in d.WINDOW_ART}
         pre_seventh = pre_art - {str(p) for p in d.SEVENTH_FILES}
-        keep = d.live_path("giftia/biography.py")
+        keep = d.live_path("giftia/encounters.py")
         self.write(keep, b"outside old inventory")
-        for era, keys in (("eighth", pre_ninth), ("seventh", pre_eighth), ("before art", pre_art), ("sixth", pre_seventh)):
+        for era, keys in (("ninth", pre_tenth), ("eighth", pre_ninth), ("seventh", pre_eighth), ("before art", pre_art), ("sixth", pre_seventh)):
             for defaults in (False, True):
                 with self.subTest(era=era, defaults=defaults):
                     wanted = keys | (self.defaults if defaults else set())
                     folder, _ = self.checkpoint(wanted)
                     for path in self.samples:
-                        if str(path) in NINTH:
+                        if str(path) in TENTH:
                             continue
                         self.write(d.live_path(path), payload(path, "current"))
                     d.restore_code(folder)
                     for path in self.samples:
-                        if str(path) not in NINTH:
+                        if str(path) not in TENTH:
                             expected = "saved" if str(path) in wanted else "current"
                             self.assertEqual(d.live_path(path).read_bytes(), payload(path, expected))
                     self.assertEqual(keep.read_bytes(), b"outside old inventory")
@@ -423,7 +435,7 @@ class Rollback8(unittest.TestCase):
 
     def test_password_guard_prevents_incompatible_auth_rollback(self):
         d = self.d
-        folder, marks = self.checkpoint(self.names - NINTH - EIGHTH)
+        folder, marks = self.checkpoint(self.names - TENTH - EXISTING - NINTH - EIGHTH)
         entry = "harness/release_config.py"
         legacy = b"# old auth implementation"
         (folder / "source" / entry).write_bytes(legacy)

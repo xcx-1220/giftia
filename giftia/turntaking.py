@@ -19,6 +19,8 @@ from .turn_model import predict
 # 使用短的接话方向，刻意不给现成台词、身份、虚构示例或断言式的内心描述。
 # 输出只是本轮的行动。需要以后回顾的行为只从真正送出的文字中提取。
 DIRECTIONS = {
+    "everyday": ("notice", "curious", ""),
+    "lucky": ("bright", "bright", ""),
     "call": (
         "brief",
         "curious",
@@ -169,10 +171,14 @@ class Shift:
     via: str = "explicit"
     sources: tuple[int, ...] = ()
     gap: float = 0.0
+    tone: str = ""
 
     def render(self, presentation):
         name, expression, instruction = DIRECTIONS[self.kind]
-        if self.kind in RHYTHM:
+        if self.tone:
+            from .rapport import CUES
+            instruction = CUES[self.tone]
+        elif self.kind in RHYTHM:
             instruction += "下面是无关的节奏示范，内容与事实均不要照搬。" + RHYTHM[self.kind]
         if presentation and expression:
             action = "still" if presentation.gesture == "still" else STYLES[expression][0]
@@ -232,21 +238,27 @@ def setback(line):
     return bool(LOSS.search(line) and not NO_LOSS.search(line) and not asks_question(line))
 
 
-def plan(text, user, decision, beat, reading, recent, now, state, owner, *, neural, jokes=True):
-    """先保留原有任务、约定、边界与不确定回忆。学习项必须通过置信度和语境两道检查。"""
-    line = without_address(text).strip()
-    if (
-        not (user.blocked or decision.action or user.hurt or CRITICAL.search(text) or DIRECT.search(text))
-        and len(line) <= 65
+def outside(line):
+    return bool(
+        len(line) <= 65
         and re.search(r"还?记得|想得起|上回|上次", line)
         and re.search(
             r"(?:你.{0,9}(?:跟我|和我|陪我)|我们俩|咱俩).{0,8}(?:去[过的]|去.{0,8}(?:玩|吃|坐|爬|游|买|捡|看海)|爬山|吃饭|见面|乘车|搭车|游泳|旅行)",
             line,
         )
         and not re.search(
-            r"[他她]|朋友|爸爸|妈妈|叔叔|哥哥|姐姐|别人|同事|同学|游戏|故事|假如|梦|虚拟|视频|小说|想象|要去|想去|约好|答应|计划|[「“《]",
+            r"[他她]|朋友|爸爸|妈妈|叔叔|哥哥|姐姐|别人|同事|同学|游戏|故事|假如|梦|虚拟|视频|小说|想象|要去|想去|约好|答应|计划|说过|跟你说|我说|和你讲|告诉你|写过|语音|连线|电话|远程|照片|线上|聊天|屏幕|[「“《]",
             line,
         )
+    )
+
+
+def plan(text, user, decision, beat, reading, recent, now, state, owner, *, neural, jokes=True):
+    """先保留原有任务、约定、边界与不确定回忆。学习项必须通过置信度和语境两道检查。"""
+    line = without_address(text).strip()
+    if (
+        not (user.blocked or decision.action or user.hurt or CRITICAL.search(text) or DIRECT.search(text))
+        and outside(line)
     ):
         return Shift("outside")
     if (

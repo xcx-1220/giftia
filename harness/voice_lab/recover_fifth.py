@@ -6,11 +6,11 @@ import json
 
 from intonation import CANDIDATE, FIFTH, Voice, Unclear, Presence, np, pause_ms, encode, phrases
 from listening_fifth import trials
-from voice_engine import finish, SIXTH, short_name, soften_onset
+from voice_engine import finish, SIXTH, SEVENTH, short_name, soften_onset
 from study import read_wav
 
 
-def retry(engine, text, mood, more, continuation, fifth, log, *, sixth=False):
+def retry(engine, text, mood, more, continuation, fifth, log, *, sixth=False, seventh=False):
     """Try the approved speaker with other seeds. The original spelling is always used for the guard."""
     spoken = text.replace("…", "，").strip(" ，")
     if spoken[-1] not in "。！？；：":
@@ -26,14 +26,14 @@ def retry(engine, text, mood, more, continuation, fifth, log, *, sixth=False):
                 log.append(entry)
                 try:
                     frames = engine.frames(prompt, key, seed)
-                    sound = finish(engine.decode(frames, chunk=12 if sixth else 18), mood, np,
-                                   linked=True, fifth=fifth, sixth=sixth, more=more, continuation=continuation,
+                    sound = finish(engine.decode(frames, chunk=8 if seventh else 12 if sixth else 18), mood, np,
+                                   linked=True, fifth=fifth, sixth=sixth, seventh=seventh, more=more, continuation=continuation,
                                    text=text)
                     if sixth:
                         soften_onset(sound, engine.check.readings.get(text[0], ()), np)
                     scan = np.pad(sound, (0, 4800))
                     entry["heard"] = engine.check.transcribe(scan)
-                    if engine.check.accepts(text, scan, strict=True, anchored=True, complete=sixth):
+                    if engine.check.accepts(text, scan, strict=True, anchored=True, complete=sixth, lexical=seventh):
                         entry["ok"] = True
                         return engine.downsample(sound, 2, np)
                 except Unclear:
@@ -41,11 +41,15 @@ def retry(engine, text, mood, more, continuation, fifth, log, *, sixth=False):
     raise Unclear("No verified supplemental take")
 
 
-def recover(root, blind, extra, candidate, *, sixth_pair=False):
+def recover(root, blind, extra, candidate, *, sixth_pair=False, seventh_pair=False):
     name = "combined" if candidate else "baseline"
-    fifth, sixth = candidate or sixth_pair, candidate and sixth_pair
-    model = root / (SIXTH if sixth else FIFTH if fifth else CANDIDATE) / "model"
-    if sixth_pair:
+    seventh = candidate and seventh_pair
+    sixth = seventh_pair or (candidate and sixth_pair)
+    fifth = candidate or sixth_pair or seventh_pair
+    model = root / (SEVENTH if seventh else SIXTH if sixth else FIFTH if fifth else CANDIDATE) / "model"
+    if seventh_pair:
+        from listening_seventh import trials as scripts
+    elif sixth_pair:
         from listening_sixth import trials as scripts
     else:
         scripts = trials
@@ -66,8 +70,8 @@ def recover(root, blind, extra, candidate, *, sixth_pair=False):
         if path.exists():
             continue
         profile = Presence(mood, "still", "normal").public()
-        profile.update(linked=True, fifth=fifth, sixth=sixth)
-        segments = phrases(line, linked=True, fifth=fifth, sixth=sixth, expression=mood)
+        profile.update(linked=True, fifth=fifth, sixth=sixth, seventh=seventh)
+        segments = phrases(line, linked=True, fifth=fifth, sixth=sixth, seventh=seventh, expression=mood)
         if segments != row["parts"]:
             raise ValueError("Use the same segmentation as the sealed trial")
         takes, pieces = [], []
@@ -75,14 +79,14 @@ def recover(root, blind, extra, candidate, *, sixth_pair=False):
             for j, text in enumerate(segments):
                 more = j+1 < len(segments)
                 try:
-                    clip = short_name(text, fifth=fifth, sixth=sixth, expression=mood)
+                    clip = short_name(text, fifth=fifth, sixth=sixth, seventh=seventh, expression=mood)
                     if clip and (model.parent / "short" / clip).is_file():
                         part = read_wav(model.parent / "short" / clip)
                     else:
-                        part = engine.say(text, mood, linked=True, fifth=fifth, sixth=sixth,
+                        part = engine.say(text, mood, linked=True, fifth=fifth, sixth=sixth, seventh=seventh,
                                           more=more, continuation=bool(j))
                 except Unclear:
-                    part = retry(engine, text, mood, more, bool(j), fifth, takes, sixth=sixth)
+                    part = retry(engine, text, mood, more, bool(j), fifth, takes, sixth=sixth, seventh=seventh)
                 pieces.append(part)
                 if more:
                     pieces.append(np.zeros(24*pause_ms(text, profile), dtype=np.float32))
@@ -99,7 +103,9 @@ if __name__ == "__main__":
     cli = ArgumentParser(description=__doc__)
     for arg in ("root", "blind", "extra"):
         cli.add_argument(arg, type=Path)
-    cli.add_argument("--sixth", action="store_true", help="Use the separate R5/R6 blind set")
+    pair = cli.add_mutually_exclusive_group()
+    pair.add_argument("--sixth", action="store_true", help="Use the separate R5/R6 blind set")
+    pair.add_argument("--seventh", action="store_true", help="Use the separate R6/R7 blind set")
     args = cli.parse_args()
     for candidate in (False, True):
-        recover(args.root, args.blind, args.extra, candidate, sixth_pair=args.sixth)
+        recover(args.root, args.blind, args.extra, candidate, sixth_pair=args.sixth, seventh_pair=args.seventh)

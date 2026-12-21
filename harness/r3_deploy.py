@@ -2,7 +2,6 @@
 
 import argparse
 from contextlib import closing
-import fcntl
 from hashlib import sha256
 import json
 import os
@@ -28,8 +27,9 @@ ORIGIN = "https://giftia.icu"
 LOOPBACK = "http://127.0.0.1:8111"
 WINDOW_ART = ("xiyin-avatar-9a44addc.webp", "xiyin-window-8471cd39.webp")
 NINTH_ASSETS = ("window-motion.js", "workshop.js", "workshop.css")
+TENTH_ASSETS = ("together.js", "together.css")
 ASSETS = {"/": "index.html", "/chat.css": "chat.css", "/chat.js": "chat.js", "/sw.js": "sw.js",
-          **{"/" + name: name for name in WINDOW_ART + NINTH_ASSETS},
+          **{"/" + name: name for name in WINDOW_ART + NINTH_ASSETS + TENTH_ASSETS},
           "/isla-0659c342.webp": "isla-0659c342.webp", "/room.css": "room.css", "/room.js": "room.js",
           "/listening.js": "listening.js", "/mic-worklet.js": "mic-worklet.js"}
 IDENTITY_FILES = (Path("giftia/identity.py"), Path("giftia/push.py"), Path("web/manifest.json"),
@@ -49,6 +49,13 @@ NINTH_CORE = tuple(Path("giftia", name) for name in (
     "turn_model.py", "turn_weights.json", "turntaking.py", "endings.py", "ending_weights.json",
 ))
 NINTH_FILES = NINTH_CORE + tuple(Path("harness/web", name) for name in NINTH_ASSETS)
+TENTH_CORE = tuple(Path("giftia", name) for name in (
+    "encounters.py", "questions.py", "rapport.py", "rapport_weights.json",
+    "shared_reading.py", "aesthetics.py", "duet.py", "studio_archive.py",
+))
+# 旧网站交接辅助文件之前随包交付，本阶段开始随主程序一起校验和回退。
+TENTH_EXISTING = (Path("giftia/webgate.py"), Path("harness/legacy_web.py"))
+TENTH_FILES = TENTH_CORE + tuple(Path("harness/web", name) for name in TENTH_ASSETS) + TENTH_EXISTING
 FILES = tuple(
     Path("giftia", name + ".py")
     for name in ("inference", "formation", "provenance", "reading_path", "relating", "revisions",
@@ -60,7 +67,7 @@ FILES = tuple(
     Path("harness", name + ".py")
     for name in ("release_config", "role_gateway", "role_service", "serve_release", "voice_engine", "voice_capture", "web_gateway",
                  "web_history", "web_state", "web_voice")
-) + tuple(Path("harness/web", name) for name in ASSETS.values()) + IDENTITY_FILES + VOICE_FILES + COMPANION_FILES + GROWTH_FILES + EIGHTH_FILES + NINTH_CORE
+) + tuple(Path("harness/web", name) for name in ASSETS.values()) + IDENTITY_FILES + VOICE_FILES + COMPANION_FILES + GROWTH_FILES + EIGHTH_FILES + NINTH_CORE + TENTH_CORE + TENTH_EXISTING
 SEVENTH_ASSETS = ("room.css", "room.js", "listening.js", "mic-worklet.js")
 SEVENTH_FILES = (tuple(Path("giftia", name + ".py") for name in
                        ("inference", "formation", "provenance", "reading_path", "relating", "revisions"))
@@ -146,7 +153,7 @@ def verify_public(*, previous_shell=False):
     hashes = {}
     for url, name in {**ASSETS, "/manifest.json": "manifest.json"}.items():
         path = BASE / ("web" if url == "/manifest.json" else "harness/web") / name
-        if previous_shell and (name.endswith(".webp") or name in SEVENTH_ASSETS + NINTH_ASSETS) and not path.exists():
+        if previous_shell and (name.endswith(".webp") or name in SEVENTH_ASSETS + NINTH_ASSETS + TENTH_ASSETS) and not path.exists():
             continue
         actual = sha256(read(ORIGIN + url)).hexdigest()
         if actual != sha256(path.read_bytes()).hexdigest():
@@ -196,7 +203,8 @@ def restore_code(folder):
     marks = json.loads(manifest.read_text(encoding="utf-8"))
     required = {str(item) for item in FILES}
     with_defaults = required | {str(item) for item in DEFAULTS}
-    before_ninth = required - {str(item) for item in NINTH_FILES}
+    before_tenth = required - {str(item) for item in TENTH_FILES}
+    before_ninth = before_tenth - {str(item) for item in NINTH_FILES}
     before_eighth = before_ninth - {str(item) for item in EIGHTH_FILES}
     before_window_art = before_eighth - {"harness/web/" + name for name in WINDOW_ART}
     pre_seventh = before_window_art - {str(item) for item in SEVENTH_FILES}
@@ -213,6 +221,7 @@ def restore_code(folder):
     legacy = phase_one - {"giftia/dialogue.py", "giftia/inner_life.py", "giftia/retrieval.py"}
     compatible = legacy - {"harness/serve_release.py"}
     if not isinstance(marks, dict) or set(marks) not in (required, with_defaults,
+                          before_tenth, before_tenth | {str(item) for item in DEFAULTS},
                           before_ninth, before_ninth | {str(item) for item in DEFAULTS},
                           before_eighth, before_eighth | {str(item) for item in DEFAULTS},
                           before_window_art, before_window_art | {str(item) for item in DEFAULTS},
@@ -376,6 +385,8 @@ def rollback(folder):
 
 
 def main():
+    import fcntl
+
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_mutually_exclusive_group(required=True)
     actions.add_argument("--apply", metavar="COMMIT")

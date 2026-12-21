@@ -280,6 +280,7 @@
         headers: {'Content-Type': 'application/octet-stream', 'X-Conversation': conversation, 'X-Mic-Consent': 'transcribe-once'},
         body: bytes});
       if (!valid(code)) return;
+      if (res.status === 401) { discardSession(); return; }
       if (!res.ok) { fail(res.status === 409 ? '会话发生变化，录音已丢弃。' : '没能完成听写，录音已丢弃。'); return; }
       const result = await res.json();
       if (!valid(code)) return;

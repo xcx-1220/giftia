@@ -1,6 +1,6 @@
 # 汐音的说话、神态与声音
 
-默认仍是[第三版潮声](samples/tide-r3/xiyin-voice.wav)。搭档点头像，在[声音与表情](samples/ninth/voice-sixth.png)里还可以试听[第四版涟漪](samples/xiyin-ripple.wav)、[第五版汐语](samples/xiyin-suyu.wav)和[第六版轻澜](samples/xiyin-qinglan.wav)。菜单只显示本站已经装好并启用的版本。原来选好的声音和关闭偏好都保留。可以先用一倍速听同一句话，再用同一条较长回复来回切换。试听不会打开麦克风，也不会开启自动朗读。
+默认仍是[第三版潮声](samples/tide-r3/xiyin-voice.wav)。搭档点头像，在[声音与表情](samples/tenth/voice-seventh.png)里还可以试听[第四版涟漪](samples/xiyin-ripple.wav)、[第五版汐语](samples/xiyin-suyu.wav)、[第六版轻澜](samples/xiyin-qinglan.wav)和[第七版浅夏](samples/xiyin-qianxia.wav)。菜单只显示本站已经装好并启用的版本。原来选好的声音和关闭偏好都保留。可以先用一倍速听同一句话，再用同一条较长回复来回切换。试听不会打开麦克风，也不会开启自动朗读。
 
 [训练和盲听记录](VOICE.md)单独比较了断句、音色和读准率。第三版还有[轻声](samples/tide-r3/xiyin-tender.wav)、[玩笑](samples/tide-r3/xiyin-playful.wav)、[改稿](samples/tide-r3/xiyin-draft.wav)和[晚安](samples/tide-r3/xiyin-quiet.wav)。
 
@@ -52,6 +52,12 @@
 [网页网关](../harness/web_gateway.py)的 `POST /api/web/voice` 接受固定试听或已提交的普通回复编号和片段序号，可指定第四、五或六版。也能停止当前视图中指定的朗读。合成前后都核对登录、会话、搭档身份和原回复仍然可见。访客、任意输入、用户原话、资料问答和撤回内容不可用。动态音频只在内存中流转，响应禁止缓存。设备音色只列出标记为本地服务的中文声音。
 
 [分句](../harness/voice_phrasing.py)只改变朗读时的副本。日期、时刻和百分数按中文展开，保留英文名，跳过引用编号、网址及代码块。长句结合标点、分句模型和下一段长度选择换气处，最多 26 个字符。每段开始播放后，浏览器最多提前取下一段。服务端用 `X-Voice-More` 指明还有没有下一段，用 `X-Voice-Pause-Ms` 给出停顿毫秒数。页面按个人语速换算一次，保持原有音高。网络或合成跟不上时仍会等。
+
+### 第七版浅夏与窗边
+
+会话允许本站声音且 `voiceSeventh` 为真时可以选浅夏，朗读的 `voice` 与请求预热的 `X-Voice-Prepare` 取值均为 `r7`。[试听对话](samples/xiyin-qianxia-dialogue.wav) · [试听语气变化](samples/xiyin-qianxia-expressions.wav) · [听她读书](samples/xiyin-qianxia-reading.wav) · [训练与连续朗读记录](VOICE_R7.md)
+
+想直接操作可以看[窗边图解](AT_THE_WINDOW.md)。朗读开始后，人物跟着声音开口，停播或插话时收住。书房里上次谈到的地方、独自读到的地方和搭档自己的页码分开保存。只想看她读书时，可以关掉声音，保留窗边动作。
 
 ### 第六版怎样接入
 

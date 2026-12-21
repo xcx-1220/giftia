@@ -432,6 +432,21 @@ dialog {
   overscroll-behavior: contain;
 }
 dialog::backdrop { background: #10263860; backdrop-filter: blur(5px); }
+/* Keep scroll position and text selections while masking native top-layer
+   dialogs as well as the page. The cover is the only reachable control. */
+body[data-rechecking] > :is(main, dialog:not(#session-check)),
+body[data-rechecking] > dialog:not(#session-check)::backdrop {
+  visibility: hidden !important;
+  pointer-events: none;
+}
+#session-check {
+  width: min(320px, calc(100% - 32px)); margin: auto; padding: 16px;
+  border: 0; border-radius: 0; background: transparent; box-shadow: none; text-align: center;
+}
+#session-check::backdrop { background: var(--canvas); backdrop-filter: none; }
+#session-check .welcome-avatar { width: 76px; margin: 0 auto 18px; }
+#session-check p { color: var(--muted); font-size: 15px; }
+#session-check button { margin-top: 16px; background: var(--paper); border: 1px solid var(--line); }
 dialog header {
   position: sticky;
   top: 0;

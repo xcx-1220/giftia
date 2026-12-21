@@ -108,11 +108,11 @@ def plan(project):
 class Portfolio:
     """私人草稿和公开项目共用本地日志，展示与对话都从经过复核的公开投影开始。"""
 
-    def __init__(self, studio):
+    def __init__(self, studio, withdrawn=()):
         self.s = studio
         self.now = studio.now
         self.character = getattr(studio.mind, "character", None)
-        saved = studio.data.get("projectsV1")
+        saved = studio._data.get("projectsV1")
         if saved is None:
             saved = {"enabled": True, "tracks": [], "removed": []}
         elif (not isinstance(saved, dict) or not isinstance(saved.get("tracks"), list)
@@ -122,7 +122,7 @@ class Portfolio:
         self.blocked = {key for key, mode in studio.rules.items() if mode in LOCKED}
         self.corpus = {}
         self.recent = None
-        self.maintain()
+        self.maintain(withdrawn)
 
     @property
     def paused(self):
@@ -153,16 +153,38 @@ class Portfolio:
         row["seal"] = self.signature(project, previous, row)
         project["steps"].append(row)
 
-    def message(self, pair):
-        """只有心理记录已确认过的搭档对话可触发一次重开。只留成对 ID 和版本，不复制聊天。"""
+    def messages(self, pairs):
+        """一次核验中分批读取原消息，原文只在本次调用中使用。下一次重验必须重新读取撤回状态。"""
+        self.s.require_access()
+        return self._messages(pairs)
+
+    def _messages(self, pairs):
         j = self.s.journal
-        if (len(pair) != 2 or any(type(i) is not int for i in pair) or
-                set(pair).intersection(getattr(self.s.mind, "superseded", ()))
-                or not j.floor < pair[0] < pair[1] <= 2**63 - 1):
-            return None
-        rows = j.store.messages_by_ids(list(pair))
-        if len(rows) != 2 or set(pair) & set(j.store.forgotten_sources(j.instance, "private", "")):
-            return None
+        unique = {
+            tuple(pair) for pair in pairs
+            if isinstance(pair, (tuple, list)) and len(pair) == 2 and all(type(i) is int for i in pair)
+            and j.floor < pair[0] < pair[1] <= 2**63 - 1
+        }
+        if not unique:
+            return {}
+        blocked = set(getattr(self.s.mind, "superseded", ())) | set(j.store.forgotten_sources(j.instance, "private", ""))
+        ids = sorted({i for pair in unique for i in pair} - blocked)
+        rows = {r["id"]: r for k in range(0, len(ids), 200) for r in j.store.messages_by_ids(ids[k:k+200])}
+        return {
+            (a, b): result for a, b in unique
+            if a in rows and b in rows and (result := self._checked_pair((rows[a], rows[b])))
+        }
+
+    def message(self, pair):
+        """只用双方已交付、未被撤回的对话，只记成对 ID 和版本。"""
+        self.s.require_access()
+        return self._message(pair)
+
+    def _message(self, pair):
+        return next(iter(self._messages([pair]).values()), None)
+
+    def _checked_pair(self, rows):
+        j = self.s.journal
         a, b = rows
         start, end = (parse_time(row["ts"], self.now) for row in rows)
         if (a["role"] != "user" or a["speaker_id"] != j.owner or b["role"] != "assistant"
@@ -173,7 +195,7 @@ class Portfolio:
             return None
         return Source.build(j.state, "project", a, b), a, b
 
-    def validate(self, project):
+    def validate(self, project, withdrawn=()):
         """上游失效时截断派生链。暂停只影响可见性，删除、改版、撤回才会移除依赖。"""
         if not (isinstance(project, dict) and project["kind"] in KINDS and
                 type(project["private"]) is bool and type(project["paused"]) is bool and
@@ -193,7 +215,7 @@ class Portfolio:
                 if not result:
                     break
                 item, page, note = result
-                if (item["state"] == "abandon" or not authorized(item)
+                if (item["state"] == "abandon" or item["id"] in withdrawn or not authorized(item)
                         or note.get("lens") not in LENSES or not note.get("quote")
                         or note["quote"] not in page or not row.get("quote") or row["quote"] not in page):
                     break
@@ -201,7 +223,7 @@ class Portfolio:
                     not set(row["basis"]).issubset(self.character.valid_tokens)):
                 break
             if wake := row.get("wake"):
-                check = self.message(wake[:2])
+                check = self._message(wake[:2])
                 if not check or check[0].token != wake[2]:
                     break
             valid.append(row)
@@ -209,8 +231,10 @@ class Portfolio:
         project["steps"] = valid
         return bool(valid)
 
-    def maintain(self):
-        self.index = {item["id"]: item for item in self.s.items}
+    def maintain(self, withdrawn=()):
+        self.index = {item["id"]: item for item in self.s._items}
+        # 旧版对它能看到的项目已经逐步复核。兼容分区只需额外处理旧版看不到的长篇引用。
+        hidden = {k for k, item in self.index.items() if len(item["text"]) > reading_path.SHORT} if withdrawn else set()
         kept, reserved = [], set()
         removed = {r for r in self.data.get("removed", []) if isinstance(r, str) and r in self.index}
         for project in self.data.get("tracks", []):
@@ -218,7 +242,8 @@ class Portfolio:
                 root = project["steps"][0]["ref"]["id"]
                 if root in reserved or root in removed:
                     continue
-                if self.validate(project):
+                affected = withdrawn if hidden and hidden & sources(project) else ()
+                if self.validate(project, affected):
                     kept.append(project)
                     reserved.add(root)
                 elif root in self.index:
@@ -247,13 +272,25 @@ class Portfolio:
                 parse_time(project["steps"][-1]["at"], self.now) <= self.now)
 
     def public(self):
+        self.s.require_access()
+        return self._public()
+
+    def _public(self):
         return [p for p in self.data["tracks"] if not p["private"] and self.available(p)]
 
     def origin(self, project):
+        self.s.require_access()
+        return self._origin(project)
+
+    def _origin(self, project):
         return reading_path.live(self.index, project["steps"][0]["ref"])
 
     def topic(self, project):
-        _, page, note = self.origin(project)
+        self.s.require_access()
+        return self._topic(project)
+
+    def _topic(self, project):
+        _, page, note = self._origin(project)
         return material.subject(page, note)
 
     def can_join(self, project):
@@ -328,7 +365,7 @@ class Portfolio:
     def search(self, project):
         if not self.s.links:
             return None
-        _, page, note = self.origin(project)
+        _, page, note = self._origin(project)
         problem = material.inquiry(page, note)
         used = sources(project)
         if len(used) >= 4:
@@ -370,13 +407,14 @@ class Portfolio:
 
     def encounters(self):
         """只用心理记录已确认交付的最近对话。后来的否认、纠正或边界会阻止追溯旧提及。"""
+        self.s.require_access()
         events = getattr(self.s.mind, "delivered", ()) or [self.s.mind.previous]
         for event in reversed(events[-12:]):
             if not event or len(event.sources) != 2 or not timedelta() <= self.now-event.at < timedelta(days=3):
                 continue
             if quiet_context(event.user):
                 break
-            checked = self.message(event.sources)
+            checked = self._message(event.sources)
             if not checked:
                 continue
             source, user, _ = checked
@@ -392,7 +430,7 @@ class Portfolio:
             return None
         if self.recent is None:
             self.recent = list(self.encounters())
-        _, page, note = self.origin(project)
+        _, page, note = self._origin(project)
         problem = material.inquiry(page, note)
         for at, source, line in self.recent:
             if at <= parse_time(project["steps"][-1]["at"], self.now):
@@ -457,7 +495,7 @@ class Portfolio:
         if not draft:
             fields = {}
             if project["kind"] == "study" and len(sources(project)) > 1:
-                _, page, _ = self.origin(project)
+                _, page, _ = self._origin(project)
                 if genre := material.direction(page, steps[0]["quote"], self.blocked):
                     fields["genre"] = genre
                 if fields and not find_step(project, "observe"):
@@ -484,8 +522,8 @@ class Portfolio:
         return None
 
     def enact(self, project, action, fields):
-        category, word, question = self.topic(project)
-        item, page, note = self.origin(project)
+        category, word, question = self._topic(project)
+        item, page, note = self._origin(project)
         lines = list(dict.fromkeys(row["quote"] for row in project["steps"] if "quote" in row))
         if action == "keep":
             fields.update(quote=material.part(page, note, lines), ref=reading_path.source(item, note))
@@ -550,7 +588,7 @@ class Portfolio:
         for project in self.data["tracks"]:
             if proposal := self.propose(project):
                 priority, kind, fields = proposal
-                if not self.origin(project)[0].get("origin") and not find_step(project, "draft"):
+                if not self._origin(project)[0].get("origin") and not find_step(project, "draft"):
                     priority += 24
                 candidates.append((priority, kind, fields, project))
         if candidates:
@@ -567,7 +605,7 @@ class Portfolio:
     def view(self):
         out = []
         for project in self.public():
-            topic, _, question = self.topic(project)
+            topic, _, question = self._topic(project)
             status = state(project)
             entries = []
             for row in project["steps"]:
@@ -595,7 +633,7 @@ class Portfolio:
                     RESULTS | {"keep", "sort", "clue", "contrast", "rediscover", "observe"}}
             if made:
                 days.update(made)
-                topics.add(self.topic(project)[0])
+                topics.add(self._topic(project)[0])
         for p in self.s.hobbies.public():
             made = {r["at"][:10] for r in p["steps"] if r["kind"] in ("draft", "revise", "compare", "keep")}
             if made:
@@ -605,7 +643,7 @@ class Portfolio:
 
     def version(self):
         return fingerprint(self.s.key, self.enabled, self.paused, self.s.links,
-                           [(p["id"], p["paused"], p["steps"][-1]["seal"]) for p in self.public()])
+                           [(p["id"], p["paused"], p["steps"][-1]["seal"]) for p in self._public()])
 
     def source_ids(self, project):
         """普通阅读依据、重开对话和改变体裁的取舍都随本轮决定复核。书页另走项目版本。"""
@@ -628,8 +666,8 @@ class Portfolio:
         kept = find_step(p, "keep")
         if not kept:
             return None
-        category, _, question = self.topic(p)
-        own = material.own_question(category, self.origin(p)[2]["lens"], p["kind"])
+        category, _, question = self._topic(p)
+        own = material.own_question(category, self._origin(p)[2]["lens"], p["kind"])
         first = p["steps"][0]
         if own not in (first["note"], question):
             return None
@@ -647,10 +685,12 @@ class Portfolio:
         for p in self.public():
             if detail := self.detail(p):
                 own, fact = detail
-                title = title_for(form(p), self.topic(p)[0])
+                title = title_for(form(p), self._topic(p)[0])
                 cue = f"书房里有我之前做的「{title}」。{fact}当时我还在想，{own}"
-                options.append((p["steps"][-1]["at"], cue, own, p))
-        options.extend(self.s.hobbies.openings())
+                options.append((p["steps"][-1]["at"], cue, own, self.source_ids(p)))
+        options.extend((at, cue, question, self.s.hobbies.source_ids(p))
+                       for at, cue, question, p in self.s.hobbies.openings())
+        options.extend(self.s.hobbies.duets.openings())
         if not options:
             return None
         # 候选不算说过。只在真实交付的回复里找相同问题，换题依据也要随本轮重新核对。
@@ -658,25 +698,23 @@ class Portfolio:
         for event in reversed(getattr(self.s.mind, "delivered", ())[-6:]):
             if not timedelta() <= self.now-event.at < timedelta(days=7):
                 continue
-            if checked := self.message(event.sources):
+            if checked := self._message(event.sources):
                 source, _, reply = checked
                 body = reply["content"][:600]
                 recent.append((source.pair, body, reading_path.words(body)))
         def rank(option):
-            stamp, _, _, project = option
+            stamp, _, _, ids = option
             at = parse_time(stamp, self.now)
-            ids = self.source_ids(project) if project["kind"] in KINDS else self.s.hobbies.source_ids(project)
             # 刚围绕真实互动取得进展的作品，多留两天开口的机会；同一个问题说过仍要让位。
             return at + timedelta(days=2 if ids and self.now-at < timedelta(days=3) else 0)
 
-        for _, cue, question, project in sorted(options, key=rank, reverse=True):
+        for _, cue, question, ids in sorted(options, key=rank, reverse=True):
             hints = {w for w in reading_path.words(question) if len(w) >= 3}
             repeated = next((pair for pair, line, words in recent
                              if question in line or len(hints & words) >= 3), None)
             if repeated:
                 skipped.extend(repeated)
                 continue
-            ids = self.source_ids(project) if project["kind"] in KINDS else self.s.hobbies.source_ids(project)
             evidence = tuple(dict.fromkeys([*ids, *skipped]))
             return Decision("explore_alone", cue, evidence)
         return None
@@ -708,9 +746,9 @@ class Portfolio:
                 return Decision("project", "书房里没有这项可核对的公开进展。说眼下没有能分享的消息，"
                                 "不要编造内容、数量、原因或完成日期。")
             return decision
-        project = max(candidates, key=lambda p: (self.topic(p)[0] in text, p["steps"][-1]["at"]))
+        project = max(candidates, key=lambda p: (self._topic(p)[0] in text, p["steps"][-1]["at"]))
         latest = project["steps"][-1]
-        title = title_for(form(project), self.topic(project)[0])
+        title = title_for(form(project), self._topic(project)[0])
         joined = find_step(project, "join")
         progress = {"join": "搭档接了一句，你还没有续写。", "reply": "你们各自接了一句。",
                     "finish": "已经收笔。", "abandon": "决定放下，不再继续。",
@@ -754,7 +792,7 @@ class Portfolio:
         project, decor = None, "none"
         if visible:
             current = max(visible, key=lambda p: p["steps"][-1]["at"])
-            project = dict(id=current["id"], title=title_for(form(current), self.topic(current)[0]),
+            project = dict(id=current["id"], title=title_for(form(current), self._topic(current)[0]),
                            hint=STATES[state(current)])
             decor = objects[form(current)]
             for p in visible:

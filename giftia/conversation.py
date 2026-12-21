@@ -300,6 +300,11 @@ def is_performance(text: str) -> bool:
     return bool(re.search(rf"(?:{CALL}|她|Giftia).{{0,40}}(?:答得很快|特意.{{0,12}}(?:快|道别)|问.{{0,12}}够不够快)", text))
 
 
+def period(bound, watermark, generation=""):
+    """既有搭档的键逐字保留。换人后用独立标识区分同秒且没有新消息的两任。"""
+    return [bound, watermark, generation] if generation else [bound, watermark]
+
+
 class Conversation:
     def __init__(self, store, instance: int, scope: str, subject: str, epoch: str = ""):
         self.store = store

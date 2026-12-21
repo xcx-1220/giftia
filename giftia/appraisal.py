@@ -132,6 +132,11 @@ class Signals:
 
 def perceive(text: str, now: datetime) -> Signals:
     raw = without_address(text)
+    # 允许直接问她如何面对遗忘。假设本身没有发生，不写情绪或承诺。
+    if raw.startswith(("如果", "假如")) and not (TASK.search(raw) or _TASK.search(raw) or _SENSITIVE.search(raw)):
+        from .questions import asks_about_time
+        if asks_about_time(raw):
+            return Signals()
     # 条件性的阅读偏好可以成为思考素材，绝不能由此认定现实中发生过事件。
     if (re.fullmatch(r"(?:我.{0,8})?如果.{0,12}(?:结局|结尾).{0,10}(?:难过|悲伤|伤心|悲剧).{0,12}"
                      r"(?:不看最后一页|不读完|不看结局)[。！! ]*", raw)

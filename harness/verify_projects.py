@@ -149,15 +149,22 @@ class Projects(unittest.TestCase):
             self.assertEqual(kinds(p), ["idea"])
             self.assertNotIn("text", p["steps"][0])
             before = book(r)
+            previous = before.data["last"]
             tick(r, 92)
             s = book(r)
             self.assertLessEqual(len(track(s, item)["steps"]) - len(p["steps"]), 1)
-            self.assertEqual(before.data["last"], p["created"][:10])
+            self.assertEqual(previous, p["created"][:10])
+            with self.assertRaises(Stale):
+                before.view("")
+            expected = s.version, s.snapshot
             for _ in range(2):
                 r.restart()
-                self.assertFalse(book(r).advance())
-                self.assertEqual(s.version, book(r).version)
-                self.assertEqual(s.snapshot, book(r).snapshot)
+                with self.assertRaises(Stale):
+                    s.room()
+                s = book(r)
+                self.assertFalse(s.advance())
+                self.assertEqual(expected, (s.version, s.snapshot))
+                self.assertEqual(expected, (book(r).version, book(r).snapshot))
             self.assertEqual(r.calls, 0)
             self.assertEqual(s.room()["desk"]["season"], "spring")
             self.assertEqual(s.room()["desk"]["outfit"], "spring")
@@ -446,10 +453,14 @@ class Projects(unittest.TestCase):
             self.assertEqual(book(r).project_opening(), first)
 
     def test_character_matters_and_can_be_retracted(self):
+        # 两条轨迹固定相同的练习机会。临时的新曲或织纹也能开场，不能用随机的第 12 天
+        # 是否恰好优先谈到字谜，来判断这一次取舍是否有依据。
         with temporary() as r:
+            book(r).set_decision_seed(123)
             item = add(book(r), NEUTRAL)
             self.assertEqual(track(book(r), item)["kind"], "collection")
         with temporary() as r:
+            book(r).set_decision_seed(123)
             for i, obj in enumerate("竹帽渔笛"):
                 r.say(f"今天遇到了一只拿着{obj}的小猫。", f"我来猜，它是要找{obj}吧。", key=f"h{i}")
                 r.now += timedelta(minutes=1)
@@ -465,7 +476,9 @@ class Projects(unittest.TestCase):
             r.restart()
             self.assertEqual(track(book(r), item), p)
             work(r, 12)
-            self.assertTrue(book(r).project_opening().sources)
+            opening = book(r).project_opening()
+            self.assertIn(p["title"], opening.cue)
+            self.assertTrue(opening.sources)
             r.service.retract(OWNER, "h3")
             self.assertIsNone(track(book(r), item))
             work(r, 24)

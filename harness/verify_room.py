@@ -140,13 +140,15 @@ def boundary(check):
     print('PASS revocable references, participant isolation, stale conversation, payload, consent and silence')
 
 
-def voice_boundary(check):
+def voice_boundary(check, version="r6"):
     owner, guest = check.state(), check.state(GUEST)
     assert all(owner[k] and not guest[k] for k in ("voiceEnabled", "voiceCandidate", "voiceFifth", "voiceSixth"))
+    if version == "r7":
+        assert owner["voiceSeventh"] and not guest["voiceSeventh"]
     view = owner["conversation"]
     key, token = "spoken-test", uuid4().hex
-    stopped = {"voice": "r6", "stop": token}
-    for data in (stopped, {"preview": True, "voice": "r6"}):
+    stopped = {"voice": version, "stop": token}
+    for data in (stopped, {"preview": True, "voice": version}):
         check.api("/voice", identity=GUEST, data=data, view=guest["conversation"], code=403)
         check.api("/voice", data=data, view="previous", code=409)
     check.api("/voice", data={**stopped,"text":"不接受任意文本。"}, view=view, code=400)
@@ -163,16 +165,20 @@ def voice_boundary(check):
             assert (w.getnchannels(),w.getframerate(),w.getsampwidth())==(1,24000,2) and w.getnframes()>1200
         return blob
 
-    sample = listen({"voice":"r6", "preview":True})
+    sample = listen({"voice":version, "preview":True})
     assert not check.state()["items"]
     check.send(key,"网页验收的普通消息。")
     check.wait(key,"ready",timeout=40)
-    request = {"id":key, "part":0, "voice":"r6", "playback":token}
+    request = {"id":key, "part":0, "voice":version, "playback":token}
     assert check.api("/voice",data=stopped, view=view)=={}
     check.api("/voice",data=request,view=view,code=409)
+    if version == "r7":
+        earlier = listen({**request, "voice": "r6"})
+        assert earlier
+        check.api("/voice",data=request,view=view,code=409)
     reply = listen({**request,"playback":uuid4().hex})
     assert sample != reply and len(check.state()["items"]) == 1
-    print("PASS R6 HTTP preview, isolation, no-store, stop before prefetch, playback of committed reply",
+    print("PASS", version.upper(), "HTTP preview, isolation, no-store, stop before prefetch, playback of committed reply",
           len(sample),len(reply))
 
 
@@ -203,6 +209,34 @@ def hobby_boundary(check):
     clear = check.api("/studio", view=view, data={**attempt, "number": 0, "version": restored["version"]})
     assert clear["projects"] == detail["projects"]
     print("PASS local craft versions, desk pin, guest isolation, stale controls, pause and resume")
+
+
+def reading_boundary(check):
+    view, guest = check.state()["conversation"], check.state(GUEST)["conversation"]
+    s = check.api("/studio", view=view)
+    text = (MATERIAL * (60_000 // len(MATERIAL) + 1))[:60_000]
+    upload = dict(action="add", title="雨天的合成手稿", consent=True, text=text, version=s["version"])
+    for changes in (dict(action="reading_talk"), dict(text=text+"。"), dict(consent=False)):
+        check.api("/studio", view=view, data={**upload, **changes}, code=400)
+    check.api("/studio", identity=GUEST, view=guest, data=upload, code=403)
+    check.api("/studio", view="previous", data=upload, code=409)
+    received = check.api("/studio", view=view, data=upload)
+    item = received["items"][-1]
+    assert item["pages"] > 5 and item["reading"]["partner"] == 0
+    assert not item["reading"]["canAuthor"]
+    sent = dict(id=item["id"], version=received["version"], page=item["pages"], action="reading_mark")
+    check.api("/studio", view=guest, identity=GUEST, data=sent, code=403)
+    mark = check.api("/studio", view=view, data=sent)
+    check.api("/studio", view=view, data=sent, code=409)
+    it = mark["items"][-1]
+    assert it["reading"]["partner"] == it["pages"] and it["reading"]["together"] == 0
+    assert it["read"] == item["read"]
+    ask = {**sent, "version":mark["version"], "topic":"pause", "action":"reading_talk"}
+    check.api("/studio", view=view, data=ask, code=400)
+    deleted = check.api("/studio", view=view, data=dict(id=it["id"], version=mark["version"], action="remove"))
+    assert item["id"] not in str(deleted)
+    assert item["id"] not in str(check.api("/room", view=view))
+    print("PASS 60,000-character reader, independent bookmark, permission, spoiler and removal")
 
 
 def browser(lab, blind, rounds, browser_name, greeting=None):
@@ -250,11 +284,15 @@ if __name__ == "__main__":
     cli.add_argument("--model-port", type=int, default=19177)
     cli.add_argument("--hobbies", action="store_true", help="Replay real local craft steps on synthetic data")
     cli.add_argument("--sixth",action="store_true",help="Require installed R3–R6 readers. Check private playback over HTTP.")
+    cli.add_argument("--seventh",action="store_true",help="Check R7 and isolated stops on installed R3–R7.")
+    cli.add_argument("--tenth",action="store_true",help="Include long text HTTP and consent checks.")
     args = cli.parse_args()
-    if args.sixth and (args.blind or args.timing):
-        cli.error("Use a fresh reader fixture for --sixth")
+    if (args.sixth or args.seventh) and (args.blind or args.timing):
+        cli.error("Use a fresh reader fixture for voice boundary tests")
     folder = SOURCE / ".stage1" / "room" / uuid4().hex[:10]
-    if args.hobbies:
+    if args.seventh or args.tenth:
+        folder = SOURCE / ".stage1" / "tenth-20261221" / ("room-web-" + uuid4().hex[:10])
+    elif args.hobbies:
         folder = SOURCE / ".stage1" / "ninth-20261221" / ("projects-web-" + uuid4().hex[:10])
     lab = Lab(folder, args.gateway_port, args.model_port)
     prepare(lab, hobbies=args.hobbies)
@@ -263,8 +301,10 @@ if __name__ == "__main__":
         boundary(web)
         if args.hobbies:
             hobby_boundary(web)
-        if args.sixth:
-            voice_boundary(web)
+        if args.tenth:
+            reading_boundary(web)
+        if args.seventh or args.sixth:
+            voice_boundary(web, "r7" if args.seventh else "r6")
         if args.blind or args.timing:
             state = web.state()
             assert state["speechInput"] and state["voiceCandidate"], "Install both local voice packages"

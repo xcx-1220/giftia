@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from giftia import crafts
+from giftia import aesthetics, crafts
 from giftia.appraisal import perceive
 from giftia.hobbies import Hobbies, MAX_INSPECTION_TRACKS, WEEKLY_COST, WEEKLY_VISITS, exercise, period, reference
 from giftia.hobby_practice import Practice, RETRIEVAL_WINDOW, chance, track_key
@@ -28,7 +28,7 @@ from verify_growth import act, add, book, tick
 from verify_projects import LINE, NEUTRAL, post, track
 
 
-BASE = Path(__file__).resolve().parent / ".stage1" / "ninth-20261221"
+BASE = Path(__file__).resolve().parent / ".stage1" / "tenth-20261221"
 SEED = 123
 SAY = "午饭吃了面，屋里还挺暖和。"
 
@@ -350,10 +350,19 @@ class Routine(unittest.TestCase):
                         self.assertEqual(solve(step["artifact"]), [step["artifact"]["rows"]])
                 if p["state"] == "finished":
                     self.assertTrue(1 <= p["kept"] <= len(pieces))
-                    self.assertEqual(
-                        crafts.measure(pieces[p["kept"] - 1]["artifact"]),
-                        min(crafts.measure(step["artifact"]) for step in pieces),
-                    )
+                    kept = pieces[p["kept"] - 1]["artifact"]
+                    minimum = min(crafts.measure(step["artifact"]) for step in pieces)
+                    # 第十阶段允许保留不完全规整的一稿。真有代价时，逐一核对保留的位置和目的。
+                    if crafts.measure(kept) != minimum:
+                        decision = next(row for row in s.hobbies.index[p["id"]]["steps"] if row["kind"] == "keep")
+                        self.assertTrue(decision["protected"])
+                        self.assertEqual(decision["lean"], aesthetics.LANDMARK[p["kind"]])
+                        loss = {
+                            name for key, _, name in aesthetics.features(kept)
+                            if all(key not in {k for k, _, _ in aesthetics.features(step["artifact"])}
+                                   for step in pieces if crafts.measure(step["artifact"]) == minimum)
+                        }
+                        self.assertTrue(any(name in decision["note"] for name in loss), decision["note"])
 
     def test_seed_replay_and_transfer_control(self):
         with isolated() as r:
@@ -408,10 +417,14 @@ class Routine(unittest.TestCase):
         with self.branch(4) as r:
             s = book(r)
             self.assertEqual(s.room()["desk"]["activity"], "compose")
+            original, length = s.snapshot, len(s.hobby_history())
             for _ in range(3):
                 self.assertFalse(s.advance())
                 r.restart()
-                self.assertEqual(s.snapshot, book(r).snapshot)
+                with self.assertRaises(Stale):
+                    s.hobby_history()
+                s = book(r)
+                self.assertEqual(original, s.snapshot)
             r.now = r.now.replace(hour=23)
             self.assertEqual(book(r).room()["desk"]["activity"], "rest")
             self.assertFalse(book(r).advance())
@@ -419,7 +432,7 @@ class Routine(unittest.TestCase):
             r.now = r.now.replace(hour=15)
             r.service.hub.advance_daily_life(r.now)
             after = book(r).hobby_history()
-            self.assertLessEqual(len(after) - len(s.hobby_history()), 1)
+            self.assertLessEqual(len(after) - length, 1)
             self.assertFalse(any(s.today < e["at"][:10] < r.now.date().isoformat() for e in after))
             self.assertEqual(r.calls, 0)
 

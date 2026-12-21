@@ -1,0 +1,262 @@
+{
+  "fromCommit": "0049a5e073eb",
+  "seed": 123,
+  "synthetic": true,
+  "externalCalls": 0,
+  "separate": {
+    "unchanged": {
+      "talks": 1,
+      "enabled": true,
+      "author": false
+    },
+    "pauseResume": {
+      "talks": 1,
+      "enabled": true,
+      "author": false
+    },
+    "abandonResume": {
+      "talks": 0,
+      "enabled": true,
+      "author": false
+    },
+    "reread": {
+      "talks": 1,
+      "enabled": true,
+      "author": false
+    },
+    "authorOff": {
+      "talks": 1,
+      "enabled": true,
+      "author": false
+    },
+    "authorPause": {
+      "talks": 1,
+      "enabled": true,
+      "author": true
+    },
+    "authorDrop": {
+      "talks": 0,
+      "enabled": true,
+      "author": false
+    },
+    "silentDrop": {
+      "talks": 0,
+      "enabled": false,
+      "author": false
+    },
+    "regrantAfterDrop": {
+      "talks": 0,
+      "enabled": false,
+      "author": true
+    },
+    "changeProvider": {
+      "talks": 0,
+      "enabled": false,
+      "author": true
+    },
+    "disabledOff": {
+      "talks": 1,
+      "enabled": true,
+      "author": false
+    }
+  },
+  "mixed": {
+    "linkedProjects": 3,
+    "checks": {
+      "addElsewhere": {
+        "shortLinkedAfterResume": true,
+        "longTalks": 1
+      },
+      "pause": {
+        "shortLinkedAfterResume": true,
+        "longTalks": 1
+      },
+      "pauseResume": {
+        "shortLinkedAfterResume": true,
+        "longTalks": 1
+      },
+      "remove": {
+        "shortLinkedAfterResume": false,
+        "longTalks": 1
+      },
+      "abandon": {
+        "shortLinkedAfterResume": false,
+        "longTalks": 1
+      },
+      "abandonResume": {
+        "shortLinkedAfterResume": false,
+        "longTalks": 1
+      }
+    }
+  },
+  "ordinaryChat": [
+    {
+      "books": 0,
+      "charactersEach": 0,
+      "projectedReadMarks": false,
+      "readPages": 0,
+      "storedBytes": 0,
+      "authChecks": {
+        "maxPerTurn": 5,
+        "open": 1,
+        "view": 4
+      },
+      "turnMs": {
+        "median": 25.5,
+        "p95": 33.2,
+        "measurements": [
+          40.0,
+          33.2,
+          25.6,
+          21.9,
+          25.9,
+          28.5,
+          28.2,
+          26.4,
+          26.0,
+          20.7,
+          24.6,
+          24.1,
+          24.8,
+          25.8,
+          27.2,
+          20.6,
+          24.6,
+          25.9,
+          23.9,
+          25.5,
+          26.0,
+          19.6,
+          24.6,
+          25.4
+        ]
+      }
+    },
+    {
+      "books": 12,
+      "charactersEach": 3600,
+      "projectedReadMarks": false,
+      "readPages": 1,
+      "storedBytes": 121942,
+      "authChecks": {
+        "maxPerTurn": 5,
+        "open": 1,
+        "view": 4
+      },
+      "turnMs": {
+        "median": 26.6,
+        "p95": 28.9,
+        "measurements": [
+          26.2,
+          25.9,
+          25.9,
+          20.4,
+          27.3,
+          27.7,
+          25.6,
+          27.1,
+          26.7,
+          20.9,
+          25.7,
+          26.6,
+          24.9,
+          28.9,
+          27.6,
+          21.2,
+          26.6,
+          26.4,
+          27.9,
+          29.0,
+          27.2,
+          21.2,
+          26.7,
+          27.7
+        ]
+      }
+    },
+    {
+      "books": 12,
+      "charactersEach": 60000,
+      "projectedReadMarks": false,
+      "readPages": 1,
+      "storedBytes": 1938617,
+      "authChecks": {
+        "maxPerTurn": 5,
+        "open": 1,
+        "view": 4
+      },
+      "turnMs": {
+        "median": 40.3,
+        "p95": 43.0,
+        "measurements": [
+          40.4,
+          40.1,
+          40.3,
+          35.3,
+          39.8,
+          40.2,
+          37.7,
+          43.0,
+          41.5,
+          35.6,
+          40.9,
+          40.8,
+          40.1,
+          41.6,
+          40.3,
+          36.5,
+          40.8,
+          40.6,
+          40.1,
+          40.0,
+          41.5,
+          38.3,
+          43.0,
+          45.0
+        ]
+      }
+    },
+    {
+      "books": 12,
+      "charactersEach": 60000,
+      "projectedReadMarks": true,
+      "readPages": 756,
+      "storedBytes": 2092379,
+      "authChecks": {
+        "maxPerTurn": 5,
+        "open": 1,
+        "view": 4
+      },
+      "turnMs": {
+        "median": 47.4,
+        "p95": 49.2,
+        "measurements": [
+          50.5,
+          45.9,
+          46.0,
+          41.6,
+          45.6,
+          46.2,
+          44.4,
+          48.6,
+          47.7,
+          41.7,
+          47.2,
+          47.7,
+          46.2,
+          49.2,
+          47.5,
+          42.5,
+          48.4,
+          49.2,
+          49.1,
+          49.2,
+          48.7,
+          42.9,
+          47.1,
+          48.5
+        ]
+      }
+    }
+  ]
+}

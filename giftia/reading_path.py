@@ -6,7 +6,7 @@ from datetime import timedelta
 import re
 
 from .provenance import fingerprint
-from .reading_room import LENSES, pages, phrases, terms
+from .reading_room import LENSES, SHORT, pages, phrases, terms
 
 OPEN = ("active", "complete")
 LINK = re.compile(r"因为|由于|所以|导致|来自|取决于|称为|指的是|源于|主要是|意味着|随着|形成|造成|引起|影响|因此|有关")
@@ -20,11 +20,14 @@ def read_rows(item):
     return [s for s in item["steps"] if s["kind"] == "read"]
 
 
-def source(item, note):
+def source(item, note, page=None):
     index = note["page"]
-    page = pages(item["text"])[index-1]
+    if page is None:
+        page = pages(item["text"])[index-1]
+    # 短篇维持旧校验值。长篇已在载入书房时核对整本版本，逐页引用无须反复序列化全书。
+    edition = item["text"] if len(item["text"]) <= SHORT else item["edition"]
     return {"id": item["id"], "page": index,
-            "seal": fingerprint(item["id"], item["text"], note["at"], note["quote"], page)}
+            "seal": fingerprint(item["id"], edition, note["at"], note["quote"], page)}
 
 
 def live(index, ref):
@@ -33,17 +36,18 @@ def live(index, ref):
         return None
     candidates = read_rows(item)
     n = ref["page"]
-    if not 1 <= n <= min(len(candidates), len(pages(item["text"]))):
+    book = pages(item["text"])
+    if not 1 <= n <= min(len(candidates), len(book)):
         return None
     note = candidates[n-1]
-    if note.get("page") != n or ref != source(item, note):
+    if note.get("page") != n or ref != source(item, note, book[n-1]):
         return None
-    return item, pages(item["text"])[n-1], note
+    return item, book[n-1], note
 
 
-def maintain(items):
+def maintain(items, withdrawn=()):
     """只保存页码、版本和选择。材料移除后，反向链接和从它派生的后续问题一起失效。"""
-    index = {item["id"]: item for item in items}
+    index = {item["id"]: item for item in items if item["state"] != "abandon" and item["id"] not in withdrawn}
     for item in items:
         path = item.get("path")
         if not path:
@@ -77,7 +81,7 @@ def words(line):
     return {t for t in terms(line) if len(t) >= 2 and t not in ("为什么", "如何", "怎样", "是否", "什么", "哪里", "怎么")}
 
 
-def search(items, item):
+def search(items, item, corpus=None):
     """只检索一层，跨篇只用已读页。原文相同或只有一个泛词时宁可等待。"""
     path = item["path"]
     index = {i["id"]: i for i in items}
@@ -86,16 +90,26 @@ def search(items, item):
     hints = Counter(terms(page))
     hints = {t for t, n in hints.items() if n >= 2}
     ignored = {path["origin"]["seal"], *(s["source"]["seal"] for s in path["checks"] if s.get("source"))}
-    corpus = [(other, n) for other in items if other["state"] in OPEN
-              and not any(c.get("source", {}).get("id") == item["id"] for c in other.get("path", {}).get("checks", []))
-              for n in read_rows(other) if source(other, n)["seal"] not in ignored]
+    if corpus is None:
+        corpus = {}
     candidates = []
-    for other, n in corpus:
-        text = pages(other["text"])[n["page"]-1]
-        for number, sentence in enumerate(excerpts(text)):
+    for other in items:
+        if other["state"] not in OPEN or any(
+            c.get("source", {}).get("id") == item["id"] for c in other.get("path", {}).get("checks", [])
+        ):
+            continue
+        if other["id"] not in corpus:
+            rows = []
+            for n, text in zip(read_rows(other), pages(other["text"])):
+                origin = source(other, n, text)
+                rows.extend((origin, number, line, words(line)) for number, line in enumerate(excerpts(text)))
+            corpus[other["id"]] = rows
+        for origin, number, sentence, tokens in corpus[other["id"]]:
+            if origin["seal"] in ignored:
+                continue
             if sentence in page:
                 continue
-            overlap = words(sentence) & (core | hints)
+            overlap = tokens & (core | hints)
             if not overlap:
                 continue
             link = max(overlap, key=lambda t: (t in core, len(t), t))
@@ -106,14 +120,14 @@ def search(items, item):
             score = (5 * int(explains or contrast) + 3 * int(bool(QUESTION.search(page))) + int(other is not item)
                      + min(4, len(overlap & core)) + min(3, len(overlap)) + min(4, len(link)))
             status = "contrast" if contrast else "clue" if explains else "echo"
-            candidates.append((score, source(other, n), number, status))
+            candidates.append((score, origin, number, status))
     return max(candidates, key=lambda r: r[0]) if candidates else None
 
 
 def consider(items, now, *, gap=False):
     """选出一个实际动作。暂停或长期停机后先检查现有条件，绝不补全过去的进度。"""
     from .life_journal import parse_time
-    eligible = []
+    eligible, corpus = [], {}
     for item in items:
         if item["state"] not in OPEN or not item.get("path") or item.get("feedback"):
             continue
@@ -128,7 +142,7 @@ def consider(items, now, *, gap=False):
         if any(s.get("source") and not any(it["id"] == s["source"]["id"] and it["state"] in OPEN for it in items)
                for s in steps):
             continue
-        match = search(items, item)
+        match = search(items, item, corpus)
         if match and (gap or len(steps) < 2):
             eligible.append((match[0], item, match))
         elif elapsed >= 14 or gap and last["status"] == "ask" and elapsed >= 3:

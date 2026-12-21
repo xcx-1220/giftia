@@ -6,12 +6,13 @@ import json
 from pathlib import Path
 import sqlite3
 
-from web_history import datum, history_identity, history_page
+from web_history import datum, history_identity, history_page, owner_period
 
 
 def visible_ids(database, principal, identity):
     instance, owner, bound, bound_id = identity
-    binding = json.dumps([instance, "ordinary-chat", principal, [bound, bound_id] if owner else None])
+    with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as db:
+        binding = json.dumps([instance, "ordinary-chat", principal, owner_period(db, bound, bound_id) if owner else None])
     before = None
     ids = []
     while True:

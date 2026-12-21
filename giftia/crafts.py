@@ -494,6 +494,137 @@ def valid(work, kind):
     )
 
 
+def bars(work):
+    """返回小节中每个音的原始编号，休止也占时值。跨线的音由它开始的小节负责。"""
+    groups = [[] for _ in range(8)]
+    tick = 0
+    for i, (_, duration, _) in enumerate(work["notes"]):
+        groups[tick // 16].append(i)
+        tick += duration
+    return groups
+
+
+def units(work):
+    """搭档点选的原样片段。旋律包括时值、音量和休止，织纹包括实际颜色。"""
+    if work["type"] == "melody":
+        return [tuple(tuple(work["notes"][i]) for i in group) for group in bars(work)]
+    if work["type"] == "weave":
+        return [tuple(work["colors"][int(index)] for index in row) for row in work["rows"]]
+    return list(work["rows"])
+
+
+def label(kind, number):
+    return f"第 {number} " + ("小节" if kind == "melody" else "行")
+
+
+def choices(work):
+    positions = []
+    for index, section in enumerate(units(work), 1):
+        kind = work["type"]
+        if kind == "melody":
+            sounds = sum(bool(n[0]) for n in section)
+            hint = f"{sounds} 个音" + ("，有休止" if sounds != len(section) else "")
+        elif kind == "weave":
+            hint = f"{len(set(section))} 种颜色"
+        else:
+            hint = "提示 " + (" ".join(map(str, work["across"][index - 1])) or "0")
+        positions.append(dict(index=index, label=label(kind, index) + " · " + hint))
+    return positions
+
+
+def _answer_phrase(work, spot, gift):
+    """借选中的一句音程走向写答句，不覆盖它，也不更动其余小节的起拍。"""
+    notes, source = work["notes"], spot - 1
+    groups = bars(work)
+    sounds = [notes[i][0] for i in groups[source] if notes[i][0]]
+    candidate = None
+    scale = tuple(p for p in (notes[0][0] + v for v in _SCALE) if p <= 88)
+    if len(sounds) < 2:
+        return None
+    for offset in ((2, 6, 1, 3, 4, 5, 7) if gift else (4, 2, 6, 1, 3, 5, 7)):
+        where = (source + offset) % 8
+        slot = [i for i in groups[where] if notes[i][0]]
+        if len(slot) < 3:
+            continue
+        # 给另一句留自己的起音。选中的一截往上走，这里也试着跟上；尾音仍回原位。
+        for direction in ((-1, 1) if gift else (1, -1)):
+            trial = [list(row) for row in notes]
+            for j, index in enumerate(slot[1:-1], 1):
+                movement = (sounds[j % len(sounds)] - sounds[0]) * direction
+                aim = notes[slot[0]][0] + movement
+                trial[index][0] = min(scale, key=lambda p: (abs(p - aim), abs(p - notes[index][0])))
+            count = sum(a[0] != b[0] for a, b in zip(notes, trial))
+            if not count:
+                continue
+            step = dict(work, notes=trial)
+            quality = (measure(step) + int(count > 3), int(gift != (direction < 0)), -min(count, 2))
+            how = "把里面几个音的走向倒过来" if direction < 0 else "顺着它的高低起伏另写了一句"
+            why = f"我在第 {where + 1} 小节{how}，拍子没动。"
+            if candidate is None or quality < candidate[0]:
+                candidate = (quality, step, why)
+    return candidate[1:] if candidate else None
+
+
+def _answer_stitch(work, spot, gift):
+    rows, source = work["rows"], spot - 1
+    n = len(rows)
+    choice = None
+    source = min(source, n - 1 - source)
+    for y in range(n // 2):
+        if y == source:
+            continue
+        for x in range(n // 2):
+            if rows[y][x] == rows[source][x]:
+                continue
+            test = _pair(rows, x, y, rows[source][x], vertical=True)
+            if len(set("".join(test))) < len(set("".join(rows))):
+                continue
+            step = dict(work, rows=test)
+            # 靠近中心的针脚和靠近边沿的针脚各试一次。数字相同时，先留更清楚的呼应。
+            quality = (measure(step), -x if gift else x, abs(y - source))
+            if choice is None or quality < choice[0]:
+                detail = (f"我借了这行第 {x+1} 格的颜色，落在第 {y+1} 行同一列。"
+                          "另外三处镜像也一起换了。")
+                choice = (quality, step, detail)
+    return choice[1:] if choice else None
+
+
+def _answer_clue(work, spot, gift):
+    rows, source = work["rows"], spot - 1
+    n = len(rows)
+    best = None
+    for y in range(n):
+        if y == source:
+            continue
+        for x in range((n + 1) // 2):
+            new = rows[source][x]
+            if rows[y][x] == new:
+                continue
+            grid = _pair(rows, x, y, new)
+            if (not (moves := rounds(tuple(grid))) or len(set(grid)) < 3
+                    or sum(s.count("1") for s in grid) < n):
+                continue
+            quality = (_given(grid), moves, -abs(source-y) if gift else abs(source-y), x)
+            if best is None or quality < best[0]:
+                note = f"我让第 {y+1} 行换了个排法，重新推了一次。只靠两边的提示，{moves} 轮能填完。"
+                best = (quality, _board(grid), note)
+    return best[1:] if best else None
+
+
+def answer(work, spot, *, gift=False):
+    """只在搭档同意参加的分支使用。保留指定小节或整行，返回真实修改和可核对的说明。"""
+    kind = work["type"]
+    if type(spot) is not int or not valid(work, kind) or not 1 <= spot <= len(units(work)):
+        return None
+    changed = {"melody": _answer_phrase, "weave": _answer_stitch, "nonogram": _answer_clue}[kind](work, spot, gift)
+    if not changed:
+        return None
+    result, note = changed
+    if result == work or not valid(result, kind) or units(result)[spot-1] != units(work)[spot-1]:
+        return None
+    return result, note
+
+
 def phrase_detail(old, new, *, kept=False):
     """Compare actual onsets. Bar lines are 16 sixteenths apart, including the rests."""
 

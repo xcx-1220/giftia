@@ -1,6 +1,6 @@
 """从当地日历、精力、相处经历和进行中的作品选一个有限的虚拟活动。"""
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import timedelta
 import re
 
 from . import margins
@@ -89,6 +89,12 @@ def controls(text, now):
         out.append(("projects", "pause"))
     elif re.fullmatch(r"(?:请|麻烦你)?(?:恢复|继续)(?:做)?(?:你的)?个人项目[吧啊啦了。！! ]*", line):
         out.append(("projects", "resume"))
+    together = re.fullmatch(r"(?:请|麻烦你)?(?:先)?(暂停|停止|搁置|别再|别|不要再?|恢复|继续)"
+                            r"(?:一下|做|提)?(?:我们的)?(共读|共同阅读|合稿|共同创作|一起改稿)[吧啊啦了。！! ]*", line)
+    if together:
+        target = "reading" if together[2] in ("共读", "共同阅读") else "duet"
+        out.append((target, "resume" if together[1] in ("恢复", "继续") else "pause"))
+        return out
     hobby = re.fullmatch(r"(?:请|麻烦你)?(?:先)?(暂停|停止|搁置|别再|别|不要再?|恢复|继续)(?:一下|做|练|提)?(?:你的)?"
                          r"(兴趣练习|兴趣探索|独处练习|作曲|小曲|曲子|写小曲|写曲子|编曲|编织|织纹|数织)(?:练习)?[吧啊啦了。！! ]*", line)
     if hobby:

@@ -36,7 +36,8 @@ class Source:
         return bool(a and b and self == Source.build(state, self.purpose, a, b))
 
 
-CAPACITY = {"choice": 72, "assisted": 32, "episode": 48, "change": 24, "habit": 144, "ritual": 24}
+CAPACITY = {"choice": 72, "assisted": 32, "episode": 48, "change": 24, "habit": 144, "ritual": 24,
+            "reception": 192, "wonder": 40, "echo": 40}
 
 
 def anchors(state, purpose):
@@ -91,7 +92,8 @@ def turn_version(hub):
     checks = []
     if attention and attention.uses_habits:
         checks.extend(scope.store.state_get(k + scope.key, "") for k in
-                      ("formation:v1:", "anchor:v1:habit:", "anchor:v1:ritual:", "after:v1:"))
+                      ("formation:v1:", "anchor:v1:habit:", "anchor:v1:ritual:", "after:v1:",
+                       "anchor:v1:reception:", "anchor:v1:wonder:", "anchor:v1:echo:"))
     if attention and attention.uses_projects:
         try:
             checks.append(hub.studio(hub.handler_id).project_version())

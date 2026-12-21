@@ -112,8 +112,17 @@ def perform(text, signals, decision, mind, recent, now, state, *, daily=True, re
         mood = "tender"
     elif act in ("relieved", "settle", "known_pause", "heard_later", "forget_review"):
         mood, fixed = "tender", True
-    elif act in ("remember_change", "practice_review"):
+    elif act in ("remember_change", "practice_review", "thought", "thread", "afterthought",
+                 "later_outline", "remember_response", "let_go", "admit", "weigh"):
         mood, fixed = "thoughtful", True
+    elif act == "show_line":
+        mood = "curious" if mind.later.settled("draft") else "shy"
+    elif act in ("pick_side", "keep_line"):
+        mood = "thoughtful"
+    elif act in ("treasure", "make_room", "offer_help"):
+        mood = "tender"
+    elif act in ("room_again", "leave_room"):
+        mood, fixed = "quiet", True
     elif act in ("investigate", "angle_curiosity", "explore_alone", "project", "noticed_detail"):
         mood, fixed = "curious", True
     elif reading:
@@ -141,7 +150,10 @@ def perform(text, signals, decision, mind, recent, now, state, *, daily=True, re
     pace = ("slow" if daily and body.energy < .5 else
             "quick" if daily and body.energy >= .8 and mood in ("curious", "bright") else "normal")
     # 回应方向已由同一判断给出，避免再叠一层情绪指令。
-    direction = "" if reading else STYLES[mood][-1]
+    direction = "" if reading or act in (
+        "thread", "thought", "afterthought", "treasure", "let_go", "later_outline", "remember_response",
+        "show_line", "keep_line", "pick_side", "weigh", "offer_help", "leave_room", "make_room", "admit", "room_again",
+    ) else STYLES[mood][-1]
     if signals.ask_plan or re.search(r"详细|请展开|说清楚|具体步骤|详细说|长一点|只要答案|写一篇", text):
         direction = ""
     elif pace == "slow" and not direction and not reading:

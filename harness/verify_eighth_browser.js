@@ -13,6 +13,7 @@ const assets = {
   '/':'text/html', '/chat.css':'text/css', '/room.css':'text/css', '/chat.js':'text/javascript',
   '/room.js':'text/javascript', '/listening.js':'text/javascript', '/mic-worklet.js':'text/javascript',
   '/window-motion.js':'text/javascript', '/workshop.js':'text/javascript', '/workshop.css':'text/css',
+  '/together.js':'text/javascript', '/together.css':'text/css',
   '/isla-0659c342.webp':'image/webp', '/xiyin-window-8471cd39.webp':'image/webp', '/xiyin-avatar-9a44addc.webp':'image/webp'
 };
 const server = createServer((req,res) => {

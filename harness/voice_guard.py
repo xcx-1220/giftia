@@ -9,9 +9,21 @@ import re
 SOFT = frozenset("嗯唔啊啦呀噢哦嘛诶呐哎哈哇喔哟咯哪儿了")
 CRITICAL = frozenset("不没未勿别莫无非零一二两三四五六七八九十百千万亿点")
 CHARS = re.compile(r"[\u3400-\u9fff]")
+# 词表里的多音字按字母排列，并不意味着首项是这句话的读法。仅对无歧义的常用词限定读音。
+WORD_SOUNDS = {
+    "重新": ("chong", "xin"), "重来": ("chong", "lai"), "重复": ("chong", "fu"),
+    "重庆": ("chong", "qing"), "重要": ("zhong", "yao"), "重量": ("zhong", "liang"),
+    "银行": ("yin", "hang"), "行长": ("hang", "zhang"), "行李": ("xing", "li"),
+    "音乐": ("yin", "yue"), "乐器": ("yue", "qi"), "快乐": ("kuai", "le"),
+    "长安": ("chang", "an"), "长江": ("chang", "jiang"), "长大": ("zhang", "da"),
+    "没有": ("mei", "you"), "没事": ("mei", "shi"), "别急": ("bie", "ji"),
+    "厦门": ("xia", "men"), "声调": ("sheng", "diao"), "调低": ("tiao", "di"),
+    "调高": ("tiao", "gao"), "还书": ("huan", "shu"), "还在": ("hai", "zai"),
+    "数字": ("shu", "zi"), "数了": ("shu", "le"), "汐音": ("xi", "yin"),
+}
 
 
-def matches(expected, heard, readings, *, strict=False, anchored=False, complete=False):
+def matches(expected, heard, readings, *, strict=False, anchored=False, complete=False, lexical=False):
     """按读音作有权编辑距离。只给短语气词和少量识别噪声留余地。"""
     source = CHARS.findall(expected)
     actual = CHARS.findall(heard)
@@ -25,6 +37,13 @@ def matches(expected, heard, readings, *, strict=False, anchored=False, complete
     strict = strict or complete
     anchored = anchored or complete
     protected = CRITICAL | frozenset("汐音分秒页年号元块停拒") if strict else CRITICAL
+    resolved = {}
+    if lexical:
+        for i, char in enumerate(CHARS.finditer(expected)):
+            # 「汐音，乐意吗」的音和乐隔着标点，不能拼成「音乐」。
+            pair = WORD_SOUNDS.get(expected[char.start():char.start()+2])
+            if pair:
+                resolved.update({i: pair[0], i+1: pair[1]})
     # 第五版另查首尾实字。即使中间十多个字全部匹配，也不能把「猜错了」念成「开错了」。
     substantive = [i for i, c in enumerate(source) if c not in SOFT] if anchored else []
     edges = {substantive[0], substantive[-1]} if substantive else set()
@@ -34,11 +53,12 @@ def matches(expected, heard, readings, *, strict=False, anchored=False, complete
             return 12.
         return .12 if c in SOFT else 1.
 
-    def substitute(a, b, edge):
+    def substitute(i, a, b, edge):
         target = readings.get(b, ())
         if strict and a in protected:
             target = target[:1]
-        if a == b or any(p in target for p in readings.get(a, ())):
+        sounds = (resolved[i],) if i in resolved else readings.get(a, ())
+        if a == b or any(p in target for p in sounds):
             return 0.
         if edge or a in protected or b in protected or (complete and (a not in SOFT or b not in SOFT)):
             return 12.
@@ -53,7 +73,7 @@ def matches(expected, heard, readings, *, strict=False, anchored=False, complete
         for j, b in enumerate(actual):
             # 多出来的实词和开头、结尾的漏字比句中同音识别误差更值得怀疑。
             drop = 12. if edge else omission(a) * (2 if i in (0, len(source) - 1) else 1)
-            new.append(min(costs[j] + substitute(a, b, edge), costs[j + 1] + drop, new[-1] + 2 * omission(b)))
+            new.append(min(costs[j] + substitute(i, a, b, edge), costs[j + 1] + drop, new[-1] + 2 * omission(b)))
         costs = new
     return costs[-1] <= max(.48, min(1.55, len(source) * .095))
 
@@ -120,7 +140,7 @@ class Check:
             confidence = 0.
         return b"".join(self.tokens[i] for i in distinct).decode("utf8", errors="replace" if draft else "ignore"), confidence
 
-    def accepts(self, text, pcm, *, strict=False, anchored=False, complete=False):
+    def accepts(self, text, pcm, *, strict=False, anchored=False, complete=False, lexical=False):
         heard = self.transcribe(pcm)
         if not heard and len(pcm) > 48000 * 1.15 and not re.search("[A-Za-z]", text):
             return False
@@ -133,4 +153,5 @@ class Check:
                 return False
             if not count:
                 return not heard
-        return matches(text, heard, self.readings, strict=strict, anchored=anchored, complete=complete)
+        return matches(text, heard, self.readings, strict=strict, anchored=anchored, complete=complete,
+                       lexical=lexical)

@@ -7,7 +7,6 @@ import json
 import queue
 import threading
 import time
-from datetime import datetime
 
 from .clock import timestamp_in_view
 from .llm import DeepSeekLLM, MockLLM
@@ -76,10 +75,11 @@ class Maintenance:
         if count >= 20:
             return
         payload.update(instance=self.brain.instance_no, handler=self.brain.handler_id,
+                       period=self.store.meta_get("handler_period", ""),
                        floor=self.brain._int_meta("handler_bound_msg_id"), bound_at=self.brain.handler_bound_at,
                        visibility_revision=self.brain._int_meta('memory_revision'))
         key = json.dumps([kind, payload['instance'], payload['scope'], payload['subject'],
-                          payload['handler'], payload['floor'], payload['visibility_revision'], version], ensure_ascii=False)
+                          payload['handler'], payload['period'], payload['floor'], payload['visibility_revision'], version], ensure_ascii=False)
         self.store.conn.execute("INSERT OR IGNORE INTO maintenance_tasks(job_key,kind,payload) VALUES(?,?,?)",
                                 (key, kind, json.dumps(payload, ensure_ascii=False)))
         self.store.conn.commit()
@@ -160,6 +160,7 @@ class Maintenance:
         if payload.get('visibility_revision', 0) != brain._int_meta('memory_revision'):
             return False
         if payload['scope'] == 'private' and (payload['handler'] != brain.handler_id or
+            payload.get('period', '') != self.store.meta_get("handler_period", "") or
             payload['floor'] != brain._int_meta('handler_bound_msg_id') or payload['bound_at'] != brain.handler_bound_at):
             return False
         if 'pending' in payload:

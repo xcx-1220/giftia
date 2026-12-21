@@ -1,0 +1,2301 @@
+{
+ "training": {
+  "source": "a2b1ce7bf6d8b1904763df334bab16ba5cbe1a8db00734ac36a8f19e67219290",
+  "counts": {
+   "train": 278,
+   "trainFrames": 10696,
+   "trainMarked": 1708,
+   "check": 69,
+   "checkFrames": 1477,
+   "checkMarked": 488,
+   "dev": 68,
+   "devFrames": 2730,
+   "devMarked": 412
+  },
+  "rejected": [
+   2,
+   8,
+   15,
+   33,
+   34,
+   35,
+   37,
+   57,
+   60,
+   61,
+   71,
+   93,
+   105,
+   112,
+   116,
+   118,
+   122,
+   123,
+   132,
+   137,
+   151,
+   155,
+   161,
+   162,
+   167,
+   180,
+   183,
+   198,
+   204,
+   205,
+   206,
+   210,
+   219,
+   226,
+   228,
+   232,
+   256,
+   259,
+   281,
+   286,
+   287,
+   289,
+   295,
+   298,
+   307,
+   312,
+   324,
+   341,
+   343,
+   346,
+   347,
+   349,
+   356,
+   362,
+   363,
+   371,
+   395,
+   399,
+   402,
+   410,
+   424,
+   435,
+   446,
+   451,
+   454
+  ],
+  "heads": [
+   {
+    "head": 0,
+    "baseline": 2.527902364730835,
+    "fitted": 2.364264488220215,
+    "epoch": 3
+   },
+   {
+    "head": 1,
+    "baseline": 3.5585825443267822,
+    "fitted": 3.5120348930358887,
+    "epoch": 2
+   },
+   {
+    "head": 2,
+    "baseline": 4.163797378540039,
+    "fitted": 4.1388983726501465,
+    "epoch": 2
+   },
+   {
+    "head": 3,
+    "baseline": 3.803722381591797,
+    "fitted": 3.773653507232666,
+    "epoch": 2
+   },
+   {
+    "head": 4,
+    "baseline": 4.5442094802856445,
+    "fitted": 4.522852420806885,
+    "epoch": 1
+   },
+   {
+    "head": 5,
+    "baseline": 4.640242576599121,
+    "fitted": 4.608013153076172,
+    "epoch": 2
+   },
+   {
+    "head": 6,
+    "baseline": 4.822566032409668,
+    "fitted": 4.812923908233643,
+    "epoch": 1
+   },
+   {
+    "head": 7,
+    "baseline": 4.745527267456055,
+    "fitted": 4.725128650665283,
+    "epoch": 1
+   }
+  ],
+  "dev": [
+   {
+    "gain": 0,
+    "frames": 2730,
+    "examples": 68,
+    "loss": 4.100819,
+    "improved": 0,
+    "onset": 3.218748,
+    "release": 3.838351,
+    "focus_frames": 412,
+    "focus": 4.301582,
+    "rest": 4.065135,
+    "soft": 4.11056,
+    "soft_examples": 27,
+    "short": 3.773859,
+    "short_examples": 14
+   },
+   {
+    "gain": 0.25,
+    "frames": 2730,
+    "examples": 68,
+    "loss": 4.078366,
+    "improved": 68,
+    "onset": 3.150626,
+    "release": 3.813439,
+    "focus_frames": 412,
+    "focus": 4.285809,
+    "rest": 4.041495,
+    "soft": 4.086962,
+    "soft_examples": 27,
+    "short": 3.744267,
+    "short_examples": 14
+   },
+   {
+    "gain": 0.45,
+    "frames": 2730,
+    "examples": 68,
+    "loss": 4.06572,
+    "improved": 68,
+    "onset": 3.106222,
+    "release": 3.799466,
+    "focus_frames": 412,
+    "focus": 4.277417,
+    "rest": 4.028093,
+    "soft": 4.073518,
+    "soft_examples": 27,
+    "short": 3.726647,
+    "short_examples": 14
+   },
+   {
+    "gain": 0.65,
+    "frames": 2730,
+    "examples": 68,
+    "loss": 4.058104,
+    "improved": 68,
+    "onset": 3.073529,
+    "release": 3.790824,
+    "focus_frames": 412,
+    "focus": 4.272987,
+    "rest": 4.01991,
+    "soft": 4.065012,
+    "soft_examples": 27,
+    "short": 3.714709,
+    "short_examples": 14
+   },
+   {
+    "gain": 0.8,
+    "frames": 2730,
+    "examples": 68,
+    "loss": 4.055806,
+    "improved": 68,
+    "onset": 3.056935,
+    "release": 3.787923,
+    "focus_frames": 412,
+    "focus": 4.272149,
+    "rest": 4.017352,
+    "soft": 4.062111,
+    "soft_examples": 27,
+    "short": 3.709842,
+    "short_examples": 14
+   },
+   {
+    "gain": 1.0,
+    "frames": 2730,
+    "examples": 68,
+    "loss": 4.057221,
+    "improved": 67,
+    "onset": 3.04516,
+    "release": 3.788877,
+    "focus_frames": 412,
+    "focus": 4.27448,
+    "rest": 4.018606,
+    "soft": 4.062741,
+    "soft_examples": 27,
+    "short": 3.707947,
+    "short_examples": 14
+   }
+  ],
+  "selectedGain": 0.65,
+  "check": [
+   {
+    "gain": 0,
+    "frames": 1477,
+    "examples": 69,
+    "loss": 3.886066,
+    "improved": 0,
+    "onset": 3.244404,
+    "release": 3.637513,
+    "focus_frames": 488,
+    "focus": 4.178975,
+    "rest": 3.741537,
+    "soft": 3.871407,
+    "soft_examples": 23,
+    "short": 3.814043,
+    "short_examples": 56
+   },
+   {
+    "gain": 0.65,
+    "frames": 1477,
+    "examples": 69,
+    "loss": 3.835362,
+    "improved": 69,
+    "onset": 3.081213,
+    "release": 3.587049,
+    "focus_frames": 488,
+    "focus": 4.146165,
+    "rest": 3.682002,
+    "soft": 3.815232,
+    "soft_examples": 23,
+    "short": 3.755227,
+    "short_examples": 56
+   }
+  ],
+  "reasons": {
+   "alignment": 57,
+   "transcript": 8
+  },
+  "pilots": {
+   "0.45": {
+    "weights": "f86cdc772aa66eb5776d9e27bbf3d3206d9aee89fc6430e3c8d4845fb6fea880",
+    "passed": 81,
+    "firstPass": 73,
+    "blocked": [
+     51,
+     52,
+     76
+    ]
+   },
+   "0.65": {
+    "weights": "fac65a0ce78bcc9cdae54cc838af1b873d22c2c22e4e52038e3a7c81c68a0d76",
+    "passed": 83,
+    "firstPass": 73,
+    "blocked": [
+     76
+    ]
+   },
+   "0.8": {
+    "weights": "1bc75a3be7c2c8706482917f6aca8eefd93eda28489b7ff6ae8e0ea430030dcc",
+    "passed": 82,
+    "firstPass": 71,
+    "blocked": [
+     53,
+     76
+    ]
+   }
+  }
+ },
+ "release": {
+  "base": "284b74992607ea7eb80f40835d229408a01eaa4680a042baea54b563afc94fce",
+  "target": "fac65a0ce78bcc9cdae54cc838af1b873d22c2c22e4e52038e3a7c81c68a0d76",
+  "adapter": "d07e9ea46f0213ebe0c99738348d47c92ade71f8b23e3d51133bb3f262a240ef",
+  "frames": "293bb9b0a678c1e4d44acca0dfaceef15b193e859e04c484f2f46a216cbbfec0",
+  "audio": "dd28e1a53a1d89df2cd2c356bcf2c5fbdc79cbe6fe7c12492af6c4dd445a02a9",
+  "clipsIncludingPreview": 180,
+  "deltaBytes": 9775410,
+  "deltaSha256": "c6382cfa9855d4ba588bbe883dd6ccf7e872b371779a51b45c89d27f1f02c677"
+ },
+ "openings": {
+  "silent": {
+   "overall": {
+    "total": 115,
+    "passed": 100,
+    "medianStartDb": -2.808
+   },
+   "by": "mood",
+   "groups": {
+    "bright": {
+     "total": 18,
+     "passed": 14,
+     "medianStartDb": -6.337
+    },
+    "calm": {
+     "total": 11,
+     "passed": 11,
+     "medianStartDb": -3.082
+    },
+    "curious": {
+     "total": 9,
+     "passed": 8,
+     "medianStartDb": 0.593
+    },
+    "firm": {
+     "total": 10,
+     "passed": 8,
+     "medianStartDb": 1.062
+    },
+    "quiet": {
+     "total": 18,
+     "passed": 13,
+     "medianStartDb": -2.962
+    },
+    "shy": {
+     "total": 18,
+     "passed": 15,
+     "medianStartDb": -4.397
+    },
+    "tender": {
+     "total": 19,
+     "passed": 19,
+     "medianStartDb": -2.819
+    },
+    "thoughtful": {
+     "total": 12,
+     "passed": 12,
+     "medianStartDb": -6.364
+    }
+   }
+  },
+  "alternate": {
+   "overall": {
+    "total": 115,
+    "passed": 100,
+    "medianStartDb": -1.601
+   },
+   "by": "mood",
+   "groups": {
+    "bright": {
+     "total": 18,
+     "passed": 13,
+     "medianStartDb": -0.43
+    },
+    "calm": {
+     "total": 11,
+     "passed": 9,
+     "medianStartDb": -0.407
+    },
+    "curious": {
+     "total": 9,
+     "passed": 8,
+     "medianStartDb": -1.651
+    },
+    "firm": {
+     "total": 10,
+     "passed": 10,
+     "medianStartDb": 0.015
+    },
+    "quiet": {
+     "total": 18,
+     "passed": 14,
+     "medianStartDb": -3.415
+    },
+    "shy": {
+     "total": 18,
+     "passed": 17,
+     "medianStartDb": -4.789
+    },
+    "tender": {
+     "total": 19,
+     "passed": 18,
+     "medianStartDb": -1.516
+    },
+    "thoughtful": {
+     "total": 12,
+     "passed": 11,
+     "medianStartDb": -10.203
+    }
+   }
+  },
+  "follow": {
+   "overall": {
+    "total": 80,
+    "passed": 74,
+    "medianStartDb": -7.337
+   },
+   "by": "seed",
+   "groups": {
+    "1234": {
+     "total": 20,
+     "passed": 19,
+     "medianStartDb": -8.41
+    },
+    "1729": {
+     "total": 20,
+     "passed": 15,
+     "medianStartDb": -3.783
+    },
+    "3107": {
+     "total": 20,
+     "passed": 20,
+     "medianStartDb": -8.858
+    },
+    "8521": {
+     "total": 20,
+     "passed": 20,
+     "medianStartDb": -5.69
+    }
+   }
+  }
+ },
+ "dev": {
+  "r6": {
+   "total": 84,
+   "firstPass": 77,
+   "usable": 84,
+   "firstMedian": 1.05825,
+   "betweenDb": 0.047,
+   "peak": 0.74157,
+   "gapMedian": 255.0,
+   "failures": [],
+   "deliveredParts": 120,
+   "seconds": 318.629,
+   "medianCharsPerSecond": 4.124,
+   "medianStartDb": -1.196,
+   "medianEndDb": -6.602,
+   "joins": 36,
+   "estimatedWaits": 1,
+   "maxEstimatedWaitMs": 1024,
+   "medianJoinMs": 206.5,
+   "readback": {
+    "firstScan": 77,
+    "extraSynthesis": 8,
+    "noWaveform": 0,
+    "preverifiedClips": 4,
+    "dynamicDelivered": 116,
+    "exact": 73,
+    "fewerChars": 6,
+    "fewerNonSoft": 0,
+    "completePinyin": 116,
+    "extraScans": 5,
+    "includingLexical": 116,
+    "longestFirstMs": 4166,
+    "longestInternalGapMs": 360
+   }
+  },
+  "r7BeforePacing": {
+   "total": 84,
+   "firstPass": 80,
+   "usable": 84,
+   "firstMedian": 1.033,
+   "betweenDb": 0.027,
+   "peak": 0.63791,
+   "gapMedian": 240,
+   "failures": [],
+   "deliveredParts": 119,
+   "seconds": 320.22,
+   "medianCharsPerSecond": 4.174,
+   "medianStartDb": -2.231,
+   "medianEndDb": -6.132,
+   "joins": 35,
+   "estimatedWaits": 0,
+   "maxEstimatedWaitMs": 0,
+   "medianJoinMs": 185,
+   "readback": {
+    "firstScan": 79,
+    "extraSynthesis": 4,
+    "noWaveform": 0,
+    "preverifiedClips": 4,
+    "dynamicDelivered": 115,
+    "exact": 72,
+    "fewerChars": 10,
+    "fewerNonSoft": 0,
+    "completePinyin": 115,
+    "extraScans": 3,
+    "includingLexical": 115,
+    "longestFirstMs": 2456,
+    "longestInternalGapMs": 360
+   }
+  },
+  "r7": {
+   "total": 84,
+   "firstPass": 80,
+   "usable": 84,
+   "firstMedian": 0.99755,
+   "betweenDb": 0.027,
+   "peak": 0.63791,
+   "gapMedian": 240,
+   "failures": [],
+   "deliveredParts": 121,
+   "seconds": 320.979,
+   "medianCharsPerSecond": 4.174,
+   "medianStartDb": -2.006,
+   "medianEndDb": -6.132,
+   "joins": 37,
+   "estimatedWaits": 1,
+   "maxEstimatedWaitMs": 1,
+   "medianJoinMs": 171,
+   "readback": {
+    "firstScan": 79,
+    "extraSynthesis": 4,
+    "noWaveform": 0,
+    "preverifiedClips": 4,
+    "dynamicDelivered": 117,
+    "exact": 74,
+    "fewerChars": 10,
+    "fewerNonSoft": 0,
+    "completePinyin": 117,
+    "extraScans": 3,
+    "includingLexical": 117,
+    "longestFirstMs": 2307,
+    "longestInternalGapMs": 360
+   }
+  }
+ },
+ "blind": {
+  "r6": {
+   "total": 32,
+   "firstPass": 22,
+   "usable": 30,
+   "firstMedian": 0.8587,
+   "betweenDb": 0.039,
+   "peak": 0.7922,
+   "gapMedian": 250,
+   "failures": [
+    15,
+    21
+   ],
+   "deliveredParts": 59,
+   "seconds": 142.255,
+   "medianCharsPerSecond": 4.071,
+   "medianStartDb": -0.237,
+   "medianEndDb": -6.514,
+   "joins": 29,
+   "estimatedWaits": 3,
+   "maxEstimatedWaitMs": 818,
+   "medianJoinMs": 140,
+   "readback": {
+    "firstScan": 22,
+    "extraSynthesis": 13,
+    "noWaveform": 1,
+    "dynamicDelivered": 59,
+    "exact": 46,
+    "fewerChars": 1,
+    "fewerNonSoft": 0,
+    "completePinyin": 59,
+    "preverifiedClips": 0,
+    "extraScans": 4,
+    "includingLexical": 59,
+    "longestFirstMs": 2077,
+    "longestInternalGapMs": 390
+   },
+   "byMood": {
+    "bright": {
+     "total": 4,
+     "firstPass": 3,
+     "usable": 4,
+     "firstMedian": 0.7794,
+     "betweenDb": 0.076,
+     "peak": 0.54391,
+     "gapMedian": 195.0,
+     "failures": [],
+     "deliveredParts": 8,
+     "seconds": 18.812,
+     "medianCharsPerSecond": 4.169,
+     "medianStartDb": -0.062,
+     "medianEndDb": -6.899,
+     "joins": 4,
+     "estimatedWaits": 0,
+     "maxEstimatedWaitMs": 0,
+     "medianJoinMs": 115.5
+    },
+    "calm": {
+     "total": 4,
+     "firstPass": 1,
+     "usable": 4,
+     "firstMedian": 0.92295,
+     "betweenDb": 0.025,
+     "peak": 0.60701,
+     "gapMedian": 190.0,
+     "failures": [],
+     "deliveredParts": 8,
+     "seconds": 19.168,
+     "medianCharsPerSecond": 3.733,
+     "medianStartDb": -1.294,
+     "medianEndDb": -9.302,
+     "joins": 4,
+     "estimatedWaits": 1,
+     "maxEstimatedWaitMs": 795,
+     "medianJoinMs": 137.0
+    },
+    "curious": {
+     "total": 4,
+     "firstPass": 3,
+     "usable": 3,
+     "firstMedian": 0.7859,
+     "betweenDb": 0.02,
+     "peak": 0.5922,
+     "gapMedian": 220.0,
+     "failures": [
+      1
+     ],
+     "deliveredParts": 7,
+     "seconds": 15.544,
+     "medianCharsPerSecond": 4.493,
+     "medianStartDb": 1.779,
+     "medianEndDb": -6.71,
+     "joins": 4,
+     "estimatedWaits": 0,
+     "maxEstimatedWaitMs": 0,
+     "medianJoinMs": 120.5
+    },
+    "firm": {
+     "total": 4,
+     "firstPass": 3,
+     "usable": 4,
+     "firstMedian": 0.9618,
+     "betweenDb": 0.123,
+     "peak": 0.7922,
+     "gapMedian": 235.0,
+     "failures": [],
+     "deliveredParts": 8,
+     "seconds": 18.582,
+     "medianCharsPerSecond": 4.057,
+     "medianStartDb": -2.637,
+     "medianEndDb": -4.909,
+     "joins": 4,
+     "estimatedWaits": 0,
+     "maxEstimatedWaitMs": 0,
+     "medianJoinMs": 208.0
+    },
+    "quiet": {
+     "total": 4,
+     "firstPass": 3,
+     "usable": 4,
+     "firstMedian": 0.8189,
+     "betweenDb": 0.011,
+     "peak": 0.51458,
+     "gapMedian": 300.0,
+     "failures": [],
+     "deliveredParts": 7,
+     "seconds": 18.494,
+     "medianCharsPerSecond": 3.958,
+     "medianStartDb": -14.459,
+     "medianEndDb": -7.002,
+     "joins": 3,
+     "estimatedWaits": 1,
+     "maxEstimatedWaitMs": 818,
+     "medianJoinMs": 170
+    },
+    "shy": {
+     "total": 4,
+     "firstPass": 3,
+     "usable": 4,
+     "firstMedian": 0.91545,
+     "betweenDb": 0.031,
+     "peak": 0.47752,
+     "gapMedian": 305.0,
+     "failures": [],
+     "deliveredParts": 8,
+     "seconds": 20.15,
+     "medianCharsPerSecond": 3.811,
+     "medianStartDb": -0.911,
+     "medianEndDb": -8.929,
+     "joins": 4,
+     "estimatedWaits": 0,
+     "maxEstimatedWaitMs": 0,
+     "medianJoinMs": 182.5
+    },
+    "tender": {
+     "total": 4,
+     "firstPass": 3,
+     "usable": 3,
+     "firstMedian": 0.7406,
+     "betweenDb": 0.018,
+     "peak": 0.49363,
+     "gapMedian": 400,
+     "failures": [
+      3
+     ],
+     "deliveredParts": 5,
+     "seconds": 11.389,
+     "medianCharsPerSecond": 4.231,
+     "medianStartDb": -1.055,
+     "medianEndDb": -4.569,
+     "joins": 2,
+     "estimatedWaits": 0,
+     "maxEstimatedWaitMs": 0,
+     "medianJoinMs": 180.5
+    },
+    "thoughtful": {
+     "total": 4,
+     "firstPass": 3,
+     "usable": 4,
+     "firstMedian": 0.9848,
+     "betweenDb": 0.034,
+     "peak": 0.59555,
+     "gapMedian": 315.0,
+     "failures": [],
+     "deliveredParts": 8,
+     "seconds": 20.116,
+     "medianCharsPerSecond": 3.975,
+     "medianStartDb": -0.141,
+     "medianEndDb": -5.182,
+     "joins": 4,
+     "estimatedWaits": 1,
+     "maxEstimatedWaitMs": 145,
+     "medianJoinMs": 181.5
+    }
+   }
+  },
+  "r7BeforeRepair": {
+   "total": 32,
+   "firstPass": 27,
+   "usable": 32,
+   "firstMedian": 0.8638,
+   "betweenDb": 0.04,
+   "peak": 0.6967,
+   "gapMedian": 220.0,
+   "failures": [],
+   "deliveredParts": 60,
+   "seconds": 151.735,
+   "medianCharsPerSecond": 4.032,
+   "medianStartDb": -0.742,
+   "medianEndDb": -5.124,
+   "joins": 28,
+   "estimatedWaits": 0,
+   "maxEstimatedWaitMs": 0,
+   "medianJoinMs": 122.0,
+   "readback": {
+    "firstScan": 27,
+    "extraSynthesis": 10,
+    "noWaveform": 1,
+    "dynamicDelivered": 60,
+    "exact": 46,
+    "fewerChars": 1,
+    "fewerNonSoft": 0,
+    "completePinyin": 60,
+    "preverifiedClips": 0,
+    "extraScans": 4,
+    "includingLexical": 60,
+    "longestFirstMs": 6450,
+    "longestInternalGapMs": 400
+   }
+  },
+  "r7": {
+   "total": 32,
+   "firstPass": 27,
+   "usable": 32,
+   "firstMedian": 0.90165,
+   "betweenDb": 0.04,
+   "peak": 0.6967,
+   "gapMedian": 230.0,
+   "failures": [],
+   "deliveredParts": 60,
+   "seconds": 150.989,
+   "medianCharsPerSecond": 4.046,
+   "medianStartDb": -0.742,
+   "medianEndDb": -5.081,
+   "joins": 28,
+   "estimatedWaits": 0,
+   "maxEstimatedWaitMs": 0,
+   "medianJoinMs": 125.0,
+   "readback": {
+    "firstScan": 27,
+    "extraSynthesis": 9,
+    "noWaveform": 1,
+    "dynamicDelivered": 60,
+    "exact": 46,
+    "fewerChars": 1,
+    "fewerNonSoft": 0,
+    "completePinyin": 60,
+    "preverifiedClips": 0,
+    "extraScans": 3,
+    "includingLexical": 60,
+    "longestFirstMs": 5897,
+    "longestInternalGapMs": 400
+   },
+   "byMood": {
+    "bright": {
+     "total": 4,
+     "firstPass": 3,
+     "usable": 4,
+     "firstMedian": 0.7343,
+     "betweenDb": 0.045,
+     "peak": 0.62514,
+     "gapMedian": 155.0,
+     "failures": [],
+     "deliveredParts": 8,
+     "seconds": 17.912,
+     "medianCharsPerSecond": 4.338,
+     "medianStartDb": -1.115,
+     "medianEndDb": -4.348,
+     "joins": 4,
+     "estimatedWaits": 0,
+     "maxEstimatedWaitMs": 0,
+     "medianJoinMs": 120.5
+    },
+    "calm": {
+     "total": 4,
+     "firstPass": 3,
+     "usable": 4,
+     "firstMedian": 0.97235,
+     "betweenDb": 0.018,
+     "peak": 0.67388,
+     "gapMedian": 220.0,
+     "failures": [],
+     "deliveredParts": 7,
+     "seconds": 17.924,
+     "medianCharsPerSecond": 4.168,
+     "medianStartDb": -0.274,
+     "medianEndDb": -4.286,
+     "joins": 3,
+     "estimatedWaits": 0,
+     "maxEstimatedWaitMs": 0,
+     "medianJoinMs": 107
+    },
+    "curious": {
+     "total": 4,
+     "firstPass": 4,
+     "usable": 4,
+     "firstMedian": 0.92765,
+     "betweenDb": 0.041,
+     "peak": 0.58165,
+     "gapMedian": 185.0,
+     "failures": [],
+     "deliveredParts": 7,
+     "seconds": 18.327,
+     "medianCharsPerSecond": 4.178,
+     "medianStartDb": -0.212,
+     "medianEndDb": -4.855,
+     "joins": 3,
+     "estimatedWaits": 0,
+     "maxEstimatedWaitMs": 0,
+     "medianJoinMs": 113
+    },
+    "firm": {
+     "total": 4,
+     "firstPass": 4,
+     "usable": 4,
+     "firstMedian": 0.92185,
+     "betweenDb": 0.02,
+     "peak": 0.6967,
+     "gapMedian": 200.0,
+     "failures": [],
+     "deliveredParts": 8,
+     "seconds": 19.716,
+     "medianCharsPerSecond": 3.6,
+     "medianStartDb": -0.988,
+     "medianEndDb": -4.899,
+     "joins": 4,
+     "estimatedWaits": 0,
+     "maxEstimatedWaitMs": 0,
+     "medianJoinMs": 190.0
+    },
+    "quiet": {
+     "total": 4,
+     "firstPass": 4,
+     "usable": 4,
+     "firstMedian": 0.74455,
+     "betweenDb": 0.033,
+     "peak": 0.54563,
+     "gapMedian": 250.0,
+     "failures": [],
+     "deliveredParts": 7,
+     "seconds": 17.522,
+     "medianCharsPerSecond": 4.021,
+     "medianStartDb": -16.529,
+     "medianEndDb": -6.62,
+     "joins": 3,
+     "estimatedWaits": 0,
+     "maxEstimatedWaitMs": 0,
+     "medianJoinMs": 148
+    },
+    "shy": {
+     "total": 4,
+     "firstPass": 3,
+     "usable": 4,
+     "firstMedian": 0.9489,
+     "betweenDb": 0.035,
+     "peak": 0.51424,
+     "gapMedian": 245.0,
+     "failures": [],
+     "deliveredParts": 8,
+     "seconds": 19.303,
+     "medianCharsPerSecond": 3.806,
+     "medianStartDb": 1.514,
+     "medianEndDb": -4.819,
+     "joins": 4,
+     "estimatedWaits": 0,
+     "maxEstimatedWaitMs": 0,
+     "medianJoinMs": 99.0
+    },
+    "tender": {
+     "total": 4,
+     "firstPass": 3,
+     "usable": 4,
+     "firstMedian": 0.841,
+     "betweenDb": 0.112,
+     "peak": 0.47657,
+     "gapMedian": 230.0,
+     "failures": [],
+     "deliveredParts": 7,
+     "seconds": 19.549,
+     "medianCharsPerSecond": 4.19,
+     "medianStartDb": -2.582,
+     "medianEndDb": -5.387,
+     "joins": 3,
+     "estimatedWaits": 0,
+     "maxEstimatedWaitMs": 0,
+     "medianJoinMs": 125
+    },
+    "thoughtful": {
+     "total": 4,
+     "firstPass": 3,
+     "usable": 4,
+     "firstMedian": 1.1571,
+     "betweenDb": 0.094,
+     "peak": 0.54156,
+     "gapMedian": 270.0,
+     "failures": [],
+     "deliveredParts": 8,
+     "seconds": 20.736,
+     "medianCharsPerSecond": 3.878,
+     "medianStartDb": -1.099,
+     "medianEndDb": -5.721,
+     "joins": 4,
+     "estimatedWaits": 0,
+     "maxEstimatedWaitMs": 0,
+     "medianJoinMs": 171.5
+    }
+   }
+  }
+ },
+ "long": {
+  "r6": {
+   "total": 4,
+   "firstPass": 2,
+   "usable": 4,
+   "firstMedian": 1.14865,
+   "betweenDb": 0.064,
+   "peak": 0.55645,
+   "gapMedian": 265.0,
+   "failures": [],
+   "deliveredParts": 25,
+   "seconds": 78.965,
+   "medianCharsPerSecond": 4.524,
+   "medianStartDb": 0.145,
+   "medianEndDb": -4.974,
+   "joins": 21,
+   "estimatedWaits": 2,
+   "maxEstimatedWaitMs": 500,
+   "medianJoinMs": 214,
+   "readback": {
+    "firstScan": 2,
+    "extraSynthesis": 2,
+    "noWaveform": 1,
+    "dynamicDelivered": 25,
+    "exact": 21,
+    "fewerChars": 1,
+    "fewerNonSoft": 0,
+    "completePinyin": 25,
+    "preverifiedClips": 0,
+    "extraScans": 2,
+    "includingLexical": 25,
+    "longestFirstMs": 1458,
+    "longestInternalGapMs": 300
+   }
+  },
+  "r7BeforePacing": {
+   "total": 4,
+   "firstPass": 3,
+   "usable": 4,
+   "firstMedian": 1.53075,
+   "betweenDb": 0.043,
+   "peak": 0.67378,
+   "gapMedian": 315.0,
+   "failures": [],
+   "deliveredParts": 24,
+   "seconds": 82.175,
+   "medianCharsPerSecond": 4.395,
+   "medianStartDb": -2.613,
+   "medianEndDb": -5.757,
+   "joins": 20,
+   "estimatedWaits": 0,
+   "maxEstimatedWaitMs": 0,
+   "medianJoinMs": 195.0,
+   "readback": {
+    "firstScan": 3,
+    "extraSynthesis": 1,
+    "noWaveform": 0,
+    "dynamicDelivered": 24,
+    "exact": 20,
+    "fewerChars": 1,
+    "fewerNonSoft": 0,
+    "completePinyin": 24,
+    "preverifiedClips": 0,
+    "extraScans": 1,
+    "includingLexical": 24,
+    "longestFirstMs": 1881,
+    "longestInternalGapMs": 370
+   }
+  },
+  "r7": {
+   "total": 4,
+   "firstPass": 4,
+   "usable": 4,
+   "firstMedian": 0.93045,
+   "betweenDb": 0.046,
+   "peak": 0.67378,
+   "gapMedian": 270.0,
+   "failures": [],
+   "deliveredParts": 27,
+   "seconds": 84.888,
+   "medianCharsPerSecond": 4.144,
+   "medianStartDb": -2.453,
+   "medianEndDb": -5.965,
+   "joins": 23,
+   "estimatedWaits": 0,
+   "maxEstimatedWaitMs": 0,
+   "medianJoinMs": 161,
+   "readback": {
+    "firstScan": 4,
+    "extraSynthesis": 0,
+    "noWaveform": 0,
+    "dynamicDelivered": 27,
+    "exact": 24,
+    "fewerChars": 1,
+    "fewerNonSoft": 0,
+    "completePinyin": 27,
+    "preverifiedClips": 0,
+    "extraScans": 0,
+    "includingLexical": 27,
+    "longestFirstMs": 1589,
+    "longestInternalGapMs": 370
+   }
+  }
+ },
+ "names": {
+  "r6": {
+   "total": 32,
+   "firstPass": 24,
+   "usable": 29,
+   "firstMedian": 1.1982,
+   "betweenDb": 0.004,
+   "peak": 0.89619,
+   "gapMedian": 100,
+   "failures": [
+    0,
+    17,
+    28
+   ],
+   "deliveredParts": 30,
+   "seconds": 82.78,
+   "medianCharsPerSecond": 4.228,
+   "medianStartDb": -2.06,
+   "medianEndDb": -4.889,
+   "joins": 1,
+   "estimatedWaits": 0,
+   "maxEstimatedWaitMs": 0,
+   "medianJoinMs": 101,
+   "readback": {
+    "firstScan": 24,
+    "extraSynthesis": 11,
+    "noWaveform": 0,
+    "dynamicDelivered": 30,
+    "exact": 20,
+    "fewerChars": 0,
+    "fewerNonSoft": 0,
+    "completePinyin": 30,
+    "preverifiedClips": 0,
+    "extraScans": 4,
+    "includingLexical": 30,
+    "longestFirstMs": 2804,
+    "longestInternalGapMs": 340
+   }
+  },
+  "r7BeforeRepair": {
+   "total": 32,
+   "firstPass": 28,
+   "usable": 30,
+   "firstMedian": 1.02715,
+   "betweenDb": 0.043,
+   "peak": 0.62042,
+   "gapMedian": 110,
+   "failures": [
+    0,
+    17
+   ],
+   "deliveredParts": 31,
+   "seconds": 86.396,
+   "medianCharsPerSecond": 4.032,
+   "medianStartDb": -2.046,
+   "medianEndDb": -5.382,
+   "joins": 1,
+   "estimatedWaits": 0,
+   "maxEstimatedWaitMs": 0,
+   "medianJoinMs": 109,
+   "readback": {
+    "firstScan": 28,
+    "extraSynthesis": 7,
+    "noWaveform": 0,
+    "dynamicDelivered": 31,
+    "exact": 22,
+    "fewerChars": 0,
+    "fewerNonSoft": 0,
+    "completePinyin": 31,
+    "preverifiedClips": 0,
+    "extraScans": 2,
+    "includingLexical": 31,
+    "longestFirstMs": 3100,
+    "longestInternalGapMs": 240
+   }
+  },
+  "r7": {
+   "total": 32,
+   "firstPass": 28,
+   "usable": 32,
+   "firstMedian": 1.0264,
+   "betweenDb": 0.043,
+   "peak": 0.62042,
+   "gapMedian": 110,
+   "failures": [],
+   "deliveredParts": 33,
+   "seconds": 91.932,
+   "medianCharsPerSecond": 4.032,
+   "medianStartDb": -2.046,
+   "medianEndDb": -5.314,
+   "joins": 1,
+   "estimatedWaits": 0,
+   "maxEstimatedWaitMs": 0,
+   "medianJoinMs": 109,
+   "readback": {
+    "firstScan": 28,
+    "extraSynthesis": 7,
+    "noWaveform": 0,
+    "dynamicDelivered": 33,
+    "exact": 23,
+    "fewerChars": 0,
+    "fewerNonSoft": 0,
+    "completePinyin": 33,
+    "preverifiedClips": 0,
+    "extraScans": 1,
+    "includingLexical": 33,
+    "longestFirstMs": 4071,
+    "longestInternalGapMs": 240
+   }
+  }
+ },
+ "followup": {
+  "r6": {
+   "total": 24,
+   "firstPass": 20,
+   "usable": 21,
+   "firstMedian": 1.1925,
+   "betweenDb": null,
+   "peak": 0.6214,
+   "gapMedian": null,
+   "failures": [
+    2,
+    14,
+    20
+   ],
+   "deliveredParts": 21,
+   "seconds": 60.808,
+   "medianCharsPerSecond": 4.364,
+   "medianStartDb": -2.362,
+   "medianEndDb": -5.337,
+   "joins": 0,
+   "estimatedWaits": 0,
+   "maxEstimatedWaitMs": 0,
+   "medianJoinMs": null,
+   "readback": {
+    "firstScan": 19,
+    "extraSynthesis": 6,
+    "noWaveform": 0,
+    "dynamicDelivered": 21,
+    "exact": 16,
+    "fewerChars": 0,
+    "fewerNonSoft": 0,
+    "completePinyin": 21,
+    "preverifiedClips": 0,
+    "extraScans": 6,
+    "includingLexical": 21,
+    "longestFirstMs": 2006,
+    "longestInternalGapMs": 310
+   }
+  },
+  "r7BeforeRepair": {
+   "total": 24,
+   "firstPass": 19,
+   "usable": 23,
+   "firstMedian": 1.0704,
+   "betweenDb": 0.096,
+   "peak": 0.58247,
+   "gapMedian": 120,
+   "failures": [
+    20
+   ],
+   "deliveredParts": 24,
+   "seconds": 67.682,
+   "medianCharsPerSecond": 4.292,
+   "medianStartDb": -0.937,
+   "medianEndDb": -4.933,
+   "joins": 1,
+   "estimatedWaits": 0,
+   "maxEstimatedWaitMs": 0,
+   "medianJoinMs": 121,
+   "readback": {
+    "firstScan": 19,
+    "extraSynthesis": 10,
+    "noWaveform": 0,
+    "dynamicDelivered": 24,
+    "exact": 17,
+    "fewerChars": 0,
+    "fewerNonSoft": 0,
+    "completePinyin": 24,
+    "preverifiedClips": 0,
+    "extraScans": 5,
+    "includingLexical": 24,
+    "longestFirstMs": 3103,
+    "longestInternalGapMs": 300
+   }
+  },
+  "r7": {
+   "total": 24,
+   "firstPass": 19,
+   "usable": 24,
+   "firstMedian": 1.1721,
+   "betweenDb": 0.096,
+   "peak": 0.58247,
+   "gapMedian": 120,
+   "failures": [],
+   "deliveredParts": 25,
+   "seconds": 70.44,
+   "medianCharsPerSecond": 4.298,
+   "medianStartDb": -0.954,
+   "medianEndDb": -5.043,
+   "joins": 1,
+   "estimatedWaits": 0,
+   "maxEstimatedWaitMs": 0,
+   "medianJoinMs": 121,
+   "readback": {
+    "firstScan": 19,
+    "extraSynthesis": 9,
+    "noWaveform": 0,
+    "dynamicDelivered": 25,
+    "exact": 18,
+    "fewerChars": 0,
+    "fewerNonSoft": 0,
+    "completePinyin": 25,
+    "preverifiedClips": 0,
+    "extraScans": 5,
+    "includingLexical": 25,
+    "longestFirstMs": 5377,
+    "longestInternalGapMs": 300
+   }
+  }
+ },
+ "initials": {
+  "r6": {
+   "total": 18,
+   "firstPass": 15,
+   "usable": 17,
+   "firstMedian": 1.0855,
+   "betweenDb": null,
+   "peak": 0.75343,
+   "gapMedian": null,
+   "failures": [
+    3
+   ],
+   "deliveredParts": 17,
+   "seconds": 40.976,
+   "medianCharsPerSecond": 3.822,
+   "medianStartDb": -15.074,
+   "medianEndDb": -6.374,
+   "joins": 0,
+   "estimatedWaits": 0,
+   "maxEstimatedWaitMs": 0,
+   "medianJoinMs": null,
+   "readback": {
+    "firstScan": 15,
+    "extraSynthesis": 4,
+    "noWaveform": 0,
+    "dynamicDelivered": 17,
+    "exact": 14,
+    "fewerChars": 0,
+    "fewerNonSoft": 0,
+    "completePinyin": 17,
+    "preverifiedClips": 0,
+    "extraScans": 0,
+    "includingLexical": 17,
+    "longestFirstMs": 2290,
+    "longestInternalGapMs": 340
+   }
+  },
+  "r7": {
+   "total": 18,
+   "firstPass": 14,
+   "usable": 17,
+   "firstMedian": 0.9983,
+   "betweenDb": null,
+   "peak": 0.73528,
+   "gapMedian": null,
+   "failures": [
+    13
+   ],
+   "deliveredParts": 17,
+   "seconds": 41.946,
+   "medianCharsPerSecond": 3.785,
+   "medianStartDb": -12.73,
+   "medianEndDb": -5.012,
+   "joins": 0,
+   "estimatedWaits": 0,
+   "maxEstimatedWaitMs": 0,
+   "medianJoinMs": null,
+   "readback": {
+    "firstScan": 14,
+    "extraSynthesis": 8,
+    "noWaveform": 0,
+    "dynamicDelivered": 17,
+    "exact": 15,
+    "fewerChars": 0,
+    "fewerNonSoft": 0,
+    "completePinyin": 17,
+    "preverifiedClips": 0,
+    "extraScans": 0,
+    "includingLexical": 17,
+    "longestFirstMs": 3680,
+    "longestInternalGapMs": 330
+   }
+  }
+ },
+ "continuous": {
+  "r6": {
+   "voice": "r6",
+   "paragraphs": 20,
+   "characters": 2975,
+   "source": "3daf33c318a03f3aee13a7116b1e514066aa32125836ae79a65b8154f1ae8593",
+   "speed": 1,
+   "elapsedSeconds": 625.78,
+   "delivered": 182,
+   "completeParagraphs": 17,
+   "attempted": 185,
+   "blocked": [
+    [
+     2,
+     1
+    ],
+    [
+     15,
+     7
+    ],
+    [
+     16,
+     5
+    ]
+   ],
+   "audioMs": 592887,
+   "longestUnblockedAudioMs": 411747,
+   "plannedMs": 22289,
+   "coldMs": 5857.57,
+   "medianSegmentMs": 1329.74,
+   "extraCount": 6,
+   "extraTotalMs": 4650.95,
+   "extraOver100ms": 4,
+   "maxExtraMs": 2231.33,
+   "memory": {
+    "peakWorkingSetMiB": 690.9,
+    "peakCommitMiB": 663.0
+   },
+   "processReplacements": 0,
+   "inParagraphJoins": 163,
+   "inParagraphOver100ms": 1,
+   "worstInParagraphMs": 633.81
+  },
+  "r7BeforeRepair": {
+   "voice": "r7",
+   "paragraphs": 20,
+   "characters": 2975,
+   "source": "3daf33c318a03f3aee13a7116b1e514066aa32125836ae79a65b8154f1ae8593",
+   "speed": 1,
+   "elapsedSeconds": 627.3,
+   "delivered": 178,
+   "completeParagraphs": 16,
+   "attempted": 182,
+   "blocked": [
+    [
+     2,
+     1
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     15,
+     7
+    ],
+    [
+     16,
+     5
+    ]
+   ],
+   "audioMs": 583165,
+   "longestUnblockedAudioMs": 217785,
+   "plannedMs": 17799,
+   "coldMs": 5507.74,
+   "medianSegmentMs": 1433.7,
+   "extraCount": 17,
+   "extraTotalMs": 20726.44,
+   "extraOver100ms": 13,
+   "maxExtraMs": 4978.24,
+   "memory": {
+    "peakWorkingSetMiB": 679.7,
+    "peakCommitMiB": 652.0
+   },
+   "processReplacements": 0,
+   "inParagraphJoins": 159,
+   "inParagraphOver100ms": 8,
+   "worstInParagraphMs": 4073.05
+  },
+  "r7BeforePacing": {
+   "voice": "r7",
+   "paragraphs": 20,
+   "characters": 2975,
+   "source": "3daf33c318a03f3aee13a7116b1e514066aa32125836ae79a65b8154f1ae8593",
+   "speed": 1,
+   "elapsedSeconds": 705.92,
+   "delivered": 205,
+   "completeParagraphs": 20,
+   "attempted": 205,
+   "blocked": [],
+   "audioMs": 665585,
+   "longestUnblockedAudioMs": 665585,
+   "plannedMs": 21342,
+   "coldMs": 5795.88,
+   "medianSegmentMs": 1376.71,
+   "extraCount": 15,
+   "extraTotalMs": 13081.07,
+   "extraOver100ms": 13,
+   "maxExtraMs": 2556.12,
+   "memory": {
+    "peakWorkingSetMiB": 697.3,
+    "peakCommitMiB": 668.7
+   },
+   "processReplacements": 0,
+   "inParagraphJoins": 185,
+   "inParagraphOver100ms": 11,
+   "worstInParagraphMs": 2556.12
+  },
+  "r7": {
+   "voice": "r7",
+   "paragraphs": 20,
+   "characters": 2975,
+   "source": "3daf33c318a03f3aee13a7116b1e514066aa32125836ae79a65b8154f1ae8593",
+   "speed": 1,
+   "elapsedSeconds": 705.69,
+   "delivered": 211,
+   "completeParagraphs": 20,
+   "attempted": 211,
+   "blocked": [],
+   "audioMs": 673147,
+   "longestUnblockedAudioMs": 673147,
+   "plannedMs": 21225,
+   "coldMs": 5379.94,
+   "medianSegmentMs": 1178.57,
+   "extraCount": 8,
+   "extraTotalMs": 5809.68,
+   "extraOver100ms": 7,
+   "maxExtraMs": 1958.14,
+   "memory": {
+    "peakWorkingSetMiB": 665.5,
+    "peakCommitMiB": 637.2
+   },
+   "processReplacements": 0,
+   "inParagraphJoins": 191,
+   "inParagraphOver100ms": 7,
+   "worstInParagraphMs": 1958.14
+  }
+ },
+ "worker": {
+  "installed": [
+   {
+    "version": "r6",
+    "cold": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 5223.26,
+     "durationMs": 2438,
+     "digest": "5d769c2abebbcf7b"
+    },
+    "stops": [
+     {
+      "delayMs": 50,
+      "stopMs": 97.02,
+      "workerReused": true,
+      "next": {
+       "text": "你想坐在这里吗？",
+       "ok": true,
+       "milliseconds": 685.29,
+       "durationMs": 1398,
+       "digest": "9c7135dcf408399f"
+      }
+     },
+     {
+      "delayMs": 180,
+      "stopMs": 14.51,
+      "workerReused": true,
+      "next": {
+       "text": "你想坐在这里吗？",
+       "ok": true,
+       "milliseconds": 697.65,
+       "durationMs": 1398,
+       "digest": "9c7135dcf408399f"
+      }
+     },
+     {
+      "delayMs": 450,
+      "stopMs": 87.5,
+      "workerReused": true,
+      "next": {
+       "text": "你想坐在这里吗？",
+       "ok": true,
+       "milliseconds": 653.17,
+       "durationMs": 1398,
+       "digest": "9c7135dcf408399f"
+      }
+     },
+     {
+      "delayMs": 850,
+      "stopMs": 138.98,
+      "workerReused": true,
+      "next": {
+       "text": "你想坐在这里吗？",
+       "ok": true,
+       "milliseconds": 656.92,
+       "durationMs": 1398,
+       "digest": "9c7135dcf408399f"
+      }
+     }
+    ],
+    "peakWorkingSetMiB": 625.6,
+    "workingSetMiB": 509.2,
+    "peakCommitMiB": 621.4,
+    "warm": [
+     {
+      "text": "我把第一张纸折起来了。",
+      "ok": true,
+      "milliseconds": 950.78,
+      "durationMs": 2438,
+      "digest": "5d769c2abebbcf7b"
+     },
+     {
+      "text": "你想坐在这里吗？",
+      "ok": true,
+      "milliseconds": 664.08,
+      "durationMs": 1398,
+      "digest": "9c7135dcf408399f"
+     },
+     {
+      "text": "那边的灯已经亮了。",
+      "ok": true,
+      "milliseconds": 787.78,
+      "durationMs": 1798,
+      "digest": "141f26d8be6e2d13"
+     },
+     {
+      "text": "窗台上有一只小鸟。",
+      "ok": true,
+      "milliseconds": 860.96,
+      "durationMs": 2128,
+      "digest": "fb0d1cb111dab42d"
+     }
+    ],
+    "short": [
+     {
+      "text": "等等。",
+      "ok": true,
+      "milliseconds": 410.59,
+      "durationMs": 558,
+      "digest": "1ee77b08293cb213"
+     },
+     {
+      "text": "让我重说。",
+      "ok": true,
+      "milliseconds": 604.83,
+      "durationMs": 1068,
+      "digest": "397abde5d072047b"
+     },
+     {
+      "text": "我记错了。",
+      "ok": true,
+      "milliseconds": 594.5,
+      "durationMs": 1068,
+      "digest": "9a7944c23cbadbee"
+     },
+     {
+      "text": "等我一下。",
+      "ok": true,
+      "milliseconds": 529.97,
+      "durationMs": 788,
+      "digest": "43b6d20f4a19d10f"
+     },
+     {
+      "text": "我在听呢。",
+      "ok": true,
+      "milliseconds": 1527.55,
+      "durationMs": 1048,
+      "digest": "648ac9009639be33"
+     },
+     {
+      "text": "我再想想。",
+      "ok": true,
+      "milliseconds": 572.83,
+      "durationMs": 978,
+      "digest": "4dbdad6fa26469e4"
+     },
+     {
+      "text": "你呢？",
+      "ok": true,
+      "milliseconds": 414.26,
+      "durationMs": 598,
+      "digest": "0e213f7bd66bb417"
+     },
+     {
+      "text": "后来呢？",
+      "ok": true,
+      "milliseconds": 569.03,
+      "durationMs": 958,
+      "digest": "cfc088fcfca5b73a"
+     }
+    ],
+    "warmMedianMs": 824.37,
+    "shortMedianMs": 570.93,
+    "after1200msPreparation": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 3782.43,
+     "durationMs": 2438,
+     "digest": "5d769c2abebbcf7b"
+    },
+    "preview": {
+     "text": "你回来了呀。我有件小事，想说给你听。",
+     "ok": true,
+     "milliseconds": 32.0,
+     "durationMs": 3888,
+     "digest": "8fb5298e1cea302d"
+    },
+    "afterPreview": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 1212.5,
+     "durationMs": 2438,
+     "digest": "5d769c2abebbcf7b"
+    }
+   },
+   {
+    "version": "r7",
+    "cold": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 5017.08,
+     "durationMs": 2378,
+     "digest": "71bf3e3510a2fd32"
+    },
+    "stops": [
+     {
+      "delayMs": 50,
+      "stopMs": 92.53,
+      "workerReused": true,
+      "next": {
+       "text": "你想坐在这里吗？",
+       "ok": true,
+       "milliseconds": 634.96,
+       "durationMs": 1328,
+       "digest": "68806e8cdd9da40a"
+      }
+     },
+     {
+      "delayMs": 180,
+      "stopMs": 10.89,
+      "workerReused": true,
+      "next": {
+       "text": "你想坐在这里吗？",
+       "ok": true,
+       "milliseconds": 633.28,
+       "durationMs": 1328,
+       "digest": "68806e8cdd9da40a"
+      }
+     },
+     {
+      "delayMs": 450,
+      "stopMs": 85.3,
+      "workerReused": true,
+      "next": {
+       "text": "你想坐在这里吗？",
+       "ok": true,
+       "milliseconds": 627.31,
+       "durationMs": 1328,
+       "digest": "68806e8cdd9da40a"
+      }
+     },
+     {
+      "delayMs": 850,
+      "stopMs": 21.35,
+      "workerReused": true,
+      "next": {
+       "text": "你想坐在这里吗？",
+       "ok": true,
+       "milliseconds": 616.11,
+       "durationMs": 1328,
+       "digest": "68806e8cdd9da40a"
+      }
+     }
+    ],
+    "peakWorkingSetMiB": 616.6,
+    "workingSetMiB": 506.2,
+    "peakCommitMiB": 611.2,
+    "warm": [
+     {
+      "text": "我把第一张纸折起来了。",
+      "ok": true,
+      "milliseconds": 841.62,
+      "durationMs": 2378,
+      "digest": "71bf3e3510a2fd32"
+     },
+     {
+      "text": "你想坐在这里吗？",
+      "ok": true,
+      "milliseconds": 628.62,
+      "durationMs": 1328,
+      "digest": "68806e8cdd9da40a"
+     },
+     {
+      "text": "那边的灯已经亮了。",
+      "ok": true,
+      "milliseconds": 705.78,
+      "durationMs": 1768,
+      "digest": "ba3c4a65d670563e"
+     },
+     {
+      "text": "窗台上有一只小鸟。",
+      "ok": true,
+      "milliseconds": 761.99,
+      "durationMs": 2088,
+      "digest": "0931a6e28aaa83fb"
+     }
+    ],
+    "short": [
+     {
+      "text": "等等。",
+      "ok": true,
+      "milliseconds": 2.44,
+      "durationMs": 648,
+      "digest": "e4cc0d0545ef6a2f"
+     },
+     {
+      "text": "让我重说。",
+      "ok": true,
+      "milliseconds": 2.07,
+      "durationMs": 1108,
+      "digest": "f58abe1b87c9896a"
+     },
+     {
+      "text": "我记错了。",
+      "ok": true,
+      "milliseconds": 2.09,
+      "durationMs": 1118,
+      "digest": "247c281f66dc1fad"
+     },
+     {
+      "text": "等我一下。",
+      "ok": true,
+      "milliseconds": 2.0,
+      "durationMs": 928,
+      "digest": "ab644f08f0945b8a"
+     },
+     {
+      "text": "我在听呢。",
+      "ok": true,
+      "milliseconds": 2.53,
+      "durationMs": 998,
+      "digest": "5b8d5ec186cf0088"
+     },
+     {
+      "text": "我再想想。",
+      "ok": true,
+      "milliseconds": 2.37,
+      "durationMs": 1128,
+      "digest": "429516f1b68f9348"
+     },
+     {
+      "text": "你呢？",
+      "ok": true,
+      "milliseconds": 2.09,
+      "durationMs": 648,
+      "digest": "d55fed8f614c4ece"
+     },
+     {
+      "text": "后来呢？",
+      "ok": true,
+      "milliseconds": 2.03,
+      "durationMs": 998,
+      "digest": "1d35a585b6a25c58"
+     }
+    ],
+    "warmMedianMs": 733.88,
+    "shortMedianMs": 2.09,
+    "after1200msPreparation": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 3907.98,
+     "durationMs": 2378,
+     "digest": "71bf3e3510a2fd32"
+    },
+    "preview": {
+     "text": "你回来了呀。我有件小事，想说给你听。",
+     "ok": true,
+     "milliseconds": 21.44,
+     "durationMs": 3458,
+     "digest": "8ffb7515491689c9"
+    },
+    "afterPreview": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 1561.13,
+     "durationMs": 2378,
+     "digest": "71bf3e3510a2fd32"
+    }
+   }
+  ],
+  "serial": {
+   "version": "r7",
+   "cold": {
+    "text": "我把第一张纸折起来了。",
+    "ok": true,
+    "milliseconds": 5320.14,
+    "durationMs": 2378,
+    "digest": "71bf3e3510a2fd32"
+   },
+   "stops": [
+    {
+     "delayMs": 50,
+     "stopMs": 82.69,
+     "workerReused": true,
+     "next": {
+      "text": "你想坐在这里吗？",
+      "ok": true,
+      "milliseconds": 765.22,
+      "durationMs": 1328,
+      "digest": "68806e8cdd9da40a"
+     }
+    },
+    {
+     "delayMs": 180,
+     "stopMs": 5.11,
+     "workerReused": true,
+     "next": {
+      "text": "你想坐在这里吗？",
+      "ok": true,
+      "milliseconds": 806.36,
+      "durationMs": 1328,
+      "digest": "68806e8cdd9da40a"
+     }
+    },
+    {
+     "delayMs": 450,
+     "stopMs": 19.35,
+     "workerReused": true,
+     "next": {
+      "text": "你想坐在这里吗？",
+      "ok": true,
+      "milliseconds": 808.68,
+      "durationMs": 1328,
+      "digest": "68806e8cdd9da40a"
+     }
+    },
+    {
+     "delayMs": 850,
+     "stopMs": 20.77,
+     "workerReused": true,
+     "next": {
+      "text": "你想坐在这里吗？",
+      "ok": true,
+      "milliseconds": 761.82,
+      "durationMs": 1328,
+      "digest": "68806e8cdd9da40a"
+     }
+    }
+   ],
+   "peakWorkingSetMiB": 575.3,
+   "workingSetMiB": 505.1,
+   "peakCommitMiB": 570.1,
+   "warm": [
+    {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 1123.07,
+     "durationMs": 2378,
+     "digest": "71bf3e3510a2fd32"
+    },
+    {
+     "text": "你想坐在这里吗？",
+     "ok": true,
+     "milliseconds": 752.97,
+     "durationMs": 1328,
+     "digest": "68806e8cdd9da40a"
+    },
+    {
+     "text": "那边的灯已经亮了。",
+     "ok": true,
+     "milliseconds": 877.15,
+     "durationMs": 1768,
+     "digest": "ba3c4a65d670563e"
+    },
+    {
+     "text": "窗台上有一只小鸟。",
+     "ok": true,
+     "milliseconds": 1039.46,
+     "durationMs": 2088,
+     "digest": "0931a6e28aaa83fb"
+    }
+   ],
+   "short": [
+    {
+     "text": "等等。",
+     "ok": true,
+     "milliseconds": 2.73,
+     "durationMs": 648,
+     "digest": "e4cc0d0545ef6a2f"
+    },
+    {
+     "text": "让我重说。",
+     "ok": true,
+     "milliseconds": 2.25,
+     "durationMs": 1108,
+     "digest": "f58abe1b87c9896a"
+    },
+    {
+     "text": "我记错了。",
+     "ok": true,
+     "milliseconds": 2.47,
+     "durationMs": 1118,
+     "digest": "247c281f66dc1fad"
+    },
+    {
+     "text": "等我一下。",
+     "ok": true,
+     "milliseconds": 2.57,
+     "durationMs": 928,
+     "digest": "ab644f08f0945b8a"
+    },
+    {
+     "text": "我在听呢。",
+     "ok": true,
+     "milliseconds": 2.28,
+     "durationMs": 998,
+     "digest": "5b8d5ec186cf0088"
+    },
+    {
+     "text": "我再想想。",
+     "ok": true,
+     "milliseconds": 2.18,
+     "durationMs": 1128,
+     "digest": "429516f1b68f9348"
+    },
+    {
+     "text": "你呢？",
+     "ok": true,
+     "milliseconds": 2.15,
+     "durationMs": 648,
+     "digest": "d55fed8f614c4ece"
+    },
+    {
+     "text": "后来呢？",
+     "ok": true,
+     "milliseconds": 2.05,
+     "durationMs": 998,
+     "digest": "1d35a585b6a25c58"
+    }
+   ],
+   "warmMedianMs": 958.31,
+   "shortMedianMs": 2.26,
+   "after1200msPreparation": {
+    "text": "我把第一张纸折起来了。",
+    "ok": true,
+    "milliseconds": 4114.6,
+    "durationMs": 2378,
+    "digest": "71bf3e3510a2fd32"
+   },
+   "preview": {
+    "text": "你回来了呀。我有件小事，想说给你听。",
+    "ok": true,
+    "milliseconds": 22.46,
+    "durationMs": 3458,
+    "digest": "8ffb7515491689c9"
+   },
+   "afterPreview": {
+    "text": "我把第一张纸折起来了。",
+    "ok": true,
+    "milliseconds": 1799.6,
+    "durationMs": 2378,
+    "digest": "71bf3e3510a2fd32"
+   }
+  },
+  "switch": [
+   {
+    "version": "r3",
+    "prebuilt": false,
+    "preview": {
+     "text": "你回来了呀。我有件小事，想说给你听。",
+     "ok": true,
+     "milliseconds": 7020.55,
+     "durationMs": 3460,
+     "digest": "e2e689a817770785"
+    },
+    "dynamic": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 1027.08,
+     "durationMs": 1980,
+     "digest": "1558e10d319ba56a"
+    },
+    "previousExited": true
+   },
+   {
+    "version": "r4",
+    "prebuilt": true,
+    "preview": {
+     "text": "你回来了呀。我有件小事，想说给你听。",
+     "ok": true,
+     "milliseconds": 16.16,
+     "durationMs": 3516,
+     "digest": "e48f4cef693572de"
+    },
+    "dynamic": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 8350.91,
+     "durationMs": 2426,
+     "digest": "8cd51906073aba64"
+    },
+    "previousExited": true
+   },
+   {
+    "version": "r5",
+    "prebuilt": true,
+    "preview": {
+     "text": "你回来了呀。我有件小事，想说给你听。",
+     "ok": true,
+     "milliseconds": 7.07,
+     "durationMs": 3338,
+     "digest": "70443bd97f751250"
+    },
+    "dynamic": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 7996.55,
+     "durationMs": 2158,
+     "digest": "0bc6c16e0f5075e9"
+    },
+    "previousExited": true
+   },
+   {
+    "version": "r6",
+    "prebuilt": true,
+    "preview": {
+     "text": "你回来了呀。我有件小事，想说给你听。",
+     "ok": true,
+     "milliseconds": 56.56,
+     "durationMs": 3888,
+     "digest": "8fb5298e1cea302d"
+    },
+    "dynamic": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 5063.6,
+     "durationMs": 2438,
+     "digest": "5d769c2abebbcf7b"
+    },
+    "previousExited": true
+   },
+   {
+    "version": "r7",
+    "prebuilt": true,
+    "preview": {
+     "text": "你回来了呀。我有件小事，想说给你听。",
+     "ok": true,
+     "milliseconds": 55.81,
+     "durationMs": 3458,
+     "digest": "8ffb7515491689c9"
+    },
+    "dynamic": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 5100.15,
+     "durationMs": 2378,
+     "digest": "71bf3e3510a2fd32"
+    },
+    "previousExited": true
+   },
+   {
+    "version": "r3",
+    "prebuilt": false,
+    "preview": {
+     "text": "你回来了呀。我有件小事，想说给你听。",
+     "ok": true,
+     "milliseconds": 6783.45,
+     "durationMs": 3460,
+     "digest": "e2e689a817770785"
+    },
+    "dynamic": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 1057.64,
+     "durationMs": 1980,
+     "digest": "1558e10d319ba56a"
+    },
+    "previousExited": true
+   }
+  ],
+  "handoff": {
+   "r6": {
+    "delayMs": 150,
+    "signalMs": 0.07,
+    "workerReused": true,
+    "busyRetries": 0,
+    "waitForNextMs": 4597.58,
+    "next": {
+     "text": "你想坐在这里吗？",
+     "ok": true,
+     "milliseconds": 4597.37,
+     "durationMs": 1398,
+     "digest": "9c7135dcf408399f"
+    }
+   },
+   "r7": {
+    "delayMs": 150,
+    "signalMs": 0.06,
+    "workerReused": true,
+    "busyRetries": 0,
+    "waitForNextMs": 4639.97,
+    "next": {
+     "text": "你想坐在这里吗？",
+     "ok": true,
+     "milliseconds": 4639.74,
+     "durationMs": 1328,
+     "digest": "68806e8cdd9da40a"
+    }
+   }
+  }
+ },
+ "demoR6": {
+  "dialogue": {
+   "total": 6,
+   "firstPass": 4,
+   "usable": 6,
+   "firstMedian": 1.46275,
+   "betweenDb": null,
+   "peak": 0.64034,
+   "gapMedian": null,
+   "failures": [],
+   "deliveredParts": 6,
+   "seconds": 15.248,
+   "medianCharsPerSecond": 3.796,
+   "medianStartDb": -3.79,
+   "medianEndDb": -4.997,
+   "joins": 0,
+   "estimatedWaits": 0,
+   "maxEstimatedWaitMs": 0,
+   "medianJoinMs": null
+  },
+  "reading": {
+   "total": 1,
+   "firstPass": 0,
+   "usable": 1,
+   "firstMedian": 1.0137,
+   "betweenDb": 0.061,
+   "peak": 0.48432,
+   "gapMedian": 270,
+   "failures": [],
+   "deliveredParts": 7,
+   "seconds": 19.434,
+   "medianCharsPerSecond": 3.911,
+   "medianStartDb": -4.839,
+   "medianEndDb": -4.374,
+   "joins": 6,
+   "estimatedWaits": 1,
+   "maxEstimatedWaitMs": 142,
+   "medianJoinMs": 236.0
+  },
+  "expressions": {
+   "total": 4,
+   "firstPass": 4,
+   "usable": 4,
+   "firstMedian": 0.8577,
+   "betweenDb": null,
+   "peak": 0.47475,
+   "gapMedian": null,
+   "failures": [],
+   "deliveredParts": 4,
+   "seconds": 7.282,
+   "medianCharsPerSecond": 4.412,
+   "medianStartDb": 0.575,
+   "medianEndDb": -10.192,
+   "joins": 0,
+   "estimatedWaits": 0,
+   "maxEstimatedWaitMs": 0,
+   "medianJoinMs": null
+  }
+ },
+ "demoR7": {
+  "dialogue": {
+   "total": 6,
+   "firstPass": 6,
+   "usable": 6,
+   "firstMedian": 1.2083,
+   "betweenDb": null,
+   "peak": 0.60527,
+   "gapMedian": null,
+   "failures": [],
+   "deliveredParts": 6,
+   "seconds": 14.778,
+   "medianCharsPerSecond": 3.856,
+   "medianStartDb": -3.525,
+   "medianEndDb": -3.82,
+   "joins": 0,
+   "estimatedWaits": 0,
+   "maxEstimatedWaitMs": 0,
+   "medianJoinMs": null
+  },
+  "reading": {
+   "total": 1,
+   "firstPass": 1,
+   "usable": 1,
+   "firstMedian": 0.9058,
+   "betweenDb": 0.021,
+   "peak": 0.46387,
+   "gapMedian": 260,
+   "failures": [],
+   "deliveredParts": 7,
+   "seconds": 19.028,
+   "medianCharsPerSecond": 3.994,
+   "medianStartDb": -8.831,
+   "medianEndDb": -4.63,
+   "joins": 6,
+   "estimatedWaits": 0,
+   "maxEstimatedWaitMs": 0,
+   "medianJoinMs": 208.0
+  },
+  "expressions": {
+   "total": 4,
+   "firstPass": 3,
+   "usable": 4,
+   "firstMedian": 0.91705,
+   "betweenDb": null,
+   "peak": 0.57413,
+   "gapMedian": null,
+   "failures": [],
+   "deliveredParts": 4,
+   "seconds": 8.262,
+   "medianCharsPerSecond": 3.911,
+   "medianStartDb": -0.62,
+   "medianEndDb": -8.518,
+   "joins": 0,
+   "estimatedWaits": 0,
+   "maxEstimatedWaitMs": 0,
+   "medianJoinMs": null
+  }
+ }
+}

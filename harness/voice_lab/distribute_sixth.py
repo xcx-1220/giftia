@@ -1,7 +1,8 @@
-"""Build or atomically install a verified R6 sibling of R5. Standard library only."""
+"""Build or atomically install a verified R6 or R7 sibling. Standard library only."""
 from __future__ import annotations
 
 from argparse import ArgumentParser
+from dataclasses import dataclass
 from hashlib import file_digest, sha256
 from pathlib import Path
 import json
@@ -24,16 +25,48 @@ AUDIO = "4a08dfb1ec19f303fdeb1a45c2873a49bca92b506b75ebe0d25e9773578e2da9"
 GAIN = .65
 CLIPS = 112
 SLICE = 768 * 1024
-# The eight R5 acoustic heads follow this exact layout. Never accept file offsets from the patch.
+# The eight acoustic heads follow this exact layout. Never accept file offsets from the patch.
 OFFSETS = tuple(32292864 + 2 * SLICE * i for i in range(8))
 LIMIT = 16_000_000
 PREFIX = b"Xiyin-R6\x01"
 HEADER = struct.Struct(">28sI")
 
 
+@dataclass(frozen=True)
+class Release:
+    """Local allow-list. Neither file paths nor offsets, formats or expected hashes come from the patch."""
+    OLD: str
+    NEW: str
+    START: str
+    TARGET: str
+    MODEL: str
+    ADAPTER: str
+    FRAMES: str
+    AUDIO: str
+    GAIN: float
+    CLIPS: int
+    PREFIX: bytes
+
+    def verify_model(self, folder):
+        return verify_model(folder, self)
+
+    def audio_files(self, folder):
+        return audio_files(folder, self)
+
+
+R6 = Release(OLD, NEW, START, TARGET, MODELS[NEW], ADAPTER, FRAMES, AUDIO, GAIN, CLIPS, PREFIX)
+R7 = Release(NEW, "xiyin-nano-zh-ort-1.28.0-r7", TARGET,
+             "fac65a0ce78bcc9cdae54cc838af1b873d22c2c22e4e52038e3a7c81c68a0d76",
+             "09c8fc0e911851b4a6780d373604222ab138884fd4b2637c444084e66c4c6188",
+             "d07e9ea46f0213ebe0c99738348d47c92ade71f8b23e3d51133bb3f262a240ef",
+             "293bb9b0a678c1e4d44acca0dfaceef15b193e859e04c484f2f46a216cbbfec0",
+             "dd28e1a53a1d89df2cd2c356bcf2c5fbdc79cbe6fe7c12492af6c4dd445a02a9",
+             .65, 180, b"Xiyin-R7\x01")
+
+
 def require(ok, subject="package"):
     if not ok:
-        raise ValueError(f"Unexpected R6 {subject}")
+        raise ValueError(f"Unexpected voice {subject}")
 
 
 def signature(path):
@@ -45,20 +78,21 @@ def fingerprint(marks):
     return sha256(json.dumps(marks, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def verify_model(folder):
+def verify_model(folder, release=R6):
     marks = json.loads((folder / "files.json").read_bytes())
-    require(fingerprint(marks) == MODELS.get(folder.name), "manifest")
+    expected = {release.OLD: MODELS[release.OLD], release.NEW: release.MODEL}
+    require(fingerprint(marks) == expected.get(folder.name), "manifest")
     for name, value in marks.items():
         path = folder / "model" / name
         require(not path.is_symlink() and path.is_file() and signature(path) == value, name)
     return marks
 
 
-def audio_files(folder):
+def audio_files(folder, release=R6):
     clips = {path.name: path for path in (folder / "short").iterdir()}
     clips["preview.wav"] = folder / "preview.wav"
-    require(len(clips) == CLIPS and all(not p.is_symlink() and p.is_file() for p in clips.values()), "clips")
-    require(fingerprint({k: signature(p) for k, p in clips.items()}) == AUDIO, "clip digests")
+    require(len(clips) == release.CLIPS and all(not p.is_symlink() and p.is_file() for p in clips.values()), "clips")
+    require(fingerprint({k: signature(p) for k, p in clips.items()}) == release.AUDIO, "clip digests")
     return clips
 
 
@@ -67,17 +101,17 @@ def xor(a, b):
     return (int.from_bytes(a, "little") ^ int.from_bytes(b, "little")).to_bytes(SLICE, "little")
 
 
-def build(root, package):
-    base, new = root / OLD, root / NEW
+def build(root, package, release=R6):
+    base, new = root / release.OLD, root / release.NEW
     for folder in (base, new):
-        verify_model(folder)
-    delta = bytearray(PREFIX)
+        verify_model(folder, release)
+    delta = bytearray(release.PREFIX)
     with (base / "model/q.data").open("rb") as source, (new / "model/q.data").open("rb") as target:
         for position in OFFSETS:
             source.seek(position)
             target.seek(position)
             delta.extend(xor(source.read(SLICE), target.read(SLICE)))
-    for name, path in sorted(audio_files(new).items()):
+    for name, path in sorted(audio_files(new, release).items()):
         delta.extend(HEADER.pack(name.encode("ascii"), path.stat().st_size))
         delta.extend(path.read_bytes())
     require(len(delta) < LIMIT, "payload size")
@@ -86,20 +120,20 @@ def build(root, package):
     print(signature(package), package.stat().st_size)
 
 
-def read_delta(package, expected):
+def read_delta(package, expected, release=R6):
     require(not package.is_symlink() and package.is_file() and package.stat().st_size < LIMIT, "input")
     blob = package.read_bytes()
     require(sha256(blob).hexdigest() == expected, "digest")
     z = zlib.decompressobj()
     data = z.decompress(blob, LIMIT)
-    require(z.eof and not z.unused_data and not z.unconsumed_tail and data.startswith(PREFIX), "compressed data")
-    require(len(PREFIX) + len(OFFSETS) * SLICE < len(data) < LIMIT, "contents")
-    return memoryview(data)[len(PREFIX):]
+    require(z.eof and not z.unused_data and not z.unconsumed_tail and data.startswith(release.PREFIX), "compressed data")
+    require(len(release.PREFIX) + len(OFFSETS) * SLICE < len(data) < LIMIT, "contents")
+    return memoryview(data)[len(release.PREFIX):]
 
 
-def update(stage, parts):
+def update(stage, parts, release=R6):
     data = stage / "model/q.data"
-    require(not data.is_symlink() and data.stat().st_nlink == 1 and signature(data) == START, "staged weights")
+    require(not data.is_symlink() and data.stat().st_nlink == 1 and signature(data) == release.START, "staged weights")
     with data.open("r+b") as f:
         for offset in OFFSETS:
             f.seek(offset)
@@ -107,9 +141,9 @@ def update(stage, parts):
             f.seek(offset)
             f.write(changed)
             parts = parts[SLICE:]
-    require(signature(data) == TARGET, "updated weights")
+    require(signature(data) == release.TARGET, "updated weights")
     (stage / "short").mkdir()
-    for _ in range(CLIPS):
+    for _ in range(release.CLIPS):
         require(len(parts) >= HEADER.size, "clip header")
         raw, size = HEADER.unpack(parts[:HEADER.size])
         name = raw.rstrip(b"\0").decode("ascii")
@@ -121,11 +155,11 @@ def update(stage, parts):
             f.write(parts[:size])
         parts = parts[size:]
     require(not len(parts), "suffix")
-    audio_files(stage)
+    audio_files(stage, release)
 
 
-def install(root, package, expected):
-    base, dest = root / OLD, root / NEW
+def install(root, package, expected, release=R6):
+    base, dest = root / release.OLD, root / release.NEW
     require(root.is_absolute() and root.resolve() == root and not dest.exists() and not dest.is_symlink(), "target")
     require((base / "python").is_dir() and (base / "model").is_dir(), "base")
     if os.name == "posix":
@@ -134,32 +168,34 @@ def install(root, package, expected):
         require(not path.is_symlink() and (path.is_dir() or path.is_file()), "base entry")
         if os.name == "posix":
             require(path.stat().st_uid == 0 and not path.stat().st_mode & 0o022, "permissions")
-    marks = verify_model(base)
-    parts = read_delta(package, expected)
+    marks = verify_model(base, release)
+    parts = read_delta(package, expected, release)
     with tempfile.TemporaryDirectory(dir=root) as tmp:
-        stage = Path(tmp) / NEW
+        stage = Path(tmp) / release.NEW
         (stage / "model").mkdir(parents=True)
         for name in marks:
             shutil.copyfile(base / "model" / name, stage / "model" / name)
-        update(stage, parts)
-        marks["q.data"] = TARGET
+        update(stage, parts, release)
+        marks["q.data"] = release.TARGET
         (stage / "files.json").write_text(json.dumps(marks, indent=1), encoding="utf8")
-        verify_model(stage)
+        verify_model(stage, release)
         shutil.copytree(base / "python", stage / "python")
         require(not dest.exists() and not dest.is_symlink(), "target")
         stage.rename(dest)
-    print("verified", NEW, TARGET, "short", CLIPS - 1)
+    print("verified", release.NEW, release.TARGET, "short", release.CLIPS - 1)
 
 
 if __name__ == "__main__":
     cli = ArgumentParser(description=__doc__)
     cli.add_argument("root", type=Path)
     cli.add_argument("delta", type=Path)
+    cli.add_argument("--seventh", action="store_true", help="R6 to R7, preserving the original R6 directory")
     task = cli.add_mutually_exclusive_group(required=True)
     task.add_argument("--build", action="store_true")
     task.add_argument("--install", metavar="SHA256")
     args = cli.parse_args()
+    release = R7 if args.seventh else R6
     if args.build:
-        build(args.root, args.delta)
+        build(args.root, args.delta, release)
     else:
-        install(args.root, args.delta, args.install)
+        install(args.root, args.delta, args.install, release)

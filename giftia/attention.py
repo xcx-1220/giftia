@@ -2,17 +2,20 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import timedelta
 import re
 
 from .attunement import ALONE, CRITICAL, DELICATE, DIRECT, FREE, PRACTICAL, SELF_CORRECTION
 from .biography import notice, review
 from .character import reset_requested
+from .clock import timestamp_in_view
 from .continuity import INTERESTS, asks_about_other, connect, mixed, movement
 from .conversation import asks_question
 from .growth import quiet_context
 from .identity import without_address
 from .psyche import Decision, evidence
 from .routine import rhythm
+from . import encounters, questions
 
 # These directions change the next move. They never label the partner or dictate a result.
 ANGLES = {
@@ -62,7 +65,22 @@ class Attention:
         return len(self.candidates) > 1 and self.candidates[0].value-self.candidates[1].value < .09
 
 
-def choose(mind, text, u, now, base, *, recent=(), studio=None, reading=None, daily=True):
+def giving_space(prompt, now):
+    if not prompt or prompt.get("recalled"):
+        return False
+    try:
+        gap = now - timestamp_in_view(prompt["ts"], now)
+    except (KeyError, ValueError, TypeError, OverflowError):
+        return False
+    if not timedelta() <= gap <= timedelta(minutes=45):
+        return False
+    text = prompt["content"]
+    return bool((ALONE.search(text) or encounters.PAUSE.search(text) and re.search(
+        r"不(?:想|要)?(?:说|聊|谈|提)|别(?:聊|说|谈|再提)|换个话题|先到这|改天再[谈聊说]", text))
+        and not encounters.EXTERNAL.search(text))
+
+
+def choose(mind, text, u, now, base, *, recent=(), studio=None, reading=None, daily=True, life=None):
     """No writes. No new inference. Evidence is checked again by the delivery adapter."""
     body = rhythm(now, recent, mind.feelings_at(now)) if daily else None
     energy = body.energy if body else .75
@@ -78,7 +96,7 @@ def choose(mind, text, u, now, base, *, recent=(), studio=None, reading=None, da
             add(d, 1., reason)
         ordered = sorted((o for o, _ in choices), key=lambda x: -x.value)
         return Attention(d, tuple(ordered), confidence, round(energy, 3), tuple(dict.fromkeys(inhibited)),
-                         project or d.action == "project", learned)
+                         project or d.action == "project", learned or (d.action == "project" and c.active))
 
     if u.blocked or CRITICAL.search(text) or SELF_CORRECTION.search(without_address(text).strip()):
         inhibited.extend(("project", "play", "association"))
@@ -110,11 +128,41 @@ def choose(mind, text, u, now, base, *, recent=(), studio=None, reading=None, da
         if base.action in ("share", "motive", "activity", "project", "light", "daily", "future", "new_topic"):
             base = Decision("rest", "放下自己的话题，只顾他眼前说的事，别再追问。")
         return finish(base, "boundary", "explicit")
+    # The older layer may recognise only one of several delivered exchanges.
+    # Prefer the more specific account only when it also covers the latest evidence.
+    if (c.active and not mind.pending_repair and not u.pressure and not u.hurt
+            and base.action in ("impression","reconsider","growth")
+            and (observed := encounters.about(mind, text, now))
+            and max(observed.sources, default=0) >= max(base.sources, default=0)
+            and (base.action != "growth" or len(observed.sources)>len(base.sources))):
+        return finish(observed, "reflection", "evidence", learned=True)
     if (c.active and not mind.pending_repair and not u.pressure and not u.hurt
             and base.action in SOFT + REVIEW + ("project", "explore_alone", "preference", "disclose")):
+        if gift := questions.precious(mind, text, now, studio, life):
+            return finish(gift, "keepsake", "tentative", project=bool(studio), learned=True)
+        if observed := encounters.about(mind, text, now):
+            return finish(observed, "reflection", "evidence", learned=True)
+        if (base.action != "project" and (questions.REFER.search(text) or questions.RETURNING.search(text))
+                and (direct := questions.arise(mind, text, now, studio, explicit=True))):
+            d = direct[0]
+            return finish(d, "thought", "unknown" if d.missing else "outline" if d.action == "later_outline"
+                          else "tentative", project=bool(studio), learned=True)
         if memory := review(mind, text, now, studio):
             return finish(memory, "reflection", "evidence" if memory.sources else "outline",
                           project=memory.action == "practice_review", learned=True)
+    if (c.active and base.action in SOFT and not (u.invited or u.resolved or u.joint or u.ask_opinion
+            or u.ask_plan or u.ask_taste or u.ask_past or u.ask_motive or u.ask_relation or u.ask_feeling
+            or u.ask_self or u.act or asks_question(text) or DIRECT.search(text) or PRACTICAL.search(text)
+            or REQUEST.search(text) or FREE.search(text) or GOODBYE.search(text)
+            or re.search("回来[啦了]|好点了|聊吧|继续聊|想听你|来陪我|说个笑话",text))):
+        # “想自己待会儿”后的第一句闲话，不自动解读为邀请她另起一个话题。
+        prompt = next((m for m in reversed(recent) if m["role"] == "user"), None)
+        if (giving_space(prompt, now) and not
+                re.search(r"不想(?:自己|一个人|独处)|不想静|[他她]想|[「“《]|如果",prompt["content"])
+                and not (reading and reading.kind not in ("glimpse", "listen"))):
+            inhibited.extend(("project", "play", "association"))
+            return finish(Decision("room_again", "轻轻接住这句话本身。先陪他待一会儿，别急着开新话题或问为什么。",
+                                   (prompt["id"],)), "boundary", "explicit")
     if base.action not in SOFT + REVIEW or (reading and reading.kind != "glimpse"):
         return finish(base, "reading" if reading else "commitment", "tentative" if reading else "evidence")
     if REVISION.search(text):
@@ -142,10 +190,12 @@ def choose(mind, text, u, now, base, *, recent=(), studio=None, reading=None, da
     free = bool(FREE.search(text))
     opinion = bool(u.ask_opinion or "分歧" in u.tags or "鼓励" in u.tags
                    or re.search(r"你.{0,5}(?:怎么选|怎么定|更在意|更想要|同意吗)|自己的看法", text))
+    options = list(encounters.opportunities(mind, text, u, free=free, opinion=opinion, energy=energy,
+                                            recent=recent, now=now))
     if (asks_about_other(text) or DIRECT.search(text) or PRACTICAL.search(text) or REQUEST.search(text)
-            or (asks_question(text) and not (free or opinion))):
+            or (asks_question(text) and not (free or opinion or options))):
         return finish(base, "explicit")
-    if (not mind.joke_boundary and c.welcomes_play(now) and not u.act
+    if (not mind.joke_boundary and mind.later.bias("play") >= 0 and c.welcomes_play(now) and not u.act
             and not REQUEST.search(text) and not DELICATE.search(text)):
         if shared := c.custom(text, now):
             name, refs = shared
@@ -163,15 +213,23 @@ def choose(mind, text, u, now, base, *, recent=(), studio=None, reading=None, da
     if GOODBYE.search(text) or u.act or u.ask_feeling or u.ask_motive:
         return finish(base, "explicit")
     # Avoid treating every sentence as an invitation. Repeated advice is not spontaneity.
-    if not (free or opinion or OPEN.search(text)) or len(text) > 180 or (mind.busy and not u.resolved):
+    thought = None
+    if (not (u.affects or u.joint or u.vulnerable or u.pressure or u.invited or u.ask_plan or mind.busy)
+            and not (body and body.resting)):
+        thought = questions.arise(mind, text, now, studio, energy=energy)
+    if not (free or opinion or options or thought or OPEN.search(text)) or len(text) > 180 or (mind.busy and not u.resolved):
         return finish(base, "listen")
-    if base.action and not free and base.action != "frank":
+    if base.action and not free and base.action != "frank" and not (thought and base.action in ("daily", "activity", "light")):
         return finish(base, "specific")
     wait = .38 + max(0., .6-energy) * .5
     if base.action:
         add(base, .75 if base.action == "frank" else .65, "pending")
     else:
         add(base, wait, "room")
+    if thought:
+        add(*thought, "project")
+    for option in options:
+        add(*option)
     layers = c.layers(now)
     active_days, themes = studio.quiet_days() if studio and free else (0, 0)
     if active_days >= 4 and themes and not opinion and not (body and body.resting):
@@ -184,8 +242,11 @@ def choose(mind, text, u, now, base, *, recent=(), studio=None, reading=None, da
                or (body and body.resting)) and (detail := notice(studio, text, now, recent))):
         add(*detail, "project")
     for key, layer in layers.items():
-        if key == "play" and (mind.joke_boundary or opinion or (body and body.resting) or DELICATE.search(text)
+        if key == "play" and (mind.joke_boundary or mind.later.bias("play") < 0 or opinion or (body and body.resting) or DELICATE.search(text)
                               or u.vulnerable or re.search(r"想聊聊|说正事|认真|有个问题|先听|[别不]逗", text)):
+            inhibited.append(key)
+            continue
+        if key == "candor" and mind.later.bias("opinion") < 0:
             inhibited.append(key)
             continue
         if key == "candor" and not (opinion or free or OPEN.search(text)):

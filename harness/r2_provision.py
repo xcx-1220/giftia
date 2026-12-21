@@ -11,7 +11,7 @@ from secrets import token_hex
 from giftia.config import load_env_file
 from r2_preflight import reader
 from release_config import DIGEST, WebRelease
-from web_history import datum, history_identity
+from web_history import datum, history_identity, owner_period
 
 
 def main():
@@ -32,13 +32,13 @@ def main():
         db.execute('BEGIN')
         owner = datum(db, 'state', 'handler_id')
         instance, matches, bound, watermark = history_identity(db, owner)
+        epoch = [instance, owner, *owner_period(db, bound, watermark)]
         if not matches:
             raise ValueError('The Giftia database has no bound owner')
     load_env_file(args.env_file)
     secret = os.environ.get('AILA_WEB_SECRET', '').strip()
     if not secret:
         raise ValueError('The old owner credential is missing')
-    epoch = [instance, owner, bound, watermark]
     token = 'owner.' + hmac.new(secret.encode('utf-8'), b'aila-web', sha256).hexdigest()
     old_owner = sha256((token + ':' + json.dumps(epoch)).encode()).hexdigest()
     guest = 'web-r2-guest-' + token_hex(12)

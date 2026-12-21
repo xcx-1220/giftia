@@ -143,9 +143,8 @@ class RoleService:
         self.finish_pending_recycle()
 
     def binding(self, principal):
-        owner = self.hub.handler_id == principal
-        bound = [self.hub.handler_bound_at, self.hub._int_meta("handler_bound_msg_id")]
-        return json.dumps([self.hub.instance_no, PURPOSE, principal, bound if owner else None])
+        owner, bound = self.hub.handler_binding()
+        return json.dumps([self.hub.instance_no, PURPOSE, principal, bound if owner == principal else None])
 
     def saved(self, principal, request_id):
         return self.db.execute("SELECT * FROM harness_turns WHERE principal=? AND purpose=? AND request_id=?",
@@ -374,8 +373,7 @@ class RoleService:
                     finally:
                         self.hub.preparing = False
                     reply = finish_flash_reply(text, reply, recent)
-                if (self.hub.last_beat or self.hub.last_decision.missing) and not (
-                        turn.document or saw_tool or turn.tool_results
+                if not (turn.document or saw_tool or turn.tool_results
                         or (turn.source_slots and MEMORY_MARKER.search(reply))):
                     reply = self.hub.finish_spoken_reply(text, reply)
                 if before_commit is not None:

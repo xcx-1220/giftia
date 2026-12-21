@@ -1,0 +1,193 @@
+{
+  "seed": 123,
+  "synthetic": true,
+  "externalCalls": 0,
+  "upgrade": {
+    "fromCommit": "0049a5e073eb",
+    "previousDays": 366,
+    "oldWorks": 22,
+    "oldSteps": 133,
+    "oldChoices": 141,
+    "unchangedOriginals": true,
+    "oldHistory": "862122cda0c8fd228ca3e073453d36cd",
+    "elapsedAfterUpgrade": 44,
+    "protectedWorkCount": 2,
+    "restoredTalks": 1,
+    "rollbackChecks": [
+      "v9-write",
+      "new-short-book",
+      "old-pause",
+      "old-removal",
+      "old-artifact-duet",
+      "same-reading-before-and-after",
+      "no-copy-after-removal"
+    ]
+  },
+  "calendar": {
+    "days": 1095,
+    "restarts": 18,
+    "initialSyntheticDialogue": 1,
+    "weekly": {
+      "steps": 3,
+      "units": 6
+    },
+    "choiceDays": 407,
+    "art": {
+      "nonogram": 30,
+      "weave": 48,
+      "melody": 39
+    },
+    "collaboration": {
+      "chosen": 9,
+      "make": 9,
+      "differentFavorite": 4,
+      "give": 3
+    },
+    "authorizations": [
+      [
+        96,
+        "weave",
+        1,
+        1
+      ],
+      [
+        96,
+        "melody",
+        2,
+        3
+      ],
+      [
+        96,
+        "nonogram",
+        1,
+        1
+      ],
+      [
+        262,
+        "weave",
+        1,
+        1
+      ],
+      [
+        439,
+        "melody",
+        1,
+        1
+      ],
+      [
+        676,
+        "melody",
+        1,
+        1
+      ],
+      [
+        812,
+        "melody",
+        1,
+        1
+      ],
+      [
+        977,
+        "weave",
+        1,
+        1
+      ],
+      [
+        1065,
+        "weave",
+        1,
+        1
+      ]
+    ],
+    "books": [
+      {
+        "characters": 4447,
+        "pages": 5,
+        "read": 5,
+        "partner": 4,
+        "together": 2
+      },
+      {
+        "characters": 18000,
+        "pages": 19,
+        "read": 19,
+        "partner": 4,
+        "together": 2
+      },
+      {
+        "characters": 60000,
+        "pages": 62,
+        "read": 62,
+        "partner": 4,
+        "together": 2
+      }
+    ],
+    "annual": [
+      {
+        "day": 365,
+        "tracks": 20,
+        "slots": 5,
+        "genres": {
+          "nonogram": 6,
+          "melody": 7,
+          "weave": 7
+        },
+        "newDrafts": 38,
+        "done": 17,
+        "techniqueUse": 17,
+        "preserved": 10,
+        "archiveBytes": 123418,
+        "viewBytes": 159824,
+        "pagesBytes": 129103,
+        "roomBytes": 851,
+        "databaseBytes": 376832,
+        "traceLength": 132
+      },
+      {
+        "day": 730,
+        "tracks": 44,
+        "slots": 6,
+        "genres": {
+          "melody": 9,
+          "weave": 10,
+          "nonogram": 5
+        },
+        "newDrafts": 42,
+        "done": 18,
+        "techniqueUse": 24,
+        "preserved": 11,
+        "archiveBytes": 268739,
+        "viewBytes": 409015,
+        "pagesBytes": 281455,
+        "roomBytes": 1052,
+        "databaseBytes": 663552,
+        "traceLength": 273
+      },
+      {
+        "day": 1095,
+        "tracks": 64,
+        "slots": 7,
+        "genres": {
+          "nonogram": 5,
+          "weave": 9,
+          "melody": 5
+        },
+        "newDrafts": 37,
+        "done": 17,
+        "techniqueUse": 19,
+        "preserved": 10,
+        "archiveBytes": 532042,
+        "viewBytes": 998259,
+        "pagesBytes": 547861,
+        "roomBytes": 776,
+        "databaseBytes": 1196032,
+        "traceLength": 400
+      }
+    ],
+    "recording": "2554c714ed010462d34d4361ddaad4d8",
+    "tickMs": {
+      "median": 24.0,
+      "p95": 63.7
+    }
+  }
+}

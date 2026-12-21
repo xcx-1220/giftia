@@ -32,18 +32,57 @@ LENSES = {
 STOP = ("一个", "这里", "那里", "什么", "他们", "她们", "自己", "那个", "这个", "就是", "已经", "我们",
         "你们", "这时", "的时候", "可以", "里面", "突然", "没有", "好像", "只是", "一下", "不是", "还是")
 
+SHORT = 3_600
+MAX_CHARS = 60_000
+
 
 def pages(text):
-    """自然段优先。长段按句分，页内片段始终是原文中的连续字符。"""
+    """保留早期短篇的每一处断页。较长材料按段落、句子切分，不改原文中的任何字符。"""
+    if len(text) > SHORT:
+        return _sections(text)
     result, start = [], 0
     while len(text) - start > 320:
         end = start + 320
         cut = max(text.rfind(c, start + 138, end) for c in "\n。！？；.!?")
         stop = cut + 1 if cut >= 0 else end
+        # 空白本身不能产生摘句。保持所有有效旧页的页码，只合并原本读不下去的空白页。
+        if result and not text[start:stop].strip():
+            result[-1] += text[start:stop]
+            start = stop
+            continue
         result.append(text[start:stop])
         start = stop
     if start < len(text):
-        result.append(text[start:])
+        if result and not text[start:].strip():
+            result[-1] += text[start:]
+        else:
+            result.append(text[start:])
+    return result
+
+
+def _sections(text):
+    result, start = [], 0
+    while len(text) - start > 1000:
+        end = start + 1000
+        cut = text.rfind("\n", start + 649, end)
+        if cut < 0:
+            cut = max(text.rfind(c, start + 649, end) for c in "。！？；.!?")
+        stop = cut + 1 if cut >= 0 else end
+        # 不把一页空行记作读过的一页。连续空白仍留在原来的位置。
+        if not text[start:stop].strip():
+            while stop < len(text) and text[stop].isspace():
+                stop += 1
+            if result:
+                result[-1] += text[start:stop]
+                start = stop
+                continue
+        result.append(text[start:stop])
+        start = stop
+    if rest := text[start:]:
+        if result and not rest.strip():
+            result[-1] += rest
+        else:
+            result.append(rest)
     return result
 
 

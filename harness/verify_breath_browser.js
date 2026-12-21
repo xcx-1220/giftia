@@ -1,5 +1,5 @@
 // Exercise the self-contained listening file in an isolated browser, without real votes or speakers.
-// Run after package_listening.py --sixth. Uses the same Playwright CLI as verify_eighth_browser.js.
+// Run after package_listening.py, or use --story for the complete R7 reading.
 'use strict';
 
 const {execFile} = require('node:child_process');
@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {promisify} = require('node:util');
 
-const browser = async page => {
+const browser = async (page, seventh, story) => {
   const test = await page.context().browser().newContext({
     viewport:{width:390,height:844},serviceWorkers:'block',deviceScaleFactor:1
   });
@@ -19,7 +19,9 @@ const browser = async page => {
   };
   await test.route('**/*', route => {
     if (route.request().url() === origin) {
-      return route.fulfill({path:'汐音-窗边的声音-第九阶段离线盲听.html',contentType:'text/html; charset=utf-8'});
+      const name = story ? '汐音-浅夏-海边的修理铺.html' :
+        seventh ? '汐音-窗边的声音-第十阶段离线盲听.html' : '汐音-窗边的声音-第九阶段离线盲听.html';
+      return route.fulfill({path:name,contentType:'text/html; charset=utf-8'});
     }
     return route.abort();
   });
@@ -28,10 +30,46 @@ const browser = async page => {
   p.setDefaultTimeout(15000);
   try {
     await p.goto(origin);
+    if (story) {
+      await p.waitForFunction(()=>document.querySelector('#player')?.duration>600);
+      verify(await p.evaluate(()=>audio.paused && audio.currentTime===0 && audio.currentSrc.startsWith('data:audio/wav;')
+        && chapters.length===20 && cues.length>180 && cues.every((c,i)=>c.end>c.start && (!i || c.start>=cues[i-1].end))
+        && Math.abs(cues.at(-1).end+420-audio.duration*1000)<1), 'complete local audio and ordered captions');
+      for (const width of [320,390,820]) {
+        await p.setViewportSize({width,height:844});
+        verify(await p.evaluate(()=>document.documentElement.scrollWidth <= innerWidth), 'no overflow at '+width);
+      }
+      await p.locator('#next').click();
+      await p.waitForFunction(()=>section===1 && current===chapters[1]);
+      await p.locator('#previous').click();
+      await p.waitForFunction(()=>section===0 && id('previous').disabled);
+      await p.locator('#chapter').selectOption('15');
+      await p.waitForFunction(()=>section===15 && current===chapters[15]);
+      await p.locator('.line').nth(2).press('Enter');
+      await p.waitForFunction(()=>current===chapters[15]+2 && !audio.seeking);
+      verify(await p.evaluate(()=>audio.paused && Math.abs(audio.currentTime*1000-cues[current].start)<1
+        && document.querySelector('.line[aria-current]').textContent===cues[current].text),
+        'chapter and keyboard sentence navigation preserve pause');
+      await p.evaluate(async()=>{audio.muted=true;audio.playbackRate=5;await audio.play();});
+      await p.waitForFunction(()=>current>chapters[15]+2);
+      await p.evaluate(()=>audio.pause());
+      await p.locator('#again').click();
+      await p.waitForFunction(()=>!audio.seeking && Math.abs(audio.currentTime*1000-cues[current].start)<1);
+      verify(await p.evaluate(()=>audio.muted && audio.paused && current>chapters[15]+2), 'captions follow playback and repeat');
+      await p.locator('#chapter').selectOption('19');
+      await p.waitForFunction(()=>id('next').disabled && section===19);
+      await p.locator('.line').last().click();
+      await p.waitForFunction(()=>current===cues.length-1 && !audio.seeking);
+      verify(!errors.length, 'no script errors');
+      return {status:'PASS',checks,...await p.evaluate(()=>({seconds:audio.duration,cues:cues.length}))};
+    }
     await p.waitForSelector('#scene:not(:empty)');
     verify(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'mobile width');
-    verify(await p.evaluate(() => labels.every(x=>x.disabled) && !document.body.innerText.includes('轻澜')),
+    verify(await p.evaluate(() => labels.every(x=>x.disabled)
+      && [baseName,testName].every(name=>!document.body.innerText.includes(name))),
       'choices locked and versions hidden');
+    verify(await p.evaluate(flag=>testName===(flag?'浅夏':'轻澜') && (!flag || !id('stress').hidden), seventh),
+      'expected release and note categories');
     const manifest = await p.evaluate(async () => {
       const ctx = new OfflineAudioContext(1,1,24000);
       let decoded = 0;
@@ -56,10 +94,12 @@ const browser = async page => {
     }
     verify(await p.evaluate(()=>player.muted && labels.every(x=>!x.disabled)), 'two natural ended events');
     await p.locator('#firstBreak').check();
+    if (seventh) await p.locator('#secondStress').check();
     await p.locator('#note').fill('synthetic browser test');
     await p.locator('#vote button').nth(2).click();
     await p.reload();
-    verify(await p.evaluate(()=>row().abrupt[0] && row().vote===2 && row().note==='synthetic browser test'),
+    verify(await p.evaluate(flag=>row().abrupt[0] && (!flag || row().stiff[1])
+        && row().vote===2 && row().note==='synthetic browser test',seventh),
       'local notes survive reload');
     verify(await p.evaluate(()=>{
       for (let i=1;i<bank.length;i++) {
@@ -70,7 +110,8 @@ const browser = async page => {
       }
       id('show').click();
       return id('card').hidden && !id('result').hidden && report().every(x=>x.candidatePosition)
-        && id('stats').textContent.includes('轻澜') && id('answers').children.length===32
+        && id('stats').textContent.includes(testName) && id('answers').children.length===32
+        && (testVersion!=='第七版' || id('answers').textContent.includes('后者重音或尾音待复核'))
         && id('answers').textContent.includes('开口或停顿待复核');
     }), 'synthetic votes unlock version and pause notes');
     verify(!errors.length, 'no script errors');
@@ -83,7 +124,9 @@ const browser = async page => {
 
 async function run() {
   const output = path.resolve(__dirname, '../output/voice');
-  const tag = 'xiyin-voice9-'+process.pid;
+  const story = process.argv.includes('--story');
+  const seventh = process.argv.includes('--seventh');
+  const tag = 'xiyin-voice'+(story?'story':seventh?'10':'9')+'-'+process.pid;
   const driver = tag+'.js';
   const cli = async (...args) => {
     const command = ['playwright-cli','-s='+tag,...args];
@@ -93,7 +136,7 @@ async function run() {
     });
     return stdout.trim();
   };
-  fs.writeFileSync(path.join(output,driver), browser.toString(), {flag:'wx'});
+  fs.writeFileSync(path.join(output,driver), 'page=>('+browser.toString()+')(page,'+seventh+','+story+')', {flag:'wx'});
   try {
     await cli('open','about:blank','--browser=msedge');
     await cli('snapshot');

@@ -52,7 +52,13 @@ def phase(checkout, database, stage):
             s = book(r)
             item = next(x for x in s.items if x["title"] == "候选作品")
             original = rows(item, "poem")[0]
-            assert "influence" not in original and not original["text"].endswith("白鹭")
+            # The sixth version sees only the original. Later versions must
+            # restore the same edited poem and all five source references.
+            if hasattr(studio, "unpack_edits"):
+                assert len(original["influence"]) == 5 and original["text"].endswith("白鹭")
+                assert original["text"] != original["original"] and not original["original"].endswith("白鹭")
+            else:
+                assert "influence" not in original and not original["text"].endswith("白鹭")
             assert all("edits" not in x for x in s.view("")["items"])
             assert s.journal.rules().get("contact") == "stop"
             act(s, item, "pause")

@@ -359,6 +359,19 @@ class Store:
         row = self._one("SELECT value FROM meta WHERE key = ?", (key,))
         return row["value"] if row else default
 
+    def private_binding(self) -> tuple[str, str, int, str]:
+        """一次读取同一时刻的搭档与可见范围。每次校验都读库，不跨请求复用。"""
+        identity = self._one(
+            "SELECT (SELECT value FROM state WHERE key='handler_id') AS owner,"
+            " (SELECT value FROM meta WHERE key='handler_bound_at') AS bound,"
+            " (SELECT value FROM meta WHERE key='handler_bound_msg_id') AS watermark,"
+            " (SELECT value FROM meta WHERE key='handler_period') AS generation"
+        )
+        mark = int(identity["watermark"] or 0)
+        if mark < 0:
+            raise ValueError("搭档私聊的消息下界无效")
+        return identity["owner"] or "", identity["bound"] or "", mark, identity["generation"] or ""
+
     def meta_set(self, key: str, value: Any, *, commit: bool = True) -> None:
         self.conn.execute(
             "INSERT INTO meta(key, value) VALUES(?, ?) "

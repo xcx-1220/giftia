@@ -65,7 +65,8 @@ let legacyHistoryVersion = 0;
 let sourceVersion = 0;
 let openMemorySource = false;
 let isPartner = false;
-let changingPassword = false;
+let changingSession = false;
+let returnFocus = null;
 
 // 语音和动作只在当前页面播放。偏好不包含消息内容，自动朗读只在本次登录有效。
 const presenceDialog = byId('presence-dialog');
@@ -73,15 +74,23 @@ const speechToggle = byId('speech-enabled');
 const speechKey = 'ella-speech';
 const voiceEngine = window.speechSynthesis;
 const islandVoice = 'xiyin-zh';
-const driftVoice = 'xiyin-zh-r4';
-const whisperVoice = 'xiyin-zh-r5';
-const rippleVoice = 'xiyin-zh-r6';
-const siteVoices = new Map([[islandVoice, '1'], [driftVoice, 'r4'], [whisperVoice, 'r5'], [rippleVoice, 'r6']]);
-const siteVoice = () => siteVoices.get(byId('voice-choice').value);
+// Keep display order, server capabilities and playback policy together. The first
+// entry remains the default. An unavailable candidate never replaces a saved choice.
+const voices = [
+  {voiceURI:islandVoice, version:'1', flag:'voiceEnabled', name:'潮声', hint:'潮声是默认音色。'},
+  {voiceURI:'xiyin-zh-r4', version:'r4', flag:'voiceCandidate', name:'涟漪（第四版试用）',
+    hint:'涟漪试用连续语气。'},
+  {voiceURI:'xiyin-zh-r5', version:'r5', flag:'voiceFifth', name:'汐语（第五版试用）', gain:.84,
+    hint:'汐语试着读出短句的轻重和长句间的停顿。'},
+  {voiceURI:'xiyin-zh-r6', version:'r6', flag:'voiceSixth', name:'轻澜（第六版试用）', gain:.84, cancellable:true,
+    hint:'轻澜试着放轻短句，缩短句间停顿。点停止会中止后续合成。'},
+  {voiceURI:'xiyin-zh-r7', version:'r7', flag:'voiceSeventh', name:'浅夏（第七版试用）', gain:.84, cancellable:true,
+    hint:'浅夏试着把重音、换气和句尾读得自然些。点停止会中止后续合成。'},
+];
+let availableVoices = [];
+const chosenSound = () => availableVoices.find(v => v.voiceURI === byId('voice-choice').value);
+const siteVoice = () => chosenSound()?.version;
 let hostVoiceEnabled = false;
-let trialVoiceEnabled = false;
-let fifthVoiceEnabled = false;
-let sixthVoiceEnabled = false;
 let speechEnabled = true;
 const presentationModes = ['text', 'gentle', 'motion'];
 const expressionNames = {
@@ -166,7 +175,7 @@ function stopReading(completed = false) {
   if (!activeSpeech) return;
   const old = activeSpeech;
   activeSpeech = null;
-  window.XiyinRoom?.silent();
+  window.XiyinRoom?.silent(completed === true && old.id !== 'preview');
   if (old.id !== 'preview' && items.some(item => item.id === old.id)) {
     const count = old.played || 0;
     const report = completed === true && count ? '已播放完' :
@@ -192,7 +201,7 @@ function stopReading(completed = false) {
       fetch(api + '/voice', {
         method: 'POST', credentials: 'same-origin', cache: 'no-store', keepalive: true,
         headers: {'Content-Type': 'application/json', 'X-Conversation': old.view},
-        body: JSON.stringify({voice: 'r6', stop: old.playback}),
+        body: JSON.stringify({voice: old.version, stop: old.playback}),
       }).catch(() => {});
     }
   } else {
@@ -214,15 +223,7 @@ function voiceHint() {
   else if (!speechEnabled) hint.textContent = '已关闭朗读，保留表情和动作设置。';
   else if (!voiceList.length) hint.textContent = '当前未找到本地中文声音。聊天与表情仍可用。';
   else if (!siteVoice()) hint.textContent = '使用设备本地的中文声音，可以随时停止。';
-  else {
-    const detail = {
-      '1': '潮声是默认音色。',
-      r4: '涟漪试用连续语气。',
-      r5: '汐语试着读出短句的轻重和长句间的停顿。',
-      r6: '轻澜试着放轻短句，缩短句间停顿。点停止会中止后续合成。',
-    };
-    hint.textContent = detail[siteVoice()] + '本站合成，读音存疑时会停下。不保存朗读音频。';
-  }
+  else hint.textContent = chosenSound().hint + '本站合成，读音存疑时会停下。不保存朗读音频。';
 }
 
 function updateVoices() {
@@ -230,11 +231,9 @@ function updateVoices() {
   const enabled = speechEnabled && !textOnly;
   speechToggle.disabled = textOnly;
   speechToggle.checked = enabled;
-  voiceList = enabled ? localVoiceList() : [];
-  if (enabled && sixthVoiceEnabled) voiceList.unshift({name: speakerName + ' · 轻澜（第六版试用）', voiceURI: rippleVoice});
-  if (enabled && fifthVoiceEnabled) voiceList.unshift({name: speakerName + ' · 汐语（第五版试用）', voiceURI: whisperVoice});
-  if (enabled && trialVoiceEnabled) voiceList.unshift({name: speakerName + ' · 涟漪（第四版试用）', voiceURI: driftVoice});
-  if (enabled && hostVoiceEnabled) voiceList.unshift({name: speakerName + ' · 潮声', voiceURI: islandVoice});
+  voiceList = enabled ? availableVoices.map(({name,voiceURI}) => ({
+    name:speakerName + ' · ' + name, voiceURI,
+  })).concat(localVoiceList()) : [];
   const menu = byId('voice-choice');
   const previous = menu.value;
   menu.replaceChildren(...voiceList.map(voice => new Option(voice.name, voice.voiceURI)));
@@ -252,16 +251,16 @@ function updateVoices() {
 
 function hostSpeech(id, profile, generation, unavailable) {
   const audio = new Audio();
-  const version = siteVoice();
+  const {version,gain,cancellable} = chosenSound();
   // Apply the audition gain to the player once, never the system volume.
-  if (['r5', 'r6'].includes(version) && Number.isFinite(audio.volume)) {
-    try { audio.volume *= .84; } catch { /* Mobile devices can reserve volume control. */ }
+  if (gain && Number.isFinite(audio.volume)) {
+    try { audio.volume *= gain; } catch { /* Mobile devices can reserve volume control. */ }
   }
   const controller = new AbortController();
   // 声音本身保留原调。只在浏览器微调语速，避免多次升调或变速。
   const pace = Math.max(.9, Math.min(1.06, 1 + ((profile.rate || 1) - 1) * .63));
-  const job = {id, audio, controller, pace, view: conversation, loading: true};
-  if (version === 'r6' && id !== 'preview') {
+  const job = {id, audio, controller, pace, version, view: conversation, loading: true};
+  if (cancellable && id !== 'preview') {
     job.playback = crypto.randomUUID?.().replaceAll('-', '') ??
       Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
   }
@@ -273,13 +272,14 @@ function hostSpeech(id, profile, generation, unavailable) {
     const value = id === 'preview' ? {preview: true} : {id, part};
     if (version !== '1') value.voice = version;
     if (job.playback) value.playback = job.playback;
-    const wait = version === 'r6' ? [100, 250, 500, 900] : [500, 1000, 1500];
+    const wait = cancellable ? [100, 250, 500, 900] : [500, 1000, 1500];
     for (let attempt = 0; attempt <= wait.length && current(); attempt++) {
       const response = await fetch(api + '/voice', {
         method: 'POST', credentials: 'same-origin', cache: 'no-store',
         headers: {'Content-Type': 'application/json', 'X-Conversation': job.view},
         body: JSON.stringify(value), signal: AbortSignal.any([controller.signal, AbortSignal.timeout(28000)]),
       });
+      if (response.status === 401 && current()) { discardSession(); return null; }
       if (response.status === 429 && attempt < wait.length) {
         await new Promise(resolve => setTimeout(resolve, wait[attempt]));
         continue;
@@ -311,7 +311,7 @@ function hostSpeech(id, profile, generation, unavailable) {
     audio.onended = () => {
       if (!current()) return;
       job.clip = null;
-      if (result.more) window.XiyinRoom?.breath();
+      if (result.more) window.XiyinRoom?.breath(result.pause / speed);
       job.played = part + 1;
       URL.revokeObjectURL(job.url);
       job.url = null;
@@ -389,7 +389,9 @@ function readAloud(id, text, profile = {}) {
     line.rate = Math.max(.63, Math.min(1.42, (profile.rate || 1) * speed));
     line.pitch = Math.max(.9, Math.min(1.12, profile.pitch || 1));
     line.onstart = () => {
-      if (generation === speechGeneration) activeSpeech.started = true;
+      if (generation !== speechGeneration) return;
+      activeSpeech.started = true;
+      if (id !== 'preview') window.XiyinRoom?.respond({expression:profile.expression});
     };
     line.onerror = unavailable;
     line.onend = () => {
@@ -501,17 +503,6 @@ byId('voice-preview').addEventListener('click', () => {
 byId('end-speech').addEventListener('click', stopReading);
 byId('auto-speak').addEventListener('change', event => { if (!event.target.checked) stopReading(); });
 voiceEngine?.addEventListener?.('voiceschanged', updateVoices);
-window.addEventListener('pagehide', () => {
-  pendingReading = nextMotion = null;
-  byId('auto-speak').checked = false;
-  stopReading();
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    pendingReading = null;
-    stopReading();
-  }
-});
 configurePresentation();
 
 function node(tag, className, text) {
@@ -594,6 +585,7 @@ byId('close-files').addEventListener('click', () => {
 });
 
 async function request(path, options = {}) {
+  const caller = sessionVersion;
   const { json, ...init } = options;
   const headers = new Headers(init.headers);
   if (conversation) headers.set('X-Conversation', conversation);
@@ -604,6 +596,10 @@ async function request(path, options = {}) {
   const response = await fetch(api + path, {
     ...init, headers, cache: 'no-store', signal: init.signal ?? AbortSignal.timeout(8000),
   });
+  // /state also checks the individual refresh sequence. A late failure from
+  // before a login cannot revoke the newly selected conversation.
+  if (response.status === 401 && path !== '/state' && path !== '/login' && conversation &&
+      caller === sessionVersion) discardSession();
   const result = await response.json();
   if (!response.ok) {
     const error = new Error(result.error || '无法完成操作。');
@@ -624,6 +620,7 @@ function setSession(connected) {
   byId('open-files').hidden = !connected;
   byId('identity').hidden = !connected;
   if (connected) return;
+  returnFocus = null;
   window.XiyinMic?.reset();
   window.XiyinRoom?.reset();
   showOptions(false);
@@ -637,13 +634,13 @@ function setSession(connected) {
   if (presenceDialog.open) presenceDialog.close();
   byId('push').hidden = true;
   byId('open-password').hidden = true;
-  if (upload) upload.abort();
+  upload?.abort();
+  upload = null;
+  sending = false;
   byId('identity').textContent = '';
   isPartner = false;
   hostVoiceEnabled = false;
-  trialVoiceEnabled = false;
-  fifthVoiceEnabled = false;
-  sixthVoiceEnabled = false;
+  availableVoices = [];
   updateVoices();
   setDock(false);
   byId('notice').textContent = '';
@@ -651,6 +648,8 @@ function setSession(connected) {
   if (source.open) source.close();
   if (historyDialog.open) historyDialog.close();
   if (passwordDialog.open) passwordDialog.close();
+  passwordForm.reset();
+  byId('password-error').textContent = '';
   clearHistory();
   openAttachment = null;
   openMemorySource = false;
@@ -663,6 +662,87 @@ function setSession(connected) {
   conversation = selection = pending = retryFile = lastSnapshot = legacyView = null;
   items = [];
   render();
+}
+
+// The browser and the installed app can share a login. Cover the entire page,
+// including native top-layer dialogs, before waiting for a fresh /state.
+const sessionCover = node('dialog');
+sessionCover.id = 'session-check';
+sessionCover.setAttribute('aria-labelledby', 'session-status');
+const sessionStatus = node('p');
+sessionStatus.id = 'session-status';
+sessionStatus.setAttribute('role','status');
+const retrySession = button('重新连接', () => poll());
+sessionCover.append(avatar('welcome-avatar'), sessionStatus, retrySession);
+sessionCover.addEventListener('cancel', event => event.preventDefault());
+document.body.append(sessionCover);
+
+function protectSession(offline = false) {
+  refreshVersion++;
+  revealToken(false);
+  if (!conversation) return;
+  if (!document.body.hasAttribute('data-rechecking')) {
+    const active = document.activeElement;
+    returnFocus = active !== document.body && !passwordDialog.open ? active : null;
+    document.body.setAttribute('data-rechecking', '');
+    active?.blur();
+    if (passwordDialog.open) {
+      passwordForm.reset();
+      passwordDialog.close();
+    }
+    pendingReading = nextMotion = null;
+    window.XiyinWorkshop?.stop();
+    window.XiyinMic?.close();
+    stopReading();
+  }
+  const status = offline ? '连接中断，联网后再打开对话。' : '正在确认会话…';
+  if (sessionStatus.textContent !== status) sessionStatus.textContent = status;
+  retrySession.hidden = !offline;
+  if (!sessionCover.open && document.visibilityState !== 'hidden') sessionCover.showModal();
+}
+
+function revealSession() {
+  if (!document.body.hasAttribute('data-rechecking')) return;
+  if (sessionCover.open) sessionCover.close();
+  document.body.removeAttribute('data-rechecking');
+  const target = returnFocus;
+  returnFocus = null;
+  if (!document.hidden && target?.isConnected && target.getClientRects().length) {
+    target.focus({preventScroll:true});
+  }
+}
+
+function discardSession() {
+  refreshVersion++;
+  byId('token').value = '';
+  byId('login-error').textContent = '';
+  setSession(false);
+  revealSession();
+}
+
+// Send a fixed invalidation pulse only. Never put a credential, an account
+// identifier, private content, or a request to sign in on this channel.
+const sessionSignal = 'xiyin-session-change';
+let sessionChannel = null;
+function otherSessionChanged() {
+  discardSession();
+  poll();
+}
+try {
+  sessionChannel = new BroadcastChannel(sessionSignal);
+  sessionChannel.onmessage = event => { if (event.data === 'changed') otherSessionChanged(); };
+} catch { /* Older browsers can deliver the same signal via a storage event. */ }
+window.addEventListener('storage', event => {
+  if (event.key === sessionSignal && event.newValue === 'changed') otherSessionChanged();
+});
+function announceSession() {
+  if (sessionChannel) {
+    try { sessionChannel.postMessage('changed'); return; } catch {}
+  }
+  try {
+    localStorage.setItem(sessionSignal, 'changed');
+    localStorage.removeItem(sessionSignal);
+  } catch { /* Foreground revalidation and regular polling remain active. */ }
 }
 
 function clearHistory() {
@@ -837,24 +917,53 @@ async function loadStudio(change, focus) {
   const who = sessionVersion;
   const current = () => ticket === studioVersion && sessionVersion === who && isPartner && reader.open && !studioBox.hidden;
   libraryVersion++;
-  activateStudio(true);
   if (!change) {
+    activateStudio(true);
     studioData = null;
     studioBox.replaceChildren(node('p', 'study-hint', '正在翻开手稿…'));
-  }
+  } else readerStatus.textContent = '';
   writing = true;
   studioBox.inert = true;
   studioBox.setAttribute('aria-busy', 'true');
   try {
     const options = change ? {method: 'POST', json: {...change, version: studioData.version}} : {};
-    const reply = await request('/studio', options);
+    const reply = await request('/studio', {
+      ...options, headers: {'X-Studio-Format': 'pages-v1'}, signal: AbortSignal.timeout(15000),
+    });
     if (!current()) return;
+    if (reply.archiveUnavailable === true) {
+      // A quarantined archive may return an empty list. Never display that as an
+      // empty library or invite the partner to overwrite the originals.
+      clearStudio();
+      activateStudio(true);
+      window.XiyinRoom?.refresh(true);
+      const notice = node('section', 'study-card');
+      notice.setAttribute('role','alert');
+      notice.append(node('h3','','长篇存档暂时无法核对'),
+        node('p','study-line','书房已停止写入。请保留原档，联系维护者。'),
+        button('重新打开书房', () => loadStudio()));
+      studioBox.append(notice);
+      return;
+    }
+    // Older servers still send all three fields. In pages-v1 the page breaks
+    // already preserve whitespace, including paragraph breaks at a page edge.
+    if (reply.format === 'pages-v1') {
+      for (const item of reply.items) {
+        const pages = item.reading?.pages;
+        if (!Array.isArray(pages) || !pages.length || pages.length !== item.pages ||
+            !pages.every(page => typeof page === 'string') || !Number.isInteger(item.read) ||
+            item.read < 0 || item.read > pages.length) throw new Error('Invalid studio pages');
+        item.text = pages.join('');
+        item.readPages = pages.slice(0, item.read);
+      }
+    }
     studioData = reply;
     if (change) window.XiyinRoom?.refresh(true);
     if (change?.action === 'add') {
       focus = reply.items.at(-1)?.id;
       submission = null;
     }
+    if (focus?.seal && focus.seal !== reply.version) focus = {projectId:focus.projectId};
     renderStudio(focus);
   } catch (error) {
     if (!current()) return;
@@ -884,28 +993,45 @@ function bringText() {
   const allow = node('input');
   title.type = 'text';
   title.placeholder = '这一篇叫什么？';
-  title.maxLength = 44;
   title.required = story.required = allow.required = true;
   title.setAttribute('aria-label', '材料标题');
   story.setAttribute('aria-label', '材料正文');
   story.rows = 9;
-  story.minLength = 30;
-  story.maxLength = 3600;
-  story.placeholder = '放入你有权分享的文字，30 至 3600 字。';
-  const count = node('span', 'study-hint', '0 / 3600');
-  story.addEventListener('input', () => { count.textContent = story.value.length + ' / 3600'; });
+  story.placeholder = '放入你有权分享的文字，30 至 60,000 字。';
+  const count = node('span', 'study-hint');
+  const note = node('p', 'study-hint');
+  // The server counts characters, not UTF-16 units. Do not silently cut a pasted
+  // work to a textarea maxlength, particularly when it contains non-BMP Hanzi.
+  const measure = () => {
+    const text = story.value.trim();
+    const length = Array.from(text).length;
+    count.textContent = length.toLocaleString('zh-CN') + ' / 60,000 字';
+    const name = title.value.trim();
+    title.setCustomValidity(!name ? '请给这一篇起个名字。' :
+      Array.from(name).length > 44 ? '篇名请缩短到 44 字以内。' : '');
+    const error = length > 60000 ? '超过 60,000 字，请分篇放入。' :
+      length < 30 || Array.from(text.replace(/\s/g, '')).length < 24 ? '至少需要 30 字，其中有 24 个非空白字符。' : '';
+    story.setCustomValidity(error);
+    count.classList.toggle('over-limit', length > 60000);
+    note.textContent = '原文不会自动发到聊天，也不会用于语音训练。' +
+      (length > 3600 ? '超过 3,600 字的篇目只在本站阅读和创作。' :
+        '只有 3,600 字以内的篇目可以另行授权给写作模型。');
+  };
+  story.addEventListener('input', measure);
+  title.addEventListener('input', measure);
+  measure();
   allow.type = 'checkbox';
   const agreement = node('label', 'studio-consent');
-  agreement.append(allow, node('span', '', '我有权分享这段文字，允许汐音在书房长期保存、阅读、摘句，并用于本站的小项目。'));
+  agreement.append(allow, node('span', '', '我有权分享，允许汐音长期保存在书房，在本站阅读、摘句、共读和创作。她从中形成的读法可以影响以后的取舍。'));
   const actions = node('div', 'study-actions');
   const submit = node('button', 'primary', '交给汐音');
   submit.type = 'submit';
   actions.append(submit, button('返回', () => renderStudio()));
-  form.append(node('h3', '', '新的一页'), title, story, count, agreement,
-    node('p', 'study-hint', '原文不会自动进入聊天或用于语音训练。只有单独允许后，写作模型才会收到这篇材料。'), actions);
+  form.append(node('h3', '', '新的一页'), title, story, count, agreement, note, actions);
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (form.checkValidity()) loadStudio({action: 'add', title: title.value, text: story.value, consent: allow.checked});
+    measure();
+    if (form.isConnected && form.checkValidity()) loadStudio({action: 'add', title: title.value, text: story.value, consent: allow.checked});
   });
   submission = form;
   studioBox.replaceChildren(form);
@@ -926,60 +1052,67 @@ function renderStudio(id) {
   reader.scrollTop = 0;
   readerStatus.textContent = '';
   const data = studioData;
-  const current = data.items.find(item => item.id === id);
+  const current = data.items.find(item => item.id === (id?.bookId || id));
   const top = node('div', 'study-bar');
   studioBox.replaceChildren(top);
-  if (id?.projectId && window.XiyinRoom?.project?.(top, data, id.projectId, id.number)) return;
+  if (id?.projectId && window.XiyinRoom?.project?.(top, data, id.projectId, id.number, id.duet)) return;
+  if (id?.bookId && current && window.XiyinTogether?.page(top, current, id)) return;
   if (!current) {
     top.append(node('h3', '', '读过，想过，写下来'), button('刷新', () => loadStudio()));
     const intro = node('section', 'study-lead');
-    intro.append(node('span', 'study-kicker', 'PRIVATE LIBRARY   /   ' + data.items.length + ' · ' + data.limit),
-      node('p', '', data.outlook || '把喜欢的一小段文字放在这里。等汐音读过，就可以一起翻看她留下的句子和手稿了。'));
+    intro.append(node('span', 'study-kicker', '搭档书房   /   ' + data.items.length + ' 篇，共 ' + data.limit + ' 个位置'),
+      node('p', '', data.outlook || '挑一篇想一起读的文字吧。两个人都读过的那一页，可以坐下来聊一聊。'));
     if (data.outlook && data.references?.length) {
       const titles = data.references.map(ref => data.items.find(it => it.id === ref)?.title).filter(Boolean);
       intro.append(node('small', '', titles.map(name => '《' + name + '》').join('  ')));
     }
-    if (data.items.length < data.limit) intro.append(button(submission ? '继续填写' : '＋ 放入新材料', bringText, 'primary'));
+    const shortcuts = node('div', 'library-shortcuts');
+    if (data.items.length < data.limit) shortcuts.append(button(submission ? '继续填写' : '＋ 放入新材料', bringText, 'primary'));
+    if (data.items.length && typeof data.projectsEnabled === 'boolean') {
+      shortcuts.append(button('翻到共读书目 ↓', () => {
+        const link = studioBox.querySelector('.study-book');
+        link?.scrollIntoView({block:'start'});
+        link?.focus({preventScroll:true});
+      }));
+    }
+    intro.append(shortcuts);
     studioBox.append(intro);
     if (!data.canRead || !data.canWrite) studioBox.append(node('p', 'study-hint', '日常里的阅读或写作已暂停，可以在对话中恢复。'));
     window.XiyinRoom?.projects?.(studioBox, data);
     for (const entry of [...data.items].reverse()) {
       const link = button('', () => renderStudio(entry.id), 'study-book');
       const draftCount = entry.steps.filter(step => ['poem', 'story'].includes(step.kind)).length;
+      const progress = window.XiyinTogether?.caption(entry) ||
+        '读到 ' + entry.read + ' / ' + entry.pages + ' 页 · ' + draftCount + ' 稿';
       link.append(node('span', 'study-kind', entry.status), node('strong', '', entry.title),
-        node('span', 'study-hint', '读到 ' + entry.read + ' / ' + entry.pages + ' 页 · ' + draftCount + ' 稿'));
+        node('span', 'study-hint', progress));
       studioBox.append(link);
     }
     studioBox.append(node('p', 'study-hint', '搭档专属。每天有空时走一步，重启不会补写错过的日子。关闭面板后，未提交的材料会清空。'));
     window.XiyinRoom?.choices(studioBox, data);
     return;
   }
-  const act = (action, args = {}) => loadStudio({id, action, ...args}, action === 'remove' ? null : id);
-  top.append(button('‹ 回到书房', () => renderStudio()), button('刷新进度', () => loadStudio(null, id)));
-  studioBox.append(node('h3', 'study-title', current.title),
-    node('p', 'study-hint', current.status + ' · 第 ' + current.read + ' / ' + current.pages + ' 页'),
+  const act = (action, args = {}) => {
+    if (data === studioData && top.isConnected) loadStudio({id:current.id, action, ...args}, action === 'remove' ? null : current.id);
+  };
+  top.append(button('‹ 回到书房', () => renderStudio()), button('刷新进度', () => loadStudio(null, current.id)));
+  studioBox.append(node('h3', 'study-title', current.title));
+  const reading = window.XiyinTogether?.summary(current, act);
+  if (reading) studioBox.append(reading);
+  else studioBox.append(node('p', 'study-hint', current.status + ' · 第 ' + current.read + ' / ' + current.pages + ' 页'),
     studyPanel('翻看原文', node('p', 'study-text', current.text)));
   const controls = node('div', 'study-actions');
   const stopped = ['pause', 'abandon', 'shelved'].includes(current.state);
   if (stopped) controls.append(button('重新拾起', () => act('resume')));
   else {
     controls.append(button('再读一遍', () => act('reread')), button('暂时搁下', () => act('pause')));
-    if (current.state !== 'complete') controls.append(button('放下这篇', () => act('abandon')));
+    if (current.state !== 'complete' && !reading) controls.append(button('放下这篇', () => act('abandon')));
   }
   studioBox.append(controls);
   window.XiyinRoom?.path(studioBox, current);
-  const editor = node('div', 'study-editor');
-  const approved = current.approved === true;
-  const name = data.model || '暂未配置';
-  editor.append(node('p', 'study-hint', '当前模型为 ' + name + '。允许后，仅将这篇材料、选句、前稿和写作方向发给模型。每周回看，至多三稿，每篇最多尝试五次。全书房每天最多一次，可能产生接口费用。'));
-  if (current.author && !approved) editor.append(node('p', 'study-hint', '模型已变更，自动写作暂停。'));
-  if (current.result) editor.append(node('p', '', current.result));
-  if (current.author) editor.append(button('停止模型写作', () => act('author', {allow: false})));
-  if (!approved && data.model && !stopped) {
-    editor.append(button('允许用 ' + name + ' 写这篇', () => act('author', {allow: true, model: data.model, consent: true}), 'primary'));
-  }
-  studioBox.append(studyPanel(approved ? '原创短篇 · 已允许' : '原创短篇 · 默认关闭', editor));
+  if (current.reading?.canAuthor !== false) authorControls(current, data, stopped, act);
   const drafts = [];
+  const later = node('div');
   for (let i = current.steps.length - 1; i >= 0; i--) {
     const step = current.steps[i];
     const draft = ['poem', 'story'].includes(step.kind);
@@ -1000,7 +1133,7 @@ function renderStudio(id) {
     if (step.original) window.XiyinRoom?.original(card, step, data);
     const excerpt = draft ? step.text : step.quote;
     card.append(button('引用到聊天草稿', () => {
-      if (!isPartner || !conversation || writing) return;
+      if (!isPartner || !conversation || writing || !card.isConnected) return;
       addQuote('书房《' + current.title + '》的' + title + '里有一段：“' + excerpt + '”');
     }));
     if (step.feedback) card.append(node('small', '', '这次试了「' + step.feedback + '」'));
@@ -1017,14 +1150,40 @@ function renderStudio(id) {
       }
       card.append(links);
     }
-    studioBox.append(card);
+    const unseen = current.reading?.canAuthor === false && (step.page || current.read) > current.reading.partner;
+    (unseen ? later : studioBox).append(card);
+  }
+  if (later.childElementCount) {
+    const future = studyPanel('书签之后的笔记和手稿 · ' + later.childElementCount, later);
+    future.classList.add('later-notes');
+    studioBox.append(future);
   }
   if (current.feedback) studioBox.insertBefore(node('p', 'study-hint', '留给下次动笔的建议已收好。'), controls);
   if (!current.steps.length) studioBox.append(node('p', 'study-hint', '这篇已经收好。等她有精神再读，暂时没有笔记。'));
+  if (reading && !stopped && current.state !== 'complete') {
+    const leave = node('div', 'study-editor');
+    leave.append(node('p','study-hint','放下会撤销你的书签、共读交流、相关的后续记录和写作授权。只想歇一阵，可以改选「暂时搁下」。'),
+      button('确认放下这篇', () => act('abandon'), 'quiet danger'));
+    studioBox.append(studyPanel('放下这篇', leave));
+  }
   const remove = node('div', 'study-editor');
-  remove.append(node('p', 'study-hint', '删除这一篇的书房原文、笔记、各版手稿和依赖它的项目记录。已发出的聊天内容不会跟着删除。'),
+  remove.append(node('p', 'study-hint', '删除书房原文、双方书签、共读交流、笔记、各版手稿和依赖它的项目及合稿。已发出的聊天内容不会跟着删除。'),
     button('确认从书房删除', () => act('remove'), 'quiet danger'));
   studioBox.append(studyPanel('移除这篇材料', remove));
+}
+
+function authorControls(current, data, stopped, act) {
+  const editor = node('div', 'study-editor');
+  const approved = current.approved === true;
+  const name = data.model || '暂未配置';
+  editor.append(node('p', 'study-hint', '当前模型为 ' + name + '。允许后，仅将这篇材料、选句、前稿和写作方向发给模型。每周回看，至多三稿，每篇最多尝试五次。全书房每天最多一次，可能产生接口费用。'));
+  if (current.author && !approved) editor.append(node('p', 'study-hint', '模型已变更，自动写作暂停。'));
+  if (current.result) editor.append(node('p', '', current.result));
+  if (current.author) editor.append(button('停止模型写作', () => act('author', {allow: false})));
+  if (!approved && data.model && !stopped) {
+    editor.append(button('允许用 ' + name + ' 写这篇', () => act('author', {allow: true, model: data.model, consent: true}), 'primary'));
+  }
+  studioBox.append(studyPanel(approved ? '原创短篇 · 已允许' : '原创短篇 · 默认关闭', editor));
 }
 
 studioTab.addEventListener('click', () => loadStudio());
@@ -1135,7 +1294,10 @@ function addQuote(quote) {
 }
 
 function setConnection(interrupted) {
-  if (interrupted && shell.dataset.offline !== 'true') window.XiyinRoom?.invalidate();
+  if (interrupted) {
+    protectSession(true);
+    if (shell.dataset.offline !== 'true') window.XiyinRoom?.invalidate();
+  }
   shell.dataset.offline = String(interrupted);
   byId('connection').textContent = interrupted ? '连接中断，正在重连' : '';
 }
@@ -1186,29 +1348,27 @@ function openShortcut() {
 }
 
 async function refresh({waitFor = ''} = {}) {
-  if (changingPassword) return;
+  if (changingSession || document.hidden || !navigator.onLine) return;
   const version = ++refreshVersion;
   try {
     const state = await request('/state', waitFor ? {headers: {'X-Wait-Reply': waitFor}} : {});
-    if (version !== refreshVersion) return;
+    if (version !== refreshVersion || document.hidden || !navigator.onLine) return;
     const followLatest = conversation !== state.conversation || isNearLatest();
     if (conversation !== state.conversation || isPartner !== (state.role === '搭档')) {
       if (conversation !== null) setSession(false);
+      byId('token').value = '';
+      byId('login-error').textContent = '';
+      revealToken(false);
       conversation = state.conversation;
       items = state.items;
       selection = chooseInitialAttachment();
     }
     isPartner = state.role === '搭档';
     const available = isPartner && state.voiceEnabled === true && typeof Audio === 'function';
-    const trial = available && state.voiceCandidate === true;
-    const fifth = available && state.voiceFifth === true;
-    const sixth = available && state.voiceSixth === true;
-    if (hostVoiceEnabled !== available || trialVoiceEnabled !== trial ||
-        fifthVoiceEnabled !== fifth || sixthVoiceEnabled !== sixth) {
+    const enabledVoices = available ? voices.filter(v => state[v.flag] === true) : [];
+    if (enabledVoices.length !== availableVoices.length || enabledVoices.some((v,i) => v !== availableVoices[i])) {
       hostVoiceEnabled = available;
-      trialVoiceEnabled = trial;
-      fifthVoiceEnabled = fifth;
-      sixthVoiceEnabled = sixth;
+      availableVoices = enabledVoices;
       if (!available && activeSpeech?.audio) stopReading();
       updateVoices();
     }
@@ -1255,11 +1415,12 @@ async function refresh({waitFor = ''} = {}) {
       }
       render(followLatest);
     }
+    revealSession();
     openShortcut();
   } catch (error) {
     if (version !== refreshVersion) return;
     if (error.status === 401) {
-      if (byId('login').hidden) setSession(false);
+      if (byId('login').hidden || conversation) discardSession();
       setConnection(false);
     } else {
       setConnection(true);
@@ -1269,13 +1430,15 @@ async function refresh({waitFor = ''} = {}) {
 }
 
 async function change(item, action) {
+  const version = sessionVersion;
   const kind = item.kind === 'turn' ? 'turns' : 'attachments';
   try {
     await request(`/${kind}/${item.id}/${action}`, { method: 'POST' });
+    if (version !== sessionVersion) return;
     if (action === 'delete' && selection === item.id) updateSelection(null);
     await refresh();
   } catch (error) {
-    byId('notice').textContent = error.message;
+    if (version === sessionVersion) byId('notice').textContent = error.message;
   }
 }
 
@@ -1626,11 +1789,22 @@ async function uploadPDF(file) {
   }
 }
 
-byId('attach').addEventListener('click', () => byId('pdf').click());
+let pickerSession = null;
+byId('attach').addEventListener('click', () => {
+  pickerSession = sessionVersion;
+  byId('pdf').click();
+});
 byId('pdf').addEventListener('change', event => {
   const file = event.target.files[0];
   event.target.value = '';
-  if (file) uploadPDF(file);
+  const sameView = pickerSession === null || pickerSession === sessionVersion;
+  pickerSession = null;
+  if (!file || !sameView || !conversation) return;
+  if (document.body.hasAttribute('data-rechecking')) {
+    retryFile = file;
+    byId('notice').textContent = '返回后请点「重试上传」确认发送这份 PDF。';
+    render();
+  } else uploadPDF(file);
 });
 byId('upload-control').addEventListener('click', () => {
   if (upload) upload.abort();
@@ -1646,7 +1820,7 @@ message.addEventListener('keydown', event => {
 composer.addEventListener('submit', async event => {
   event.preventDefault();
   const text = message.value.trim();
-  if (!text || sending || byId('send').disabled) return;
+  if (!text || sending || byId('send').disabled || !conversation || document.body.hasAttribute('data-rechecking')) return;
   const attachmentId = items.some(item => item.kind === 'attachment' && item.id === selection) ? selection : null;
   if (pending?.text !== text || pending.attachmentId !== attachmentId) {
     pending = { requestId: crypto.randomUUID(), attachmentId, text };
@@ -1675,36 +1849,50 @@ composer.addEventListener('submit', async event => {
   } catch (error) {
     if (version === sessionVersion) byId('notice').textContent = error.status ? error.message : '未确认发送，再次发送可重试。';
   } finally {
-    sending = false;
-    // 快速完成的回复可能在上一次刷新就已出现。只恢复发送按钮，保留正在播放的动作。
-    byId('send').disabled = Boolean(selection && items.find(item => item.id === selection)?.status !== 'ready');
+    if (version === sessionVersion) {
+      sending = false;
+      // 快速完成的回复可能在上一次刷新就已出现。只恢复发送按钮，保留正在播放的动作。
+      byId('send').disabled = Boolean(selection && items.find(item => item.id === selection)?.status !== 'ready');
+    }
   }
 });
 
 byId('login').addEventListener('submit', async event => {
   event.preventDefault();
-  if (byId('enter').disabled) return;
+  if (changingSession || conversation || byId('enter').disabled) return;
+  const version = sessionVersion;
+  changingSession = true;
+  refreshVersion++;
   byId('enter').disabled = true;
   revealToken(false);
   try {
     const token = byId('token').value.trim();
     await request('/login', { method: 'POST', json: { token } });
+    announceSession();
     byId('token').value = '';
     byId('login-error').textContent = '';
-    await poll();
   } catch (error) {
-    byId('login-error').textContent = error.status ? error.message : '暂时连不上服务器，请稍后再试。';
+    if (version === sessionVersion) byId('login-error').textContent = error.status ? error.message : '暂时连不上服务器，请稍后再试。';
   } finally {
+    changingSession = false;
     byId('enter').disabled = false;
+    await poll();
   }
 });
 byId('logout').addEventListener('click', async () => {
+  if (changingSession || !conversation) return;
+  const version = sessionVersion;
+  changingSession = true;
+  protectSession();
   try {
     await request('/logout', { method: 'POST' });
-    refreshVersion++;
-    setSession(false);
+    announceSession();
+    discardSession();
   } catch (error) {
-    byId('notice').textContent = error.message;
+    if (version === sessionVersion) byId('notice').textContent = '退出未确认，请联网后再试。';
+  } finally {
+    changingSession = false;
+    await poll();
   }
 });
 
@@ -1715,7 +1903,8 @@ passwordDialog.addEventListener('close', () => {
 });
 passwordForm.addEventListener('submit', async event => {
   event.preventDefault();
-  if (changingPassword) return;
+  if (changingSession || !isPartner) return;
+  const version = sessionVersion;
   const password = byId('new-password').value;
   const feedback = byId('password-error');
   if (password !== byId('repeat-password').value) {
@@ -1723,35 +1912,42 @@ passwordForm.addEventListener('submit', async event => {
     return;
   }
   feedback.textContent = '';
-  changingPassword = true;
+  changingSession = true;
   refreshVersion++;
   byId('save-password').disabled = true;
   try {
     await request('/partner-password', {
       method: 'POST', json: { current: byId('current-password').value.trim(), password },
     });
+    announceSession();
+    if (version !== sessionVersion) return;
     passwordDialog.close();
     byId('notice').textContent = '口令已更新。其他设备需要用新口令登录。';
   } catch (error) {
-    feedback.textContent = error.status ? error.message : '无法确认修改。请重试或用新口令重新登录。';
+    if (version === sessionVersion) feedback.textContent = error.status ? error.message : '无法确认修改。请重试或用新口令重新登录。';
   } finally {
-    changingPassword = false;
+    changingSession = false;
     byId('save-password').disabled = false;
-    await refresh();
+    await poll();
   }
 });
 
 byId('push').addEventListener('click', async () => {
+  const version = sessionVersion;
+  const valid = () => version === sessionVersion && isPartner && !document.body.hasAttribute('data-rechecking');
   try {
     const [{publicKey}, registration] = await Promise.all([request('/push/status'), navigator.serviceWorker.ready]);
+    if (!valid()) return;
     const encoded = publicKey.replace(/-/g, '+').replace(/_/g, '/');
     const key = Uint8Array.from(atob(encoded), char => char.charCodeAt(0));
-    const subscription = await registration.pushManager.getSubscription() ||
-      await registration.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: key});
+    const saved = await registration.pushManager.getSubscription();
+    if (!valid()) return;
+    const subscription = saved || await registration.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: key});
+    if (!valid()) return;
     await request('/push/subscribe', {method: 'POST', json: subscription.toJSON()});
-    byId('notice').textContent = '此设备已订阅通知。';
+    if (valid()) byId('notice').textContent = '此设备已订阅通知。';
   } catch (error) {
-    byId('notice').textContent = error.message;
+    if (valid()) byId('notice').textContent = error.message;
   }
 });
 
@@ -1760,7 +1956,16 @@ let polling = 0;
 window.addEventListener('online', poll);
 window.addEventListener('hashchange', refresh);
 window.addEventListener('offline', () => setConnection(true));
-document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+window.addEventListener('pagehide', () => {
+  byId('auto-speak').checked = false;
+  protectSession();
+});
+function checkOnReturn() {
+  protectSession(!navigator.onLine);
+  if (!document.hidden) poll();
+}
+window.addEventListener('pageshow', event => { if (event.persisted) checkOnReturn(); });
+document.addEventListener('visibilitychange', checkOnReturn);
 async function poll() {
   clearTimeout(pollTimer);
   const ticket = ++polling;
@@ -1772,7 +1977,8 @@ async function poll() {
     setConnection(true);
   }
   const interval = waitFor && pendingReading === waitFor ? Math.max(70, 750 - (performance.now() - started)) : 750;
-  if (ticket === polling) pollTimer = setTimeout(poll, document.hidden || !conversation ? 15000 : interval);
+  if (ticket === polling) pollTimer = setTimeout(poll,
+    document.hidden || !conversation || !navigator.onLine ? 15000 : interval);
 }
 poll();
 
