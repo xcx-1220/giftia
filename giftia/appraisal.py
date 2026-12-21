@@ -179,7 +179,8 @@ def perceive(text: str, now: datetime) -> Signals:
         act = "accept"
     else:
         act = ""
-    tags = []
+    from .afterglow import cues
+    tags = list(cues(raw, line))
     correction = re.search(r"(?:约的(?:时间)?是|约好的是|说好的是|时间记错了|记错了[，, ]+是|说的是|约在).{0,4}?"
                            r"(今天|今晚|明天|明晚|后天)", line)
     corrected_day = ""
@@ -205,7 +206,10 @@ def perceive(text: str, now: datetime) -> Signals:
         tags.append("反话未明")
     if re.search(r"想留.{0,6}纪念|能不能.{0,6}留.{0,5}纪念|想留住这|想珍藏", line):
         tags.append("想留纪念")
-    if positive(r"你.{0,6}(?:写|画|读|唱).{0,6}(?:真好|真棒|很漂亮|真美|好听|好看)", line):
+    # 指定的页边记仍由书房接话、延续刚才那篇。被认真肯定的感受独立保留。
+    if (not re.search(r"页边记|页边的感想|读后感|这篇感想|那篇感想", line)
+            and ("认真肯定" in tags or positive(r"你.{0,6}(?:写|画|读|唱).{0,6}(?:真好|真棒|很漂亮|真美|好听|好看)", line))
+            and not re.search("他|她|别人|同事|朋友|才怪|不觉得|没觉得|不是|引用|[?？]", raw)):
         tags.append("夸作品")
     for key, pattern in (
         ("怀念", r"好怀念|好想念|想起以前|还记得我们第一次|记得那次我们"),
@@ -236,7 +240,7 @@ def perceive(text: str, now: datetime) -> Signals:
         listening=positive(r"我愿意听|我会听你说|你慢慢说|慢慢讲|我在听|你可以告诉我|我陪你|有我在|没关系.{0,4}说吧", line),
         respectful="理解" in tags or positive(r"各有各的|尊重你的|没关系.{0,8}不同|可以不同意|你有你的|你说得有道理", line),
         pressure=bool(re.search(r"你必须听我的|不准反驳|你只能同意|你必须同意|不许有自己的|你就是个废物|你真是个废物", line)),
-        repair=positive(r"没关系|我没怪你|和好吧|我原谅你|我说重了|我也有错|对不起|刚才是我误会", line),
+        repair="明确听对" in tags or positive(r"没关系|我没怪你|和好吧|我原谅你|我说重了|我也有错|对不起|刚才是我误会", line),
         hurt=bool(REPAIR.search(line) or re.search(r"你伤到我|让我很受伤|你没在听|我生你的气", line)),
         ask_self=bool(re.search(r"你(?:自己|觉得|最近|这段时间|现在|跟以前比|和以前比|有|有什么|有哪些|有什么样的|有什么新的|是不是|有什么样|都|真的|的){0,6}(?:变了|变化|改变|和以前|以前和现在|更敢|敢直说|是什么样的人|有什么不同)", line)),
         ask_relation=bool(re.search(r"你怎么看我们|你了解我吗|我们.{0,6}(?:有默契吗|关系怎么样|有变化|相处得怎么样)|你信任我吗", line)),
@@ -321,7 +325,7 @@ def expressed(reply: str) -> Expression:
         accept=not refuse and not _MAYBE.search(line) and bool(_ACCEPT.match(line.strip(" ……")) or _CONFIRMED.search(line)),
         opinion=positive(r"我(?:自己|倒|会|其实|还是|更|偏|也|比较){0,3}(?:选|偏爱|喜欢|想选|倾向|不赞成|不同意|不太喜欢|觉得|宁愿)", line),
         vulnerable=positive(r"我.{0,6}(?:不敢说|有点怕|心里没底|有点担心|有点难过|有点不安|舍不得|怕你|害怕|难为情|犹豫)", line),
-        apologize=bool(re.search(r"对不起|抱歉|我理解错|我弄错|我误会|是我没听懂", line)),
+        apologize=bool(re.search(r"对不起|抱歉|我(?:刚才|刚|又|确实|自己)?(?:理解错|听岔|听错|弄错|误会|没听懂|搞反|会错意)", line)),
         ending="结局" in line and "争议" in line,
         developed=bool(re.search(r"我发现|我想说的是|我想告诉你的是|我想分享的是|我刚才想说|原来.{2,}|我写了|我试着写|我选.{1,20}因为|我会选.{1,20}[，。]|我的选择是|我想通了|我弄懂了", line)),
         abandoned=bool(re.search(r"我(?:自己|也|现在|突然|还是)?(?:不想再|不再想|改主意了|决定放下|先放下|已经不想|没兴趣了)", line)),

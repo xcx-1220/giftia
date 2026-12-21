@@ -523,6 +523,24 @@ class Reading:
             )
         return out
 
+    def shelf(self):
+        """只展示翻过或标过页的四本。取书目不计算共读讨论，也不移动两份书签。"""
+        found = []
+        for item in self.s.items:
+            if not self.available(item):
+                continue
+            key = item["id"]
+            notes = [r for r in self.notes[key] if parse_time(r["at"], self.now) <= self.now]
+            mark = item.get("readingV1", {}).get("mark", {})
+            if mark and parse_time(mark["at"], self.now) > self.now:
+                mark = {}
+            if not notes and not mark:
+                continue
+            latest = max([r["at"] for r in (*notes, *self.returns[key])] + [mark.get("at", "")])
+            found.append((latest, dict(id=key, title=item["title"], myPage=mark.get("page", 0),
+                                       read=len(notes), pages=len(self._book(item)))))
+        return [item for _, item in sorted(found, key=lambda pair: pair[0], reverse=True)[:4]]
+
     def inspiration(self, theme):
         """主动回看或明确共读过的一处结构，只在两种做法本来都可行时作为参考。"""
         if not self.s.links:
@@ -585,7 +603,8 @@ class Reading:
             return self._history
         out = []
         for item in self.s._items:
-            if not self.available(item):
+            # 新书第一次读到本页时，证据只包括它进书房之前已记录过的步骤。
+            if item["id"] not in self.notes or not self.available(item):
                 continue
             key = item["id"]
             book = self._book(item)
@@ -650,6 +669,24 @@ class Reading:
                 )
         self._history = sorted(out, key=lambda r: r["at"])
         return self._history
+
+    def pick_line(self, item, page, tied):
+        """只在当前页已有同分摘句时，试试与近期猜想不同的写法。不能去未读页找答案。"""
+        if (not self.s.links or not self.available(item) or self.s.mind.notebook.mode != "active"
+                or item["feedback"]):
+            return tied[0]
+        from .self_image import hypotheses, next_trial
+        motif = next_trial(self.s, self.now)
+        if not motif:
+            return tied[0]
+        stance = next((g.side for g in hypotheses(self.s, self.now)
+                       if g.field == "reading" and g.motif == motif), 0)
+
+        def prefer(line):
+            theme, direction = structure(sentence(page, line))
+            return theme == motif, bool(theme == motif and stance and direction == -stance)
+
+        return max(tied, key=prefer)
 
     def version(self):
         return fingerprint(

@@ -201,7 +201,7 @@
     const pitch = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
     return value ? pitch[value % 12] + (Math.floor(value / 12) - 1) : '休';
   }
-  function melody(box, piece, title, scaleNotes) {
+  function melody(box, piece, title, scaleNotes, individual) {
     const {bpm, notes} = piece;
     const {sheet,marks} = score(piece, false, scaleNotes);
     const beat = 60 / bpm / 4;
@@ -211,6 +211,8 @@
     const label = '试听' + title;
     const control = button(label, play, 'primary melody-play');
     const excerpt = button('试听这节', play, 'quiet melody-excerpt');
+    const firstHalf = button('听前四小节', play, 'quiet melody-first');
+    firstHalf.setAttribute('aria-pressed','false');
     let selected = 0;
     excerpt.hidden = true;
     control.setAttribute('aria-pressed', 'false');
@@ -224,7 +226,9 @@
       control.disabled = true;
       status.textContent = '这里无法试听，可以看音符。';
     }
-    bar.append(control, excerpt, status);
+    bar.append(control, excerpt);
+    if (individual && Audio) bar.append(firstHalf);
+    bar.append(status);
     box.append(sheet, progress, bar);
     const list = node('div', 'melody-notation');
     let ticks = 0;
@@ -243,9 +247,10 @@
     // The selected measure is available for a separate, explicit audition. Merely
     // choosing a spot or opening a comparison must never start the player.
     return measure => {
-      if (performanceJob?.control === excerpt) stop();
+      if (performanceJob?.control === excerpt || performanceJob?.control === firstHalf) stop();
       selected = measure;
       excerpt.hidden = !Audio || !measure;
+      firstHalf.hidden = !!measure;
       if (measure) excerpt.title = title + ' · 第 ' + measure + ' 小节';
     };
     function reset() {
@@ -253,6 +258,8 @@
       control.setAttribute('aria-pressed', 'false');
       excerpt.textContent = '试听这节';
       excerpt.setAttribute('aria-pressed', 'false');
+      firstHalf.textContent = '听前四小节';
+      firstHalf.setAttribute('aria-pressed','false');
       progress.value = 0;
       marks.forEach(note => note.classList.remove('sounding'));
     }
@@ -273,7 +280,7 @@
         const out = ctx.createGain();
         const section = trigger === excerpt;
         const first = section ? (selected-1)*16 : 0;
-        const lastTick = section ? first+16 : 128;
+        const lastTick = section ? first+16 : trigger === firstHalf ? 64 : 128;
         job = performanceJob = {ctx, out, control:trigger, reset};
         trigger.setAttribute('aria-pressed','true');
         trigger.textContent = '停止';
@@ -335,11 +342,11 @@
 
   // Original, trial and keepsake use the very same instrument and puzzle code.
   // Highlight one row (or one measure), leaving the answer out of the DOM.
-  function renderPiece(box,piece,title='',scaleNotes) {
+  function renderPiece(box,piece,title='',scaleNotes,individual=false) {
     if (!valid(piece)) return;
     if (piece.type === 'weave') textile(box,piece);
     if (piece.type === 'nonogram') nonogram(box,piece);
-    const audition = piece.type === 'melody' ? melody(box,piece,title,scaleNotes) : null;
+    const audition = piece.type === 'melody' ? melody(box,piece,title,scaleNotes,individual) : null;
     return spot => {
       box.querySelector('.spot-marker')?.remove();
       box.querySelectorAll('.spot-row').forEach(el => el.classList.remove('spot-row'));
@@ -537,19 +544,35 @@
     tabs.setAttribute('role','group');
     tabs.setAttribute('aria-label','查看哪一稿');
     const pieces = node('div', 'drafts');
+    const changes = node('div','version-changes');
+    const sharedRange = item.kind === 'melody' ? entries.flatMap(s => s.artifact.notes) : undefined;
     const versionsByNumber = new Map();
     const preferred = number || (item.state === 'paused' && item.pinned);
     let active = entries.find(step => step.version === preferred) || entries.at(-1);
-    let comparing = false;
+    let comparing = false, reference = null;
+    // A return to an old work can start with only an intention. Offer this
+    // shortcut solely on the actual saved revision with a present original.
+    const original = step => step.kind === 'revise' && step.reprise &&
+      Number.isInteger(step.reprise.spot) && step.reprise.spot > 0 &&
+      step.reprise.spot <= (item.kind === 'melody' ? 8 : step.artifact.rows.length) &&
+      entries.find(s => s.version === step.reprise.number && s.version < step.version);
     const compare = button('并排看', () => {
       comparing = !comparing;
+      reference = null;
       show(active);
       if (comparing) gallery.scrollIntoView({block:'start'});
     });
     const show = step => {
       stop();
       active = step;
-      const other = entries[0] === step ? entries.at(-1) : entries[0];
+      const other = (reference !== step && reference) || original(step) ||
+        (entries[0] === step ? entries.at(-1) : entries[0]);
+      if (changes.childElementCount) {
+        for (const panel of versionsByNumber.values()) panel.highlight?.(0);
+        pieces.querySelectorAll('.changed-thread').forEach(pin => pin.remove());
+        pieces.querySelectorAll('.changed-clue').forEach(clue => clue.classList.remove('changed-clue'));
+        changes.replaceChildren();
+      }
       compare.textContent = comparing ? '只看一稿' : '和' + draftName(other.version) + '比';
       compare.setAttribute('aria-pressed', String(comparing));
       for (const [version, panel] of versionsByNumber) {
@@ -572,8 +595,21 @@
           header.append(node('h4', '', title), node('time','',entry.at.slice(0,10).replaceAll('-','.')));
           if (item.kept === entry.version) header.append(node('span', 'draft-kept', '汐音收藏'));
           draft.append(header);
-          const highlight = renderPiece(draft, entry.artifact, entries.length > 1 ? title : '');
+          const highlight = renderPiece(draft, entry.artifact, entries.length > 1 ? title : '',sharedRange,true);
+          panel.highlight = highlight;
           if (entry.metric) draft.append(node('p', 'draft-metric', entry.metric));
+          const earlier = original(entry);
+          if (earlier && window.XiyinTogether?.comparePieces) {
+            const part = '第 ' + entry.reprise.spot + (item.kind === 'melody' ? ' 小节' : ' 行');
+            draft.append(button('对照' + draftName(earlier.version) + '的' + part,() => {
+              if (!draft.isConnected || !isPartner || !reader.open) return;
+              comparing = true;
+              reference = earlier;
+              show(entry);
+              changes.querySelector('select,button')?.focus({preventScroll:true});
+              gallery.scrollIntoView({block:'start'});
+            },'quiet reprise-link'));
+          }
           const pinned = entry.version === item.pinned;
           const occupied = visible.some(p => p.pinned && p.state !== 'paused');
           const actions = node('div','draft-actions');
@@ -593,6 +629,29 @@
         }
         pieces.append(panel.content);
       }
+      if (!comparing || !window.XiyinTogether?.comparePieces) return;
+      if (entries.length > 2) {
+        const picker = node('label','duet-focus','和' + draftName(step.version) + '比');
+        const select = node('select','pair-jump version-choice');
+        for (const row of entries) if (row !== step) select.append(new Option(draftName(row.version),row.version));
+        select.value = other.version;
+        select.addEventListener('change',() => {
+          reference = entries.find(row => row.version === Number(select.value));
+          show(active);
+          changes.querySelector('.version-choice')?.focus({preventScroll:true});
+        });
+        picker.append(select);
+        changes.append(picker);
+      }
+      const [first,last] = entries.filter(row => row === step || row === other);
+      const markers = [first,last].map(row => versionsByNumber.get(row.version).highlight);
+      const spot = original(last) === first ? last.reprise.spot : 0;
+      const change = window.XiyinTogether.comparePieces(pieces,first.artifact,last.artifact,spot,markers,true);
+      if (spot && item.kind !== 'melody') {
+        changes.append(node('small','study-hint','对照第 ' + spot + ' 行'));
+        markers.forEach(mark => mark(spot));
+      }
+      if (change) changes.append(change);
     };
     for (const entry of entries) {
       const control = button(draftName(entry.version), () => show(entry));
@@ -616,7 +675,7 @@
     }
     const hint = item.state === 'paused' ? '暂停中，桌上暂时不展示这件作品。' :
       '桌上只留一件，换稿不影响汐音自己的收藏。';
-    gallery.append(pieces, node('small', 'draft-hint', hint));
+    gallery.append(changes,pieces, node('small', 'draft-hint', hint));
     show(active);
     studioBox.append(gallery);
     window.XiyinTogether?.duet(item,entries,lead,act,viewDuet,{valid,renderPiece,draftName,stop});
@@ -624,5 +683,12 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   window.addEventListener('offline', stop);
   window.addEventListener('pagehide', stop);
-  window.XiyinWorkshop = {permitted, room, caption, controls, card, detail, stop, playing:() => !!performanceJob};
+  window.XiyinWorkshop = {permitted, room, caption, controls, card, detail, stop, playing:() => !!performanceJob,
+    // Keep the same validation and spoiler-free drawings on the book, desk and shelf.
+    miniature(item) {
+      if (!item?.number || item.artifact?.type !== item.kind || !valid(item.artifact)) return;
+      const stamp = thumbnail(item.artifact);
+      stamp.setAttribute('aria-hidden','true');
+      return stamp;
+    }};
 })();

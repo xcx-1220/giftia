@@ -56,6 +56,14 @@
   margin: 6px auto 0 0; border: 1px solid var(--line); padding-inline: 13px; font-size: 14px;
 }
 .draft-hint { display: block; margin: 9px 4px 0; }
+.drafts[data-compare=true] .reprise-link { display: none; }
+.version-changes:not(:empty) { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin: 9px 0 13px; }
+.version-changes .duet-focus { flex: 1 0 auto; }
+#studio .reprise-link { padding-inline: 0; text-align: left; font-size: 14px; }
+#studio .melody-first { font-size: 14px; }
+@media (min-width: 770px) {
+  #reader:has(.work-gallery .drafts[data-compare=true]) { width: min(818px,calc(100% - 32px)); }
+}
 .work-draft .study-panel { margin: 6px 0 0; }
 .work-draft .study-panel summary { padding: 9px 0; }
 .work-draft .study-panel p { margin-top: 0; }

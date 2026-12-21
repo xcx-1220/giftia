@@ -53,7 +53,7 @@ const browser = async page => {
         items:[{kind:'attachment',id:'paper',fileName:owner?'私信附件.pdf':'风筝.pdf',pageCount:1,status:'ready'},row]};
     };
     // Hold one already authenticated response until after a newer one arrived.
-    let gate = null, unreachable = false;
+    let gate = null, unreachable = false, recovering = null;
     const pauseNext = (p,path) => {
       let release;
       const wait = new Promise(ok=>{release=ok;});
@@ -74,6 +74,7 @@ const browser = async page => {
       const ok = json => route.fulfill({json}).catch(()=>{});
       const g = gate;
       if (g && !g.seen && g.p===req.frame().page() && g.path===path) { g.seen=true;await g.wait; }
+      if (recovering && path==='state' && req.frame().page()===a) await recovering;
       if (path==='state' && unreachable && req.frame().page()===a) {
         return route.fulfill({status:503,json:{error:'暂时不可用'}});
       }
@@ -155,8 +156,12 @@ const browser = async page => {
       await a.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
       await see(a,'#session-check button');
       test(!await visible(a,'#timeline') && !await visible(a,'#message'),'returning from browser history requires a successful state response');
-      unreachable=false;
-      await click(a,'#session-check button');await see(a,'#message');
+      // The periodic state check may also fire during Playwright's actionability
+      // checks. Hold recovery until the user has actually clicked the retry.
+      let recover;
+      recovering = new Promise(resolve=>{recover=resolve;});
+      await click(a,'#session-check button');
+      unreachable=false;recovering=null;recover();await see(a,'#message');
       test(await a.locator('#message').inputValue()==='给早晨留一封私信','manual retry recovers the same unsent text');
       await click(a,'#timeline .citation');await see(a,'#source-text');
       await a.getByText('私信来源，第一页',{exact:true}).waitFor();

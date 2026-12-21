@@ -12,6 +12,7 @@ from .provenance import fingerprint
 from .reading_room import SHORT
 
 ARCHIVE = "longReadingV1"
+STUDIES = "phraseStudiesV1"
 
 
 def separate(records, hidden):
@@ -50,6 +51,7 @@ def permission(item):
 
 def pack(scope, data):
     """生成向下兼容的视图，不修改内存中正在使用的列表。"""
+    data = park_studies(scope, data)
     long_ids = {it["id"] for it in data["items"] if len(it["text"]) > SHORT}
     projects = data.get("projectsV1", {})
     portfolio = projects.get("tracks", [])
@@ -128,8 +130,7 @@ def pack(scope, data):
     return saved
 
 
-def restore(scope, data, withdrawn):
-    """仅恢复上次明确移出的材料。遇到损坏的分区，禁止拿残缺的内容覆盖原档。"""
+def restore_reading(scope, data, withdrawn):
     if ARCHIVE not in data:
         return data
     container = data[ARCHIVE]
@@ -180,4 +181,56 @@ def restore(scope, data, withdrawn):
         if "pin" in archive and not old.get("pin"):
             pieces["pin"] = archive["pin"]
         result["hobbiesV1"] = pieces
+    return result
+
+
+def park_studies(scope, data):
+    """十版能核对项目，不能核对开题原页的分句授权。只把这类作品及其后继另外存放。
+
+    较早的稿件仍由原程序管理。保留顺序和占用的开题位置，不备份任何书、原项目或开关。
+    """
+    from .hobbies import Hobbies
+
+    pieces = data.get("hobbiesV1")
+    if not Hobbies.inspectable(pieces):
+        return data
+    hidden = set()
+    tracks = pieces["tracks"]
+    for p in tracks:
+        for step in p["steps"]:
+            source = step.get("source", {})
+            if ("phrases" in source or source.get("type") == "piece" and source["id"] in hidden):
+                hidden.add(p["id"])
+                break
+    if not hidden:
+        return data
+    retired = set(pieces.get("retired", ()))
+    reserved = {root_key(p["steps"][0]["source"]) for p in tracks if p["id"] in hidden} - retired
+    body = dict(separate(tracks, hidden), reserved=sorted(reserved))
+    visible = dict(pieces, tracks=[p for p in tracks if p["id"] not in hidden], retired=sorted(retired | reserved))
+    if pieces.get("pin") and pieces["pin"][0] in hidden:
+        body["pin"] = visible.pop("pin")
+    return {**data, "hobbiesV1": visible, STUDIES: {"body": body, "seal": fingerprint(scope, STUDIES, body)}}
+
+
+def restore(scope, data, withdrawn):
+    """依次恢复十版分页与十一版分句练习。损坏任一分区时都禁止覆盖原档。"""
+    data = restore_reading(scope, data, withdrawn)
+    if data is None or STUDIES not in data:
+        return data
+    container = data[STUDIES]
+    body = container.get("body")
+    if not isinstance(body, dict) or container.get("seal") != fingerprint(scope, STUDIES, body):
+        return None
+    pieces = data["hobbiesV1"]
+    current = dict(pieces, tracks=merge(pieces["tracks"], body))
+    retired = sorted(set(current.get("retired", ())) - set(body["reserved"]))
+    if retired:
+        current["retired"] = retired
+    else:
+        current.pop("retired", None)
+    if "pin" in body and not current.get("pin"):
+        current["pin"] = body["pin"]
+    result = dict(data, hobbiesV1=current)
+    result.pop(STUDIES)
     return result

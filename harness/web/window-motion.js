@@ -67,6 +67,17 @@
     return base;
   }
 
+  // Short fixations in the original eye coordinates. Revisiting a clue has a
+  // different rhythm from scanning a sentence. No position is reported as read.
+  const paths = {
+    read:    [[-3,6.6],[-.4,6.8],[2.6,7.1],[-3.4,7.8],[-.7,8],[1.6,8.2]],
+    write:   [[-2.2,7],[-.2,7.3],[1.1,7.4],[2.7,7.6],[-1.9,7.9]],
+    compose: [[-3.5,7.4],[-1.5,6.3],[.3,6.8],[3,7.3],[.5,6.8]],
+    weave:   [[-3.6,6.5],[.1,6.6],[3.6,6.7],[3.6,7.9],[0,8],[-3.5,7.8]],
+    solve:   [[-2.4,6],[1.4,6.2],[1.4,8.1],[-2.7,8.1],[1.4,8.1]],
+    sort:    [[-3.7,6.2],[3.6,6.9],[2.8,8.1],[-3.6,7.6]],
+  };
+
   function create(art) {
     const nodes = new Map();
     let mirrorArt = null;
@@ -155,6 +166,7 @@
     function follow(key,target,frequency,loss) {
       if (!state.active) return target;
       const point = joints.get(key) || {value:0, speed:0};
+      if (point.value === target && point.speed === 0) return target;
       let dt = stepTime;
       while (dt > 0) {
         const h = Math.min(1/120,dt);
@@ -266,6 +278,8 @@
     let transition, scan, action;
     let animation = 0, wakeup = 0;
     let nextBlink = 0, scanAt = 0, blinkAt = 0, shut = 0;
+    let savedPoint = null, nextPoint = 0, pressure = 0;
+    let dozing = false, drowseAt = Infinity;
     let flipAt = 0, gripAt = 0, markAt = 0, lastFrame = 0;
     let speech, audioTicket = 0;
     let inhale, nextBreath = 0, rise = 0;
@@ -355,24 +369,36 @@
       // The eyes move first, followed by a small turn at the neck and the loose strands.
       const to = destination(state);
       const returning = studying();
+      const back = returning && savedPoint;
+      const rising = !returning && !!savedPoint && pose.y > 4;
+      if (back) { Object.assign(to,savedPoint); savedPoint = null; }
       const duration = state.feeling === 'quiet' ? 850 : returning || state.tired ? 730 :
         state.feeling === 'bright' ? 430 : state.feeling === 'tender' ? 665 : 510;
-      transition = {from:{...pose}, to, duration, start:now};
+      transition = {from:{...pose}, to, duration, start:now, delay:rising ? 148 : back ? 109 : 65};
       scan = null;
-      scanAt = returning ? now + between(1250,2400) : Infinity;
+      scanAt = returning ? now + (back ? 2350 : between(1500,2400)) : Infinity;
       if (returning || Math.abs(pose.y-to.y)>3) gripAt = now + (returning ? 250 : 115);
       if (!inhale && (!nextBreath || nextBreath > now+520)) nextBreath = now+between(135,430);
-      if (Math.abs(pose.y-to.y)>4 && !blinkAt) {
+      if (rising) {
+        // Leave the first glance visible, even when a reply follows quickly.
+        nextBlink = Math.max(nextBlink,now+duration+400);
+      } else if (Math.abs(pose.y-to.y)>4 && !blinkAt) {
         blinkAt = now + (returning ? 95 : 1);
         shut = returning ? 82 : 30;
+      }
+      const sleepy = state.tired && state.look === 'rest' && state.activity === 'rest';
+      if (sleepy) drowseAt = now + between(1650,2300);
+      else {
+        dozing = false;
+        drowseAt = Infinity;
       }
     }
     function track(now) {
       if (transition) {
-        const {from,to,start,duration} = transition;
+        const {from,to,start,duration,delay} = transition;
         const elapsed = now - start;
-        const body = ease((elapsed - 65)/duration);
-        const eye = ease(elapsed/(duration*.35));
+        const body = ease((elapsed-delay)/duration);
+        const eye = ease(elapsed/(delay>100 ? 144 : duration*.35));
         const muscle = ease((elapsed-85)/(duration*.74));
         for (const key of Object.keys(to)) {
           const u = key === 'x' || key === 'y' || key === 'lid' ? eye :
@@ -384,12 +410,12 @@
           pulse(elapsed/(duration+270), .57);
       }
       if (studying() && now >= scanAt && !scan) {
-        const across = state.activity === 'weave' || state.activity === 'solve';
-        const range = across ? 4.5 : 3.8;
-        const far = pose.x < -1 || Math.random() > .48;
-        scan = {start:now, fromX:pose.x, fromY:pose.y, toX:between(far ? .4 : -range, far ? range : -.2),
-          toY:between(6.4,8.3), duration:between(155,285)};
-        scanAt = now + between(1400, 4100);
+        const route = paths[state.activity] || paths.read;
+        const [x,y] = route[nextPoint++ % route.length];
+        const jump = Math.abs(pose.x-x) > 4;
+        scan = {start:now, fromX:pose.x, fromY:pose.y, toX:x+between(-.3,.3),
+          toY:y+between(-.15,.15), duration:jump ? 135 : between(165,260)};
+        scanAt = now + (nextPoint % route.length ? between(720,1560) : between(3000,4700));
       }
       if (scan) {
         const u = ease((now-scan.start)/scan.duration);
@@ -413,6 +439,17 @@
       }
       return ease(t/91) * (1-ease((t-91-shut)/148));
     }
+    function rest(now) {
+      if (now >= drowseAt) {
+        dozing = !dozing;
+        drowseAt = now + (dozing ? between(3200,5100) : between(6300,11500));
+        blinkAt = 0;
+        nextBlink = dozing ? drowseAt+1300 : now+between(2600,4200);
+      }
+      const depth = clamp(follow('sleep',dozing ? 1 : 0,dozing ? 5.6 : state.look === 'rest' ? 7.4 : 23,.93));
+      put('', 'data-dozing', depth>.93);
+      return depth;
+    }
 
     function frame(now) {
       animation = 0;
@@ -422,7 +459,8 @@
       lastFrame = now;
       settling = false;
       const sway = track(now);
-      const shut = blink(now);
+      const sleep = rest(now);
+      const shut = Math.max(sleep,blink(now));
       let nod = 0, tilt = 0, glance = 0;
       if (action) {
         const t = (now-action.start) / action.duration;
@@ -438,18 +476,23 @@
         if (t >= 1) action = null;
       }
       // Let a half-finished nod or tilt settle even when another turn interrupts it.
-      head(pose,sway,follow('nod',nod,31,.86),shut,follow('tilt',tilt,23,.74),breathe(now),
+      head(pose,sway,follow('nod',nod+sleep*.66,31,.86),shut,follow('tilt',tilt-sleep*.83,23,.74),breathe(now),
         follow('glance',glance,35,.92));
       const speaking = articulate(now);
-      if (flipAt || gripAt) {
+      // Retain the near fingertip on the page through a brief conversation.
+      // Interruption, turning the sheet and releasing it share this same joint.
+      const hold = n(clamp(follow('hold',savedPoint ? .57 : 0,12,.87)));
+      if (flipAt || gripAt || pressure !== hold) {
+        pressure = hold;
         const turn = flipAt ? clamp((now-flipAt)/1370) : 1;
         if (flipAt) paper(turn);
         const grip = gripAt ? clamp((now-gripAt)/1040) : 1;
         // Her middle fingers stay braced while the nearer fingertip releases.
         // The distal joint follows its knuckle, then the other hand catches the sheet.
         const left = turn/.63, right = (turn-.36)/.64;
-        hand('left',Math.max(.43*pulse(grip,.49),pulse(left,.31)),
-          Math.max(.45*pulse(grip,.55),pulse(left,.39)),Math.max(.35*pulse(grip,.41),pulse(left,.25)));
+        hand('left',Math.max(.43*pulse(grip,.49),pulse(left,.31),hold*.22),
+          Math.max(.45*pulse(grip,.55),pulse(left,.39),hold*.42),
+          Math.max(.35*pulse(grip,.41),pulse(left,.25),hold));
         hand('right',Math.max(.25*pulse(grip,.28),pulse(right,.65)),
           Math.max(.23*pulse(grip,.34),pulse(right,.72)),Math.max(.31*pulse(grip,.57),pulse(right,.57)));
         bookmark((flipAt ? -2.1*pulse(turn,.61)*Math.sin(3*Math.PI*turn) : 0) + .7*pulse(grip,.55));
@@ -466,7 +509,7 @@
         // An isolated breath moves the shoulders by about a pixel at desktop scale.
         // Between those sparse updates we can sleep until a gesture or audio event.
         const quietFrame = inhale ? 86 : Infinity;
-        wakeup = setTimeout(wake,Math.max(30,Math.min(quietFrame,nextBlink-now,scanAt-now,nextBreath-now)));
+        wakeup = setTimeout(wake,Math.max(30,Math.min(quietFrame,nextBlink-now,scanAt-now,nextBreath-now,drowseAt-now)));
       }
     }
 
@@ -481,7 +524,12 @@
         pose = destination({look:'listen'});
         transition = scan = action = null;
         flipAt = gripAt = markAt = blinkAt = 0;
+        savedPoint = null;
+        nextPoint = pressure = 0;
+        dozing = false;
+        drowseAt = Infinity;
         put('', 'data-active', false);
+        put('', 'data-dozing', false);
         put('', 'data-speaking', false);
         put('rough-notes','stroke-dashoffset',0);
         hand('left',0,0,0);
@@ -493,13 +541,19 @@
         return;
       }
       if (state.active && state.look === next.look && state.activity === next.activity &&
-          state.feeling === next.feeling && state.tired === next.tired) return;
+          state.feeling === next.feeling && state.tired === next.tired && state.place === next.place) return;
       const now = performance.now();
       if (!state.active) {
         nextBlink = now + between(2400,4900);
         put('', 'data-active', true);
       }
       if (state.look !== next.look || state.feeling !== next.feeling) action = null;
+      if (next.place !== state.place || next.activity !== state.activity) {
+        savedPoint = null;
+        nextPoint = 0;
+      } else if (state.place && studying() && !['read','write'].includes(next.look) && pose.y > 4) {
+        savedPoint = {x:pose.x,y:pose.y};
+      }
       state = next;
       nextGaze(now);
       wake();

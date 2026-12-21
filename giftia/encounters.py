@@ -11,6 +11,7 @@ from .attunement import CRITICAL, DIRECT
 from .character import ACTS, EXCLUDE, reset_requested
 from .provenance import Source, anchors, forget_anchors, pin
 from .support import clears
+from . import together
 
 # 一起谈一份草稿和被夸奖是两件事。需要先做、再有针对那种做法的反馈。
 SHOWN = re.compile(
@@ -113,9 +114,15 @@ DIRECTED = frozenset(
         "later_outline",
         "treasure",
         "remember_response",
+        "self_view",
+        "familiar_way",
+        "once_other_way",
+        "lingering",
+        "hear_comparison",
+        "recall_comparison",
     )
 )
-LOGS = ("reception", "wonder", "echo")
+LOGS = ("reception", "wonder", "echo", "together", "simile")
 
 
 def traits(reply):
@@ -238,8 +245,12 @@ class Later:
     starts: list = field(default_factory=list)
     echoes: list = field(default_factory=list)
     decisions: dict = field(default_factory=dict)
+    offers: list[together.Exchange] = field(default_factory=list)
+    customs: dict[str, together.Custom] = field(default_factory=dict)
+    comparisons: list = field(default_factory=list)
 
     def rebuild(self, state, now):
+        self.customs = together.rebuild(self.offers, state, now)
         used = set()
         for a, b in zip(self.events, self.events[1:]):
             if not b.response or not timedelta() <= b.at - a.end <= NEXT:
@@ -312,8 +323,13 @@ def record(state, pair, text, reply, action, *, enabled, skip):
         return
     if clears(text):
         forget_anchors(state, "reception")
+        forget_anchors(state, "together")
+        forget_anchors(state, "simile")
+        return
+    if together.drop_comparison(state, text):
         return
     if withdraw(text):
+        agreement = together.last_agreement(state)
         # 撤销的是最近一次明确评价，不是碰巧最后一条出示作品的消息。
         seen = anchors(state, "reception")
         values = list(reversed(seen))
@@ -325,12 +341,23 @@ def record(state, pair, text, reply, action, *, enabled, skip):
             if values
             else {}
         )
+        feedback = None
         for p in values:
             left, right = [rows.get(i) for i in p]
             if seen[p].matches(state, left, right) and reaction(left["content"]):
-                forget_anchors(state, "reception", pairs={p})
+                feedback = p
                 break
+        remarks = anchors(state, "simile")
+        newest = max((feedback or (), agreement or (), max(remarks, default=())))
+        if newest:
+            for purpose in ("reception", "together", "simile"):
+                if newest in anchors(state, purpose):
+                    forget_anchors(state, purpose, pairs={newest})
         return
+    if action == "hear_comparison" and enabled and not skip and together.comparison(text):
+        pin(state, "simile", *pair)
+        return
+    together.record(state, pair, text, reply, enabled=enabled, skip=skip)
     if (
         not text
         or len(text) > 230
@@ -389,7 +416,13 @@ def collect(later, state, key, a, b, at, end, text, reply):
         state.instance, a["id"], b["id"]
     ):
         return
-    if key.purpose == "reception":
+    if key.purpose == "simile":
+        if line := together.comparison(text):
+            later.comparisons.append((key.pair, at, line))
+    elif key.purpose == "together":
+        if proposal := together.extract(key, at, end, text, reply):
+            later.offers.append(proposal)
+    elif key.purpose == "reception":
         if event := moment(at, end, key, text, reply):
             later.events.append(event)
     elif key.purpose == "wonder":

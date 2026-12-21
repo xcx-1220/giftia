@@ -165,7 +165,25 @@ def boundary_cost(text, i):
     return 8 - max(-4, min(4, score)) * 1.8
 
 
-def phrases(text, *, linked=False, fifth=False, sixth=False, seventh=False, expression=None, pilot=False):
+CORRECTION = ("等等", "不对", "我说错了", "我记错了", "是我听错", "我听错了", "我说反了",
+              "我弄错了", "是我弄错了", "说真的", "认真说", "不开玩笑了", "我刚才没听清")
+
+
+def spoken_mood(parts, index, mood):
+    """用当前这条回复里的明确改口收起玩笑。保留夜里轻声、安慰、本人边界等语气。"""
+    if mood not in ("bright", "curious", "calm", "shy"):
+        return mood
+    for i in range(index, -1, -1):
+        clause = parts[i].lstrip(" ，…")
+        if clause.startswith(CORRECTION):
+            if i == index:
+                return "thoughtful"
+            return "calm" if mood in ("bright", "curious") else mood
+    return mood
+
+
+def phrases(text, *, linked=False, fifth=False, sixth=False, seventh=False, eighth=False, expression=None, pilot=False):
+    seventh = seventh or eighth
     text = clean(text, seventh=seventh)
     if not text:
         return []
@@ -178,10 +196,15 @@ def phrases(text, *, linked=False, fifth=False, sixth=False, seventh=False, expr
         # 完整的短答可先播，逗号、引文、问号的语气不能拿陈述句录音替代。
         from voice_engine import short_name
         end = re.search("[。！？]", text[:12])
-        if end and short_name(text[:end.end()], fifth=True, sixth=sixth, seventh=seventh, expression=expression):
+        if end and short_name(text[:end.end()], fifth=True, sixth=sixth, seventh=seventh, eighth=eighth,
+                              expression=expression):
             rest = text[end.end():]
-            if len(READABLE.findall(rest)) >= 5 or (sixth and short_name(rest, sixth=True, seventh=seventh,
-                                                                       expression=expression)):
+            paired = sixth and short_name(rest, sixth=True, seventh=seventh, eighth=eighth, expression=expression)
+            # 短应之后的一句若来不及合成，整句共用一次开口，减少答应之后突然停顿。
+            enough = len(READABLE.findall(rest)) >= 5
+            if eighth and len(text[:end.end()]) <= 4 and len(text) <= 17:
+                enough = False
+            if paired or enough:
                 early = end.end()
     # 动态规划同时看下一口气，避免把最后两三个字单独留给下一次合成。
     cost, cut = [0.] * (n + 1), [n] * n
@@ -197,6 +220,13 @@ def phrases(text, *, linked=False, fifth=False, sixth=False, seventh=False, expr
         for word in SPOKEN_UNIT.finditer(text):
             for boundary in range(word.start()+1, word.end()):
                 breaks[boundary] += 75
+    if eighth:
+        for phrase in CORRECTION:
+            for word in re.finditer(phrase, text):
+                if word.start() and text[word.start()-1] in END + SOFT + "…":
+                    breaks[word.start()] -= 7
+                for boundary in range(word.start()+1, word.end()):
+                    breaks[boundary] += 60
     for start in range(n - 1, -1, -1):
         target = 15 if not start else 18
         if linked:
@@ -266,20 +296,22 @@ def pause_ms(text, profile):
     mark = text.rstrip(CLOSING)[-1:]
     base = 270 if mark in END else 295 if mark == "…" else 130 if mark in SOFT else 65
     adjust = min(65, max(-35, ((profile or {}).get("pauseMs", 180) - 180) * .42))
-    if profile and (profile.get("sixth") or profile.get("seventh")):
+    if profile and (profile.get("sixth") or profile.get("seventh") or profile.get("eighth")):
         mood = profile.get("expression")
         gap = 105 if mark in END else 215 if mark == "…" else 84 if mark in "；：" else 29 if mark in SOFT else 0
         if mark in END and mood in ("quiet", "shy", "tender", "thoughtful"):
             gap += 32
         if mark in "！？" and mood in ("bright", "curious"):
             gap -= 30
-        if profile.get("seventh"):
+        if profile.get("seventh") or profile.get("eighth"):
             if mark in "，、":
                 gap = 17
             elif mark in END:
                 gap -= 18
             if text.rstrip(END + SOFT + CLOSING + "…").endswith(("我说错了", "等等", "我记错了", "不对", "等一下")):
                 gap = max(gap, 92)
+        if profile.get("eighth") and text.rstrip(END + SOFT + CLOSING + "…").endswith(CORRECTION):
+            gap = max(gap, 125)
         return max(0, round(gap + adjust * (.75 if mark in END + "…" else .35)))
     if profile and profile.get("fifth"):
         # 音频本身留有气口。这里只补足标点和当下语势需要的间隔。

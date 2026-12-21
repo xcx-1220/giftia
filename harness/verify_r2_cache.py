@@ -39,6 +39,7 @@ class SwitchableOrigin(TLSProxy):
                   '/chat.js': ('chat.js', 'text/javascript'), '/chat.css': ('chat.css', 'text/css'),
                   '/room.js': ('room.js', 'text/javascript'), '/room.css': ('room.css', 'text/css'),
                   '/together.js': ('together.js', 'text/javascript'), '/together.css': ('together.css', 'text/css'),
+                  '/desk.js': ('desk.js', 'text/javascript'), '/desk.css': ('desk.css', 'text/css'),
                   '/window-motion.js': ('window-motion.js', 'text/javascript'),
                   '/workshop.js': ('workshop.js', 'text/javascript'), '/workshop.css': ('workshop.css', 'text/css'),
                   '/listening.js': ('listening.js', 'text/javascript'),
@@ -167,6 +168,7 @@ BROWSER = r"""async page => {
     }), fixture.currentCache);
     const shell = ['/', '/chat.css', '/chat.js', '/room.css', '/room.js', '/listening.js', '/mic-worklet.js',
                    '/window-motion.js', '/workshop.js', '/workshop.css', '/together.js', '/together.css',
+                   '/desk.js', '/desk.css',
                    '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'];
     if (state.entries.length !== shell.length || shell.some(name => !state.entries.includes(name)) ||
         state.entries.some(name => name.startsWith('/api')) ||

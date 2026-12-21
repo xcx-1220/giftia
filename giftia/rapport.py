@@ -345,8 +345,12 @@ def refine(
         or SENSITIVE.search(text)
     ):
         return shift
+    from .phrasing import meaning, was_wrong
+    fact = meaning(line)
     pairs = adjacent(recent, now, state, owner)
     if not pairs:
+        if fact:
+            return Shift("sincere", tone="repair")
         if kind == "sincere":
             return Shift(kind, tone="repair")
         if (
@@ -383,6 +387,8 @@ def refine(
         return shift
     if kind == "hold":
         return mark(kind, "floor")
+    if fact:
+        return mark("sincere", "undo_guess" if was_wrong(fact, reply) else "repair")
     if kind in ("sincere", "clarify"):
         return mark(kind, "undo_guess" if guessed_before(reply) else "repair")
     if kind == "wry":
@@ -713,6 +719,18 @@ def finish(hub, text, reply):
         hub.last_revision = reason
         return line
 
+    from . import phrasing
+    if scene == "repair" and shift.kind in ("clarify", "sincere"):
+        fact = phrasing.meaning(text)
+        if fact and (candidate := phrasing.correction(
+            fact, triple, body, was_mistake=shift.tone == "undo_guess", evasive=slipped_past(shift, text, body)
+        )):
+            return select(candidate, "own_misread" if shift.tone == "undo_guess" else "take_correction")
+        if fact and fact.check(body) == 1 and not (MINDREAD.search(body) or phrasing.CLAIRVOYANCE.search(body)):
+            kept = re.sub(r"^(?:嗯[，,。 ]*)?听得?出来(?:了)?[，,。！ ]+", "", body)
+            if kept != body and fact.check(kept) == 1:
+                return select(kept, "keep_meaning")
+
     if shift.kind in ("call", "here") and (
         len(body) > 23
         or len(body) > 6
@@ -799,6 +817,8 @@ def finish(hub, text, reply):
     ):
         return reply
     parts = SPLIT.split(body)
+    if shortened := phrasing.trim(scene, triple, parts):
+        return select(shortened, "leave_space")
     if not 2 <= len(parts) <= 4:
         return reply
     head, last = "".join(parts[:-1]), parts[-1]

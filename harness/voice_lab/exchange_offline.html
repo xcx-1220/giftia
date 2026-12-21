@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src data:">
+<title>窗边的六段对白 · 汐音</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#203e53;--teal:#126477;--soft:#587484;--line:#d6e3e5}
+body{margin:0;background:linear-gradient(164deg,#e4f0f0,#f9f7f3 52%,#eef5f7);min-height:100vh;color:var(--ink);font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(720px,100%);margin:auto;padding:clamp(18px,4vw,38px) clamp(14px,3.3vw,26px) 42px}
+header,.nav,.choice,.status{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.eyebrow{font-size:13px;letter-spacing:.11em;color:var(--teal);font-weight:600}
+h1,h2{font-family:"Songti SC","Noto Serif CJK SC","SimSun",serif;margin:.16em 0 .3em;line-height:1.45;letter-spacing:.03em}
+h1{font-size:clamp(24px,5vw,32px)}h2{font-size:clamp(21px,4vw,25px)}
+p{margin:6px 0 14px}
+.small,summary,.nav span{color:var(--soft);font-size:14px}
+button{font:inherit;color:var(--teal);background:white;border:1px solid #b6cfd5;border-radius:14px;cursor:pointer;padding:9px 14px;min-height:45px}
+button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+button:hover:not([aria-pressed=true]){background:#eaf5f6}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,audio:focus-visible,summary:focus-visible{outline:3px solid #db934d;outline-offset:2px}
+#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:20px 0 12px}
+#tabs button{font-size:14px;padding:7px 3px;border-radius:12px;line-height:1.4}
+section{border:1px solid #dce7e7;background:#fffffff5;border-radius:23px;box-shadow:0 12px 32px #43646e0c;padding:clamp(14px,3vw,24px)}
+.track{padding:13px 0;border-top:1px solid var(--line)}
+.track b{display:block;color:var(--teal);font-size:15px}
+.choice button{flex:1}
+audio{width:100%;height:44px;margin:13px 0 0;accent-color:var(--teal)}
+#turn{min-height:143px;display:flex;flex-direction:column;justify-content:center;gap:6px;background:#f2f7f7;border-radius:14px;padding:12px 16px;margin:4px 0 12px}
+#prompt{color:var(--soft);font-size:15px}
+#reply{font-family:"Songti SC","Noto Serif CJK SC","SimSun",serif;font-size:19px;line-height:1.8}
+#answer{font-size:16px;font-weight:600;color:var(--teal);margin:0;text-align:center}
+#again{border:0;background:transparent;text-decoration:underline;text-underline-offset:.3em;padding:3px 0}
+#reveal{flex:1}
+details{margin:18px 3px 0;color:var(--soft);font-size:14px}
+summary{cursor:pointer}
+@media(max-width:375px){#tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.small{font-size:13px}.nav button{padding:8px 11px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="eyebrow">汐音 · 离线试听</div><span class="small" id="index"></span></header>
+<h1>窗边的六段对白</h1>
+<p class="small">试着听一听，同一句话在不同的心情里，是怎么说出口的。</p>
+<nav id="tabs" aria-label="选择场景"></nav>
+<section>
+<h2 id="title"></h2>
+<p class="small" id="note"></p>
+<div class="track">
+<div class="choice"><button id="a">听前者</button><button id="b">听后者</button></div>
+<audio id="player" controls preload="none" aria-label="对白回放"></audio>
+</div>
+<div class="status"><span id="turnIndex" class="small"></span><button id="again">回到这句</button></div>
+<div id="turn" aria-live="polite"><div id="prompt"></div><div id="reply"></div></div>
+<div class="choice"><button id="reveal" disabled>听完两段再揭晓</button><p id="answer" hidden></p></div>
+<div class="nav" style="margin-top:14px"><button id="prev">上一组</button><span id="hint"></span><button id="next">下一组</button></div>
+</section>
+<details><summary>台本和录音从哪里来？</summary>
+<p>两版按场景配平有声音量，先后顺序各占三组。文字中的「你」来自原创台本，录音只保留汐音这一侧。短答间隔 620 毫秒，对话间隔 780 毫秒。实测合成等待和识别耗时见项目文档。</p>
+<p>第五组在第一句播放约半秒时模拟插话，收尾加了 8 毫秒的淡出。听见停止后的下一句时，可以留意她是否还在朗读。第三组有一版的「练」第一次没通过校读，这里保留调整后完整重测的读法。</p>
+<p>不会使用麦克风，不联网，也不写入偏好。试听进度只留在当前页面。想分组记录读音和停顿，可以打开同目录的「窗边的声音」离线盲听。</p>
+</details>
+</main>
+<script>
+'use strict';
+const scenes=___PAIRS___;
+const id=n=>document.getElementById(n),player=id('player');
+const tabs=[],heard=scenes.map(()=>[false,false]),shown=scenes.map(()=>false);
+let current=0,side=0,cue=-1;
+const scene=()=>scenes[current];
+const track=()=>scene().pair[side];
+function update(){
+  const time=player.currentTime*1000;
+  let n=0;
+  while(n+1<track().cues.length&&track().cues[n+1].start<=time)n++;
+  if(n===cue)return;
+  cue=n;
+  const c=track().cues[cue];
+  id('prompt').textContent=c.prompt?(current===5?'':'你  ·  ')+c.prompt:'';
+  id('prompt').hidden=!c.prompt;
+  id('reply').textContent='汐音  ·  '+c.reply;
+  id('turnIndex').textContent=(side?'后者':'前者')+'　'+(cue+1)+' / '+track().cues.length;
+}
+function state(){
+  const both=heard[current].every(Boolean);
+  id('reveal').disabled=!both;
+  id('reveal').hidden=shown[current];
+  id('reveal').textContent=both?'揭晓这两段声音':'听完两段再揭晓';
+  id('answer').hidden=!shown[current];
+  id('answer').textContent=shown[current]?(scene().target===0?'前者 · 晚汐　后者 · 浅夏':'前者 · 浅夏　后者 · 晚汐'):'';
+  id('hint').textContent='已听 '+heard[current].filter(Boolean).length+' / 2';
+  ['a','b'].forEach((key,n)=>{
+    const btn=id(key);btn.setAttribute('aria-pressed',String(n===side));
+    btn.textContent=(n===side&&!player.paused?'暂停':'听')+(n?'后者':'前者')+(heard[current][n]?' ✓':'');
+  });
+}
+function load(n){
+  player.pause();side=n;cue=-1;
+  player.src=track().audio;
+  player.load();update();state();
+}
+function select(n){
+  if(n<0||n>=scenes.length)return;
+  current=n;
+  id('title').textContent=scene().title;
+  id('note').textContent=scene().note;
+  id('prev').disabled=!n;
+  id('next').disabled=n+1===scenes.length;
+  id('index').textContent='第 '+(n+1)+' 组　/　'+scenes.length;
+  tabs.forEach((t,i)=>t.setAttribute('aria-pressed',String(i===n)));
+  load(0);
+}
+scenes.forEach((s,i)=>{
+  const btn=document.createElement('button');
+  btn.textContent=s.title;btn.onclick=()=>select(i);
+  id('tabs').append(btn);tabs.push(btn);
+});
+['a','b'].forEach((key,n)=>id(key).onclick=async()=>{
+  if(side===n&&!player.paused){player.pause();return;}
+  if(side!==n)load(n);
+  try{await player.play();}catch(e){if(e.name!=='AbortError')id('hint').textContent='无法播放';}
+});
+player.ontimeupdate=player.onseeked=update;
+player.onpause=player.onplay=state;
+player.onended=()=>{if(player.ended){heard[current][side]=true;state();}};
+id('again').onclick=()=>{player.currentTime=track().cues[cue].start/1000;};
+id('prev').onclick=()=>select(current-1);
+id('next').onclick=()=>select(current+1);
+id('reveal').onclick=()=>{if(heard[current].every(Boolean)){shown[current]=true;state();}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)player.pause();});
+select(0);
+</script>
+</body>
+</html>

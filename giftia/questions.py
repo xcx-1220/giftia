@@ -669,11 +669,11 @@ def precious(mind, text, now, studio, life):
         or not asks_about_time(text)
     ):
         return
-    aim = (
-        "现在时间还够，可以用今天能做的小事回答。"
-        if life.remaining_ratio > 0.35
-        else "你已经走过了大半段日子，更想把一件小事做好。按此刻心情说，不倒计时。"
-    )
+    period = getattr(getattr(studio, "journal", None), "season", "settled")
+    aim = {
+        "early": "这段日子才开始。可以还想不明白，别说成已经陪伴彼此很多年。",
+        "near": "以后有些细节可能会变淡。想想此刻还愿意花心思做的事，也可以照常过今天。",
+    }.get(period, "现在时间还够，可以用今天能做的小事回答。")
     facts, ids = "", ()
     if studio and hasattr(studio, "living_history"):
         rows = [r for r in studio.living_history() if r.get("token") and r.get("joint")]
@@ -691,6 +691,20 @@ def precious(mind, text, now, studio, life):
             if facts:
                 ids = tuple(row.get("sources", ()))
                 break
+    wish = studio.wish() if period in ("settled", "near") and hasattr(studio, "wish") else None
+    if wish and (period == "near" or not facts):
+        facts = wish["note"] + "这是现在的心愿，不当成约定，不代替他做选择。"
+        ids = tuple(wish["sources"])
+    if studio and not wish and (not facts or period == "near") and period != "early":
+        from .self_image import ACTIVITY, hypotheses
+        own = next((g for g in hypotheses(studio, now) if g.field != "reading" and g.state != "withdrawn"), None)
+        if own and (not facts or period == "near" and own.field == "interest"):
+            facts = "最近自己在" + ACTIVITY[own.kind] + "上花过心思。"
+            if any(a.action == "return" for a in own.support):
+                facts += "已经回头试过旧稿。可以想想还舍不得哪一处，不说已经改完。"
+            else:
+                facts += "你可以考虑还想不想再试一稿。别把这件事算成共同经历。"
+            ids = own.evidence
     if not facts:
         for m in reversed(mind.story.moments):
             if m.key in (

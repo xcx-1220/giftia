@@ -611,18 +611,30 @@ def _answer_clue(work, spot, gift):
     return best[1:] if best else None
 
 
-def answer(work, spot, *, gift=False):
-    """只在搭档同意参加的分支使用。保留指定小节或整行，返回真实修改和可核对的说明。"""
+def _preserving(work, spot, alternate):
+    """只接受已校验的本地稿件，保留指定小节或整行，核对改动确实存在。"""
     kind = work["type"]
     if type(spot) is not int or not valid(work, kind) or not 1 <= spot <= len(units(work)):
         return None
-    changed = {"melody": _answer_phrase, "weave": _answer_stitch, "nonogram": _answer_clue}[kind](work, spot, gift)
+    changed = {"melody": _answer_phrase, "weave": _answer_stitch, "nonogram": _answer_clue}[kind](work, spot, alternate)
     if not changed:
         return None
     result, note = changed
     if result == work or not valid(result, kind) or units(result)[spot-1] != units(work)[spot-1]:
         return None
     return result, note
+
+
+def answer(work, spot, *, gift=False):
+    """共同试稿只用搭档明确选定的位置。"""
+    return _preserving(work, spot, gift)
+
+
+def variation(original, spot, previous):
+    """个人重作仅在自己的旧稿里挑一处。试过的版本不重复计为新稿。"""
+    for alternate in (True, False):
+        if (trial := _preserving(original, spot, alternate)) and trial[0] not in previous:
+            return trial
 
 
 def phrase_detail(old, new, *, kept=False):

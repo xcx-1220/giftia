@@ -20,7 +20,8 @@ STYLES = {
     "thoughtful": ("tilt", .93, .99, 260, "先说眼下的体会，需要时再举一处有依据的例子，别复述整段经历。"),
 }
 GESTURES = frozenset(v[0] for v in STYLES.values())
-FEELING = {"生气": "firm", "羞涩": "shy", "失落": "quiet", "悲伤": "quiet", "愧疚": "thoughtful",
+FEELING = {"遗憾": "tender", "自豪": "bright", "顾虑": "thoughtful",
+           "生气": "firm", "羞涩": "shy", "失落": "quiet", "悲伤": "quiet", "愧疚": "thoughtful",
            "担心": "tender", "好奇": "curious", "安心": "tender", "愉悦": "bright", "满足": "tender",
            "怀念": "thoughtful", "亲近": "tender", "期待": "curious", "恐惧": "quiet", "嫉妒": "shy"}
 
@@ -110,9 +111,9 @@ def perform(text, signals, decision, mind, recent, now, state, *, daily=True, re
         mood = "bright"
     elif act == "angle_patience":
         mood = "tender"
-    elif act in ("relieved", "settle", "known_pause", "heard_later", "forget_review"):
+    elif act in ("lingering", "relieved", "settle", "known_pause", "heard_later", "forget_review"):
         mood, fixed = "tender", True
-    elif act in ("remember_change", "practice_review", "thought", "thread", "afterthought",
+    elif act in ("self_view", "remember_change", "practice_review", "thought", "thread", "afterthought",
                  "later_outline", "remember_response", "let_go", "admit", "weigh"):
         mood, fixed = "thoughtful", True
     elif act == "show_line":
@@ -151,7 +152,7 @@ def perform(text, signals, decision, mind, recent, now, state, *, daily=True, re
             "quick" if daily and body.energy >= .8 and mood in ("curious", "bright") else "normal")
     # 回应方向已由同一判断给出，避免再叠一层情绪指令。
     direction = "" if reading or act in (
-        "thread", "thought", "afterthought", "treasure", "let_go", "later_outline", "remember_response",
+        "self_view", "thread", "thought", "afterthought", "treasure", "let_go", "later_outline", "remember_response",
         "show_line", "keep_line", "pick_side", "weigh", "offer_help", "leave_room", "make_room", "admit", "room_again",
     ) else STYLES[mood][-1]
     if signals.ask_plan or re.search(r"详细|请展开|说清楚|具体步骤|详细说|长一点|只要答案|写一篇", text):

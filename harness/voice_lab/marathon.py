@@ -70,7 +70,7 @@ def assemble(folder, version):
 
     elapsed, captions, chapters, cues = 0, [], [], []
     for i, (mood, line) in enumerate(story):
-        parts = service.phrases(line, sixth=True, seventh=version == "r7", expression=mood)
+        parts = service.phrases(line, sixth=True, seventh=version in ("r7", "r8"), eighth=version == "r8", expression=mood)
         records = [row for row in rows if row["paragraph"] == i+1]
         before = elapsed
         for j, (part, row) in enumerate(zip(parts, records, strict=True)):
@@ -183,7 +183,7 @@ def record(version, output):
 if __name__ == "__main__":
     cli = ArgumentParser(description=__doc__)
     cli.add_argument("folder", type=Path)
-    cli.add_argument("--only", choices=("r6", "r7"))
+    cli.add_argument("--only", choices=("r6", "r7", "r8"))
     cli.add_argument("--export", type=Path, help="Join a completed run of --only into a new WAV and matching SRT")
     args = cli.parse_args()
     if args.export:

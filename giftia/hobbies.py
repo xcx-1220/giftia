@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 import re
 
-from . import aesthetics, crafts
+from . import aesthetics, crafts, figures
 from .library import LIBRARY, read_page
 from .life_journal import parse_time
 from .projects import STATES, TERMINAL, find_step, form, state, title_for
@@ -154,12 +154,28 @@ def selected(p):
     return (find_step(p, "keep") or {}).get("number", 0)
 
 
+def focused(p):
+    """收过旧稿又重做时，桌上先摊开正在比较的新稿。旧收藏仍由上一回选择决定。"""
+    last = p["steps"][-1]
+    if last.get("reprise") and last["kind"] in ("revise", "compare"):
+        return len(versions(p))
+    return selected(p) or len(versions(p))
+
+
+def can_revisit(p):
+    if (status(p) != "finished" or len(p["steps"]) + 5 > MAX_STEPS or len(versions(p)) != 2
+            or any("reprise" in r for r in p["steps"])):
+        return False
+    choice = find_step(p, "keep")
+    return bool(choice and (choice.get("lean") or find_step(p, "rediscover")))
+
+
 def question(p):
     kind = p["kind"]
     made = versions(p)
     if not made:
         return crafts.QUESTIONS[kind]
-    version = made[(selected(p) or len(made)) - 1]
+    version = made[focused(p) - 1]
     if version["after"] == 0:
         return {
             "melody": "全都接得平顺了，会不会反而想留一个突然跳高的音？",
@@ -184,6 +200,11 @@ def next_step(p):
             "paused": "恢复后再考虑下一步。",
             "abandoned": "以前做过的还在，这回不接着做了。",
         }[state_now]
+    last = p["steps"][-1]
+    if last.get("reprise"):
+        return {"rediscover": "等有空，想从上次那一稿里挑个地方重写。",
+                "revise": "想把刚改的这一稿跟上次收好的放在一起看看。",
+                "compare": "下一次再挑，原来那一稿也有可能留下来。"}[last["kind"]]
     if selected(p):
         return "隔几天再看一眼，决定要不要收尾。"
     made = versions(p)
@@ -259,6 +280,7 @@ class Hobbies:
 
     def __init__(self, studio):
         from .duet import Duets
+        from .keepsakes import Corner
         self.s, self.p = studio, studio.portfolio
         self.now, self.today = studio.now, studio.today
         self.dirty = False
@@ -270,6 +292,7 @@ class Hobbies:
             data = {"enabled": False, "tracks": []}
         self.data = data
         self.duets = Duets(self)
+        self.corner = Corner(self)
         self.maintain()
 
     @property
@@ -368,8 +391,15 @@ class Hobbies:
             if find_step(part, "join"):
                 return None
             ok = self.s.links and self.p.available(p) and state(p) != "paused" and not find_step(p, "join")
+            text = row.get("text") or row["quote"]
+            if "phrases" in ref:
+                # 只取开题时确实读过、且现在还允许使用的一页。项目首步已经核对原书和页码。
+                item, text, note = self.p._origin(part)
+                if type(ref["phrases"]) is not int or ref["phrases"] != note["page"]:
+                    return None
+                ok = ok and self.s.reading.available(item)
             return Basis(
-                crafts.phrasing(row.get("text") or row["quote"]),
+                crafts.phrasing(text),
                 title_for(form(part), self.p._topic(part)[0]),
                 visible=ok,
                 sources=self.p.source_ids(part),
@@ -412,6 +442,53 @@ class Hobbies:
                 selected.append(p)
         return selected
 
+    def valid_study(self, row, basis):
+        """动机可以沿用，也可以落空。不能给没选过的稿子补上一次迁移。"""
+        ref = row["source"]
+        if row.get("study") != ("move" if basis.key else "try"):
+            return False
+        shape = row.get("figure")
+        if "phrases" in ref:
+            return bool(shape and shape == figures.notice(basis.pattern))
+        if shape is None:
+            return True
+        if ref["type"] != "piece" or "choice" not in ref:
+            return False
+        parent = self.index[ref["id"]]
+        picked = parent["steps"][ref["choice"][0]-1]
+        sample = parent["steps"][ref["step"]-1]
+        return (picked["kind"] == "keep"
+                and shape == figures.transfer(sample["artifact"], parent["steps"][0].get("figure")))
+
+    @staticmethod
+    def valid_reprise(rows, row):
+        """旧稿重做只认这份作品里亲自挑过的位置。不得把改过的指定小节称为保留。"""
+        info = row["reprise"]
+        kind = row["kind"]
+        earlier = [r for r, _ in rows]
+        if (not earlier or not isinstance(info, dict) or set(info) != {"number", "spot"}
+                or any(type(v) is not int for v in info.values())
+                or kind not in ("rediscover", "revise", "compare")):
+            return False
+        last = earlier[-1]
+        if kind == "rediscover":
+            if last["kind"] != "finish" or any("reprise" in r for r in earlier):
+                return False
+        elif (last["kind"] != ("rediscover" if kind == "revise" else "revise") or last.get("reprise") != info):
+            return False
+        drafts = [r["artifact"] for r in earlier if "artifact" in r]
+        n, spot = info["number"], info["spot"]
+        if not (1 <= n <= len(drafts) and n == selected({"steps": earlier})):
+            return False
+        old = crafts.units(drafts[n-1])
+        if not 1 <= spot <= len(old):
+            return False
+        if kind == "revise":
+            work = row["artifact"]
+            return (work not in drafts and row.get("before") == crafts.measure(drafts[n-1])
+                    and crafts.units(work)[spot-1] == old[spot-1])
+        return True
+
     def validate(self, p):
         if (
             p["kind"] not in crafts.KINDS
@@ -443,6 +520,8 @@ class Hobbies:
                     break
                 if source.kind == "reading" and row["kind"] != "keep":
                     break
+            if ("study" in row or "figure" in row) and (results or not self.valid_study(row, source)):
+                break
             if row["kind"] in ("draft", "revise"):
                 number += 1
                 work = row.get("artifact")
@@ -456,6 +535,10 @@ class Hobbies:
             elif "artifact" in row:
                 break
             if row["kind"] == "keep" and (type(row.get("number")) is not int or not 1 <= row["number"] <= number):
+                break
+            if "reprise" in row and not self.valid_reprise(results, row):
+                break
+            if "offer" in row and (row["kind"] != "finish" or not isinstance(row["offer"], str)):
                 break
             results.append((row, source))
             previous, last_time = row["seal"], at
@@ -485,6 +568,7 @@ class Hobbies:
             except (KeyError, IndexError, TypeError, AttributeError, ValueError):
                 continue
         self.data["tracks"] = list(self.index.values())
+        self.corner.maintain()
         pin = self.data.get("pin")
         if pin and not (
             isinstance(pin, list)
@@ -553,13 +637,19 @@ class Hobbies:
         expected = {"version", "action", "id"}
         if action == "project_pin":
             expected.add("number")
+        elif action == "project_revisit":
+            expected.add("allow")
         if set(payload) != expected or not isinstance(payload["id"], str):
             raise ValueError
         project = next((p for p in self.public(show_paused=True) if p["id"] == payload["id"]), None)
         if not project:
             raise stale
         current = status(project)
-        if action == "project_pin":
+        if action == "project_revisit":
+            if not can_revisit(project) or type(payload["allow"]) is not bool:
+                raise ValueError
+            project["revisitEnabled"] = payload["allow"]
+        elif action == "project_pin":
             number = payload["number"]
             if type(number) is not int:
                 raise ValueError
@@ -640,8 +730,10 @@ class Hobbies:
 
     def living_history(self):
         """旧档没有记录当时的目标，不能用今天的解释替过去的她重新选一次。"""
+        from .interests import history
         for p in self.public():
             yield from self.duets.history(p)
+            yield from history(self, p)
             key, kind = p["key"], p["kind"]
             first = p["steps"][0]
             if "goal" not in first:
@@ -656,6 +748,7 @@ class Hobbies:
                            sources=self.source_ids(dict(p, steps=p["steps"][:end])))
 
     def view(self):
+        from .interests import progress
         out = []
         pending = self.duets.occupied()
         for p in self.public(show_paused=True):
@@ -664,6 +757,10 @@ class Hobbies:
             for row, basis in self.bases[p["id"]]:
                 entry = {k: row[k] for k in ("at", "kind", "note", "version", "technique") if row.get(k)}
                 entry["label"] = LABELS[row["kind"]]
+                if row.get("reprise"):
+                    entry["reprise"] = dict(row["reprise"])
+                    if row["kind"] == "rediscover":
+                        entry["label"] = "翻出旧稿"
                 if basis:
                     entry.update(sourceId="", sourceTitle=basis.title)
                     if basis.text:
@@ -701,6 +798,12 @@ class Hobbies:
                 project["aim"] = aesthetics.aim(kind, p["steps"][0]["goal"])
             if choice := find_step(p, "keep"):
                 project["taste"] = choice["note"]
+            if offer := self.corner.offer(p):
+                project["keepsakeOffer"] = offer
+            if can_revisit(p):
+                project["revisitEnabled"] = p.get("revisitEnabled", True) is True
+            if progress_view := progress(self, p):
+                project["trail"] = progress_view
             if recent := self.duets.latest(p):
                 project["updated"] = max(recent["at"], project["updated"])
             if origin := steps[0].get("origin"):
@@ -733,7 +836,7 @@ class Hobbies:
             if not pin and (status(p) in ("shelved", "abandoned") or updated <= latest):
                 continue
             drafts = versions(p)
-            number = pin or selected(p) or len(drafts)
+            number = pin or focused(p)
             latest = updated
             project = dict(
                 id=p["id"],
@@ -762,13 +865,15 @@ class Hobbies:
         drafts = versions(p)
         if not drafts:
             return "只有想法，还没有做出第一稿。"
-        result = drafts[(selected(p) or len(drafts)) - 1]
+        result = drafts[focused(p) - 1]
         number = result["version"]
         made = {
             "melody": "写成了八小节，可以在书房点试听。",
             "weave": "排好了一块对称的织纹。",
             "nonogram": "只用行列提示就能一步一步推完，已经验算过。",
         }[kind]
+        if p["steps"][-1].get("reprise"):
+            return f"上次收好的是第 {selected(p)} 稿。" + p["steps"][-1]["note"]
         if selected(p):
             made += f"一共试过 {len(drafts)} 稿，留下的是第 {number} 稿。"
         if result.get("before") is not None and result["before"] > result["after"]:
@@ -786,7 +891,7 @@ class Hobbies:
             if self.now - parse_time(p["steps"][-1]["at"], self.now) > timedelta(days=30):
                 continue
             drafts = versions(p)
-            keep = selected(p)
+            keep = 0 if p["steps"][-1].get("reprise") else selected(p)
             index = (keep or len(drafts)) - 1
             old = drafts[index - 1]["artifact"] if index else None
             fact, query = crafts.talking_point(old, drafts[index]["artifact"], kept=bool(keep))

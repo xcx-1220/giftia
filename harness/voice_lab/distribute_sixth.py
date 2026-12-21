@@ -1,4 +1,4 @@
-"""Build or atomically install a verified R6 or R7 sibling. Standard library only."""
+"""Build or atomically install a verified R6, R7 or R8 sibling. Standard library only."""
 from __future__ import annotations
 
 from argparse import ArgumentParser
@@ -62,6 +62,14 @@ R7 = Release(NEW, "xiyin-nano-zh-ort-1.28.0-r7", TARGET,
              "293bb9b0a678c1e4d44acca0dfaceef15b193e859e04c484f2f46a216cbbfec0",
              "dd28e1a53a1d89df2cd2c356bcf2c5fbdc79cbe6fe7c12492af6c4dd445a02a9",
              .65, 180, b"Xiyin-R7\x01")
+MODELS[R7.NEW] = R7.MODEL
+R8 = Release(R7.NEW, "xiyin-nano-zh-ort-1.28.0-r8", R7.TARGET,
+             "226f0c52439f9c39488bdc8aaa4797d245ec7ac6525af130e848fbb865ee2860",
+             "d328fa169e7e74757c608d109b01ef87e3d331b00d47942a6d79793f10da2ee5",
+             "b00f7561e8f792e79c7b62bade51bbb1a2c543e4da9600e5cbbbbc201c0de8ae",
+             "5abc54d8bb9facb4933b11a0e6e6626e37a51d0520762b63940ec1e7b902d211",
+             "3d4e1d5793aa440f932cca4c40d1fe584377f7dc719d027b006684b8f4475418",
+             .8, 211, b"Xiyin-R8\x01")
 
 
 def require(ok, subject="package"):
@@ -189,12 +197,14 @@ if __name__ == "__main__":
     cli = ArgumentParser(description=__doc__)
     cli.add_argument("root", type=Path)
     cli.add_argument("delta", type=Path)
-    cli.add_argument("--seventh", action="store_true", help="R6 to R7, preserving the original R6 directory")
+    versions = cli.add_mutually_exclusive_group()
+    versions.add_argument("--seventh", action="store_true", help="R6 to R7, preserving the original R6 directory")
+    versions.add_argument("--eighth", action="store_true", help="R7 to R8, preserving the original R7 directory")
     task = cli.add_mutually_exclusive_group(required=True)
     task.add_argument("--build", action="store_true")
     task.add_argument("--install", metavar="SHA256")
     args = cli.parse_args()
-    release = R7 if args.seventh else R6
+    release = R8 if args.eighth else R7 if args.seventh else R6
     if args.build:
         build(args.root, args.delta, release)
     else:

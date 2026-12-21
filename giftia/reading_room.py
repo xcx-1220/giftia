@@ -117,7 +117,7 @@ def lenses(line):
     return found or {"detail"}
 
 
-def think(page, earlier, preference, reread=False):
+def think(page, earlier, preference, reread=False, *, tie_break=None):
     previous = Counter(row["lens"] for row in earlier)
     echoes = Counter(terms(page))
     old = {row["quote"] for row in earlier}
@@ -141,7 +141,10 @@ def think(page, earlier, preference, reread=False):
             value -= .55 * min(previous[k] for k in tags)
         return value - 20 * (line in old)
 
-    quote = max(lines, key=rank)
+    scores = [rank(line) for line in lines]
+    highest = max(scores)
+    tied = [line for line, score in zip(lines, scores) if score == highest]
+    quote = tie_break(tied) if len(tied) > 1 and tie_break else tied[0]
     tags = lenses(quote)
     key = min((k for k in LENSES if k in tags), key=lambda k: previous[k])
     if preference in ("voice", "happy_end") and not reread:

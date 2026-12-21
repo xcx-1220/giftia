@@ -86,6 +86,8 @@ const voices = [
     hint:'轻澜试着放轻短句，缩短句间停顿。点停止会中止后续合成。'},
   {voiceURI:'xiyin-zh-r7', version:'r7', flag:'voiceSeventh', name:'浅夏（第七版试用）', gain:.84, cancellable:true,
     hint:'浅夏试着把重音、换气和句尾读得自然些。点停止会中止后续合成。'},
+  {voiceURI:'xiyin-zh-r8', version:'r8', flag:'voiceEighth', name:'晚汐（第八版试用）', gain:.84, cancellable:true,
+    hint:'晚汐试着把短答读得轻一些，让前后两句的语气接起来。点停止会中止后续合成。'},
 ];
 let availableVoices = [];
 const chosenSound = () => availableVoices.find(v => v.voiceURI === byId('voice-choice').value);
@@ -930,6 +932,10 @@ async function loadStudio(change, focus) {
     const reply = await request('/studio', {
       ...options, headers: {'X-Studio-Format': 'pages-v1'}, signal: AbortSignal.timeout(15000),
     });
+    if (change && sessionVersion === who && isPartner) {
+      window.XiyinRoom?.changed?.();
+      window.XiyinRoom?.refresh(true);
+    }
     if (!current()) return;
     if (reply.archiveUnavailable === true) {
       // A quarantined archive may return an empty list. Never display that as an
@@ -958,12 +964,13 @@ async function loadStudio(change, focus) {
       }
     }
     studioData = reply;
-    if (change) window.XiyinRoom?.refresh(true);
     if (change?.action === 'add') {
       focus = reply.items.at(-1)?.id;
       submission = null;
     }
-    if (focus?.seal && focus.seal !== reply.version) focus = {projectId:focus.projectId};
+    if (focus?.seal && focus.seal !== reply.version) {
+      focus = focus.projectId ? {projectId:focus.projectId} : focus.bookId;
+    }
     renderStudio(focus);
   } catch (error) {
     if (!current()) return;
@@ -1289,6 +1296,7 @@ function addQuote(quote) {
   if (selection) updateSelection(null);
   message.value = next;
   reader.close();
+  window.XiyinRoom?.exitDesk?.();
   message.focus();
   message.setSelectionRange(next.length, next.length);
 }

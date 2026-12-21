@@ -15,7 +15,7 @@ from .growth import quiet_context
 from .identity import without_address
 from .psyche import Decision, evidence
 from .routine import rhythm
-from . import encounters, questions
+from . import afterglow, encounters, questions, self_image, together
 
 # These directions change the next move. They never label the partner or dictate a result.
 ANGLES = {
@@ -128,6 +128,29 @@ def choose(mind, text, u, now, base, *, recent=(), studio=None, reading=None, da
         if base.action in ("share", "motive", "activity", "project", "light", "daily", "future", "new_topic"):
             base = Decision("rest", "放下自己的话题，只顾他眼前说的事，别再追问。")
         return finish(base, "boundary", "explicit")
+    if ("《" in text and not mind.pending_repair and not (u.pressure or u.hurt or u.vulnerable
+            or u.act or DIRECT.search(text) or CRITICAL.search(text))
+            and base.action in SOFT + REVIEW + ("project", "show_work", "recall", "preference", "clarify", "disclose")):
+        from .interests import named_comparison
+        if remark := named_comparison(studio, mind, text, now):
+            return finish(remark, "work", "unknown" if remark.missing else "evidence", project=True, learned=True)
+    if (c.active and base.action in SOFT + ("disclose",) and not mind.pending_repair
+            and not (DIRECT.search(text) or PRACTICAL.search(text)) and (feeling := afterglow.mixed(mind, text, u, now))):
+        return finish(feeling, "ambivalence", "evidence", learned=True)
+    if (c.active and not (u.pressure or u.hurt or u.vulnerable or u.ask_plan or u.ask_past
+                         or u.ask_relation or u.ask_feeling or u.ask_self or DELICATE.search(text))
+            and u.act in ("", "resume", "accept") and base.action in SOFT + ("preference", "frank", "consider")
+            and (shared := together.opportunity(mind, text, recent, now))):
+        return finish(shared, "ritual", "evidence", learned=True)
+    if (studio and c.active and not mind.pending_repair and not u.pressure and not u.hurt
+            and not (u.act or DIRECT.search(text) or PRACTICAL.search(text))
+            and base.action in SOFT + REVIEW + ("growth", "reconsider", "preference", "disclose")
+            and self_image.ASK.search(text)):
+        # 问一项实际进步或失败，先核对具体稿件。没有练习记录时也不能靠猜想补上。
+        if (memory := review(mind, text, now, studio)) and memory.action == "practice_review":
+            return finish(memory, "reflection", "evidence" if memory.sources else "unknown", project=True)
+        if observed := self_image.about(studio, text, now):
+            return finish(observed, "reflection", "tentative", project=True, learned=True)
     # The older layer may recognise only one of several delivered exchanges.
     # Prefer the more specific account only when it also covers the latest evidence.
     if (c.active and not mind.pending_repair and not u.pressure and not u.hurt
@@ -192,6 +215,9 @@ def choose(mind, text, u, now, base, *, recent=(), studio=None, reading=None, da
                    or re.search(r"你.{0,5}(?:怎么选|怎么定|更在意|更想要|同意吗)|自己的看法", text))
     options = list(encounters.opportunities(mind, text, u, free=free, opinion=opinion, energy=energy,
                                             recent=recent, now=now))
+    if (not (opinion or DELICATE.search(text) or REQUEST.search(text) or PRACTICAL.search(text))
+            and (draft := afterglow.impulse(mind, text, u, now, energy))):
+        options.append((draft, .71, "encounter"))
     if (asks_about_other(text) or DIRECT.search(text) or PRACTICAL.search(text) or REQUEST.search(text)
             or (asks_question(text) and not (free or opinion or options))):
         return finish(base, "explicit")

@@ -18,6 +18,7 @@
   const accents = {spring:'petals', summer:'fireflies', autumn:'leaves', winter:'snow'};
   const activities = {read:'read', write:'write', think:'aside', rest:'rest', play:'aside', sort:'read',
     compose:'write', weave:'read', solve:'read'};
+  const practicing = {compose:'melody',weave:'weave',solve:'nonogram'};
   const motion = byId('window-art');
   const painting = byId('window-painting');
   const portrait = window.XiyinWindowMotion?.create(motion);
@@ -47,12 +48,15 @@
   let openDraft = null;
   let enabled = false;
   let inFlight = false;
+  let recheck = false;
   let listening = false;
   let revision = null;
   let together = false;
+  let walking = false;
   let restore = null;
   let clockTimer = null;
   let floating = null;
+  const house = window.XiyinDesk?.create(enterDesk, exitDesk, visit, () => refresh(true));
   for (const [control, key] of [[outfit, 'xiyin-outfit'], [weather, 'xiyin-window-weather']]) {
     try {
       const saved = localStorage.getItem(key);
@@ -84,10 +88,15 @@
       syncMotion();
     }).observe(panel);
   }
+  // A modal book does not change intersection or document visibility. A reader
+  // can spend an hour on a page, so also rest the portrait behind the book.
+  new MutationObserver(() => {
+    if (!panel.hidden) syncMotion();
+  }).observe(reader, {attributes:true, attributeFilter:['open']});
 
   function syncMotion() {
     const forced = reduced.matches || energyLow || navigator.connection?.saveData || shell.dataset.presence === 'text';
-    const paused = panel.hidden || !inView || quiet || document.hidden || forced;
+    const paused = panel.hidden || reader.open || !inView || quiet || document.hidden || forced;
     panel.dataset.still = String(paused);
     still.disabled = forced;
     still.setAttribute('aria-pressed', String(quiet || forced));
@@ -103,7 +112,15 @@
       d.emotion = Object.hasOwn(expressionNames, resume.feeling) ? resume.feeling : 'calm';
       d.look = expressionLook(resume.feeling);
     }
-    portrait?.set({active, look:d.look, activity:d.activity, feeling:d.emotion, tired:d.tired === 'true'});
+    // A temporary finger mark is tied to the actual sheet, not a title, a
+    // pinned thumbnail or an elapsed timer. It is never a new book progress.
+    const work = view?.project;
+    const sheet = d.activity === 'read' ? view?.bookmark : d.activity === 'write' ? view?.draft :
+      work?.id && work.kind && work.kind === practicing[d.activity] && work.id === view.trail?.id &&
+      work.number === view.trail.number && !['joint','gift'].includes(work.variant) ? view.trail : null;
+    const place = sheet?.id && (sheet.step != null || sheet.number) ?
+      [d.activity,sheet.id,sheet.step ?? sheet.number].join('/') : null;
+    portrait?.set({active, place, look:d.look, activity:d.activity, feeling:d.emotion, tired:d.tired === 'true'});
     if (resume) portrait?.speak(activeSpeech.audio,resume.blob);
     if (!view || !d.look || d.painted !== 'true' || !inView) return;
     // Once per actual bookmark/draft in this view. Re-polling the same page, changing
@@ -159,6 +176,7 @@
     updateSmallWindow();
   }
   function showMarks() {
+    house?.display(walking ? view : null);
     window.XiyinWorkshop?.room(together ? null : view?.project);
     let count = 0;
     for (const key of marks) {
@@ -170,7 +188,7 @@
       if (key === 'project') window.XiyinWorkshop?.caption(target,ref);
       if (ref) {
         count++;
-        target.title = [ref.title, ref.hint, ref.pinned && '已留在桌上'].filter(Boolean).join(' · ');
+        target.title = [ref.title, target.querySelector('small').textContent].filter(Boolean).join(' · ');
         target.setAttribute('aria-label', ({project:'项目', bookmark:'书签', draft:'手稿'})[key] + '，' + target.title);
       } else {
         target.removeAttribute('title');
@@ -209,6 +227,8 @@
     enabled = false;
     revision = null;
     exitCompanion(false);
+    exitDesk(false);
+    house?.enable(false);
     silent();
     clearInterval(timer);
     clearTimeout(lookTimer);
@@ -220,11 +240,13 @@
     invalidate();
   }
   function update(allowed, latest) {
+    recheck = false;
     if (!allowed) {
       if (enabled) reset();
       return;
     }
     enabled = true;
+    house?.enable(true);
     open.hidden = companion.hidden = false;
     // Returning to a tab must not flash a withdrawn page before the next authenticated state.
     const check = !document.hidden && !writing && reader.hasAttribute('data-checking');
@@ -241,7 +263,7 @@
     if (!panel.hidden && !view && !inFlight && !previous) refresh();
   }
   async function refresh(force=false) {
-    const valid = isPartner && enabled && !panel.hidden && conversation && !document.hidden &&
+    const valid = isPartner && enabled && !recheck && !panel.hidden && conversation && !document.hidden &&
       navigator.onLine && shell.dataset.offline !== 'true';
     // A desk refresh can revoke a project. Clear it immediately without cutting off
     // the separate, still valid response and its mouth movements mid-sentence.
@@ -251,9 +273,10 @@
     const ticket = ++sequence;
     const token = sessionVersion;
     inFlight = true;
-    const current = () => sequence === ticket && isPartner && token === sessionVersion && !panel.hidden;
+    const current = () => sequence === ticket && isPartner && token === sessionVersion && !panel.hidden &&
+      !document.hidden && navigator.onLine && shell.dataset.offline !== 'true';
     try {
-      const info = await request('/room');
+      const info = await request('/room', {signal:AbortSignal.timeout(15000)});
       if (!current()) return;
       view = info;
       previous = Date.now();
@@ -266,6 +289,7 @@
       previous = Date.now();
       wipe();
       if (e.status === 401 || e.status === 403) reset();
+      else house?.unavailable();
     } finally {
       if (current()) inFlight = false;
     }
@@ -301,10 +325,13 @@
     updateSmallWindow();
     clockTimer = setTimeout(tickClock, 60000 - now.getTime() % 60000);
   }
-  function enterCompanion() {
-    if (together || !isPartner || !enabled || document.querySelector('dialog[open]')) return;
-    restore = {room:!panel.hidden, scroll:timeline.scrollTop, end:isNearLatest()};
-    together = true;
+  function expand(inside) {
+    if (walking || together || !isPartner || !enabled || document.hidden ||
+        document.querySelector('dialog[open]') || document.body.hasAttribute('data-rechecking')) return false;
+    restore = {room:!panel.hidden, scroll:timeline.scrollTop, end:isNearLatest(),
+      trigger:options.hidden ? document.activeElement : byId('more')};
+    walking = inside;
+    together = !inside;
     pendingReading = null;
     window.XiyinMic?.close();
     stopReading();
@@ -313,6 +340,35 @@
     if (panel.hidden) toggle();
     showMarks();
     focus.hidden = true;
+    return true;
+  }
+  function restoreChat(resume) {
+    focus.hidden = false;
+    const back = restore;
+    restore = null;
+    if (!resume || !isPartner || !enabled) return;
+    if (!back.room && !panel.hidden) toggle();
+    else showMarks();
+    timeline.scrollTop = back.end ? timeline.scrollHeight : back.scroll;
+    const target = back.trigger !== document.body && back.trigger?.getClientRects().length ?
+      back.trigger : back.room ? focus : byId('more');
+    target.focus({preventScroll:true});
+  }
+  function enterDesk() {
+    if (!house || !expand(true)) return;
+    shell.classList.add('desk-open');
+    house.open(view);
+    if (!view && !inFlight) refresh(true);
+  }
+  function exitDesk(resume=true) {
+    if (!walking) return;
+    walking = false;
+    house.close();
+    shell.classList.remove('desk-open');
+    restoreChat(resume);
+  }
+  function enterCompanion() {
+    if (!expand(false)) return;
     leave.hidden = byId('room-quiet').hidden = false;
     smallWindow.hidden = typeof window.documentPictureInPicture?.requestWindow !== 'function';
     shell.classList.add('companion-open');
@@ -329,15 +385,8 @@
     smallWindow.setAttribute('aria-pressed', 'false');
     smallWindow.hidden = leave.hidden = byId('room-quiet').hidden = true;
     byId('room-status').textContent = '';
-    focus.hidden = false;
     shell.classList.remove('companion-open');
-    const back = restore;
-    restore = null;
-    if (!resume || !isPartner || !enabled) return;
-    if (!back.room && !panel.hidden) toggle();
-    else showMarks();
-    timeline.scrollTop = back.end ? timeline.scrollHeight : back.scroll;
-    (back.room ? focus : byId('more')).focus({preventScroll:true});
+    restoreChat(resume);
   }
   // The picture-in-picture document contains only the artwork and a clock. No reader, login,
   // transcript, microphone, links to projects or copy of the app's scripts enters that document.
@@ -400,24 +449,36 @@
       smallWindow.disabled = false;
     }
   }
-  async function visit(key) {
-    if (!enabled || !isPartner || together || reader.open || panel.hidden) return;
-    const ref = view?.[key];
+  async function visit(key, index=0) {
+    if (!enabled || !isPartner || together || reader.open || panel.hidden || document.hidden ||
+        !navigator.onLine || document.body.hasAttribute('data-rechecking')) return;
+    const list = key === 'shelf' || key === 'collection';
+    const ref = list ? null : key === 'book' ? view?.shelf?.[index] : view?.[key];
     const seal = view?.version;
-    if (key !== 'shelf' && !ref) return;
+    if (!list && !ref) return;
     window.XiyinMic?.close();
     byId('reading-tabs').hidden = false;
     clearStudio();
     reader.showModal();
-    await loadStudio(null, key === 'project' ? {projectId:ref.id,number:ref.number,seal,
-      duet:!ref.pinned && ['joint','gift'].includes(ref.variant) ? ref.variant : null} : ref?.id);
+    let aim = ref?.id;
+    if (['project','trail','keepsake'].includes(key)) {
+      aim = {projectId:ref.id,number:ref.number,seal,
+        duet:key === 'project' && !ref.pinned && ['joint','gift'].includes(ref.variant) ? ref.variant : null};
+    }
+    if (key === 'book') aim = {bookId:ref.id, page:ref.myPage || 1, seal};
+    await loadStudio(null, aim);
+    if (key === 'collection' && isPartner && studioData) house?.findCollection();
     if (!studioData || !reader.open || !ref || !isPartner) return;
     if (seal !== studioData.version) {
       refresh(true);
       readerStatus.textContent = '书房有新进展，已打开当前版本。';
       return;
     }
-    if (key === 'project') return;
+    if (!['draft','bookmark'].includes(key)) {
+      if (key === 'trail') house?.findTrail();
+      if (key === 'keepsake') house?.findFrame();
+      return;
+    }
     const card = studioBox.querySelector('[data-step="' + Number(ref.step) + '"]');
     if (card) {
       const later = card.closest('.later-notes');
@@ -591,6 +652,22 @@
     group.append(bar);
     window.XiyinWorkshop?.controls(group, data);
     const rows = shared(data);
+    if (house) house.suggestions(group,data,rows);
+    else if (data.keepsakesEnabled === true) {
+      // A failed decorative asset must never take away the ability to revoke.
+      const plain = node('div','study-editor');
+      const held = data.keepsake;
+      const valid = () => studioData === data && plain.isConnected && !document.hidden &&
+        !studioBox.inert && !reader.hasAttribute('data-checking') && navigator.onLine;
+      plain.append(node('p','study-hint','房间暂时打不开。仍可在这里收起展示，原稿会保留。'));
+      if (held) plain.append(button('收起《' + held.title + '》第 ' + held.number + ' 稿', () => {
+        if (valid()) loadStudio({action:'keepsake',id:held.id,number:held.number,allow:false});
+      },'quiet unframe'));
+      plain.append(button('关闭纪念角', () => {
+        if (valid()) loadStudio({action:'keepsakes',allow:false});
+      }));
+      group.append(studyPanel('纪念角',plain));
+    }
     if (!rows.length) {
       const hint = off ? '小项目已暂停。已有进展仍会保留，恢复后可以继续看。' : data.projectsPaused ?
         '小项目暂时歇会儿。可以在聊天里恢复暂停的项目、日常或阅读。' :
@@ -694,7 +771,9 @@
     const ref = {projectId:id};
     const act = (action, args={}) => {
       if (studioData !== data || !top.isConnected || !isPartner || !reader.open) return;
-      const next = action === 'project_pin' ? {...ref, number:args.number || item.pinned} :
+      const next = action === 'keepsake' ? {...ref, number:args.number} :
+        action === 'project_revisit' ? {...ref, number} :
+        action === 'project_pin' ? {...ref, number:args.number || item.pinned} :
         action === 'project_duet' ? {...ref, number:args.number, duet:true} :
         action === 'project_withdraw' ? {...ref, number:item.duet?.branch?.version} : ref;
       loadStudio({id, action, ...args}, action === 'project_remove' ? null : next);
@@ -716,12 +795,24 @@
     const shelved = item.state === 'shelved';
     if (item.canPause) tools.append(button(shelved ? '先别自动拾起' : '暂停这个项目', () => act('project_pause')));
     if (item.canResume) tools.append(button(shelved ? '重新拾起' : '继续这个项目', () => act('project_resume')));
+    if (typeof item.revisitEnabled === 'boolean') {
+      const enabled = item.revisitEnabled;
+      const control = button(enabled ? '不再自动重做' : '允许以后重做', () => {
+        if (!document.hidden && !studioBox.inert && !reader.hasAttribute('data-checking') && navigator.onLine)
+          act('project_revisit',{allow:!enabled});
+      },'quiet revisit-control');
+      lead.append(node('p','study-hint',enabled ?
+        '她以后或许会翻出这份作品，另试一稿。停下后已有各稿和纪念都会保留。' :
+        '这份作品已经收好。只有你重新允许，她才有可能再做一稿。'));
+      tools.append(control);
+    }
     if (tools.childElementCount) lead.append(tools);
     const steps = node('ol', 'project-steps');
     const puzzle = item.steps.some(step => !!step.answer);
     for (const step of item.steps) steps.append(projectStep(step, data, puzzle));
     studioBox.append(lead);
     window.XiyinWorkshop?.detail(item, visible, act, lead, steps, number, duet);
+    house?.notes(item, visible, data, act);
     studioBox.append(steps);
     if (item.canJoin && !item.joined) studioBox.append(relay(act));
     if (item.joined && !item.duet?.branch) {
@@ -742,7 +833,9 @@
   leave.addEventListener('click', () => exitCompanion());
   smallWindow.addEventListener('click', toggleSmallWindow);
   document.addEventListener('keydown', event => {
-    if (together && event.key === 'Escape') exitCompanion();
+    if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+    if (together) exitCompanion();
+    if (walking) exitDesk();
   });
   still.addEventListener('click', () => {
     quiet = !quiet;
@@ -754,20 +847,45 @@
   reduced.addEventListener('change', syncMotion);
   window.addEventListener('online', showPortrait);
   window.addEventListener('offline', () => { invalidate(); silent(); stopReading(); });
-  window.addEventListener('pagehide', () => { silent(); invalidate(); if (floating && !floating.closed) floating.close(); });
+  window.addEventListener('pagehide', () => { recheck = true; silent(); invalidate(); if (floating && !floating.closed) floating.close(); });
   document.addEventListener('visibilitychange', () => {
     syncMotion();
     if (together) tickClock();
     if (document.hidden) {
+      recheck = true;
       if (reader.open && !studioBox.hidden) reader.setAttribute('data-checking', '');
       wipe(together);
       sequence++;
+      previous = 0;
       inFlight = false;
     }
-    else if (!panel.hidden) refresh(true);
+    // A fresh authenticated /state calls update() before any old place can reappear.
   });
-  window.XiyinRoom = {update, reset, invalidate, refresh, choices, path, original, projects, project,
-    silent, sound, respond, syncMotion, thinking, isCompanion: () => together,
+  // Send no work, user id, action or version. Another window clears any earlier
+  // artwork before requesting its own, separately authorised view of the room.
+  const pulse = 'xiyin-studio-change';
+  let channel;
+  function elsewhere() {
+    if (!isPartner || !enabled) return;
+    recheck = true;
+    invalidate();
+    if (!document.hidden && navigator.onLine) poll();
+  }
+  try {
+    channel = new BroadcastChannel(pulse);
+    channel.onmessage = event => { if (event.data === 'changed') elsewhere(); };
+  } catch {}
+  window.addEventListener('storage', event => {
+    if (event.key === pulse && event.newValue === 'changed') elsewhere();
+  });
+  function changed() {
+    try {
+      if (channel) { channel.postMessage('changed'); return; }
+    } catch {}
+    try { localStorage.setItem(pulse,'changed'); localStorage.removeItem(pulse); } catch {}
+  }
+  window.XiyinRoom = {update, reset, invalidate, refresh, changed, choices, path, original, projects, project,
+    silent, sound, respond, syncMotion, thinking, isCompanion: () => together || walking, exitDesk,
     breath(pause) { portrait?.breath(pause); },
     listen(value) {
       listening = value;

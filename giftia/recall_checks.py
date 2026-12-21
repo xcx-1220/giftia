@@ -160,6 +160,7 @@ def no_guess(text, answer):
 
 
 _MISSING_CONTEXT = {
+    "comparison": "那句比方我想不起来了。",
     "book": "我还没对上这本的共读进度。",
     "page": "我还拿不准咱俩是不是都读到这一页了。",
     "thread": "我还真想不起来当时纠结的是哪一点了。",
@@ -180,6 +181,8 @@ def no_invention(gap, answer):
     """Without supporting events, keep a plain admission of uncertainty, never its invented sequel."""
     if gap not in _MISSING_CONTEXT or not isinstance(answer, str) or not answer.strip():
         return answer
+    if gap == "comparison":
+        return _MISSING_CONTEXT[gap]
     line = answer.strip()
     if (gap != "ambiguous" and len(line) <= 38 and _HEDGE.search(line) and not _DETAIL_CLAIM.search(line)
             and not re.search(r"[。！!，,；;]\s*.{1,6}(?:是|有|过|了|在|觉得|次)", line)):

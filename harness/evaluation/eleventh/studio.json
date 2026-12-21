@@ -1,0 +1,594 @@
+{
+  "seed": 123,
+  "synthetic": true,
+  "externalCalls": 0,
+  "upgrade": {
+    "previousCommit": "58d80e52a1a0",
+    "previousDays": 366,
+    "works": 22,
+    "steps": 133,
+    "choices": 141,
+    "matchingOriginals": true,
+    "previousHistory": "695035f238b71e226ad6fce315611f2f",
+    "elapsedAfterUpgrade": 50,
+    "protectedNewWorks": 1,
+    "oldToggleHidesNewWork": true,
+    "resumeWithoutRecreation": true,
+    "oldRemovalRevokesNewWork": true,
+    "oldPinAndAdditionPreserved": true,
+    "noRetroactiveInvitations": true
+  },
+  "reading": {
+    "all": "车夫终于亲口说清楚缘故",
+    "remove-first": "裁缝没能问出口那串地址",
+    "links-off": "裁缝没能问出口那串地址",
+    "reading-off": "裁缝没能问出口那串地址"
+  },
+  "materials": [
+    {
+      "topic": "测量星空",
+      "segment": 4,
+      "relativeLengths": [
+        2,
+        1,
+        2
+      ],
+      "projects": [
+        {
+          "kind": "melody",
+          "origin": "try",
+          "measurements": [
+            [
+              4,
+              2,
+              4
+            ],
+            [
+              4,
+              2,
+              4
+            ]
+          ],
+          "kept": 2,
+          "retained": true
+        },
+        {
+          "kind": "weave",
+          "origin": "move",
+          "measurements": [
+            [
+              2,
+              1,
+              2
+            ],
+            [
+              2,
+              1,
+              2
+            ]
+          ],
+          "kept": 1,
+          "retained": true
+        },
+        {
+          "kind": "nonogram",
+          "origin": "move",
+          "measurements": [
+            [
+              2,
+              1,
+              2
+            ],
+            [
+              2,
+              1,
+              2
+            ]
+          ],
+          "kept": 2,
+          "retained": true
+        }
+      ],
+      "revoked": 3,
+      "unrelatedSurvived": true
+    },
+    {
+      "topic": "修船笔记",
+      "segment": 3,
+      "relativeLengths": [
+        2,
+        3,
+        1
+      ],
+      "projects": [
+        {
+          "kind": "melody",
+          "origin": "try",
+          "measurements": [
+            [
+              4,
+              6,
+              2
+            ],
+            [
+              4,
+              6,
+              2
+            ]
+          ],
+          "kept": 2,
+          "retained": true
+        }
+      ],
+      "revoked": 3,
+      "unrelatedSurvived": true
+    },
+    {
+      "topic": "织线学校",
+      "segment": 1,
+      "relativeLengths": [
+        3,
+        1,
+        2
+      ],
+      "projects": [
+        {
+          "kind": "melody",
+          "origin": "try",
+          "measurements": [
+            [
+              6,
+              2,
+              4
+            ],
+            [
+              6,
+              2,
+              2
+            ]
+          ],
+          "kept": 2,
+          "retained": false
+        }
+      ],
+      "revoked": 3,
+      "unrelatedSurvived": true
+    }
+  ],
+  "seasons": {
+    "snapshotDay": 96,
+    "days": 75,
+    "sameOpportunities": true,
+    "conditions": {
+      "early": {
+        "visible": true,
+        "steps": 31,
+        "revisedOld": 0,
+        "firstReturnDay": null,
+        "newIdeas": 5,
+        "choices": "5744fa5f4446d905ef91c5ab87c73ba1"
+      },
+      "settled": {
+        "visible": true,
+        "steps": 31,
+        "revisedOld": 0,
+        "firstReturnDay": null,
+        "newIdeas": 5,
+        "choices": "5744fa5f4446d905ef91c5ab87c73ba1"
+      },
+      "near": {
+        "visible": true,
+        "steps": 31,
+        "revisedOld": 2,
+        "firstReturnDay": 26,
+        "newIdeas": 4,
+        "choices": "6ee3c82015efa0d6b4ed2e2720369a36"
+      },
+      "closed": {
+        "visible": false
+      },
+      "expired": {
+        "visible": false
+      }
+    }
+  },
+  "calendar": {
+    "days": 1095,
+    "restarts": 19,
+    "originalDialogue": 1,
+    "annual": [
+      {
+        "day": 365,
+        "totalProjects": 19,
+        "events": {
+          "try": 8,
+          "retry": 18,
+          "move": 10,
+          "retire": 1,
+          "return": 2
+        },
+        "newDrafts": 38,
+        "kept": 18,
+        "finished": 18,
+        "books": 7,
+        "traceLength": 127,
+        "bytesStored": 135087,
+        "bytesView": 204122,
+        "bytesCompact": 172651,
+        "bytesRoom": 1793
+      },
+      {
+        "day": 730,
+        "totalProjects": 38,
+        "events": {
+          "move": 13,
+          "retry": 17,
+          "return": 3,
+          "try": 7,
+          "retire": 4
+        },
+        "newDrafts": 40,
+        "kept": 19,
+        "finished": 18,
+        "books": 9,
+        "traceLength": 272,
+        "bytesStored": 287523,
+        "bytesView": 485695,
+        "bytesCompact": 356998,
+        "bytesRoom": 1662
+      },
+      {
+        "day": 1095,
+        "totalProjects": 55,
+        "events": {
+          "return": 4,
+          "try": 5,
+          "retry": 17,
+          "move": 12
+        },
+        "newDrafts": 38,
+        "kept": 21,
+        "finished": 22,
+        "books": 10,
+        "traceLength": 400,
+        "bytesStored": 551431,
+        "bytesView": 1101654,
+        "bytesCompact": 650119,
+        "bytesRoom": 1594
+      }
+    ],
+    "periods": [
+      {
+        "day": 30,
+        "actual": {
+          "try": 2
+        }
+      },
+      {
+        "day": 60,
+        "actual": {
+          "retry": 2
+        }
+      },
+      {
+        "day": 90,
+        "actual": {
+          "move": 1,
+          "retry": 1
+        }
+      },
+      {
+        "day": 120,
+        "actual": {
+          "move": 2,
+          "retry": 1,
+          "try": 1
+        }
+      },
+      {
+        "day": 150,
+        "actual": {
+          "retry": 1,
+          "retire": 1
+        }
+      },
+      {
+        "day": 180,
+        "actual": {
+          "try": 1,
+          "retry": 2,
+          "move": 2
+        }
+      },
+      {
+        "day": 210,
+        "actual": {
+          "retry": 2,
+          "move": 1,
+          "try": 1
+        }
+      },
+      {
+        "day": 240,
+        "actual": {
+          "retry": 2,
+          "move": 2
+        }
+      },
+      {
+        "day": 270,
+        "actual": {
+          "retry": 2,
+          "return": 1,
+          "move": 1
+        }
+      },
+      {
+        "day": 300,
+        "actual": {
+          "try": 2,
+          "retry": 1
+        }
+      },
+      {
+        "day": 330,
+        "actual": {
+          "retry": 3,
+          "move": 1
+        }
+      },
+      {
+        "day": 360,
+        "actual": {
+          "try": 1,
+          "retry": 1,
+          "return": 1
+        }
+      },
+      {
+        "day": 390,
+        "actual": {
+          "move": 2,
+          "retry": 2
+        }
+      },
+      {
+        "day": 420,
+        "actual": {}
+      },
+      {
+        "day": 450,
+        "actual": {
+          "move": 1,
+          "return": 1,
+          "try": 1
+        }
+      },
+      {
+        "day": 480,
+        "actual": {
+          "retry": 1,
+          "move": 2,
+          "retire": 1
+        }
+      },
+      {
+        "day": 510,
+        "actual": {
+          "try": 1,
+          "retry": 2,
+          "move": 1,
+          "retire": 1
+        }
+      },
+      {
+        "day": 540,
+        "actual": {
+          "retry": 1,
+          "move": 1,
+          "return": 1
+        }
+      },
+      {
+        "day": 570,
+        "actual": {
+          "retry": 2,
+          "move": 1
+        }
+      },
+      {
+        "day": 600,
+        "actual": {
+          "try": 2,
+          "retry": 2,
+          "move": 1,
+          "retire": 1
+        }
+      },
+      {
+        "day": 630,
+        "actual": {
+          "retry": 1,
+          "move": 1
+        }
+      },
+      {
+        "day": 660,
+        "actual": {
+          "try": 1,
+          "retry": 1,
+          "return": 1
+        }
+      },
+      {
+        "day": 690,
+        "actual": {
+          "move": 2,
+          "retry": 2,
+          "retire": 1,
+          "try": 1
+        }
+      },
+      {
+        "day": 720,
+        "actual": {
+          "retry": 2,
+          "try": 1
+        }
+      },
+      {
+        "day": 750,
+        "actual": {
+          "move": 1,
+          "retry": 1,
+          "return": 1
+        }
+      },
+      {
+        "day": 780,
+        "actual": {
+          "try": 1
+        }
+      },
+      {
+        "day": 810,
+        "actual": {
+          "retry": 1
+        }
+      },
+      {
+        "day": 840,
+        "actual": {
+          "move": 1,
+          "return": 1,
+          "retry": 1
+        }
+      },
+      {
+        "day": 870,
+        "actual": {
+          "retry": 2,
+          "move": 1
+        }
+      },
+      {
+        "day": 900,
+        "actual": {
+          "move": 3,
+          "retry": 2
+        }
+      },
+      {
+        "day": 930,
+        "actual": {
+          "retry": 2,
+          "move": 1,
+          "return": 1
+        }
+      },
+      {
+        "day": 960,
+        "actual": {
+          "try": 1,
+          "retry": 1
+        }
+      },
+      {
+        "day": 990,
+        "actual": {
+          "move": 2,
+          "retry": 2
+        }
+      },
+      {
+        "day": 1020,
+        "actual": {
+          "try": 1,
+          "retry": 2,
+          "move": 1,
+          "return": 1
+        }
+      },
+      {
+        "day": 1050,
+        "actual": {
+          "move": 1,
+          "retry": 1,
+          "try": 1
+        }
+      },
+      {
+        "day": 1080,
+        "actual": {
+          "retry": 3,
+          "move": 2
+        }
+      },
+      {
+        "day": 1095,
+        "actual": {
+          "try": 1
+        }
+      }
+    ],
+    "books": [
+      {
+        "characters": 59,
+        "pages": 1,
+        "read": 1
+      },
+      {
+        "characters": 4447,
+        "pages": 5,
+        "read": 5
+      },
+      {
+        "characters": 57,
+        "pages": 1,
+        "read": 1
+      },
+      {
+        "characters": 18000,
+        "pages": 19,
+        "read": 19
+      },
+      {
+        "characters": 60,
+        "pages": 1,
+        "read": 1
+      },
+      {
+        "characters": 60000,
+        "pages": 62,
+        "read": 62
+      }
+    ],
+    "sharedTurns": {
+      "make": 5,
+      "decide": 5,
+      "give": 5
+    },
+    "duets": 5,
+    "cornerPlacements": 4,
+    "independent": {
+      "open": 25,
+      "transfer": 15,
+      "retained": 20,
+      "independentReturns": 9,
+      "changedPick": 4,
+      "changed": 4,
+      "oldChosen": 5
+    },
+    "weekly": {
+      "steps": 3,
+      "units": 6
+    },
+    "opportunityDays": 405,
+    "actionDays": 384,
+    "history": "707f9eaf3a04c83b81888a285216c41e",
+    "tickMs": {
+      "median": 35.87,
+      "p95": 117.37
+    }
+  }
+}

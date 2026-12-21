@@ -10,7 +10,7 @@ import tempfile
 import unicodedata
 import zipfile
 
-from voice_engine import VERSION, CANDIDATE, FIFTH, SIXTH, SEVENTH, PACK, FIXED, load, finish, encode, short_name
+from voice_engine import VERSION, CANDIDATE, FIFTH, SIXTH, SEVENTH, EIGHTH, PACK, FIXED, load, finish, encode, short_name
 
 PROFILE = Path(__file__).with_name("voice_sources")
 INPUTS = json.loads((PROFILE / "checksums.json").read_text(encoding="utf8"))
@@ -142,10 +142,14 @@ def fourth(folder):
     print(CANDIDATE, marks["q.data"])
 
 
-def sibling(folder, *, sixth=False, seventh=False):
+def sibling(folder, *, sixth=False, seventh=False, eighth=False):
     """Only derive a new opt-in sibling from the verified previous release."""
     from voice_lab.merge import merge
-    if seventh:
+    if eighth:
+        from voice_lab.eighth_words import generate
+        from voice_lab.distribute_sixth import R8 as release
+        base, name, weights, clips, gain = SEVENTH, EIGHTH, "exchange.npz", "eighth_short.json", release.GAIN
+    elif seventh:
         from functools import partial
         from voice_lab.sixth_words import generate as answers
         from voice_lab.distribute_sixth import R7 as release
@@ -292,9 +296,10 @@ if __name__ == "__main__":
     mode.add_argument("--fifth", action="store_true", help="Derive an opt-in sibling of a completed R4 installation")
     mode.add_argument("--sixth", action="store_true", help="Derive an opt-in sibling of a completed R5 installation")
     mode.add_argument("--seventh", action="store_true", help="Derive an opt-in sibling of a completed R6 installation")
+    mode.add_argument("--eighth", action="store_true", help="Derive an opt-in sibling of a completed R7 installation")
     args = parser.parse_args()
-    if args.sixth or args.seventh:
-        sibling(args.folder.resolve(), sixth=args.sixth, seventh=args.seventh)
+    if args.sixth or args.seventh or args.eighth:
+        sibling(args.folder.resolve(), sixth=args.sixth, seventh=args.seventh, eighth=args.eighth)
         raise SystemExit()
     if args.fifth:
         fifth(args.folder.resolve())

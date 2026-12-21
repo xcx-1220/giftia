@@ -93,8 +93,8 @@
   [data-still=false] .weather-rain path + path { animation: drizzle-far 1.9s linear infinite; }
   [data-still=false] .weather-summer { animation: sea-light 4.7s ease-in-out infinite alternate; }
   [data-still=false]:is([data-look=rest],[data-look=aside]) .tea-steam { opacity: 1; }
-  [data-still=false] .tea-steam path { animation: steam 6.7s ease-out infinite; }
-  [data-still=false] .tea-steam path + path { animation-delay: -3.2s; }
+  [data-still=false]:is([data-look=rest],[data-look=aside]) .tea-steam path { animation: steam 6.7s ease-out infinite; }
+  [data-still=false]:is([data-look=rest],[data-look=aside]) .tea-steam path + path { animation-delay: -3.2s; }
 }
 .room-brow, .room-desk {
   display: flex; align-items: center; gap: 9px; padding: clamp(14px, 2vw, 28px);

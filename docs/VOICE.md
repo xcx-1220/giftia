@@ -2,6 +2,14 @@
 
 [试听和使用](PRESENCE.md) · [合成](../harness/voice_engine.py) · [听写校对](../harness/voice_guard.py) · [构建脚本](../harness/prepare_voice.py)
 
+## 第八版 · 晚汐
+
+可以先听[六句「我知道啦」](samples/xiyin-wanxi-context.wav)，再听她[从玩笑转为认真](samples/xiyin-wanxi-playful.wav)和[读到半句停下，听你接话](samples/xiyin-wanxi-interrupted.wav)。搭档可以在「声音与表情」里试听晚汐，也可以继续使用浅夏、原有声音或关闭朗读。首次使用本站声音仍默认潮声。切换声音不会开启麦克风。
+
+晚汐以浅夏为基础，用 336 句原创台本合成训练材料，筛选后 189 句实际参与训练。重点是停顿后再开口的音量和改口时的语气。两版都通过了 32 组同文材料的自动校读，晚汐有 6 组需要重读。陌生句子仍可能读错或要等几秒，听感还要由搭档判断。
+
+[试听「你回来了呀」](samples/xiyin-wanxi.wav) · [第八版训练、打断、长读和复现](VOICE_R8.md) · [自动测量](../harness/evaluation/voice/exchange.json) · [逐句台本、校读和失败记录](../harness/evaluation/voice/exchange-reads.json)
+
 ## 第七版 · 浅夏
 
 「浅夏」给汐音保留了清亮、略腼腆的语气，希望她说「我在听呢」时能轻一些，改口说「等等」时能跟上对话。搭档可以在「声音与表情」里试听、切换或关闭。已有偏好不变，首次使用本站声音仍默认「潮声」。轻澜、汐语、涟漪和设备声音都保留。

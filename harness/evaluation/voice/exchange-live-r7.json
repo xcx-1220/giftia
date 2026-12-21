@@ -1,0 +1,313 @@
+{
+ "voice": "r7",
+ "source": "synthetic input, scripted response, loopback UI, unmonitored Web Audio stream",
+ "clockRttMs": 2.9000000059604645,
+ "signalThreshold": 0.004,
+ "microphoneCalls": 0,
+ "turns": [
+  {
+   "turn": 1,
+   "parts": [
+    {
+     "n": 0,
+     "text": "那我先猜一个，第二名？",
+     "synthesisStartMs": 6337.91,
+     "readyMs": 8214.03,
+     "audioMs": 1988.0,
+     "pauseMs": 0
+    }
+   ],
+   "inputStartMs": 3076.95,
+   "inputEndMs": 5940.91,
+   "asrDoneMs": 6140.75,
+   "asr": "猜猜我今天拿了第几名",
+   "confirmed": true,
+   "scriptSelectedMs": 6140.85,
+   "played": 1,
+   "readClickMs": 6184.44,
+   "playingMs": 8223.64,
+   "volume": 0.84,
+   "rate": 1.0378,
+   "firstSignalMs": 8298.94,
+   "lastSignalMs": 10103.54,
+   "endedMs": 10127.94
+  },
+  {
+   "turn": 2,
+   "parts": [
+    {
+     "n": 0,
+     "text": "我还想逗你来着。",
+     "synthesisStartMs": 13212.74,
+     "readyMs": 14102.78,
+     "audioMs": 2260.0,
+     "pauseMs": 144
+    },
+    {
+     "n": 1,
+     "text": "说真的，差一点最让人难受了。",
+     "synthesisStartMs": 14117.81,
+     "readyMs": 15200.61,
+     "audioMs": 2905.0,
+     "pauseMs": 0
+    }
+   ],
+   "inputStartMs": 10179.17,
+   "inputEndMs": 12954.07,
+   "asrDoneMs": 13176.08,
+   "asr": "差一点就能拿到奖牌了",
+   "confirmed": true,
+   "scriptSelectedMs": 13176.12,
+   "played": 2,
+   "readClickMs": 13207.94,
+   "playingMs": 14113.74,
+   "volume": 0.84,
+   "rate": 0.9559,
+   "firstSignalMs": 14188.54,
+   "lastSignalMs": 19554.34,
+   "endedMs": 19637.74
+  },
+  {
+   "turn": 3,
+   "parts": [
+    {
+     "n": 0,
+     "text": "练了这么久，站在那里的时候一定很紧张吧。",
+     "synthesisStartMs": 22744.38,
+     "readyMs": 24071.58,
+     "audioMs": 3548.0,
+     "pauseMs": 0
+    }
+   ],
+   "inputStartMs": 19687.69,
+   "inputEndMs": 22470.63,
+   "asrDoneMs": 22700.74,
+   "asr": "其实我已经练了好久了",
+   "confirmed": true,
+   "scriptSelectedMs": 22700.78,
+   "played": 1,
+   "readClickMs": 22739.74,
+   "playingMs": 24080.54,
+   "volume": 0.84,
+   "rate": 0.9621999999999999,
+   "firstSignalMs": 24160.54,
+   "lastSignalMs": 27675.44,
+   "endedMs": 27757.24
+  },
+  {
+   "turn": 4,
+   "parts": [
+    {
+     "n": 0,
+     "text": "怎么了，是不是身体不舒服？",
+     "synthesisStartMs": 30981.89,
+     "readyMs": 31879.85,
+     "audioMs": 2258.0,
+     "pauseMs": 0
+    }
+   ],
+   "inputStartMs": 27799.21,
+   "inputEndMs": 30707.34,
+   "asrDoneMs": 30926.99,
+   "asr": "今天回家早了两个小时",
+   "confirmed": true,
+   "scriptSelectedMs": 30927.03,
+   "played": 1,
+   "readClickMs": 30973.34,
+   "playingMs": 31886.84,
+   "volume": 0.84,
+   "rate": 1.0252000000000001,
+   "firstSignalMs": 31949.74,
+   "lastSignalMs": 34025.54,
+   "endedMs": 34057.84
+  },
+  {
+   "turn": 5,
+   "parts": [
+    {
+     "n": 0,
+     "text": "哎，是我猜错了。",
+     "synthesisStartMs": 36977.08,
+     "readyMs": 37868.11,
+     "audioMs": 2020.0,
+     "pauseMs": 146
+    },
+    {
+     "n": 1,
+     "text": "那你多出来的两小时怎么过的？",
+     "synthesisStartMs": 37880.61,
+     "readyMs": 38991.97,
+     "audioMs": 3045.0,
+     "pauseMs": 0
+    }
+   ],
+   "inputStartMs": 34109.09,
+   "inputEndMs": 36662.32,
+   "asrDoneMs": 36933.14,
+   "asr": "不是生病下午放假",
+   "confirmed": true,
+   "scriptSelectedMs": 36933.22,
+   "played": 2,
+   "readClickMs": 36971.34,
+   "playingMs": 37876.74,
+   "volume": 0.84,
+   "rate": 0.9748,
+   "firstSignalMs": 37947.84,
+   "lastSignalMs": 43092.54,
+   "endedMs": 43187.94
+  },
+  {
+   "turn": 6,
+   "parts": [
+    {
+     "n": 0,
+     "text": "一片红叶呀。夹进书里，",
+     "synthesisStartMs": 46411.45,
+     "readyMs": 47380.23,
+     "audioMs": 2350.0,
+     "pauseMs": 10
+    },
+    {
+     "n": 1,
+     "text": "今天就有书签了。",
+     "synthesisStartMs": 47391.81,
+     "readyMs": 48157.81,
+     "audioMs": 1785.0,
+     "pauseMs": 0
+    }
+   ],
+   "inputStartMs": 43233.45,
+   "inputEndMs": 46143.58,
+   "asrDoneMs": 46360.64,
+   "asr": "我在路上捡到一片红叶",
+   "confirmed": true,
+   "scriptSelectedMs": 46360.68,
+   "played": 2,
+   "readClickMs": 46406.94,
+   "playingMs": 47388.44,
+   "volume": 0.84,
+   "rate": 1.0378,
+   "firstSignalMs": 47467.84,
+   "lastSignalMs": 51343.04,
+   "endedMs": 51367.74
+  },
+  {
+   "turn": 7,
+   "parts": [
+    {
+     "n": 0,
+     "text": "那天，老人坐在码头边等船。",
+     "synthesisStartMs": 54490.81,
+     "readyMs": 55578.28,
+     "audioMs": 3070.0,
+     "pauseMs": 163
+    },
+    {
+     "n": 1,
+     "text": "海风把他的帽子吹到了水里，船也慢慢靠了岸。",
+     "synthesisStartMs": 55592.07,
+     "discardedMs": 56149.45
+    }
+   ],
+   "inputStartMs": 51414.65,
+   "inputEndMs": 54224.05,
+   "asrDoneMs": 54447.18,
+   "asr": "再给我读一小段书吧",
+   "confirmed": true,
+   "scriptSelectedMs": 54447.21,
+   "stop": {
+    "receivedMs": 56117.36,
+    "sentMs": 56117.42,
+    "active": true,
+    "refusedLateRead": true
+   },
+   "played": 1,
+   "readClickMs": 54485.34,
+   "playingMs": 55588.34,
+   "volume": 0.84,
+   "rate": 0.9307,
+   "firstSignalMs": 55670.84,
+   "lastSignalMs": 56125.94,
+   "stopClickMs": 56111.54,
+   "pauseMs": 56111.74
+  },
+  {
+   "turn": 8,
+   "parts": [
+    {
+     "n": 0,
+     "text": "好，你说。",
+     "synthesisStartMs": 58763.31,
+     "readyMs": 59408.08,
+     "audioMs": 1188.0,
+     "pauseMs": 0
+    }
+   ],
+   "inputStartMs": 56353.69,
+   "inputEndMs": 58521.36,
+   "asrDoneMs": 58706.81,
+   "asr": "等一下先不读了",
+   "confirmed": true,
+   "scriptSelectedMs": 58706.84,
+   "played": 1,
+   "readClickMs": 58752.34,
+   "playingMs": 59416.24,
+   "volume": 0.84,
+   "rate": 1,
+   "firstSignalMs": 59489.14,
+   "lastSignalMs": 60493.24,
+   "endedMs": 60598.14
+  },
+  {
+   "turn": 9,
+   "parts": [
+    {
+     "n": 0,
+     "text": "我觉得他会回去。",
+     "synthesisStartMs": 63304.51,
+     "readyMs": 64062.76,
+     "audioMs": 1830.0,
+     "pauseMs": 144
+    },
+    {
+     "n": 1,
+     "text": "帽子可以再买，想见的人还在那里。",
+     "synthesisStartMs": 64073.53,
+     "readyMs": 65379.25,
+     "audioMs": 3185.0,
+     "pauseMs": 0
+    }
+   ],
+   "inputStartMs": 60649.82,
+   "inputEndMs": 63065.45,
+   "asrDoneMs": 63269.64,
+   "asr": "你觉得他会回去吗",
+   "confirmed": true,
+   "scriptSelectedMs": 63269.67,
+   "played": 2,
+   "readClickMs": 63300.34,
+   "playingMs": 64070.34,
+   "volume": 0.84,
+   "rate": 0.9559,
+   "firstSignalMs": 64151.04,
+   "lastSignalMs": 69356.34,
+   "endedMs": 69427.54
+  }
+ ],
+ "inputEndToFirstSignalMs": [
+  2358.03,
+  1234.47,
+  1689.91,
+  1242.4,
+  1285.52,
+  1324.26,
+  1446.79,
+  967.78,
+  1085.59
+ ],
+ "medianInputEndToFirstSignalMs": 1285.52,
+ "medianPlayingToFirstSignalMs": 75.3,
+ "stopToPausedMs": 0.2,
+ "lastSignalAfterStopMs": 14.4,
+ "stopToNextSignalMs": 3377.6
+}

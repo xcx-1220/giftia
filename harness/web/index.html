@@ -12,10 +12,12 @@
   <link rel="stylesheet" href="/room.css">
   <link rel="stylesheet" href="/workshop.css">
   <link rel="stylesheet" href="/together.css">
+  <link rel="stylesheet" href="/desk.css">
   <script defer src="/chat.js"></script>
   <script defer src="/window-motion.js"></script>
   <script defer src="/workshop.js"></script>
   <script defer src="/together.js"></script>
+  <script defer src="/desk.js"></script>
   <script defer src="/room.js"></script>
   <script defer src="/listening.js"></script>
 </head>
@@ -43,6 +45,23 @@
       <path d="M9 9h6v6H9Z" fill="currentColor"/>
     </symbol>
     <symbol id="i-focus" viewBox="0 0 24 24"><path d="M20 4l-6.5 6.5M12 4h8v8M4 20l6.5-6.5M4 12v8h8"/></symbol>
+    <symbol id="i-room" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7a2 2 0 0 1 2-2h12v16M5 5l9-3v19M10.5 12v2"/></symbol>
+    <symbol id="i-desk" viewBox="0 0 24 24"><path d="M2 13h20M4 13v8M20 13v8M12 13v4h8M15 6h4v7M6 13l-2-4 3-4m-1-1a3.5 3.5 0 0 1 5 5z"/></symbol>
+    <symbol id="i-shelf" viewBox="0 0 24 24"><path d="M2 21h20M4 21V6h4v15M8 21V3h4v18M13 7l4-1 3 14-4 1zM4 10h4"/></symbol>
+    <symbol id="i-frame" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M6 17l6-6 3 3 3-3M8 7v3M6.5 8.5h3"/></symbol>
+    <symbol id="i-leaves" viewBox="0 0 100 132">
+      <g fill="none" stroke-width="1.6" stroke-linecap="round">
+        <path d="M51 130Q37 43 7 22M55 125Q66 66 95 46M52 126Q68 35 52 8"/>
+        <path d="M34 68Q27 51 7 51M48 109Q41 84 20 86M58 66Q62 45 76 40M57 53Q58 40 38 27M66 91Q78 74 86 75"/>
+      </g>
+      <path fill="#c7d8aa" stroke="none" d="M19 33Q1 33 2 15Q17 17 19 33M44 32Q24 27 29 13Q45 18 44 32M54 18Q35 6 52 1Q62 8 54 18M56 24Q53 6 72 6Q70 22 56 24"/>
+      <path fill="#79ad95" stroke="none" d="M26 54Q8 61 3 48Q16 41 26 54M32 60Q17 50 25 34Q36 47 32 60M69 44Q68 29 85 28Q84 42 69 44M81 59Q83 40 98 40Q99 58 81 59M72 71Q58 54 77 50Q84 60 72 71"/>
+      <path fill="#4f846f" stroke="none" d="M29 87Q9 95 8 77Q24 72 29 87M36 91Q23 72 42 65Q50 80 36 91M77 78Q83 62 99 66Q94 79 77 78M51 90Q38 79 50 62Q64 72 51 90"/>
+    </symbol>
+    <symbol id="i-coast" viewBox="0 0 120 120" fill="none" stroke-width="1.2">
+      <path d="M7 78h106M17 86h21m10 0h57M24 94h18m10 0h12m9 0h20m-60 8h43M10 74Q28 57 41 69L58 61M77 68q17-11 33 6M55 78l5-27h13l5 27M58 51h17v-4H58zM61 47v-9h11v9M58 38l8.5-7L75 38zm8-8v-5M62 57h9M66 63v4M22 34q6-1 8 5 3-6 10-5M81 23q4-1 5 3 2-4 6-4"/>
+      <path d="M20 66a16 16 0 1 1 27-1M12 70h35M58 44l-24-2m41 2 32-6" opacity=".6"/>
+    </symbol>
   </svg>
   <main class="shell" data-feedback-motion="on">
     <div class="seaside" aria-hidden="true">
@@ -433,11 +452,15 @@
         </svg>
       </div>
       <div class="room-brow">
+        <button type="button" id="desk-back" hidden><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg>回到聊天</button>
         <button type="button" id="room-focus" title="安静陪伴">
           <svg class="glyph" aria-hidden="true"><use href="#i-star"/></svg><span class="room-title">窗边 · </span><span id="room-phase">汐音</span>
           <svg class="glyph" aria-hidden="true"><use href="#i-focus"/></svg><span class="sr-only">安静陪伴</span>
         </button>
         <div class="room-tools">
+          <button type="button" id="room-visit" aria-label="走进汐音的房间" aria-controls="room-interior" hidden>
+            <svg class="glyph" aria-hidden="true"><use href="#i-room"/></svg>房间
+          </button>
           <button type="button" id="room-pip" hidden aria-pressed="false" title="把画面放到桌面小窗">
             <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="10" width="8" height="7" rx="1"/></svg>小窗
           </button>
@@ -451,6 +474,24 @@
         <p class="room-status"><span id="room-activity"></span></p>
         <p id="room-status" role="status"></p>
       </div>
+      <section id="room-interior" aria-label="汐音的房间" hidden>
+        <div class="desk-title"><span id="desk-activity"></span></div>
+        <div class="desk-places" role="tablist" aria-label="去房间的哪里">
+          <button type="button" id="place-desk" role="tab" aria-controls="at-desk" aria-selected="true">
+            <svg class="glyph" aria-hidden="true"><use href="#i-desk"/></svg>书桌</button>
+          <button type="button" id="place-shelf" role="tab" aria-controls="at-shelf" aria-selected="false" tabindex="-1">
+            <svg class="glyph" aria-hidden="true"><use href="#i-shelf"/></svg>书架</button>
+          <button type="button" id="place-frame" role="tab" aria-controls="at-frame" aria-selected="false" tabindex="-1">
+            <svg class="glyph" aria-hidden="true"><use href="#i-frame"/></svg>纪念角</button>
+        </div>
+        <div class="desk-objects">
+          <section id="at-desk" role="tabpanel" aria-labelledby="place-desk"></section>
+          <section id="at-shelf" role="tabpanel" aria-labelledby="place-shelf" hidden></section>
+          <section id="at-frame" role="tabpanel" aria-labelledby="place-frame" hidden></section>
+          <p id="desk-hint" role="status"></p>
+        </div>
+        <button id="desk-library" type="button">打开书房 <svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
+      </section>
       <div class="room-desk">
         <button id="room-project" type="button" hidden>
           <svg class="glyph" aria-hidden="true"><use href="#i-project"/></svg>
@@ -483,6 +524,7 @@
         <div class="options" id="options" hidden>
           <button id="panel-presence" class="quiet" type="button" hidden><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg>声音与表情</button>
           <button id="open-companion" class="quiet" type="button" hidden><svg class="glyph" aria-hidden="true"><use href="#i-focus"/></svg>安静陪伴</button>
+          <button id="visit-desk" class="quiet" type="button" aria-controls="room-interior" hidden><svg class="glyph" aria-hidden="true"><use href="#i-room"/></svg>汐音的房间</button>
           <button id="theme" class="quiet" type="button"><svg class="glyph" aria-hidden="true"><use href="#i-moon"/></svg><span>外观</span><span id="theme-label"></span></button>
           <button id="push" class="quiet" type="button" hidden><svg class="glyph" aria-hidden="true"><use href="#i-bell"/></svg>通知</button>
           <button id="open-password" class="quiet" type="button" hidden><svg class="glyph" aria-hidden="true"><use href="#i-key"/></svg>口令</button>

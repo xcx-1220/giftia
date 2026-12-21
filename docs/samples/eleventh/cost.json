@@ -1,0 +1,201 @@
+{
+  "status": "PASS",
+  "sizes": {
+    "before": {
+      "clientTextBytes": 346402,
+      "individualGzipBytes": 105877
+    },
+    "after": {
+      "clientTextBytes": 402471,
+      "individualGzipBytes": 123077
+    }
+  },
+  "runs": [
+    {
+      "name": "before",
+      "width": 390,
+      "height": 844,
+      "readyMs": 120.2,
+      "openToRigMs": 75.4,
+      "intervalMs": 4316,
+      "animationCalls": 116,
+      "frameCallbackP95Ms": 0.6,
+      "totalCallbackMs": 22.3,
+      "vsyncSamples": 231,
+      "vsyncP95Ms": 16.8,
+      "longGaps": 4,
+      "rest": {
+        "animationCalls": 0,
+        "activeCSS": 0
+      }
+    },
+    {
+      "name": "after",
+      "width": 390,
+      "height": 844,
+      "readyMs": 108.5,
+      "openToRigMs": 31.2,
+      "intervalMs": 4316.1,
+      "animationCalls": 154,
+      "frameCallbackP95Ms": 0.6,
+      "totalCallbackMs": 33.4,
+      "vsyncSamples": 259,
+      "vsyncP95Ms": 16.8,
+      "longGaps": 0,
+      "deskTwoFramesMs": 25.5,
+      "rest": {
+        "animationCalls": 0,
+        "activeCSS": 0
+      }
+    },
+    {
+      "name": "after",
+      "width": 390,
+      "height": 844,
+      "readyMs": 99.3,
+      "openToRigMs": 23.6,
+      "intervalMs": 4316.1,
+      "animationCalls": 151,
+      "frameCallbackP95Ms": 0.5,
+      "totalCallbackMs": 30.4,
+      "vsyncSamples": 259,
+      "vsyncP95Ms": 16.8,
+      "longGaps": 0,
+      "deskTwoFramesMs": 26.2,
+      "rest": {
+        "animationCalls": 0,
+        "activeCSS": 0
+      }
+    },
+    {
+      "name": "before",
+      "width": 390,
+      "height": 844,
+      "readyMs": 78.1,
+      "openToRigMs": 19.2,
+      "intervalMs": 4316,
+      "animationCalls": 141,
+      "frameCallbackP95Ms": 0.4,
+      "totalCallbackMs": 22.7,
+      "vsyncSamples": 259,
+      "vsyncP95Ms": 16.8,
+      "longGaps": 0,
+      "rest": {
+        "animationCalls": 0,
+        "activeCSS": 0
+      }
+    },
+    {
+      "name": "before",
+      "width": 1366,
+      "height": 850,
+      "readyMs": 68.8,
+      "openToRigMs": 20.3,
+      "intervalMs": 4316.1,
+      "animationCalls": 124,
+      "frameCallbackP95Ms": 0.6,
+      "totalCallbackMs": 32.2,
+      "vsyncSamples": 258,
+      "vsyncP95Ms": 16.8,
+      "longGaps": 0,
+      "rest": {
+        "animationCalls": 0,
+        "activeCSS": 0
+      }
+    },
+    {
+      "name": "after",
+      "width": 1366,
+      "height": 850,
+      "readyMs": 91.1,
+      "openToRigMs": 16.9,
+      "intervalMs": 4316.1,
+      "animationCalls": 164,
+      "frameCallbackP95Ms": 0.4,
+      "totalCallbackMs": 26.5,
+      "vsyncSamples": 259,
+      "vsyncP95Ms": 16.8,
+      "longGaps": 0,
+      "deskTwoFramesMs": 29.7,
+      "rest": {
+        "animationCalls": 0,
+        "activeCSS": 0
+      }
+    },
+    {
+      "name": "after",
+      "width": 1366,
+      "height": 850,
+      "readyMs": 89.8,
+      "openToRigMs": 17.6,
+      "intervalMs": 4316,
+      "animationCalls": 153,
+      "frameCallbackP95Ms": 0.4,
+      "totalCallbackMs": 22.5,
+      "vsyncSamples": 259,
+      "vsyncP95Ms": 16.8,
+      "longGaps": 0,
+      "deskTwoFramesMs": 27.5,
+      "rest": {
+        "animationCalls": 0,
+        "activeCSS": 0
+      }
+    },
+    {
+      "name": "before",
+      "width": 1366,
+      "height": 850,
+      "readyMs": 66.4,
+      "openToRigMs": 15.7,
+      "intervalMs": 4316.2,
+      "animationCalls": 132,
+      "frameCallbackP95Ms": 0.6,
+      "totalCallbackMs": 28.6,
+      "vsyncSamples": 259,
+      "vsyncP95Ms": 16.8,
+      "longGaps": 0,
+      "rest": {
+        "animationCalls": 0,
+        "activeCSS": 0
+      }
+    }
+  ],
+  "study": {
+    "list": [
+      {
+        "key": "flat",
+        "frames": 60,
+        "median": 16.7,
+        "p95": 16.8,
+        "over33": 0
+      },
+      {
+        "key": "solid",
+        "frames": 60,
+        "median": 16.7,
+        "p95": 16.8,
+        "over33": 0
+      },
+      {
+        "key": "solid",
+        "frames": 60,
+        "median": 16.7,
+        "p95": 16.8,
+        "over33": 0
+      },
+      {
+        "key": "flat",
+        "frames": 60,
+        "median": 16.7,
+        "p95": 16.8,
+        "over33": 0
+      }
+    ],
+    "work": {
+      "draws": 58,
+      "triangles": 44544
+    },
+    "setupMs": 14.8,
+    "ratio": 1
+  }
+}

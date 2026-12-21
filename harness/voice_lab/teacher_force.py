@@ -16,7 +16,7 @@ import sentencepiece
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import voice_engine as voice
 from voice_guard import Check
-from synthesize import annotated, key, SCRIPT, FIFTH, SIXTH, SEVENTH, partition, options
+from synthesize import annotated, key, SCRIPT, FIFTH, SIXTH, SEVENTH, EIGHTH, partition, options
 
 from merge import HEADS, LOCAL, heads
 
@@ -105,9 +105,10 @@ def collect(base, codec, work, smoke=False, script=SCRIPT):
     teacher = work / "teacher"
     target = work / "frozen"
     target.mkdir(exist_ok=True)
-    if script == SEVENTH:
-        from focus import alignment, target as focus_target
-    global_state = prompting(base, conditioned=script in (FIFTH, SIXTH, SEVENTH))
+    marked_script = script in (SEVENTH, EIGHTH)
+    if marked_script:
+        from focus import alignment, pickups, target as focus_target
+    global_state = prompting(base, conditioned=script in (FIFTH, SIXTH, SEVENTH, EIGHTH))
     states = local_states(base)
     check = Check(base, session, np)
     encoder = session(codec / "moss_audio_tokenizer_encode.onnx")
@@ -123,19 +124,27 @@ def collect(base, codec, work, smoke=False, script=SCRIPT):
         if not record.exists():
             pcm = resample_poly(np.load(path, allow_pickle=False), 2, 1)
             extra = {}
-            if script == SEVENTH:
+            if marked_script:
                 marked = focus_target(check, pcm, line, span, label)
                 if marked is None:
                     print("skip", index, "alignment", flush=True)
                     continue
                 pcm, lift = marked
+                if script == EIGHTH:
+                    result = pickups(pcm, lift, label)
+                    if result is None:
+                        print("skip", index, "onset", flush=True)
+                        continue
+                    pcm, returns = result
             if not check.accepts(line, pcm, strict=script in (FIFTH, SIXTH), anchored=script == SIXTH,
-                                 complete=script == SEVENTH):
+                                 complete=marked_script, lexical=script == EIGHTH):
                 print("skip", index, "transcript", flush=True)
                 continue
             frames = encode(encoder, pcm)
-            if script == SEVENTH:
+            if marked_script:
                 extra["focus"] = alignment(lift, len(frames))
+                if script == EIGHTH:
+                    extra["returns"] = alignment(returns, len(frames))
             hidden = states(global_state(label, line, frames), frames)
             np.savez(record, frames=frames, hidden=hidden.astype(np.float16), validation=(index % 6 == 5),
                      split=partition(script, index), **extra)

@@ -51,7 +51,14 @@ def boundary(check):
     desk = check.api("/room", view=view)
     detail = check.api("/studio", view=view)
     assert desk["version"] == detail["version"] and set(desk) == {
-        "version", "revision", "phase", "energy", "hour", "bookmark", "draft", "project", "desk"}
+        "version", "revision", "phase", "energy", "hour", "bookmark", "draft", "project", "desk",
+        "shelf", "trail", "keepsakesEnabled", "keepsake"}
+    assert desk["keepsake"] == detail["keepsake"] and desk["keepsakesEnabled"] == detail["keepsakesEnabled"]
+    assert len(desk["shelf"]) <= 4
+    for title in desk["shelf"]:
+        assert set(title) == {"id", "title", "pages", "myPage", "read"}
+        match = next(i for i in detail["items"] if i["id"] == title["id"])
+        assert title["title"] == match["title"] and 0 <= title["myPage"] <= title["pages"]
     assert desk["revision"] == state["studioRevision"]
     assert set(desk["desk"]) == {"activity", "label", "season", "outfit", "object"}
     assert desk["desk"]["activity"] in ("read", "think", "write", "sort", "play", "rest", *ACTIVITY.values())
@@ -143,7 +150,9 @@ def boundary(check):
 def voice_boundary(check, version="r6"):
     owner, guest = check.state(), check.state(GUEST)
     assert all(owner[k] and not guest[k] for k in ("voiceEnabled", "voiceCandidate", "voiceFifth", "voiceSixth"))
-    if version == "r7":
+    if version == "r8":
+        assert owner["voiceEighth"] and not guest["voiceEighth"]
+    if version in ("r7", "r8"):
         assert owner["voiceSeventh"] and not guest["voiceSeventh"]
     view = owner["conversation"]
     key, token = "spoken-test", uuid4().hex
@@ -172,8 +181,8 @@ def voice_boundary(check, version="r6"):
     request = {"id":key, "part":0, "voice":version, "playback":token}
     assert check.api("/voice",data=stopped, view=view)=={}
     check.api("/voice",data=request,view=view,code=409)
-    if version == "r7":
-        earlier = listen({**request, "voice": "r6"})
+    if version in ("r7", "r8"):
+        earlier = listen({**request, "voice": "r7" if version == "r8" else "r6"})
         assert earlier
         check.api("/voice",data=request,view=view,code=409)
     reply = listen({**request,"playback":uuid4().hex})
@@ -285,12 +294,15 @@ if __name__ == "__main__":
     cli.add_argument("--hobbies", action="store_true", help="Replay real local craft steps on synthetic data")
     cli.add_argument("--sixth",action="store_true",help="Require installed R3–R6 readers. Check private playback over HTTP.")
     cli.add_argument("--seventh",action="store_true",help="Check R7 and isolated stops on installed R3–R7.")
+    cli.add_argument("--eighth", action="store_true", help="Require R8, separate stops and public/private isolation.")
     cli.add_argument("--tenth",action="store_true",help="Include long text HTTP and consent checks.")
     args = cli.parse_args()
-    if (args.sixth or args.seventh) and (args.blind or args.timing):
+    if (args.sixth or args.seventh or args.eighth) and (args.blind or args.timing):
         cli.error("Use a fresh reader fixture for voice boundary tests")
     folder = SOURCE / ".stage1" / "room" / uuid4().hex[:10]
-    if args.seventh or args.tenth:
+    if args.eighth:
+        folder = SOURCE / ".stage1" / "eleventh-20261221" / ("room-web-" + uuid4().hex[:10])
+    elif args.seventh or args.tenth:
         folder = SOURCE / ".stage1" / "tenth-20261221" / ("room-web-" + uuid4().hex[:10])
     elif args.hobbies:
         folder = SOURCE / ".stage1" / "ninth-20261221" / ("projects-web-" + uuid4().hex[:10])
@@ -303,8 +315,8 @@ if __name__ == "__main__":
             hobby_boundary(web)
         if args.tenth:
             reading_boundary(web)
-        if args.seventh or args.sixth:
-            voice_boundary(web, "r7" if args.seventh else "r6")
+        if args.eighth or args.seventh or args.sixth:
+            voice_boundary(web, "r8" if args.eighth else "r7" if args.seventh else "r6")
         if args.blind or args.timing:
             state = web.state()
             assert state["speechInput"] and state["voiceCandidate"], "Install both local voice packages"

@@ -46,6 +46,25 @@ class LifeStatus:
         return humanize_hours(self.total_hours)
 
 
+def season(status: LifeStatus, stages) -> str:
+    """以当前设置中下一次失去清晰度的位置为界。不触碰寿命或回收安排。"""
+    if status.expired or status.stage.blur:
+        return "closed"
+    boundary = 0.0
+    for stage in sorted(stages, key=lambda s: s.min_ratio):
+        if stage.min_ratio > status.remaining_ratio:
+            break
+        if stage.blur:
+            boundary = None
+        elif boundary is None:
+            boundary = stage.min_ratio
+    if status.remaining_ratio <= (boundary or 0.) + .05:
+        return "near"
+    if status.used_hours < 24 * 7 and status.used_ratio < .1:
+        return "early"
+    return "settled"
+
+
 def humanize_hours(hours: float) -> str:
     """把小时数说成人话，颗粒度随量级自动切换。"""
     if hours <= 0:

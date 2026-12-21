@@ -267,7 +267,7 @@
 
   // Compare the two saved pieces directly. The same bar can be heard in each
   // performance. A puzzle comparison may only refer to its visible clues.
-  function comparePieces(samples, a, b, spot, markers) {
+  function comparePieces(samples, a, b, spot, markers, independent=false) {
     if (a.type === 'melody') {
       const bars = notes => {
         const result = Array(8).fill('');
@@ -282,13 +282,23 @@
         return result;
       };
       const before = bars(a.notes);
-      const changed = bars(b.notes).flatMap((part,i) => part === before[i] || i+1 === spot ? [] : [i+1]);
-      if (!changed.length) return;
+      const changed = bars(b.notes).flatMap((part,i) => part === before[i] ? [] : [i+1]);
+      if (!independent && !changed.some(n => n !== spot)) return;
       const picker = node('label','duet-focus','对照小节');
       const select = node('select','pair-jump');
-      select.append(new Option('你选的第 ' + spot + ' 小节',spot));
-      for (const n of changed) select.append(new Option('改过的第 ' + n + ' 小节',n));
-      select.addEventListener('change',() => markers.forEach(mark => mark(Number(select.value))));
+      const choose = () => markers.forEach(mark => mark(Number(select.value)));
+      if (independent) {
+        for (let n=1;n<=8;n++) {
+          const label = n===spot && !changed.includes(n) ? '保留的' : changed.includes(n) ? '改过的' : '';
+          select.append(new Option(label + '第 ' + n + ' 小节',n));
+        }
+        select.value = spot || changed[0] || 1;
+        choose();
+      } else {
+        select.append(new Option('你选的第 ' + spot + ' 小节',spot));
+        for (const n of changed) if (n!==spot) select.append(new Option('改过的第 ' + n + ' 小节',n));
+      }
+      select.addEventListener('change',choose);
       picker.append(select);
       return picker;
     }
@@ -439,5 +449,5 @@
     else if (viewDuet) focusAfterRender(panel);
   }
 
-  window.XiyinTogether = {caption,summary,page,offer,duet};
+  window.XiyinTogether = {caption,summary,page,offer,duet,comparePieces};
 })();

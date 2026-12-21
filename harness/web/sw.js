@@ -1,8 +1,9 @@
 'use strict';
 
-const CACHE = 'ella-shell-harness-v20';
+const CACHE = 'ella-shell-harness-v21';
 const SHELL = new Set(['/', '/chat.css', '/chat.js', '/room.css', '/room.js', '/listening.js', '/mic-worklet.js',
   '/window-motion.js', '/workshop.js', '/workshop.css', '/together.js', '/together.css',
+  '/desk.js', '/desk.css',
   '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png']);
 
 self.addEventListener('install', event => {
@@ -47,10 +48,23 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin || !SHELL.has(url.pathname)) return;
   event.respondWith((async () => {
+    // A half-open connection must not strand the composer on the loading screen.
+    // Fall back only to this release's public shell. Private requests never enter here.
+    const saved = () => caches.match(url.pathname, {cacheName: CACHE});
+    if (self.navigator.onLine === false) {
+      const offline = await saved();
+      if (offline) return offline;
+    }
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4500);
     try {
-      return await fetch(request, {cache: 'reload'});
+      const response = await fetch(request, {cache: 'reload', signal: controller.signal});
+      if (response.status >= 500) return (await saved()) || response;
+      return response;
     } catch {
-      return (await caches.match(url.pathname, { cacheName: CACHE })) || Response.error();
+      return (await saved()) || Response.error();
+    } finally {
+      clearTimeout(timeout);
     }
   })());
 });

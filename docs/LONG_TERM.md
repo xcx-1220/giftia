@@ -1,6 +1,8 @@
 # 第六阶段 · 长期相处与愿景对照
 
-最新的[第十阶段验收](PHASE_10_RESULTS.md)把独处三年与固定相同机会的相处对照分开。一个检查长期积累和重启，一个检查后来改选的来由。请分别参看[原始记录与重放方法](../harness/evaluation/tenth/README.md)和[最初的愿景](ISLA_EVOLUTION.md#original-vision)。下文保留前期基准。
+最新的[第十一阶段验收](PHASE_11_RESULTS.md)让九份相同起点的存档自由生活 360 天，每月用同一批小事询问她。对照另含固定机会下的 8,450 次判断、三年书房、两种真实生成模型，以及只看动作的匿名辨认。请把[原始记录](../harness/evaluation/eleventh/README.md)里的未辨认与误认一起看。模拟时间不能当成搭档实际相处的时间。
+
+此前的[第十阶段验收](PHASE_10_RESULTS.md)把独处三年与固定相同机会的相处对照分开。一个检查长期积累和重启，一个检查后来改选的来由。请分别参看[原始记录与重放方法](../harness/evaluation/tenth/README.md)和[最初的愿景](ISLA_EVOLUTION.md#original-vision)。下文保留前期基准。
 
 后续的[全年回放](PHASE_7_RESULTS.md#year)增加了三组初值、六条经历路线、两批各 24 个新场景及越过 1,024 对话窗口的检查。另有[真实模型切换](PHASE_7_RESULTS.md#models)和[十一项愿景复核](PHASE_7_RESULTS.md#vision)。下文保留第六阶段的原始九十天基准，两个阶段的模拟天数不相加。
 

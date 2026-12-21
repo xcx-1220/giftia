@@ -37,7 +37,7 @@ class Source:
 
 
 CAPACITY = {"choice": 72, "assisted": 32, "episode": 48, "change": 24, "habit": 144, "ritual": 24,
-            "reception": 192, "wonder": 40, "echo": 40}
+            "reception": 192, "wonder": 40, "echo": 40, "together": 112, "simile": 24}
 
 
 def anchors(state, purpose):
@@ -93,10 +93,12 @@ def turn_version(hub):
     if attention and attention.uses_habits:
         checks.extend(scope.store.state_get(k + scope.key, "") for k in
                       ("formation:v1:", "anchor:v1:habit:", "anchor:v1:ritual:", "after:v1:",
-                       "anchor:v1:reception:", "anchor:v1:wonder:", "anchor:v1:echo:"))
+                       "anchor:v1:reception:", "anchor:v1:wonder:", "anchor:v1:echo:", "anchor:v1:together:",
+                       "anchor:v1:simile:"))
     if attention and attention.uses_projects:
         try:
-            checks.append(hub.studio(hub.handler_id).project_version())
+            studio = hub.studio(hub.handler_id)
+            checks.extend((studio.project_version(), getattr(studio.journal, "season", "")))
         except PermissionError:
             checks.append("unavailable")
     return fingerprint(scope.key, hub._context_evidence_floor(), [stamp(r) for r in rows], checks,

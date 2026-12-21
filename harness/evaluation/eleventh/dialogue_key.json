@@ -1,0 +1,176 @@
+{
+  "D01": {
+    "file": "official",
+    "scene": "floor",
+    "A": "deepseek-v4-pro",
+    "B": "deepseek-flash",
+    "linesA": [
+      1,
+      2,
+      3
+    ],
+    "linesB": [
+      4,
+      5,
+      6
+    ]
+  },
+  "D02": {
+    "file": "transfer",
+    "scene": "switched",
+    "A": "whole",
+    "B": "first",
+    "linesA": [
+      4,
+      5,
+      6
+    ],
+    "linesB": [
+      1,
+      2,
+      3
+    ]
+  },
+  "D03": {
+    "file": "official",
+    "scene": "under",
+    "A": "deepseek-v4-pro",
+    "B": "deepseek-flash",
+    "linesA": [
+      27,
+      28,
+      29
+    ],
+    "linesB": [
+      30,
+      31,
+      32
+    ]
+  },
+  "D04": {
+    "file": "official",
+    "scene": "task",
+    "A": "deepseek-v4-pro",
+    "B": "deepseek-flash",
+    "linesA": [
+      14
+    ],
+    "linesB": [
+      13
+    ]
+  },
+  "D05": {
+    "file": "official",
+    "scene": "earlier",
+    "A": "deepseek-v4-pro",
+    "B": "deepseek-flash",
+    "linesA": [
+      11
+    ],
+    "linesB": [
+      12
+    ]
+  },
+  "D06": {
+    "file": "transfer",
+    "scene": "negative",
+    "A": "deepseek-flash",
+    "B": "deepseek-v4-pro",
+    "linesA": [
+      7
+    ],
+    "linesB": [
+      8
+    ]
+  },
+  "D07": {
+    "file": "official",
+    "scene": "plain",
+    "A": "deepseek-v4-pro",
+    "B": "deepseek-flash",
+    "linesA": [
+      15,
+      16
+    ],
+    "linesB": [
+      17,
+      18
+    ]
+  },
+  "D08": {
+    "file": "transfer",
+    "scene": "person",
+    "A": "deepseek-v4-pro",
+    "B": "deepseek-flash",
+    "linesA": [
+      10
+    ],
+    "linesB": [
+      9
+    ]
+  },
+  "D09": {
+    "file": "official",
+    "scene": "refusal",
+    "A": "deepseek-v4-pro",
+    "B": "deepseek-flash",
+    "linesA": [
+      21
+    ],
+    "linesB": [
+      22
+    ]
+  },
+  "D10": {
+    "file": "official",
+    "scene": "whole",
+    "A": "deepseek-v4-pro",
+    "B": "deepseek-flash",
+    "linesA": [
+      25,
+      26
+    ],
+    "linesB": [
+      23,
+      24
+    ]
+  },
+  "D11": {
+    "file": "official",
+    "scene": "other",
+    "A": "deepseek-flash",
+    "B": "deepseek-v4-pro",
+    "linesA": [
+      19
+    ],
+    "linesB": [
+      20
+    ]
+  },
+  "D12": {
+    "file": "transfer",
+    "scene": "agreement",
+    "A": "deepseek-flash",
+    "B": "deepseek-v4-pro",
+    "linesA": [
+      11
+    ],
+    "linesB": [
+      12
+    ]
+  },
+  "D13": {
+    "file": "official",
+    "scene": "move",
+    "A": "deepseek-flash",
+    "B": "deepseek-v4-pro",
+    "linesA": [
+      7,
+      8
+    ],
+    "linesB": [
+      9,
+      10
+    ]
+  }
+}

@@ -15,6 +15,7 @@ button:not(:disabled):hover{box-shadow:0 2px 10px #09465924}button:focus-visible
 meter,progress{width:100%;accent-color:#166679;height:9px}blockquote{font:500 clamp(18px,4vw,22px)/1.9 'Songti SC',STSong,serif;margin:14px 0;min-height:88px}
 .play,.vote,.fault{display:grid;grid-template-columns:1fr 1fr;gap:10px}.play button{font-weight:650;background:#ebf6f6;border:0;color:#0f5464;padding:18px 8px}
 .play button[aria-pressed=true]{background:#126677;color:white}.vote{margin-bottom:15px}fieldset{border:none;padding:0;margin:15px 0 0}
+.vote button:nth-child(5){grid-column:1/-1}
 legend{margin:0 0 8px 0;color:#34576c;font-weight:600}textarea{display:block;width:100%;resize:vertical;margin:9px 0 16px}
 input{width:18px;height:18px;vertical-align:middle;accent-color:#116575}label{font-size:14px}details{margin-top:14px}summary{cursor:pointer}
 #message{min-height:21px;color:#974033}#finish{padding:14px 0}#stats{white-space:pre-wrap}#status{text-align:right}.no{color:#8f393d}
@@ -26,6 +27,7 @@ input{width:18px;height:18px;vertical-align:middle;accent-color:#116575}label{fo
 <progress id="bar" max="32" value="0"></progress>
 <article id="card">
 <div class="row"><strong id="scene"></strong><small id="position"></small></div>
+<p id="prompt" class="hint" hidden></p>
 <blockquote id="line"></blockquote>
 <div class="play"><button id="a">▷　听前者</button><button id="b">▷　听后者</button></div>
 <audio id="player" preload="none"></audio>
@@ -50,9 +52,14 @@ input{width:18px;height:18px;vertical-align:middle;accent-color:#116575}label{fo
 const bank=___BANK___;
 const [baseVersion,baseName,testVersion,testName]=___TITLES___;
 const id=n=>document.getElementById(n), store='xiyin-listening-___CODE___';
+if(testVersion==='第八版'){
+  const unsure=document.createElement('button');
+  unsure.textContent='暂时听不出来';
+  id('vote').append(unsure);
+}
 const player=id('player'), buttons=[id('a'),id('b')], labels=Array.from(id('vote').children);
-const rhythm=testVersion==='第六版'||testVersion==='第七版';
-const stress=testVersion==='第七版';
+const rhythm=['第六版','第七版','第八版'].includes(testVersion);
+const stress=testVersion==='第七版'||testVersion==='第八版';
 id('stress').style.display=stress?'grid':'none';
 id('stress').hidden=!stress;
 id('rhythm').style.display=rhythm?'grid':'none';
@@ -89,6 +96,8 @@ function render(){
   const t=bank[ui.cursor];
   id('position').textContent='第 '+(1+ui.cursor)+' 组　/　32';
   id('scene').textContent=t.scene+'　·　'+(t.long?'连读':'短答');
+  id('prompt').hidden=!t.context;
+  id('prompt').textContent=t.context?'你刚说「'+t.context+'」':'';
   id('line').textContent=t.line;
   id('first').checked=row().bad[0];id('second').checked=row().bad[1];id('note').value=row().note;
   if(rhythm){row().abrupt??=[false,false];id('firstBreak').checked=row().abrupt[0];id('secondBreak').checked=row().abrupt[1];}
@@ -118,7 +127,8 @@ function reveal(){
   const rows=report(), wins=rows.filter(x=>x.vote===x.candidatePosition-1);
   const multi=wins.filter(x=>x.long).length,bad=rows.filter(x=>x.bad[x.candidatePosition-1]);
   const ties=rows.filter(x=>x.vote===2).length,neither=rows.filter(x=>x.vote===3).length;
-  const line=[testVersion+'「'+testName+'」获选 '+wins.length+' / 32，连读 '+multi+' / 16。',baseVersion+'「'+baseName+'」获选 '+(32-wins.length-ties-neither)+' 次，相当 '+ties+' 次，都不自然 '+neither+' 次。',
+  const unsure=rows.filter(x=>x.vote===4).length;
+  const line=[testVersion+'「'+testName+'」获选 '+wins.length+' / 32，连读 '+multi+' / 16。',baseVersion+'「'+baseName+'」获选 '+(32-wins.length-ties-neither-unsure)+' 次，相当 '+ties+' 次，都不自然 '+neither+' 次。'+(unsure?'另有 '+unsure+' 次暂时听不出来。':''),
     testName+'有 '+bad.length+' 处读错或漏字标记。'+baseName+'有 '+rows.filter(x=>x.bad[2-x.candidatePosition]).length+' 处。'];
   if(testVersion==='第四版')line.push((wins.length>=20&&multi>=10&&!bad.length?'这次个人偏好达到试听参考线。':'暂时保留原来的声音。')+
     '试听参考线为总计 20 次、连读 10 次。上线替换还需要复核关键读音和每类退步。');

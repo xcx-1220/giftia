@@ -34,6 +34,7 @@ ARTWORK = ("/isla-0659c342.webp", "/xiyin-avatar-9a44addc.webp", "/xiyin-window-
 ASSETS = {"/": ("index.html", "text/html"), "/chat.js": ("chat.js", "text/javascript"),
           "/room.css": ("room.css", "text/css"), "/room.js": ("room.js", "text/javascript"),
           "/together.js": ("together.js", "text/javascript"), "/together.css": ("together.css", "text/css"),
+          "/desk.js": ("desk.js", "text/javascript"), "/desk.css": ("desk.css", "text/css"),
           "/window-motion.js": ("window-motion.js", "text/javascript"),
           "/workshop.js": ("workshop.js", "text/javascript"), "/workshop.css": ("workshop.css", "text/css"),
           "/listening.js": ("listening.js", "text/javascript"), "/mic-worklet.js": ("mic-worklet.js", "text/javascript"),
@@ -472,6 +473,7 @@ class WebGateway(Gateway):
                 state["voiceFifth"] = bool(state["voiceEnabled"] and web_voice.available("r5"))
                 state["voiceSixth"] = bool(state["voiceEnabled"] and web_voice.available("r6"))
                 state["voiceSeventh"] = bool(state["voiceEnabled"] and web_voice.available("r7"))
+                state["voiceEighth"] = bool(state["voiceEnabled"] and web_voice.available("r8"))
                 state["speechInput"] = bool(history.owner and web_voice.input_available())
                 if history.owner:
                     state["studioRevision"] = history.store.meta_get("studio_revision", "")
@@ -581,7 +583,7 @@ class WebGateway(Gateway):
                         return
                 web_voice.LISTENER.prepare()
                 requested = self.headers.get("X-Voice-Prepare")
-                if requested in ("1", "r4", "r5", "r6", "r7") and web_voice.input_available():
+                if requested in ("1", "r4", "r5", "r6", "r7", "r8") and web_voice.input_available():
                     web_voice.prepare(requested)
                 self.output(200, {})
             elif self.path == API + "/attachments":
@@ -747,7 +749,7 @@ class WebGateway(Gateway):
             return
         self.worker.wake.set()
         self.output(202, {"id": value["requestId"]})
-        if (attachment_id is None and self.headers.get("X-Voice-Prepare") in ("1", "r4", "r5", "r6", "r7")
+        if (attachment_id is None and self.headers.get("X-Voice-Prepare") in ("1", "r4", "r5", "r6", "r7", "r8")
                 and self.server.sessions and principal == self.server.sessions.owner):
             web_voice.prepare(self.headers["X-Voice-Prepare"])
 

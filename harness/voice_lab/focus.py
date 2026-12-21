@@ -1,4 +1,4 @@
-"""Prepare R7 acoustic targets offline. Only accepts the teacher signal from the annotated script."""
+"""Prepare R7/R8 acoustic targets offline. Only accepts the teacher signal from the annotated script."""
 import codecs
 
 import numpy as np
@@ -77,3 +77,37 @@ def alignment(lift, frames):
     if frames != len(lift) // 8:
         raise ValueError("Unexpected codec sample rate")
     return lift[:frames*8].reshape(frames, 8).mean(axis=1).astype(np.float32)
+
+
+def pickups(pcm, lift, mood):
+    """R8 learns to resume after a pause, without masking the onset consonant or marked stress.
+
+    Use the same 10 ms grid as target(). Lower only loud vowel entrances. Training pays extra
+    attention to both the approach to a break and the first 200 ms of the return, even if the
+    audio is already quiet. No resampling or cross-utterance conditioning is involved.
+    """
+    levels = np.sqrt(np.mean(pcm.reshape(-1, 480)**2, axis=1))
+    active = np.flatnonzero(levels > max(.001, np.quantile(levels, .88) * .033))
+    if len(active) < 8 or len(levels) != len(lift):
+        return None
+    threshold = max(.001, np.quantile(levels[active], .64))
+    after = np.r_[0, np.flatnonzero(np.diff(active) >= 12) + 1]
+    frames = np.arange(len(levels))
+    emphasis = np.zeros_like(levels)
+    attack = np.zeros_like(levels)
+    for position in after:
+        i = active[position]
+        # An initial /sh/ or /x/ is often much quieter than its vowel. Avoid pushing it down.
+        rise = np.exp(-.5 * ((frames-i-7) / 8.)**2)
+        attack = np.maximum(attack, rise)
+        if position:
+            release = np.exp(-.5 * ((frames-active[position-1]+4) / 6.)**2)
+            emphasis = np.maximum(emphasis, release*.75)
+    emphasis = np.maximum(emphasis, attack)
+    mild = mood in ("quiet", "shy", "tender", "thoughtful")
+    gain = attack * np.clip(levels / threshold - .42, 0., 1.) * (1. - .68 * lift)
+    shape = np.hanning(13)
+    reduction = (2.25 if mild else 1.55) * np.convolve(gain, shape / shape.sum(), "same")
+    pcm = pcm.copy()
+    pcm *= np.interp(np.arange(len(pcm)) / 480, frames + .5, 10 ** (-reduction / 20))
+    return pcm, emphasis

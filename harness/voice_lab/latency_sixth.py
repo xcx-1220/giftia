@@ -1,4 +1,4 @@
-"""Measure installed R5/R6/R7 readers, including actual interruption. Only synthetic public prompts."""
+"""Measure installed R5–R8 readers, including actual interruption. Only synthetic public prompts."""
 from __future__ import annotations
 
 from argparse import ArgumentParser
@@ -26,7 +26,8 @@ CANCEL = "天边的云一点点散开了，桥上还有几个人在等车。"
 
 
 def flags(version):
-    return dict(linked=True, fifth=True, sixth=version in ("r6", "r7"), seventh=version == "r7", expression="calm")
+    return dict(linked=True, fifth=True, sixth=version in ("r6", "r7", "r8"), seventh=version in ("r7", "r8"),
+                eighth=version == "r8", expression="calm")
 
 
 def read(text, profile):
@@ -113,7 +114,7 @@ def bench(version, *, smoke=False, seventh_pair=False):
         result["cold"] = read(DYNAMIC[0], profile)
         if not result["cold"]["ok"]:
             raise ValueError("First utterance unclear")
-        if version in ("r6", "r7"):
+        if version in ("r6", "r7", "r8"):
             result["stops"] = [interrupt(delay, version) for delay in ((.18,) if smoke else (.05, .18, .45, .85))]
             result.update(memory())
         if not smoke:
@@ -183,13 +184,14 @@ def handoff(version="r6"):
         service.READER.close()
 
 
-def switching(seventh=False):
+def switching(seventh=False, eighth=False):
     """Use the same preview and committed synthetic reply when visiting every installed release."""
     rows = []
     history = SimpleNamespace(owner=True, ordinary=lambda ids: {"sample": {"reply": DYNAMIC[0]}})
     service.READER.close()
     try:
-        versions = ("r3", "r4", "r5", "r6", "r7", "r3") if seventh else ("r3", "r4", "r5", "r6", "r3")
+        end = 8 if eighth else 7 if seventh else 6
+        versions = [*(f"r{v}" for v in range(3, end+1)), "r3"]
         for version in versions:
             previous = service.READER.process
             options = {} if version == "r3" else {"voice": version}
@@ -213,7 +215,9 @@ def switching(seventh=False):
 if __name__ == "__main__":
     cli = ArgumentParser(description=__doc__)
     cli.add_argument("output", type=Path, nargs="?")
-    cli.add_argument("--seventh", action="store_true", help="Compare R6/R7, or use R7 for a single-version test")
+    release = cli.add_mutually_exclusive_group()
+    release.add_argument("--seventh", action="store_true", help="Compare R6/R7, or use R7 for a single-version test")
+    release.add_argument("--eighth", action="store_true", help="Compare R7/R8, or use R8 for a single-version test")
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--smoke", action="store_true", help="One interruption plus a subsequent short dynamic line")
     mode.add_argument("--serial", action="store_true", help="Disable overlapping acoustic and waveform inference")
@@ -222,13 +226,13 @@ if __name__ == "__main__":
     args = cli.parse_args()
     if args.serial:
         os.environ["GIFTIA_VOICE_SERIAL"] = "1"
-    pair = ("r6", "r7") if args.seventh else ("r5", "r6")
+    pair = ("r7", "r8") if args.eighth else ("r6", "r7") if args.seventh else ("r5", "r6")
     releases = (pair[1],) if args.smoke or args.serial else pair
     if args.handoff:
         results = handoff(pair[1])
     elif args.switch:
-        results = switching(args.seventh)
+        results = switching(args.seventh, args.eighth)
     else:
-        results = [bench(v, smoke=args.smoke, seventh_pair=args.seventh) for v in releases]
+        results = [bench(v, smoke=args.smoke, seventh_pair=args.seventh or args.eighth) for v in releases]
     if args.output:
         args.output.write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf8")

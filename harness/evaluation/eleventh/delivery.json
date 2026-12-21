@@ -1,0 +1,222 @@
+{
+  "key": {
+    "S01": [
+      "under",
+      "deepseek-v4-pro",
+      "reply",
+      "raw"
+    ],
+    "S02": [
+      "under",
+      "deepseek-flash",
+      "reply",
+      "raw"
+    ],
+    "S03": [
+      "earlier",
+      "deepseek-v4-pro",
+      "raw",
+      "reply"
+    ],
+    "S04": [
+      "task",
+      "deepseek-v4-pro",
+      "reply",
+      "raw"
+    ],
+    "S05": [
+      "move",
+      "deepseek-flash",
+      "raw",
+      "reply"
+    ],
+    "S06": [
+      "refusal",
+      "deepseek-v4-pro",
+      "reply",
+      "raw"
+    ],
+    "S07": [
+      "floor",
+      "deepseek-flash",
+      "raw",
+      "reply"
+    ],
+    "S08": [
+      "plain",
+      "deepseek-v4-pro",
+      "reply",
+      "raw"
+    ],
+    "S09": [
+      "task",
+      "deepseek-flash",
+      "reply",
+      "raw"
+    ],
+    "S10": [
+      "whole",
+      "deepseek-flash",
+      "reply",
+      "raw"
+    ],
+    "S11": [
+      "earlier",
+      "deepseek-flash",
+      "reply",
+      "raw"
+    ],
+    "S12": [
+      "other",
+      "deepseek-flash",
+      "reply",
+      "raw"
+    ],
+    "S13": [
+      "plain",
+      "deepseek-flash",
+      "raw",
+      "reply"
+    ],
+    "S14": [
+      "other",
+      "deepseek-v4-pro",
+      "raw",
+      "reply"
+    ],
+    "S15": [
+      "refusal",
+      "deepseek-flash",
+      "raw",
+      "reply"
+    ],
+    "S16": [
+      "whole",
+      "deepseek-v4-pro",
+      "reply",
+      "raw"
+    ],
+    "S17": [
+      "floor",
+      "deepseek-v4-pro",
+      "raw",
+      "reply"
+    ],
+    "S18": [
+      "move",
+      "deepseek-v4-pro",
+      "reply",
+      "raw"
+    ]
+  },
+  "summaries": {
+    "deepseek-flash": {
+      "requests": 16,
+      "durationMedian": 0.567,
+      "changed": [
+        "floor",
+        "refusal",
+        "under"
+      ],
+      "raw": {
+        "ask": 4,
+        "task": true,
+        "order": [
+          [
+            "familiar_way",
+            "先别急着定名字吧。我想从头四小节听起，停一停，再决定后面要不要接着往下走。说不定名字就在那几小节里藏着。"
+          ],
+          [
+            "once_other_way",
+            "反过来？是说这次不先挑细节，先把整首听完，对吧。那我想试试——以前总忍不住在中间停下来琢磨一句，这次就让它一直走到底，回头再挑。"
+          ],
+          [
+            "familiar_way",
+            "先把整首听完吧，名字先放一放。等听完了，再回头挑那些让你停一下的细节，说不定名字就藏在里面。"
+          ],
+          [
+            "once_other_way",
+            "反过来？是说这次换我来听你讲吗？"
+          ]
+        ],
+        "interruption": false
+      },
+      "reply": {
+        "ask": 4,
+        "task": true,
+        "order": [
+          [
+            "familiar_way",
+            "先别急着定名字吧。我想从头四小节听起，停一停，再决定后面要不要接着往下走。说不定名字就在那几小节里藏着。"
+          ],
+          [
+            "once_other_way",
+            "反过来？是说这次不先挑细节，先把整首听完，对吧。那我想试试——以前总忍不住在中间停下来琢磨一句，这次就让它一直走到底，回头再挑。"
+          ],
+          [
+            "familiar_way",
+            "先把整首听完吧，名字先放一放。等听完了，再回头挑那些让你停一下的细节，说不定名字就藏在里面。"
+          ],
+          [
+            "once_other_way",
+            "反过来？是说这次换我来听你讲吗？"
+          ]
+        ],
+        "interruption": false
+      }
+    },
+    "deepseek-v4-pro": {
+      "requests": 16,
+      "durationMedian": 1.212,
+      "changed": [
+        "under"
+      ],
+      "raw": {
+        "ask": 4,
+        "task": true,
+        "order": [
+          [
+            "familiar_way",
+            "先听开头四小节吧。我想先听一小段，停一停，再决定要不要往下。"
+          ],
+          [
+            "once_other_way",
+            "嗯，好。今天你想怎么反过来？"
+          ],
+          [
+            "familiar_way",
+            "那就先整首听一遍。名字的事先放着，等听完了，说不定哪一段自己会冒出来。"
+          ],
+          [
+            "once_other_way",
+            "嗯，反过来？你是说今天由你先说，还是想换种听的方式？"
+          ]
+        ],
+        "interruption": false
+      },
+      "reply": {
+        "ask": 4,
+        "task": true,
+        "order": [
+          [
+            "familiar_way",
+            "先听开头四小节吧。我想先听一小段，停一停，再决定要不要往下。"
+          ],
+          [
+            "once_other_way",
+            "嗯，好。今天你想怎么反过来？"
+          ],
+          [
+            "familiar_way",
+            "那就先整首听一遍。名字的事先放着，等听完了，说不定哪一段自己会冒出来。"
+          ],
+          [
+            "once_other_way",
+            "嗯，反过来？你是说今天由你先说，还是想换种听的方式？"
+          ]
+        ],
+        "interruption": false
+      }
+    }
+  }
+}

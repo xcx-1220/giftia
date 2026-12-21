@@ -1,0 +1,148 @@
+{
+  "train": {
+    "n": 67,
+    "better": 63,
+    "scored": 64,
+    "tenth_right": 57,
+    "eleventh_right": 63,
+    "tie": 1,
+    "bad": 1,
+    "split": 1,
+    "keep": 1,
+    "examples": [
+      {
+        "scene": "repair",
+        "last": "说真的，我挺舍不得。",
+        "original": -1.8633,
+        "current": 0.2033
+      },
+      {
+        "scene": "repair",
+        "last": "说真的，我是挺害怕的。",
+        "original": -0.7934,
+        "current": 0.92548
+      },
+      {
+        "scene": "repair",
+        "last": "刚才逗你的，我还挺喜欢。",
+        "original": -0.1019,
+        "current": 1.79916
+      },
+      {
+        "scene": "wink",
+        "last": "请假条就在红灯上亮着。",
+        "original": -0.897,
+        "current": -0.46447
+      },
+      {
+        "scene": "wry",
+        "last": "顺带看了趟郊区风景。",
+        "original": -0.4404,
+        "current": 0.20399
+      },
+      {
+        "scene": "choose",
+        "last": "硬壳和布面你喜欢哪一个？",
+        "original": -0.177,
+        "current": 0.18139
+      },
+      {
+        "scene": "pass",
+        "last": "你已经替我把表发了吗？",
+        "original": -0.7322,
+        "current": 0.52564
+      }
+    ]
+  },
+  "dev": {
+    "n": 18,
+    "better": 15,
+    "scored": 16,
+    "tenth_right": 15,
+    "eleventh_right": 16,
+    "keep": 1,
+    "bad": 1,
+    "tie": 1,
+    "examples": [
+      {
+        "scene": "repair",
+        "last": "其实，我很愿意。",
+        "original": -0.7256,
+        "current": 1.57219
+      }
+    ]
+  },
+  "test": {
+    "n": 26,
+    "better": 22,
+    "scored": 23,
+    "tenth_right": 19,
+    "eleventh_right": 21,
+    "keep": 1,
+    "tie": 1,
+    "bad": 1,
+    "split": 1,
+    "examples": [
+      {
+        "scene": "repair",
+        "last": "说实话，我不太想去。",
+        "original": -0.7781,
+        "current": 2.15271
+      },
+      {
+        "scene": "repair",
+        "last": "说真的，我还挺舍不得的。",
+        "original": -1.5711,
+        "current": 0.25005
+      },
+      {
+        "scene": "wink",
+        "last": "那几个豆荚在抢着发言。",
+        "original": -0.4618,
+        "current": -0.34071
+      },
+      {
+        "scene": "pass",
+        "last": "写一条通知，别漏集合方式。",
+        "original": -0.5885,
+        "current": -0.42207
+      }
+    ]
+  },
+  "transfer": {
+    "n": 20,
+    "better": 17,
+    "scored": 18,
+    "tenth_right": 16,
+    "eleventh_right": 16,
+    "keep": 1,
+    "bad": 1,
+    "tie": 1,
+    "examples": [
+      {
+        "scene": "wink",
+        "last": "它在指挥乐队。",
+        "original": -0.7965,
+        "current": -0.55901
+      },
+      {
+        "scene": "wry",
+        "last": "美人鱼多个发型。",
+        "original": -0.0408,
+        "current": -0.05048
+      }
+    ]
+  },
+  "existing": {
+    "test": {
+      "n": 48,
+      "original": 40,
+      "current": 41
+    },
+    "transfer": {
+      "n": 32,
+      "original": 29,
+      "current": 28
+    }
+  }
+}

@@ -11,8 +11,8 @@ import re
 import sys
 
 from study import DEV, Voice, Unclear, encode, measure, read_wav, np, summary
-from voice_phrasing import phrases, pause_ms
-from voice_engine import CANDIDATE, FIFTH, SIXTH, SEVENTH, short_name
+from voice_phrasing import phrases, pause_ms, spoken_mood
+from voice_engine import CANDIDATE, FIFTH, SIXTH, SEVENTH, EIGHTH, short_name
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from giftia.presence import Presence
 
@@ -46,12 +46,13 @@ def first_and_last(audio):
     return [round(float(20*np.log10(max(.0001, np.sqrt(np.mean(x*x))) / stats["rms"])), 3) for x in pieces]
 
 
-def render_line(engine, base, mood, line, fifth, *, sixth=False, seventh=False, count_spoken=False):
+def render_line(engine, base, mood, line, fifth, *, sixth=False, seventh=False, eighth=False,
+                count_spoken=False, record_attempt=None):
     start = monotonic()
-    chunks = phrases(line, linked=True, fifth=fifth, sixth=sixth, seventh=seventh, expression=mood,
+    chunks = phrases(line, linked=True, fifth=fifth, sixth=sixth, seventh=seventh, eighth=eighth, expression=mood,
                      pilot=seventh and not engine.calibrated_openings)
     profile = Presence(mood, "still", "normal").public()
-    profile.update(linked=True, fifth=fifth, sixth=sixth, seventh=seventh)
+    profile.update(linked=True, fifth=fifth, sixth=sixth, seventh=seventh, eighth=eighth)
     segments, sounds, attempts, takes = [], [], [], []
     row = dict(mood=mood, line=line, parts=chunks, reads=attempts, takes=takes, segments=segments, ok=False,
                playbackRate=round(1+(profile["rate"]-1)*.63, 4))
@@ -71,6 +72,8 @@ def render_line(engine, base, mood, line, fifth, *, sixth=False, seventh=False, 
         heard = source(pcm)
         if sixth:
             takes[-1][-1].setdefault("checks", []).append(heard)
+            if record_attempt:
+                record_attempt(len(attempts), len(takes[-1]), len(takes[-1][-1]["checks"]), pcm)
         attempts[-1][-1] = heard
         return heard
 
@@ -80,14 +83,16 @@ def render_line(engine, base, mood, line, fifth, *, sixth=False, seventh=False, 
         for index, text in enumerate(chunks):
             begun = monotonic()
             more = index+1 < len(chunks)
-            clip = short_name(text, fifth=fifth, sixth=sixth, seventh=seventh, expression=mood)
+            style = spoken_mood(chunks, index, mood) if eighth else mood
+            profile["expression"] = style
+            clip = short_name(text, fifth=fifth, sixth=sixth, seventh=seventh, eighth=eighth, expression=style)
             fixed = bool(clip and (base / "short" / clip).is_file())
             attempts.append([])
             takes.append([])
             if fixed:
                 sound = read_wav(base / "short" / clip)
             else:
-                sound = engine.say(text, mood, linked=True, fifth=fifth, sixth=sixth, seventh=seventh,
+                sound = engine.say(text, style, linked=True, fifth=fifth, sixth=sixth, seventh=seventh, eighth=eighth,
                                    more=more, continuation=bool(index))
             elapsed = monotonic()-begun
             if not index:
@@ -95,6 +100,8 @@ def render_line(engine, base, mood, line, fifth, *, sixth=False, seventh=False, 
             delay = pause_ms(text, profile) if more else 0
             segments.append(dict(measure(sound), edgesDb=first_and_last(sound), pause=delay,
                                  time=round(elapsed, 4), fixed=fixed))
+            if eighth:
+                segments[-1]["style"] = style
             sounds.append(sound)
             if more:
                 sounds.append(np.zeros(24*delay, dtype=np.float32))
@@ -115,18 +122,27 @@ def render_line(engine, base, mood, line, fifth, *, sixth=False, seventh=False, 
     return row, audio
 
 
-def render(root, directory, version, script, *, pair=("r4", "r5")):
-    fifth = version in ("r5", "r6", "r7")
-    base = root / {"r4": CANDIDATE, "r5": FIFTH, "r6": SIXTH, "r7": SEVENTH}[version]
+def render(root, directory, version, script, *, pair=("r4", "r5"), preserve_attempts=False):
+    fifth = version in ("r5", "r6", "r7", "r8")
+    base = root / {"r4": CANDIDATE, "r5": FIFTH, "r6": SIXTH, "r7": SEVENTH, "r8": EIGHTH}[version]
     folder = directory / ("combined" if version == pair[1] else "baseline")
     folder.mkdir(exist_ok=False, parents=True)
     with (base / "model/q.data").open("rb") as f:
         weights = file_digest(f, "sha256").hexdigest()
     engine = Voice(base / "model")
     rows = []
+    if preserve_attempts:
+        (folder / "attempts").mkdir()
     for index, (mood, text) in enumerate(script):
-        row, audio = render_line(engine, base, mood, text, fifth, sixth=version in ("r6", "r7"),
-                                 seventh=version == "r7", count_spoken="r7" in pair)
+        raw = []
+        def keep(part, take, check, wave):
+            raw.append((f"{index:02}-{part}-{take}-{check}.wav", wave))
+        row, audio = render_line(engine, base, mood, text, fifth, sixth=version in ("r6", "r7", "r8"),
+                                 seventh=version in ("r7", "r8"), eighth=version == "r8", count_spoken="r7" in pair,
+                                 record_attempt=keep if preserve_attempts else None)
+        # Archive the synthetic readback inputs outside the measured interval. Never used by the service.
+        for file, wave in raw:
+            (folder / "attempts" / file).write_bytes(encode(engine.downsample(wave, 2, np), np))
         row.update(weights=weights)
         if audio is not None:
             (folder / f"{index:02}.wav").write_bytes(encode(audio, np))

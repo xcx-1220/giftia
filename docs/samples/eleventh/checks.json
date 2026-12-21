@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "screens": [
+    "window",
+    "desk-390",
+    "shelf-390",
+    "frame-390",
+    "desk-320",
+    "shelf-320",
+    "frame-320",
+    "desk-844",
+    "shelf-844",
+    "frame-844",
+    "desk-1366",
+    "shelf-1366",
+    "frame-1366",
+    "desk-820",
+    "shelf-820",
+    "frame-820",
+    "desk-768",
+    "shelf-768",
+    "frame-768",
+    "desk-1024",
+    "shelf-1024",
+    "frame-1024",
+    "desk-1920",
+    "shelf-1920",
+    "frame-1920",
+    "chosen",
+    "book",
+    "interest",
+    "collection",
+    "late-tide",
+    "empty-frame",
+    "reprise-2",
+    "folio"
+  ],
+  "checks": 101,
+  "eyeLeadMs": 167,
+  "voiceFile": "xiyin-wanxi.wav",
+  "audioMs": {
+    "events": [
+      "stop",
+      "paused",
+      "read",
+      "playing"
+    ],
+    "stopToPause": 1,
+    "nextReadToPlaying": 20,
+    "stopToNextPlaying": 87
+  },
+  "studioWrites": 7
+}

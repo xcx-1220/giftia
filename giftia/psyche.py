@@ -14,6 +14,7 @@ from .support import Exchange, Support
 from .character import Character
 from .afterwards import SharedPast
 from .encounters import Later, DIRECTED
+from . import afterglow
 
 
 @dataclass(frozen=True)
@@ -66,6 +67,9 @@ class Decision:
     cue: str = ""
     sources: tuple[int, ...] = ()
     missing: str = ""  # A named gap needs an honest answer even if the writer embellishes.
+    order: tuple[str, int] | None = None  # 本次已选中的交流顺序，不解析模型转述或提示词。
+    comparison: str = ""  # 仅当轮使用的短比喻。保持用户角色，禁止混入系统提示。
+    rework: str = ""  # 能够核对的改动，用于分清先后与因果。
 
     @property
     def text_only(self):
@@ -75,7 +79,7 @@ class Decision:
 
 
 # 半衰期按小时。这里只决定余韵的长短，不修改长期关系。
-HALF_LIFE = {"愉悦": 5, "悲伤": 12, "担心": 7, "好奇": 16, "期待": 12, "羞涩": 2, "嫉妒": 2, "勇气": 12,
+HALF_LIFE = {"遗憾": 4, "自豪": 15, "顾虑": 3, "愉悦": 5, "悲伤": 12, "担心": 7, "好奇": 16, "期待": 12, "羞涩": 2, "嫉妒": 2, "勇气": 12,
              "安心": 9, "失落": 6, "生气": 3, "满足": 7, "恐惧": 9, "怀念": 18, "愧疚": 5, "亲近": 9}
 AFFECTS = {"失落": "悲伤", "心疼": "担心", "着急": "担心", "不平": "生气", "雀跃": "愉悦",
            "害羞": "羞涩", "柔软": "亲近", "安心": "安心", "盼望": "期待", "玩心": "愉悦", "好奇": "好奇"}
@@ -196,7 +200,7 @@ class Mind:
             observe("opinion", "搭档纠正", value=-1)
         if "收回" in user.tags:
             observe("open", "搭档收回邀请", value=-1)
-        if user.hurt or user.pressure:
+        if user.hurt or user.pressure or "理解错了" in user.tags and own.apologize:
             self.pending_repair = Trace(event.at, pair, "摩擦", 1)
         elif user.repair and (self.pending_repair or (prev and prev.own.apologize)):
             support = evidence(self.pending_repair.sources, ids) if self.pending_repair else pair
@@ -245,7 +249,7 @@ class Mind:
                 w.status = "tentative" if user.act == "correct" else "dismissed"
                 w.due, w.paused, w.confirmed, w.day_only = None, False, False, ""
             self.focus = w.topic if w.active else ""
-            for name in ("期待", "失落", "担心"):
+            for name in ("期待", "失落", "担心", "遗憾"):
                 if name in self.emotions and self.emotions[name].cause == w.topic:
                     self.emotions.pop(name)
             return None
@@ -262,6 +266,7 @@ class Mind:
             w.paused = False
             w.touch(event)
             self.focus = ""
+            afterglow.settle(self, w, event, completed=True)
             self.feel("满足", at, w.sources, w.topic)
             return w if w.confirmed else None
         self.busy = False
@@ -282,13 +287,14 @@ class Mind:
             self.focus = ""
             self.feel("满足", at, w.sources, w.topic)
             return None
-        if user.act == "resume" and w and w.active and not own.refuse:
+        if (user.act == "resume" or afterglow.arrived(self, user, at)) and w and w.active and not own.refuse:
             if w.status == "wanted" and not own.developed:
                 w.paused = False
                 return None
             w.confirmed = w.confirmed or w.status == "offered"
             w.status, w.paused = "started", False
             w.touch(event)
+            afterglow.settle(self, w, event)
             self.focus = w.topic
             return None
         if (user.act == "accept" and prev and prev.own.offer and w and w.status == "offered"
@@ -331,7 +337,9 @@ class Mind:
     def apply(self, event):
         self.advance(event.at)
         self.support.learn(self.previous, event)
+        prior = self.emotions.get("失落")
         self.growth.learn(self, event)
+        afterglow.resolve(self, event, prior)
         u = event.user
         if u.blocked:
             self.previous = None
@@ -360,12 +368,13 @@ class Mind:
                 self.feel(key, event.at, event.sources, "相处")
         if u.pressure:
             self.feel("生气", event.at, event.sources, "边界")
-        if u.hurt and event.own.apologize:
+        if (u.hurt or "理解错了" in u.tags) and event.own.apologize:
             self.feel("愧疚", event.at, event.sources, "误解")
         for key in event.own.stated:
             self.feel(key, event.at, event.sources, "自述")
         completed = self._wishes(event)
         self._learn(event, completed)
+        afterglow.response(self, event)
         self._motives(event)
         self.previous = event
 
@@ -455,7 +464,7 @@ class Mind:
                     return Decision("clarify", f"关于{topic.activity}，目前只有想法，双方尚未确定。不把它说成约定。", w.sources)
                 when = w.due.strftime("%m月%d日 %H:%M") if w.due else (w.day_only + "，具体时刻未定" if w.day_only else "没有确定时间")
                 return Decision("recall", f"当时双方说好的是{topic.activity}（{when}）。只知道有过约定，完成情况按原话确认。", w.sources)
-            if ((user.act == "resume" and w.status != "wanted") or
+            if (afterglow.arrived(self, user, now) or (user.act == "resume" and w.status != "wanted") or
                     (user.act == "accept" and w.status == "offered" and recent and recent.own.offer
                      and recent.own.topic == w.topic)):
                 if w.status == "offered" and user.act == "accept":

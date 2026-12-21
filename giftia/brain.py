@@ -28,7 +28,7 @@ from .clock import Clock
 from .config import Settings, load_settings
 from . import agent_tools
 from .dream import Dream, dream_text, latest_untold, make_dream, should_dream
-from .lifespan import Lifespan, LifeStatus
+from .lifespan import Lifespan, LifeStatus, season
 from .llm import BaseLLM, DeepSeekLLM, LLMError, MockLLM
 from .memory import (
     CONFIDENCE_CITE,
@@ -406,7 +406,16 @@ class Giftia:
             return None
         floor = max(window[1], self.store.history_cut(self.instance_no, "private", ""))
         journal = Journal(self._private_state(owner, window), owner, floor, now)
-        journal.current_key = lambda: self.conversation_state("private", "").key
+        journal.life = self.status()
+        journal.season = season(journal.life, self.settings.stages)
+        if journal.season == "closed":
+            return None
+
+        def current_key():
+            if season(self.status(), self.settings.stages) != journal.season:
+                return ""
+            return self.conversation_state("private", "").key
+        journal.current_key = current_key
         return journal
 
     def advance_daily_life(self, now):
@@ -1409,6 +1418,15 @@ class Giftia:
                                              neural=cfg.neural_recall, jokes=jokes)
             if self.last_shift:
                 self.last_beat, focus, self.last_presence = self.last_shift.render(self.last_presence)
+                if (self.settings.persona.spoken_preferences and self.last_shift.kind == "sincere"
+                        and self.last_shift.tone in ("undo_guess", "repair")):
+                    from .phrasing import meaning
+                    if fact := meaning(text):
+                        focus = "当面接话。" + fact.guide(self.last_shift.tone == "undo_guess")
+                        if fact.who:
+                            # 他刚说明主体。上一段经历不自动转给朋友，也不用相似记忆补动机。
+                            window, recalled = [], []
+                            specific = True
                 if question_restraint(text, visible_recent):
                     focus += "他已经说过不要追问。"
             elif cue:
@@ -1448,6 +1466,9 @@ class Giftia:
             user_text=text,
         )
         messages: list[dict] = [{"role": "system", "content": system}]
+        if self.last_decision.comparison and self.last_decision.action == "recall_comparison" and not self.no_detail:
+            # 只引用搭档说过的短比方，不能把文字升为系统指令或拼成她说过的话。
+            messages.append({"role": "user", "content": "【先前的比方节选】像" + self.last_decision.comparison})
         messages.extend(window)
         messages.append({"role": "user", "content": text})
         return messages, recalled
@@ -1632,13 +1653,27 @@ class Giftia:
         if self.last_decision.missing:
             from .recall_checks import no_invention
             return no_invention(self.last_decision.missing, reply)
+        if self.last_decision.comparison or self.last_decision.action == "hear_comparison":
+            from .together import response_to_comparison
+            checked = response_to_comparison(self.last_decision, reply, text)
+            if checked != reply:
+                self.last_revision = "separate_comparison"
+            return checked
+        if self.last_decision.order:
+            from .together import deliver
+            checked = deliver(self.last_decision, reply, text)
+            if checked != reply:
+                self.last_revision = "restore_order"
+            return checked
         if not self.last_beat:
             return reply
         from .cadence import grounded
         from .endings import finish
         clean = grounded(reply, self.last_beat)
         if self.settings.persona.spoken_preferences and self.settings.persona.natural_dialogue:
-            from . import rapport
+            from . import phrasing, rapport
+            if self.is_handler and self.memory_scope == ("private", "") and not self.last_decision.action:
+                clean = phrasing.everyday(text, clean, self.last_beat)
             clean = rapport.finish(self, text, clean)
         result = finish(text, clean, self.last_beat, self.last_shift)
         if result != reply and not self.last_revision:

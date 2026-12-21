@@ -1,0 +1,4128 @@
+{
+ "source": "original synthetic voice scripts, offline, no account or physical microphone",
+ "humanVotes": 0,
+ "training": {
+  "sourceSha256": "2000ffab78d24f9448e768501203a366a1dd3db915a79d06590e94dc47a69f41",
+  "split": {
+   "train": {
+    "rows": 189,
+    "frames": 6029,
+    "stressFrames": 727,
+    "pickupFrames": 840,
+    "softRows": 69,
+    "shortRows": 54
+   },
+   "check": {
+    "rows": 51,
+    "frames": 3103,
+    "stressFrames": 204,
+    "pickupFrames": 515,
+    "softRows": 18,
+    "shortRows": 0
+   },
+   "dev": {
+    "rows": 53,
+    "frames": 3156,
+    "stressFrames": 200,
+    "pickupFrames": 463,
+    "softRows": 20,
+    "shortRows": 0
+   }
+  },
+  "skipped": {
+   "22": "alignment",
+   "25": "alignment",
+   "30": "alignment",
+   "57": "transcript",
+   "60": "alignment",
+   "61": "alignment",
+   "63": "transcript",
+   "66": "alignment",
+   "84": "alignment",
+   "89": "alignment",
+   "90": "alignment",
+   "95": "alignment",
+   "96": "alignment",
+   "104": "alignment",
+   "121": "alignment",
+   "133": "alignment",
+   "135": "alignment",
+   "144": "alignment",
+   "147": "alignment",
+   "150": "alignment",
+   "154": "alignment",
+   "163": "alignment",
+   "178": "alignment",
+   "184": "alignment",
+   "192": "alignment",
+   "193": "alignment",
+   "204": "alignment",
+   "219": "alignment",
+   "224": "alignment",
+   "241": "alignment",
+   "242": "alignment",
+   "247": "alignment",
+   "267": "alignment",
+   "277": "alignment",
+   "295": "alignment",
+   "300": "alignment",
+   "301": "alignment",
+   "304": "alignment",
+   "308": "alignment",
+   "318": "alignment",
+   "326": "alignment",
+   "329": "alignment",
+   "331": "alignment"
+  },
+  "reasons": {
+   "alignment": 41,
+   "transcript": 2
+  },
+  "gain": 0.8,
+  "heads": [
+   {
+    "head": 0,
+    "baseline": 2.4815902709960938,
+    "fitted": 2.4699296951293945,
+    "epoch": 1
+   },
+   {
+    "head": 1,
+    "baseline": 3.6075820922851562,
+    "fitted": 3.603642463684082,
+    "epoch": 1
+   },
+   {
+    "head": 2,
+    "baseline": 4.24742317199707,
+    "fitted": 4.242881774902344,
+    "epoch": 1
+   },
+   {
+    "head": 3,
+    "baseline": 3.8744542598724365,
+    "fitted": 3.8705992698669434,
+    "epoch": 1
+   },
+   {
+    "head": 4,
+    "baseline": 4.65922737121582,
+    "fitted": 4.65922737121582,
+    "epoch": 0
+   },
+   {
+    "head": 5,
+    "baseline": 4.689713478088379,
+    "fitted": 4.686095714569092,
+    "epoch": 1
+   },
+   {
+    "head": 6,
+    "baseline": 4.897671699523926,
+    "fitted": 4.895156383514404,
+    "epoch": 1
+   },
+   {
+    "head": 7,
+    "baseline": 4.789979457855225,
+    "fitted": 4.785838603973389,
+    "epoch": 1
+   }
+  ],
+  "dev": [
+   {
+    "gain": 0,
+    "frames": 3156,
+    "examples": 53,
+    "loss": 4.155955,
+    "improved": 0,
+    "onset": 3.017045,
+    "release": 3.711068,
+    "focus_frames": 200,
+    "focus": 4.406818,
+    "rest": 4.138982,
+    "returns_frames": 463,
+    "returns": 4.5918,
+    "soft": 4.134802,
+    "soft_examples": 20,
+    "short": null,
+    "short_examples": 0
+   },
+   {
+    "gain": 0.25,
+    "frames": 3156,
+    "examples": 53,
+    "loss": 4.154221,
+    "improved": 51,
+    "onset": 3.004371,
+    "release": 3.709439,
+    "focus_frames": 200,
+    "focus": 4.405311,
+    "rest": 4.137232,
+    "returns_frames": 463,
+    "returns": 4.585064,
+    "soft": 4.133294,
+    "soft_examples": 20,
+    "short": null,
+    "short_examples": 0
+   },
+   {
+    "gain": 0.45,
+    "frames": 3156,
+    "examples": 53,
+    "loss": 4.152876,
+    "improved": 51,
+    "onset": 2.995828,
+    "release": 3.708348,
+    "focus_frames": 200,
+    "focus": 4.404447,
+    "rest": 4.135856,
+    "returns_frames": 463,
+    "returns": 4.580441,
+    "soft": 4.132078,
+    "soft_examples": 20,
+    "short": null,
+    "short_examples": 0
+   },
+   {
+    "gain": 0.65,
+    "frames": 3156,
+    "examples": 53,
+    "loss": 4.152181,
+    "improved": 50,
+    "onset": 2.989626,
+    "release": 3.707581,
+    "focus_frames": 200,
+    "focus": 4.404072,
+    "rest": 4.135139,
+    "returns_frames": 463,
+    "returns": 4.577349,
+    "soft": 4.131589,
+    "soft_examples": 20,
+    "short": null,
+    "short_examples": 0
+   },
+   {
+    "gain": 0.8,
+    "frames": 3156,
+    "examples": 53,
+    "loss": 4.151804,
+    "improved": 49,
+    "onset": 2.986005,
+    "release": 3.706999,
+    "focus_frames": 200,
+    "focus": 4.403579,
+    "rest": 4.134769,
+    "returns_frames": 463,
+    "returns": 4.575428,
+    "soft": 4.131389,
+    "soft_examples": 20,
+    "short": null,
+    "short_examples": 0
+   },
+   {
+    "gain": 1.0,
+    "frames": 3156,
+    "examples": 53,
+    "loss": 4.151671,
+    "improved": 43,
+    "onset": 2.982721,
+    "release": 3.706636,
+    "focus_frames": 200,
+    "focus": 4.40315,
+    "rest": 4.134656,
+    "returns_frames": 463,
+    "returns": 4.574123,
+    "soft": 4.131466,
+    "soft_examples": 20,
+    "short": null,
+    "short_examples": 0
+   }
+  ],
+  "check": [
+   {
+    "gain": 0,
+    "frames": 3103,
+    "examples": 51,
+    "loss": 4.164613,
+    "improved": 0,
+    "onset": 3.059722,
+    "release": 3.76461,
+    "focus_frames": 204,
+    "focus": 4.391301,
+    "rest": 4.148662,
+    "returns_frames": 515,
+    "returns": 4.574691,
+    "soft": 4.179365,
+    "soft_examples": 18,
+    "short": null,
+    "short_examples": 0
+   },
+   {
+    "gain": 0.8,
+    "frames": 3103,
+    "examples": 51,
+    "loss": 4.160442,
+    "improved": 48,
+    "onset": 3.028106,
+    "release": 3.762811,
+    "focus_frames": 204,
+    "focus": 4.386637,
+    "rest": 4.144525,
+    "returns_frames": 515,
+    "returns": 4.558544,
+    "soft": 4.175828,
+    "soft_examples": 18,
+    "short": null,
+    "short_examples": 0
+   }
+  ]
+ },
+ "release": {
+  "id": "xiyin-nano-zh-ort-1.28.0-r8",
+  "baseWeights": "fac65a0ce78bcc9cdae54cc838af1b873d22c2c22e4e52038e3a7c81c68a0d76",
+  "weights": "226f0c52439f9c39488bdc8aaa4797d245ec7ac6525af130e848fbb865ee2860",
+  "adapter": "b00f7561e8f792e79c7b62bade51bbb1a2c543e4da9600e5cbbbbc201c0de8ae",
+  "publicFrames": "5abc54d8bb9facb4933b11a0e6e6626e37a51d0520762b63940ec1e7b902d211",
+  "publicPcm": "3d4e1d5793aa440f932cca4c40d1fe584377f7dc719d027b006684b8f4475418",
+  "clips": 210,
+  "wholeTexts": 142,
+  "delta": "eeb355f7f86cfde56f4ef02611c3ed99058f1095d58a64ba15a6c9c20af3bee1",
+  "bytes": 10071543
+ },
+ "levels": {
+  "blind": {
+   "r7": {
+    "rows": [
+     {
+      "seconds": 0.988,
+      "peak": 0.53192,
+      "rms": 0.103039,
+      "onset": 70,
+      "tail": 110,
+      "gap": 0,
+      "pickupDb": -16.619,
+      "index": 0,
+      "expression": "calm",
+      "fixed": false,
+      "hz": 275.9,
+      "sameWords": true
+     },
+     {
+      "seconds": 1.738,
+      "peak": 0.38754,
+      "rms": 0.103035,
+      "onset": 70,
+      "tail": 80,
+      "gap": 10,
+      "pickupDb": -17.042,
+      "index": 1,
+      "expression": "calm",
+      "fixed": false,
+      "hz": 258.1,
+      "sameWords": false
+     },
+     {
+      "seconds": 7.726,
+      "peak": 0.52194,
+      "rms": 0.10344,
+      "onset": 70,
+      "tail": 100,
+      "gap": 300,
+      "pickupDb": -14.307,
+      "index": 2,
+      "expression": "calm",
+      "fixed": false,
+      "hz": 228.6,
+      "sameWords": false
+     },
+     {
+      "seconds": 6.282,
+      "peak": 0.51718,
+      "rms": 0.103866,
+      "onset": 80,
+      "tail": 40,
+      "gap": 250,
+      "pickupDb": -16.833,
+      "index": 3,
+      "expression": "calm",
+      "fixed": false,
+      "hz": 250.0,
+      "sameWords": false
+     },
+     {
+      "seconds": 0.958,
+      "peak": 0.34613,
+      "rms": 0.097786,
+      "onset": 70,
+      "tail": 120,
+      "gap": 0,
+      "pickupDb": -20.61,
+      "index": 4,
+      "expression": "shy",
+      "fixed": false,
+      "hz": 258.1,
+      "sameWords": true
+     },
+     {
+      "seconds": 1.638,
+      "peak": 0.46692,
+      "rms": 0.096558,
+      "onset": 70,
+      "tail": 60,
+      "gap": 0,
+      "pickupDb": -20.59,
+      "index": 5,
+      "expression": "shy",
+      "fixed": false,
+      "hz": 205.1,
+      "sameWords": false
+     },
+     {
+      "seconds": 6.044,
+      "peak": 0.52994,
+      "rms": 0.097666,
+      "onset": 70,
+      "tail": 50,
+      "gap": 260,
+      "pickupDb": -17.692,
+      "index": 6,
+      "expression": "shy",
+      "fixed": false,
+      "hz": 258.1,
+      "sameWords": false
+     },
+     {
+      "seconds": 6.261,
+      "peak": 0.46265,
+      "rms": 0.097323,
+      "onset": 70,
+      "tail": 70,
+      "gap": 230,
+      "pickupDb": -16.442,
+      "index": 7,
+      "expression": "shy",
+      "fixed": false,
+      "hz": 258.1,
+      "sameWords": false
+     },
+     {
+      "seconds": 1.208,
+      "peak": 0.38046,
+      "rms": 0.100053,
+      "onset": 70,
+      "tail": 80,
+      "gap": 0,
+      "pickupDb": -17.547,
+      "index": 8,
+      "expression": "thoughtful",
+      "fixed": false,
+      "hz": 250.0,
+      "sameWords": true
+     },
+     {
+      "seconds": 2.218,
+      "peak": 0.48196,
+      "rms": 0.100037,
+      "onset": 70,
+      "tail": 100,
+      "gap": 240,
+      "pickupDb": -16.865,
+      "index": 9,
+      "expression": "thoughtful",
+      "fixed": false,
+      "hz": 235.3,
+      "sameWords": false
+     },
+     {
+      "seconds": 6.419,
+      "peak": 0.431,
+      "rms": 0.099937,
+      "onset": 70,
+      "tail": 50,
+      "gap": 210,
+      "pickupDb": -16.874,
+      "index": 10,
+      "expression": "thoughtful",
+      "fixed": false,
+      "hz": 250.0,
+      "sameWords": false
+     },
+     {
+      "seconds": 6.266,
+      "peak": 0.49722,
+      "rms": 0.100848,
+      "onset": 70,
+      "tail": 90,
+      "gap": 280,
+      "pickupDb": -16.443,
+      "index": 11,
+      "expression": "thoughtful",
+      "fixed": false,
+      "hz": 250.0,
+      "sameWords": false
+     },
+     {
+      "seconds": 1.008,
+      "peak": 0.55893,
+      "rms": 0.111038,
+      "onset": 70,
+      "tail": 100,
+      "gap": 0,
+      "pickupDb": -15.191,
+      "index": 12,
+      "expression": "bright",
+      "fixed": false,
+      "hz": 235.3,
+      "sameWords": true
+     },
+     {
+      "seconds": 1.728,
+      "peak": 0.38565,
+      "rms": 0.111413,
+      "onset": 70,
+      "tail": 100,
+      "gap": 30,
+      "pickupDb": -14.675,
+      "index": 13,
+      "expression": "bright",
+      "fixed": false,
+      "hz": 250.0,
+      "sameWords": false
+     },
+     {
+      "seconds": 6.466,
+      "peak": 0.76489,
+      "rms": 0.111141,
+      "onset": 70,
+      "tail": 100,
+      "gap": 160,
+      "pickupDb": -14.315,
+      "index": 14,
+      "expression": "bright",
+      "fixed": false,
+      "hz": 242.4,
+      "sameWords": false
+     },
+     {
+      "seconds": 6.766,
+      "peak": 0.57727,
+      "rms": 0.110839,
+      "onset": 70,
+      "tail": 80,
+      "gap": 190,
+      "pickupDb": -15.93,
+      "index": 15,
+      "expression": "bright",
+      "fixed": false,
+      "hz": 266.7,
+      "sameWords": false
+     },
+     {
+      "seconds": 1.988,
+      "peak": 0.52341,
+      "rms": 0.091897,
+      "onset": 70,
+      "tail": 120,
+      "gap": 410,
+      "pickupDb": -18.231,
+      "index": 16,
+      "expression": "quiet",
+      "fixed": false,
+      "hz": 250.0,
+      "sameWords": true
+     },
+     {
+      "seconds": 1.558,
+      "peak": 0.3223,
+      "rms": 0.090024,
+      "onset": 70,
+      "tail": 90,
+      "gap": 0,
+      "pickupDb": -19.412,
+      "index": 17,
+      "expression": "quiet",
+      "fixed": false,
+      "hz": 258.1,
+      "sameWords": false
+     },
+     {
+      "seconds": 6.568,
+      "peak": 0.43832,
+      "rms": 0.090299,
+      "onset": 80,
+      "tail": 60,
+      "gap": 270,
+      "pickupDb": -15.695,
+      "index": 18,
+      "expression": "quiet",
+      "fixed": false,
+      "hz": 242.4,
+      "sameWords": false
+     },
+     {
+      "seconds": 6.263,
+      "peak": 0.43326,
+      "rms": 0.09028,
+      "onset": 70,
+      "tail": 40,
+      "gap": 320,
+      "pickupDb": -17.653,
+      "index": 19,
+      "expression": "quiet",
+      "fixed": false,
+      "hz": 228.6,
+      "sameWords": false
+     },
+     {
+      "seconds": 1.638,
+      "peak": 0.40179,
+      "rms": 0.107492,
+      "onset": 70,
+      "tail": 120,
+      "gap": 100,
+      "pickupDb": -17.99,
+      "index": 20,
+      "expression": "firm",
+      "fixed": false,
+      "hz": 242.4,
+      "sameWords": true
+     },
+     {
+      "seconds": 1.928,
+      "peak": 0.49188,
+      "rms": 0.107031,
+      "onset": 70,
+      "tail": 90,
+      "gap": 30,
+      "pickupDb": -14.368,
+      "index": 21,
+      "expression": "firm",
+      "fixed": false,
+      "hz": 250.0,
+      "sameWords": false
+     },
+     {
+      "seconds": 5.496,
+      "peak": 0.5563,
+      "rms": 0.107405,
+      "onset": 80,
+      "tail": 60,
+      "gap": 240,
+      "pickupDb": -16.528,
+      "index": 22,
+      "expression": "firm",
+      "fixed": false,
+      "hz": 238.9,
+      "sameWords": false
+     },
+     {
+      "seconds": 7.006,
+      "peak": 0.52246,
+      "rms": 0.107296,
+      "onset": 80,
+      "tail": 100,
+      "gap": 240,
+      "pickupDb": -18.033,
+      "index": 23,
+      "expression": "firm",
+      "fixed": false,
+      "hz": 242.4,
+      "sameWords": false
+     },
+     {
+      "seconds": 1.678,
+      "peak": 0.48227,
+      "rms": 0.106014,
+      "onset": 80,
+      "tail": 60,
+      "gap": 0,
+      "pickupDb": -18.083,
+      "index": 24,
+      "expression": "curious",
+      "fixed": false,
+      "hz": 242.4,
+      "sameWords": false
+     },
+     {
+      "seconds": 2.178,
+      "peak": 0.46344,
+      "rms": 0.106604,
+      "onset": 70,
+      "tail": 100,
+      "gap": 120,
+      "pickupDb": -14.511,
+      "index": 25,
+      "expression": "curious",
+      "fixed": false,
+      "hz": 258.1,
+      "sameWords": false
+     },
+     {
+      "seconds": 7.353,
+      "peak": 0.45557,
+      "rms": 0.106275,
+      "onset": 80,
+      "tail": 90,
+      "gap": 200,
+      "pickupDb": -15.797,
+      "index": 26,
+      "expression": "curious",
+      "fixed": false,
+      "hz": 250.0,
+      "sameWords": false
+     },
+     {
+      "seconds": 6.203,
+      "peak": 0.50162,
+      "rms": 0.10583,
+      "onset": 70,
+      "tail": 40,
+      "gap": 170,
+      "pickupDb": -16.413,
+      "index": 27,
+      "expression": "curious",
+      "fixed": false,
+      "hz": 235.3,
+      "sameWords": false
+     },
+     {
+      "seconds": 1.238,
+      "peak": 0.38794,
+      "rms": 0.099001,
+      "onset": 80,
+      "tail": 100,
+      "gap": 0,
+      "pickupDb": -18.332,
+      "index": 28,
+      "expression": "tender",
+      "fixed": true,
+      "hz": 250.0,
+      "sameWords": false
+     },
+     {
+      "seconds": 2.048,
+      "peak": 0.39008,
+      "rms": 0.09803,
+      "onset": 70,
+      "tail": 40,
+      "gap": 10,
+      "pickupDb": -16.915,
+      "index": 29,
+      "expression": "tender",
+      "fixed": false,
+      "hz": 222.2,
+      "sameWords": false
+     },
+     {
+      "seconds": 7.251,
+      "peak": 0.57266,
+      "rms": 0.099325,
+      "onset": 70,
+      "tail": 100,
+      "gap": 300,
+      "pickupDb": -15.471,
+      "index": 30,
+      "expression": "tender",
+      "fixed": false,
+      "hz": 258.1,
+      "sameWords": false
+     },
+     {
+      "seconds": 6.621,
+      "peak": 0.60306,
+      "rms": 0.097957,
+      "onset": 70,
+      "tail": 60,
+      "gap": 230,
+      "pickupDb": -14.894,
+      "index": 31,
+      "expression": "tender",
+      "fixed": false,
+      "hz": 242.4,
+      "sameWords": false
+     }
+    ],
+    "hzMedian": 250.0,
+    "pickupP95Db": -14.344,
+    "activeRmsMedian": 0.10194
+   },
+   "r8": {
+    "rows": [
+     {
+      "seconds": 1.228,
+      "peak": 0.3338,
+      "rms": 0.096776,
+      "onset": 70,
+      "tail": 120,
+      "gap": 0,
+      "pickupDb": -18.146,
+      "index": 0,
+      "expression": "calm",
+      "fixed": true,
+      "hz": 250.0,
+      "sameWords": true
+     },
+     {
+      "seconds": 1.958,
+      "peak": 0.41867,
+      "rms": 0.102174,
+      "onset": 70,
+      "tail": 100,
+      "gap": 50,
+      "pickupDb": -18.414,
+      "index": 1,
+      "expression": "calm",
+      "fixed": false,
+      "hz": 228.6,
+      "sameWords": false
+     },
+     {
+      "seconds": 7.916,
+      "peak": 0.47412,
+      "rms": 0.100656,
+      "onset": 80,
+      "tail": 100,
+      "gap": 230,
+      "pickupDb": -17.145,
+      "index": 2,
+      "expression": "calm",
+      "fixed": false,
+      "hz": 222.2,
+      "sameWords": false
+     },
+     {
+      "seconds": 6.954,
+      "peak": 0.56409,
+      "rms": 0.101613,
+      "onset": 80,
+      "tail": 70,
+      "gap": 230,
+      "pickupDb": -16.701,
+      "index": 3,
+      "expression": "calm",
+      "fixed": false,
+      "hz": 250.0,
+      "sameWords": false
+     },
+     {
+      "seconds": 1.158,
+      "peak": 0.3399,
+      "rms": 0.095606,
+      "onset": 80,
+      "tail": 100,
+      "gap": 0,
+      "pickupDb": -20.231,
+      "index": 4,
+      "expression": "shy",
+      "fixed": true,
+      "hz": 296.3,
+      "sameWords": true
+     },
+     {
+      "seconds": 1.548,
+      "peak": 0.5289,
+      "rms": 0.097015,
+      "onset": 70,
+      "tail": 90,
+      "gap": 0,
+      "pickupDb": -22.385,
+      "index": 5,
+      "expression": "shy",
+      "fixed": false,
+      "hz": 210.5,
+      "sameWords": false
+     },
+     {
+      "seconds": 5.684,
+      "peak": 0.41934,
+      "rms": 0.095692,
+      "onset": 70,
+      "tail": 60,
+      "gap": 250,
+      "pickupDb": -17.861,
+      "index": 6,
+      "expression": "shy",
+      "fixed": false,
+      "hz": 258.1,
+      "sameWords": false
+     },
+     {
+      "seconds": 6.481,
+      "peak": 0.43164,
+      "rms": 0.095027,
+      "onset": 70,
+      "tail": 110,
+      "gap": 230,
+      "pickupDb": -18.449,
+      "index": 7,
+      "expression": "shy",
+      "fixed": false,
+      "hz": 250.0,
+      "sameWords": false
+     },
+     {
+      "seconds": 1.158,
+      "peak": 0.39139,
+      "rms": 0.099894,
+      "onset": 70,
+      "tail": 90,
+      "gap": 0,
+      "pickupDb": -19.542,
+      "index": 8,
+      "expression": "thoughtful",
+      "fixed": true,
+      "hz": 258.1,
+      "sameWords": true
+     },
+     {
+      "seconds": 2.248,
+      "peak": 0.38953,
+      "rms": 0.097779,
+      "onset": 80,
+      "tail": 70,
+      "gap": 180,
+      "pickupDb": -19.194,
+      "index": 9,
+      "expression": "thoughtful",
+      "fixed": false,
+      "hz": 210.5,
+      "sameWords": false
+     },
+     {
+      "seconds": 6.469,
+      "peak": 0.50974,
+      "rms": 0.097394,
+      "onset": 70,
+      "tail": 100,
+      "gap": 250,
+      "pickupDb": -18.373,
+      "index": 10,
+      "expression": "thoughtful",
+      "fixed": false,
+      "hz": 242.4,
+      "sameWords": false
+     },
+     {
+      "seconds": 6.246,
+      "peak": 0.42627,
+      "rms": 0.096316,
+      "onset": 70,
+      "tail": 100,
+      "gap": 290,
+      "pickupDb": -17.161,
+      "index": 11,
+      "expression": "thoughtful",
+      "fixed": false,
+      "hz": 258.1,
+      "sameWords": false
+     },
+     {
+      "seconds": 1.028,
+      "peak": 0.39456,
+      "rms": 0.111032,
+      "onset": 70,
+      "tail": 100,
+      "gap": 0,
+      "pickupDb": -19.535,
+      "index": 12,
+      "expression": "bright",
+      "fixed": true,
+      "hz": 250.0,
+      "sameWords": true
+     },
+     {
+      "seconds": 1.578,
+      "peak": 0.41193,
+      "rms": 0.105434,
+      "onset": 70,
+      "tail": 100,
+      "gap": 0,
+      "pickupDb": -16.654,
+      "index": 13,
+      "expression": "bright",
+      "fixed": false,
+      "hz": 258.1,
+      "sameWords": false
+     },
+     {
+      "seconds": 6.616,
+      "peak": 0.50293,
+      "rms": 0.104204,
+      "onset": 70,
+      "tail": 80,
+      "gap": 160,
+      "pickupDb": -16.517,
+      "index": 14,
+      "expression": "bright",
+      "fixed": false,
+      "hz": 235.3,
+      "sameWords": false
+     },
+     {
+      "seconds": 7.626,
+      "peak": 0.4509,
+      "rms": 0.103147,
+      "onset": 70,
+      "tail": 100,
+      "gap": 210,
+      "pickupDb": -18.832,
+      "index": 15,
+      "expression": "bright",
+      "fixed": false,
+      "hz": 258.1,
+      "sameWords": false
+     },
+     {
+      "seconds": 1.268,
+      "peak": 0.27206,
+      "rms": 0.085476,
+      "onset": 70,
+      "tail": 110,
+      "gap": 10,
+      "pickupDb": -20.09,
+      "index": 16,
+      "expression": "quiet",
+      "fixed": true,
+      "hz": 250.0,
+      "sameWords": true
+     },
+     {
+      "seconds": 1.688,
+      "peak": 0.41486,
+      "rms": 0.089751,
+      "onset": 70,
+      "tail": 70,
+      "gap": 0,
+      "pickupDb": -20.43,
+      "index": 17,
+      "expression": "quiet",
+      "fixed": false,
+      "hz": 235.3,
+      "sameWords": false
+     },
+     {
+      "seconds": 7.018,
+      "peak": 0.45023,
+      "rms": 0.089685,
+      "onset": 100,
+      "tail": 90,
+      "gap": 270,
+      "pickupDb": -18.239,
+      "index": 18,
+      "expression": "quiet",
+      "fixed": false,
+      "hz": 250.0,
+      "sameWords": false
+     },
+     {
+      "seconds": 6.243,
+      "peak": 0.39847,
+      "rms": 0.088317,
+      "onset": 70,
+      "tail": 100,
+      "gap": 280,
+      "pickupDb": -19.153,
+      "index": 19,
+      "expression": "quiet",
+      "fixed": false,
+      "hz": 250.0,
+      "sameWords": false
+     },
+     {
+      "seconds": 1.088,
+      "peak": 0.34933,
+      "rms": 0.099293,
+      "onset": 70,
+      "tail": 90,
+      "gap": 0,
+      "pickupDb": -16.881,
+      "index": 20,
+      "expression": "firm",
+      "fixed": true,
+      "hz": 222.2,
+      "sameWords": true
+     },
+     {
+      "seconds": 2.208,
+      "peak": 0.48331,
+      "rms": 0.103662,
+      "onset": 70,
+      "tail": 90,
+      "gap": 50,
+      "pickupDb": -17.308,
+      "index": 21,
+      "expression": "firm",
+      "fixed": false,
+      "hz": 242.4,
+      "sameWords": false
+     },
+     {
+      "seconds": 5.656,
+      "peak": 0.5491,
+      "rms": 0.10547,
+      "onset": 70,
+      "tail": 90,
+      "gap": 290,
+      "pickupDb": -17.993,
+      "index": 22,
+      "expression": "firm",
+      "fixed": false,
+      "hz": 250.0,
+      "sameWords": false
+     },
+     {
+      "seconds": 6.486,
+      "peak": 0.51047,
+      "rms": 0.105639,
+      "onset": 70,
+      "tail": 70,
+      "gap": 240,
+      "pickupDb": -17.825,
+      "index": 23,
+      "expression": "firm",
+      "fixed": false,
+      "hz": 250.0,
+      "sameWords": false
+     },
+     {
+      "seconds": 1.758,
+      "peak": 0.42667,
+      "rms": 0.104365,
+      "onset": 70,
+      "tail": 50,
+      "gap": 0,
+      "pickupDb": -18.077,
+      "index": 24,
+      "expression": "curious",
+      "fixed": false,
+      "hz": 250.0,
+      "sameWords": false
+     },
+     {
+      "seconds": 2.088,
+      "peak": 0.54306,
+      "rms": 0.101794,
+      "onset": 70,
+      "tail": 50,
+      "gap": 30,
+      "pickupDb": -16.176,
+      "index": 25,
+      "expression": "curious",
+      "fixed": false,
+      "hz": 258.1,
+      "sameWords": false
+     },
+     {
+      "seconds": 7.413,
+      "peak": 0.60309,
+      "rms": 0.104185,
+      "onset": 70,
+      "tail": 60,
+      "gap": 150,
+      "pickupDb": -17.336,
+      "index": 26,
+      "expression": "curious",
+      "fixed": false,
+      "hz": 242.4,
+      "sameWords": false
+     },
+     {
+      "seconds": 5.983,
+      "peak": 0.49899,
+      "rms": 0.104409,
+      "onset": 70,
+      "tail": 40,
+      "gap": 170,
+      "pickupDb": -16.665,
+      "index": 27,
+      "expression": "curious",
+      "fixed": false,
+      "hz": 235.3,
+      "sameWords": false
+     },
+     {
+      "seconds": 1.258,
+      "peak": 0.36526,
+      "rms": 0.091555,
+      "onset": 70,
+      "tail": 110,
+      "gap": 20,
+      "pickupDb": -17.898,
+      "index": 28,
+      "expression": "tender",
+      "fixed": true,
+      "hz": 250.0,
+      "sameWords": false
+     },
+     {
+      "seconds": 1.768,
+      "peak": 0.41943,
+      "rms": 0.094742,
+      "onset": 70,
+      "tail": 60,
+      "gap": 30,
+      "pickupDb": -17.699,
+      "index": 29,
+      "expression": "tender",
+      "fixed": false,
+      "hz": 210.5,
+      "sameWords": false
+     },
+     {
+      "seconds": 6.68,
+      "peak": 0.45889,
+      "rms": 0.095896,
+      "onset": 70,
+      "tail": 100,
+      "gap": 160,
+      "pickupDb": -18.803,
+      "index": 30,
+      "expression": "tender",
+      "fixed": false,
+      "hz": 250.0,
+      "sameWords": false
+     },
+     {
+      "seconds": 6.361,
+      "peak": 0.51883,
+      "rms": 0.094216,
+      "onset": 70,
+      "tail": 80,
+      "gap": 220,
+      "pickupDb": -15.566,
+      "index": 31,
+      "expression": "tender",
+      "fixed": false,
+      "hz": 222.2,
+      "sameWords": false
+     }
+    ],
+    "hzMedian": 250.0,
+    "pickupP95Db": -16.364,
+    "activeRmsMedian": 0.09854
+   }
+  },
+  "segments": {
+   "pilot": {
+    "lines": 40,
+    "changed": 3,
+    "r7Parts": 49,
+    "r8Parts": 49
+   },
+   "challenge": {
+    "lines": 32,
+    "changed": 0,
+    "r7Parts": 32,
+    "r8Parts": 32
+   },
+   "ordinary": {
+    "lines": 6,
+    "changed": 0,
+    "r7Parts": 6,
+    "r8Parts": 6
+   },
+   "blind": {
+    "lines": 32,
+    "changed": 2,
+    "r7Parts": 52,
+    "r8Parts": 52
+   },
+   "followup": {
+    "lines": 24,
+    "changed": 0,
+    "r7Parts": 32,
+    "r8Parts": 32
+   },
+   "story": {
+    "lines": 20,
+    "changed": 0,
+    "r7Parts": 211,
+    "r8Parts": 211
+   }
+  }
+ },
+ "envelope": {
+  "sameDuration": 211,
+  "changed": 151,
+  "loudestPickupP95Db": {
+   "before": -15.837,
+   "after": -17.528
+  },
+  "rows": [
+   {
+    "tag": "你回来了呀。我有件小事，想说给你听。",
+    "seconds": 3.738,
+    "before": -15.757,
+    "after": -17.367,
+    "changed": true
+   },
+   {
+    "tag": "turn:calm:我知道啦",
+    "seconds": 1.228,
+    "before": -16.526,
+    "after": -18.144,
+    "changed": true
+   },
+   {
+    "tag": "turn:shy:我知道啦",
+    "seconds": 1.158,
+    "before": -19.709,
+    "after": -20.228,
+    "changed": true
+   },
+   {
+    "tag": "turn:thoughtful:我知道啦",
+    "seconds": 1.158,
+    "before": -18.907,
+    "after": -19.539,
+    "changed": true
+   },
+   {
+    "tag": "turn:bright:我知道啦",
+    "seconds": 1.028,
+    "before": -19.532,
+    "after": -19.532,
+    "changed": false
+   },
+   {
+    "tag": "turn:quiet:我知道啦",
+    "seconds": 1.268,
+    "before": -18.532,
+    "after": -20.086,
+    "changed": true
+   },
+   {
+    "tag": "turn:firm:我知道啦",
+    "seconds": 1.088,
+    "before": -15.135,
+    "after": -16.878,
+    "changed": true
+   },
+   {
+    "tag": "turn:tender:我知道啦",
+    "seconds": 1.288,
+    "before": -18.051,
+    "after": -19.472,
+    "changed": true
+   },
+   {
+    "tag": "turn:curious:我知道啦",
+    "seconds": 1.328,
+    "before": -18.13,
+    "after": -18.294,
+    "changed": true
+   },
+   {
+    "tag": "turn:calm:我明白了",
+    "seconds": 0.818,
+    "before": -16.706,
+    "after": -18.124,
+    "changed": true
+   },
+   {
+    "tag": "turn:thoughtful:我明白了",
+    "seconds": 0.968,
+    "before": -16.719,
+    "after": -18.363,
+    "changed": true
+   },
+   {
+    "tag": "turn:firm:我明白了",
+    "seconds": 1.168,
+    "before": -17.748,
+    "after": -18.153,
+    "changed": true
+   },
+   {
+    "tag": "turn:quiet:我明白了",
+    "seconds": 0.878,
+    "before": -17.49,
+    "after": -19.115,
+    "changed": true
+   },
+   {
+    "tag": "turn:calm:我听着呢",
+    "seconds": 1.198,
+    "before": -16.797,
+    "after": -18.18,
+    "changed": true
+   },
+   {
+    "tag": "turn:quiet:我听着呢",
+    "seconds": 1.028,
+    "before": -19.266,
+    "after": -20.19,
+    "changed": true
+   },
+   {
+    "tag": "turn:tender:我听着呢",
+    "seconds": 1.258,
+    "before": -16.102,
+    "after": -17.895,
+    "changed": true
+   },
+   {
+    "tag": "turn:curious:我听着呢",
+    "seconds": 0.938,
+    "before": -17.208,
+    "after": -18.095,
+    "changed": true
+   },
+   {
+    "tag": "turn:calm:好呀",
+    "seconds": 0.708,
+    "before": -18.831,
+    "after": -18.831,
+    "changed": false
+   },
+   {
+    "tag": "turn:shy:好呀",
+    "seconds": 0.628,
+    "before": -19.789,
+    "after": -19.904,
+    "changed": true
+   },
+   {
+    "tag": "turn:bright:好呀",
+    "seconds": 0.748,
+    "before": -20.92,
+    "after": -20.92,
+    "changed": false
+   },
+   {
+    "tag": "turn:quiet:好呀",
+    "seconds": 0.838,
+    "before": -25.335,
+    "after": -25.335,
+    "changed": false
+   },
+   {
+    "tag": "turn:tender:好呀",
+    "seconds": 0.718,
+    "before": -20.397,
+    "after": -20.397,
+    "changed": false
+   },
+   {
+    "tag": "turn:calm:嗯，好",
+    "seconds": 1.038,
+    "before": -16.671,
+    "after": -18.306,
+    "changed": true
+   },
+   {
+    "tag": "turn:shy:嗯，好",
+    "seconds": 0.928,
+    "before": -16.225,
+    "after": -17.934,
+    "changed": true
+   },
+   {
+    "tag": "turn:thoughtful:嗯，好",
+    "seconds": 0.958,
+    "before": -18.25,
+    "after": -19.621,
+    "changed": true
+   },
+   {
+    "tag": "turn:quiet:嗯，好",
+    "seconds": 0.898,
+    "before": -17.406,
+    "after": -19.107,
+    "changed": true
+   },
+   {
+    "tag": "turn:calm:等一下",
+    "seconds": 0.668,
+    "before": -17.14,
+    "after": -18.255,
+    "changed": true
+   },
+   {
+    "tag": "turn:shy:等一下",
+    "seconds": 0.608,
+    "before": -18.542,
+    "after": -19.637,
+    "changed": true
+   },
+   {
+    "tag": "turn:thoughtful:等一下",
+    "seconds": 0.648,
+    "before": -18.148,
+    "after": -19.309,
+    "changed": true
+   },
+   {
+    "tag": "turn:firm:等一下",
+    "seconds": 0.848,
+    "before": -16.807,
+    "after": -17.891,
+    "changed": true
+   },
+   {
+    "tag": "turn:calm:我在呢",
+    "seconds": 1.038,
+    "before": -16.057,
+    "after": -17.708,
+    "changed": true
+   },
+   {
+    "tag": "turn:shy:我在呢",
+    "seconds": 0.738,
+    "before": -21.495,
+    "after": -21.495,
+    "changed": false
+   },
+   {
+    "tag": "turn:tender:我在呢",
+    "seconds": 0.778,
+    "before": -18.293,
+    "after": -19.504,
+    "changed": true
+   },
+   {
+    "tag": "turn:quiet:我在呢",
+    "seconds": 1.038,
+    "before": -22.687,
+    "after": -22.687,
+    "changed": false
+   },
+   {
+    "tag": "turn:calm:谢谢你",
+    "seconds": 1.028,
+    "before": -19.019,
+    "after": -19.019,
+    "changed": false
+   },
+   {
+    "tag": "turn:shy:谢谢你",
+    "seconds": 0.778,
+    "before": -23.492,
+    "after": -23.492,
+    "changed": false
+   },
+   {
+    "tag": "turn:bright:谢谢你",
+    "seconds": 0.908,
+    "before": -17.941,
+    "after": -17.941,
+    "changed": false
+   },
+   {
+    "tag": "turn:tender:谢谢你",
+    "seconds": 0.868,
+    "before": -20.994,
+    "after": -20.994,
+    "changed": false
+   },
+   {
+    "tag": "turn:calm:说吧",
+    "seconds": 0.618,
+    "before": -22.263,
+    "after": -22.263,
+    "changed": false
+   },
+   {
+    "tag": "turn:curious:说吧",
+    "seconds": 0.708,
+    "before": -19.617,
+    "after": -19.617,
+    "changed": false
+   },
+   {
+    "tag": "turn:quiet:说吧",
+    "seconds": 0.508,
+    "before": -21.911,
+    "after": -21.911,
+    "changed": false
+   },
+   {
+    "tag": "turn:thoughtful:我听错了",
+    "seconds": 1.188,
+    "before": -16.485,
+    "after": -18.144,
+    "changed": true
+   },
+   {
+    "tag": "turn:thoughtful:是我弄错了",
+    "seconds": 1.348,
+    "before": -24.938,
+    "after": -24.938,
+    "changed": false
+   },
+   {
+    "tag": "turn:calm:好，你说",
+    "seconds": 1.038,
+    "before": -17.066,
+    "after": -18.054,
+    "changed": true
+   },
+   {
+    "tag": "turn:tender:你先说",
+    "seconds": 0.998,
+    "before": -16.803,
+    "after": -18.479,
+    "changed": true
+   },
+   {
+    "tag": "turn:quiet:我不念了",
+    "seconds": 1.048,
+    "before": -17.44,
+    "after": -19.167,
+    "changed": true
+   },
+   {
+    "tag": "turn:calm:那我先停下",
+    "seconds": 1.358,
+    "before": -16.882,
+    "after": -18.298,
+    "changed": true
+   },
+   {
+    "tag": "不着急",
+    "seconds": 0.808,
+    "before": -23.071,
+    "after": -23.071,
+    "changed": false
+   },
+   {
+    "tag": "不行",
+    "seconds": 0.788,
+    "before": -16.627,
+    "after": -17.924,
+    "changed": true
+   },
+   {
+    "tag": "你回来啦",
+    "seconds": 1.048,
+    "before": -21.447,
+    "after": -21.447,
+    "changed": false
+   },
+   {
+    "tag": "你慢慢说",
+    "seconds": 1.028,
+    "before": -18.427,
+    "after": -19.37,
+    "changed": true
+   },
+   {
+    "tag": "你继续",
+    "seconds": 0.888,
+    "before": -18.712,
+    "after": -18.712,
+    "changed": false
+   },
+   {
+    "tag": "你说",
+    "seconds": 0.948,
+    "before": -16.443,
+    "after": -18.113,
+    "changed": true
+   },
+   {
+    "tag": "先不说了",
+    "seconds": 1.008,
+    "before": -19.68,
+    "after": -20.439,
+    "changed": true
+   },
+   {
+    "tag": "先停一下",
+    "seconds": 0.988,
+    "before": -16.838,
+    "after": -17.987,
+    "changed": true
+   },
+   {
+    "tag": "再见",
+    "seconds": 0.608,
+    "before": -19.219,
+    "after": -19.219,
+    "changed": false
+   },
+   {
+    "tag": "别急",
+    "seconds": 0.878,
+    "before": -20.215,
+    "after": -20.215,
+    "changed": false
+   },
+   {
+    "tag": "别担心",
+    "seconds": 1.048,
+    "before": -17.89,
+    "after": -19.364,
+    "changed": true
+   },
+   {
+    "tag": "原来如此",
+    "seconds": 1.198,
+    "before": -15.75,
+    "after": -17.45,
+    "changed": true
+   },
+   {
+    "tag": "可以呀",
+    "seconds": 0.988,
+    "before": -19.071,
+    "after": -19.071,
+    "changed": false
+   },
+   {
+    "tag": "嗯",
+    "seconds": 0.478,
+    "before": -18.055,
+    "after": -18.5,
+    "changed": true
+   },
+   {
+    "tag": "嗯嗯",
+    "seconds": 0.748,
+    "before": -18.076,
+    "after": -18.491,
+    "changed": true
+   },
+   {
+    "tag": "嗯？",
+    "seconds": 0.428,
+    "before": -17.412,
+    "after": -18.128,
+    "changed": true
+   },
+   {
+    "tag": "回来了呀",
+    "seconds": 0.998,
+    "before": -17.728,
+    "after": -19.244,
+    "changed": true
+   },
+   {
+    "tag": "在呢",
+    "seconds": 0.818,
+    "before": -17.729,
+    "after": -19.025,
+    "changed": true
+   },
+   {
+    "tag": "太好了",
+    "seconds": 1.108,
+    "before": -25.211,
+    "after": -25.211,
+    "changed": false
+   },
+   {
+    "tag": "好",
+    "seconds": 0.508,
+    "before": -17.595,
+    "after": -18.155,
+    "changed": true
+   },
+   {
+    "tag": "好久不见",
+    "seconds": 1.188,
+    "before": -17.465,
+    "after": -17.884,
+    "changed": true
+   },
+   {
+    "tag": "好吧",
+    "seconds": 0.608,
+    "before": -17.382,
+    "after": -18.457,
+    "changed": true
+   },
+   {
+    "tag": "好呢",
+    "seconds": 0.748,
+    "before": -20.87,
+    "after": -20.87,
+    "changed": false
+   },
+   {
+    "tag": "好哦",
+    "seconds": 0.778,
+    "before": -18.791,
+    "after": -18.791,
+    "changed": false
+   },
+   {
+    "tag": "好啊",
+    "seconds": 0.688,
+    "before": -18.229,
+    "after": -18.229,
+    "changed": false
+   },
+   {
+    "tag": "好啦",
+    "seconds": 0.648,
+    "before": -20.186,
+    "after": -20.186,
+    "changed": false
+   },
+   {
+    "tag": "好的",
+    "seconds": 0.708,
+    "before": -17.593,
+    "after": -18.464,
+    "changed": true
+   },
+   {
+    "tag": "好，停",
+    "seconds": 0.848,
+    "before": -17.559,
+    "after": -17.865,
+    "changed": true
+   },
+   {
+    "tag": "对不起",
+    "seconds": 0.768,
+    "before": -17.265,
+    "after": -18.907,
+    "changed": true
+   },
+   {
+    "tag": "对呀",
+    "seconds": 0.668,
+    "before": -18.195,
+    "after": -18.195,
+    "changed": false
+   },
+   {
+    "tag": "当然",
+    "seconds": 0.658,
+    "before": -17.517,
+    "after": -17.839,
+    "changed": true
+   },
+   {
+    "tag": "当然可以",
+    "seconds": 1.008,
+    "before": -16.963,
+    "after": -18.008,
+    "changed": true
+   },
+   {
+    "tag": "怎么了？",
+    "seconds": 0.688,
+    "before": -18.119,
+    "after": -18.307,
+    "changed": true
+   },
+   {
+    "tag": "怎么啦？",
+    "seconds": 0.898,
+    "before": -18.005,
+    "after": -18.295,
+    "changed": true
+   },
+   {
+    "tag": "想你了",
+    "seconds": 1.008,
+    "before": -19.805,
+    "after": -19.805,
+    "changed": false
+   },
+   {
+    "tag": "慢慢来",
+    "seconds": 0.828,
+    "before": -18.141,
+    "after": -19.399,
+    "changed": true
+   },
+   {
+    "tag": "我也一样",
+    "seconds": 0.998,
+    "before": -16.974,
+    "after": -18.69,
+    "changed": true
+   },
+   {
+    "tag": "我也喜欢",
+    "seconds": 1.378,
+    "before": -15.815,
+    "after": -17.417,
+    "changed": true
+   },
+   {
+    "tag": "我也想你",
+    "seconds": 0.938,
+    "before": -18.447,
+    "after": -19.612,
+    "changed": true
+   },
+   {
+    "tag": "我也是",
+    "seconds": 0.858,
+    "before": -16.363,
+    "after": -18.102,
+    "changed": true
+   },
+   {
+    "tag": "我也觉得",
+    "seconds": 1.198,
+    "before": -16.99,
+    "after": -18.246,
+    "changed": true
+   },
+   {
+    "tag": "我听到了",
+    "seconds": 0.958,
+    "before": -17.0,
+    "after": -18.793,
+    "changed": true
+   },
+   {
+    "tag": "我听着",
+    "seconds": 0.978,
+    "before": -15.842,
+    "after": -17.668,
+    "changed": true
+   },
+   {
+    "tag": "我听着呀",
+    "seconds": 1.198,
+    "before": -17.408,
+    "after": -19.08,
+    "changed": true
+   },
+   {
+    "tag": "我在",
+    "seconds": 0.778,
+    "before": -17.159,
+    "after": -18.873,
+    "changed": true
+   },
+   {
+    "tag": "我在听",
+    "seconds": 0.938,
+    "before": -18.582,
+    "after": -19.536,
+    "changed": true
+   },
+   {
+    "tag": "我在这里",
+    "seconds": 1.048,
+    "before": -16.171,
+    "after": -17.881,
+    "changed": true
+   },
+   {
+    "tag": "我想想",
+    "seconds": 1.118,
+    "before": -16.278,
+    "after": -17.933,
+    "changed": true
+   },
+   {
+    "tag": "我愿意",
+    "seconds": 0.858,
+    "before": -16.911,
+    "after": -18.578,
+    "changed": true
+   },
+   {
+    "tag": "我懂",
+    "seconds": 0.788,
+    "before": -19.115,
+    "after": -19.547,
+    "changed": true
+   },
+   {
+    "tag": "我懂了",
+    "seconds": 0.818,
+    "before": -17.79,
+    "after": -19.247,
+    "changed": true
+   },
+   {
+    "tag": "我明白",
+    "seconds": 0.808,
+    "before": -17.363,
+    "after": -18.952,
+    "changed": true
+   },
+   {
+    "tag": "我知道",
+    "seconds": 1.118,
+    "before": -17.356,
+    "after": -18.312,
+    "changed": true
+   },
+   {
+    "tag": "我知道了",
+    "seconds": 1.098,
+    "before": -16.754,
+    "after": -18.202,
+    "changed": true
+   },
+   {
+    "tag": "抱歉",
+    "seconds": 0.848,
+    "before": -16.317,
+    "after": -17.915,
+    "changed": true
+   },
+   {
+    "tag": "早呀",
+    "seconds": 0.698,
+    "before": -16.887,
+    "after": -17.532,
+    "changed": true
+   },
+   {
+    "tag": "早安",
+    "seconds": 0.798,
+    "before": -18.929,
+    "after": -18.929,
+    "changed": false
+   },
+   {
+    "tag": "早安呀",
+    "seconds": 1.308,
+    "before": -16.784,
+    "after": -17.794,
+    "changed": true
+   },
+   {
+    "tag": "明白",
+    "seconds": 0.728,
+    "before": -17.804,
+    "after": -18.418,
+    "changed": true
+   },
+   {
+    "tag": "是吗？",
+    "seconds": 0.618,
+    "before": -19.012,
+    "after": -19.012,
+    "changed": false
+   },
+   {
+    "tag": "是呀",
+    "seconds": 0.748,
+    "before": -24.968,
+    "after": -24.968,
+    "changed": false
+   },
+   {
+    "tag": "晚安",
+    "seconds": 0.578,
+    "before": -18.69,
+    "after": -20.199,
+    "changed": true
+   },
+   {
+    "tag": "晚安呀",
+    "seconds": 1.048,
+    "before": -18.842,
+    "after": -20.233,
+    "changed": true
+   },
+   {
+    "tag": "晚安啦",
+    "seconds": 1.048,
+    "before": -17.94,
+    "after": -19.526,
+    "changed": true
+   },
+   {
+    "tag": "晚安，做个好梦",
+    "seconds": 1.618,
+    "before": -19.672,
+    "after": -20.454,
+    "changed": true
+   },
+   {
+    "tag": "欢迎回家",
+    "seconds": 1.168,
+    "before": -20.271,
+    "after": -20.271,
+    "changed": false
+   },
+   {
+    "tag": "欢迎回来",
+    "seconds": 1.008,
+    "before": -18.518,
+    "after": -18.518,
+    "changed": false
+   },
+   {
+    "tag": "汐音",
+    "seconds": 0.718,
+    "before": -21.599,
+    "after": -21.599,
+    "changed": false
+   },
+   {
+    "tag": "没事",
+    "seconds": 0.768,
+    "before": -16.586,
+    "after": -18.256,
+    "changed": true
+   },
+   {
+    "tag": "没事的",
+    "seconds": 1.038,
+    "before": -16.114,
+    "after": -17.825,
+    "changed": true
+   },
+   {
+    "tag": "没关系",
+    "seconds": 0.968,
+    "before": -16.503,
+    "after": -18.142,
+    "changed": true
+   },
+   {
+    "tag": "没问题",
+    "seconds": 0.868,
+    "before": -17.452,
+    "after": -17.817,
+    "changed": true
+   },
+   {
+    "tag": "然后呢？",
+    "seconds": 0.878,
+    "before": -17.432,
+    "after": -18.163,
+    "changed": true
+   },
+   {
+    "tag": "真的吗？",
+    "seconds": 0.718,
+    "before": -16.887,
+    "after": -17.968,
+    "changed": true
+   },
+   {
+    "tag": "睡吧",
+    "seconds": 0.688,
+    "before": -22.525,
+    "after": -22.525,
+    "changed": false
+   },
+   {
+    "tag": "知道了",
+    "seconds": 0.718,
+    "before": -19.38,
+    "after": -19.38,
+    "changed": false
+   },
+   {
+    "tag": "知道啦",
+    "seconds": 0.798,
+    "before": -19.743,
+    "after": -19.743,
+    "changed": false
+   },
+   {
+    "tag": "确实",
+    "seconds": 0.798,
+    "before": -19.038,
+    "after": -19.038,
+    "changed": false
+   },
+   {
+    "tag": "等会儿",
+    "seconds": 0.958,
+    "before": -16.928,
+    "after": -18.147,
+    "changed": true
+   },
+   {
+    "tag": "行",
+    "seconds": 0.578,
+    "before": -25.2,
+    "after": -25.2,
+    "changed": false
+   },
+   {
+    "tag": "让我想一下",
+    "seconds": 1.208,
+    "before": -18.39,
+    "after": -19.365,
+    "changed": true
+   },
+   {
+    "tag": "让我想想",
+    "seconds": 1.108,
+    "before": -15.821,
+    "after": -17.534,
+    "changed": true
+   },
+   {
+    "tag": "说来听听",
+    "seconds": 1.238,
+    "before": -17.799,
+    "after": -18.409,
+    "changed": true
+   },
+   {
+    "tag": "谢谢",
+    "seconds": 0.688,
+    "before": -17.638,
+    "after": -18.833,
+    "changed": true
+   },
+   {
+    "tag": "辛苦了",
+    "seconds": 0.728,
+    "before": -20.707,
+    "after": -20.707,
+    "changed": false
+   },
+   {
+    "tag": "辛苦啦",
+    "seconds": 0.898,
+    "before": -19.313,
+    "after": -19.755,
+    "changed": true
+   },
+   {
+    "tag": "那就明天见",
+    "seconds": 1.118,
+    "before": -25.332,
+    "after": -25.332,
+    "changed": false
+   },
+   {
+    "tag": "soft:嗯",
+    "seconds": 0.468,
+    "before": -18.586,
+    "after": -20.131,
+    "changed": true
+   },
+   {
+    "tag": "soft:嗯嗯",
+    "seconds": 0.718,
+    "before": -18.635,
+    "after": -20.245,
+    "changed": true
+   },
+   {
+    "tag": "soft:在呢",
+    "seconds": 0.788,
+    "before": -17.875,
+    "after": -19.426,
+    "changed": true
+   },
+   {
+    "tag": "soft:好",
+    "seconds": 0.628,
+    "before": -21.634,
+    "after": -21.634,
+    "changed": false
+   },
+   {
+    "tag": "soft:好的",
+    "seconds": 0.718,
+    "before": -20.1,
+    "after": -20.49,
+    "changed": true
+   },
+   {
+    "tag": "soft:慢慢来",
+    "seconds": 1.048,
+    "before": -21.674,
+    "after": -21.674,
+    "changed": false
+   },
+   {
+    "tag": "soft:我听着",
+    "seconds": 0.888,
+    "before": -24.252,
+    "after": -24.252,
+    "changed": false
+   },
+   {
+    "tag": "soft:我在",
+    "seconds": 0.848,
+    "before": -18.045,
+    "after": -19.611,
+    "changed": true
+   },
+   {
+    "tag": "soft:我在听",
+    "seconds": 0.798,
+    "before": -18.12,
+    "after": -19.613,
+    "changed": true
+   },
+   {
+    "tag": "soft:晚安",
+    "seconds": 0.778,
+    "before": -19.401,
+    "after": -20.218,
+    "changed": true
+   },
+   {
+    "tag": "soft:没事的",
+    "seconds": 0.738,
+    "before": -18.684,
+    "after": -19.896,
+    "changed": true
+   },
+   {
+    "tag": "soft:没关系",
+    "seconds": 0.758,
+    "before": -24.297,
+    "after": -24.297,
+    "changed": false
+   },
+   {
+    "tag": "soft:知道啦",
+    "seconds": 0.858,
+    "before": -23.267,
+    "after": -23.267,
+    "changed": false
+   },
+   {
+    "tag": "soft:辛苦了",
+    "seconds": 0.858,
+    "before": -19.402,
+    "after": -19.55,
+    "changed": true
+   },
+   {
+    "tag": "不急",
+    "seconds": 0.798,
+    "before": -17.101,
+    "after": -18.769,
+    "changed": true
+   },
+   {
+    "tag": "为什么？",
+    "seconds": 0.868,
+    "before": -18.537,
+    "after": -18.537,
+    "changed": false
+   },
+   {
+    "tag": "你呢？",
+    "seconds": 0.698,
+    "before": -16.909,
+    "after": -18.061,
+    "changed": true
+   },
+   {
+    "tag": "你说呢？",
+    "seconds": 0.868,
+    "before": -16.553,
+    "after": -17.95,
+    "changed": true
+   },
+   {
+    "tag": "再见啦",
+    "seconds": 1.018,
+    "before": -15.35,
+    "after": -17.009,
+    "changed": true
+   },
+   {
+    "tag": "原来是这样",
+    "seconds": 1.118,
+    "before": -16.502,
+    "after": -18.148,
+    "changed": true
+   },
+   {
+    "tag": "可以",
+    "seconds": 0.738,
+    "before": -17.848,
+    "after": -17.848,
+    "changed": false
+   },
+   {
+    "tag": "后来呢？",
+    "seconds": 0.918,
+    "before": -19.71,
+    "after": -19.71,
+    "changed": false
+   },
+   {
+    "tag": "嗯哼",
+    "seconds": 0.738,
+    "before": -17.55,
+    "after": -18.405,
+    "changed": true
+   },
+   {
+    "tag": "嗯嗯？",
+    "seconds": 0.568,
+    "before": -18.303,
+    "after": -18.344,
+    "changed": true
+   },
+   {
+    "tag": "嗯，好呀",
+    "seconds": 1.208,
+    "before": -15.865,
+    "after": -17.541,
+    "changed": true
+   },
+   {
+    "tag": "在呀",
+    "seconds": 0.708,
+    "before": -19.239,
+    "after": -19.357,
+    "changed": true
+   },
+   {
+    "tag": "好久不见呀",
+    "seconds": 1.328,
+    "before": -18.063,
+    "after": -18.063,
+    "changed": false
+   },
+   {
+    "tag": "好呀好呀",
+    "seconds": 1.298,
+    "before": -20.269,
+    "after": -20.269,
+    "changed": false
+   },
+   {
+    "tag": "怎么啦",
+    "seconds": 0.738,
+    "before": -17.705,
+    "after": -18.192,
+    "changed": true
+   },
+   {
+    "tag": "想听吗？",
+    "seconds": 0.848,
+    "before": -19.383,
+    "after": -19.383,
+    "changed": false
+   },
+   {
+    "tag": "慢慢说",
+    "seconds": 1.208,
+    "before": -18.885,
+    "after": -19.687,
+    "changed": true
+   },
+   {
+    "tag": "我也想",
+    "seconds": 0.858,
+    "before": -15.252,
+    "after": -17.027,
+    "changed": true
+   },
+   {
+    "tag": "我再想想",
+    "seconds": 1.378,
+    "before": -16.393,
+    "after": -18.124,
+    "changed": true
+   },
+   {
+    "tag": "我听见了",
+    "seconds": 1.208,
+    "before": -16.894,
+    "after": -18.703,
+    "changed": true
+   },
+   {
+    "tag": "我回来啦",
+    "seconds": 1.498,
+    "before": -15.624,
+    "after": -17.35,
+    "changed": true
+   },
+   {
+    "tag": "我在听呢",
+    "seconds": 1.668,
+    "before": -17.888,
+    "after": -19.387,
+    "changed": true
+   },
+   {
+    "tag": "我在呀",
+    "seconds": 1.208,
+    "before": -16.694,
+    "after": -18.338,
+    "changed": true
+   },
+   {
+    "tag": "我想听",
+    "seconds": 0.948,
+    "before": -16.332,
+    "after": -17.955,
+    "changed": true
+   },
+   {
+    "tag": "我来了",
+    "seconds": 1.848,
+    "before": -17.113,
+    "after": -17.739,
+    "changed": true
+   },
+   {
+    "tag": "我记错了",
+    "seconds": 0.988,
+    "before": -19.418,
+    "after": -19.577,
+    "changed": true
+   },
+   {
+    "tag": "我说反了",
+    "seconds": 1.128,
+    "before": -16.095,
+    "after": -17.753,
+    "changed": true
+   },
+   {
+    "tag": "我说错了",
+    "seconds": 0.918,
+    "before": -17.051,
+    "after": -18.491,
+    "changed": true
+   },
+   {
+    "tag": "明白啦",
+    "seconds": 1.028,
+    "before": -16.791,
+    "after": -17.685,
+    "changed": true
+   },
+   {
+    "tag": "是这样吗？",
+    "seconds": 1.328,
+    "before": -17.746,
+    "after": -18.242,
+    "changed": true
+   },
+   {
+    "tag": "来了",
+    "seconds": 0.738,
+    "before": -17.14,
+    "after": -17.772,
+    "changed": true
+   },
+   {
+    "tag": "来啦",
+    "seconds": 0.758,
+    "before": -19.997,
+    "after": -19.997,
+    "changed": false
+   },
+   {
+    "tag": "没事啦",
+    "seconds": 0.938,
+    "before": -17.041,
+    "after": -18.767,
+    "changed": true
+   },
+   {
+    "tag": "没关系呀",
+    "seconds": 1.108,
+    "before": -17.55,
+    "after": -19.154,
+    "changed": true
+   },
+   {
+    "tag": "真的呀",
+    "seconds": 0.928,
+    "before": -15.017,
+    "after": -16.852,
+    "changed": true
+   },
+   {
+    "tag": "稍等",
+    "seconds": 0.798,
+    "before": -18.943,
+    "after": -19.53,
+    "changed": true
+   },
+   {
+    "tag": "等我一下",
+    "seconds": 0.778,
+    "before": -17.592,
+    "after": -19.032,
+    "changed": true
+   },
+   {
+    "tag": "等等",
+    "seconds": 0.688,
+    "before": -19.148,
+    "after": -19.548,
+    "changed": true
+   },
+   {
+    "tag": "让我重说",
+    "seconds": 1.018,
+    "before": -17.014,
+    "after": -18.451,
+    "changed": true
+   },
+   {
+    "tag": "这样啊",
+    "seconds": 0.948,
+    "before": -15.847,
+    "after": -17.625,
+    "changed": true
+   },
+   {
+    "tag": "soft:不急",
+    "seconds": 0.778,
+    "before": -20.33,
+    "after": -20.476,
+    "changed": true
+   },
+   {
+    "tag": "soft:你慢慢说",
+    "seconds": 1.148,
+    "before": -18.447,
+    "after": -20.193,
+    "changed": true
+   },
+   {
+    "tag": "soft:在呀",
+    "seconds": 0.598,
+    "before": -19.991,
+    "after": -20.451,
+    "changed": true
+   },
+   {
+    "tag": "soft:好啦",
+    "seconds": 0.788,
+    "before": -21.347,
+    "after": -21.347,
+    "changed": false
+   },
+   {
+    "tag": "soft:慢慢说",
+    "seconds": 1.018,
+    "before": -17.481,
+    "after": -19.093,
+    "changed": true
+   },
+   {
+    "tag": "soft:我也想你",
+    "seconds": 0.968,
+    "before": -18.12,
+    "after": -19.876,
+    "changed": true
+   },
+   {
+    "tag": "soft:我也是",
+    "seconds": 0.998,
+    "before": -18.579,
+    "after": -20.124,
+    "changed": true
+   },
+   {
+    "tag": "soft:我听见了",
+    "seconds": 0.958,
+    "before": -22.888,
+    "after": -22.888,
+    "changed": false
+   },
+   {
+    "tag": "soft:我在听呢",
+    "seconds": 1.198,
+    "before": -17.447,
+    "after": -19.131,
+    "changed": true
+   },
+   {
+    "tag": "soft:我在呀",
+    "seconds": 0.978,
+    "before": -19.058,
+    "after": -20.235,
+    "changed": true
+   },
+   {
+    "tag": "soft:没事啦",
+    "seconds": 0.868,
+    "before": -19.455,
+    "after": -20.325,
+    "changed": true
+   },
+   {
+    "tag": "soft:没关系呀",
+    "seconds": 1.228,
+    "before": -20.505,
+    "after": -20.559,
+    "changed": true
+   },
+   {
+    "tag": "soft:谢谢",
+    "seconds": 0.648,
+    "before": -18.869,
+    "after": -20.399,
+    "changed": true
+   },
+   {
+    "tag": "bright:可以呀",
+    "seconds": 1.008,
+    "before": -21.42,
+    "after": -21.42,
+    "changed": false
+   },
+   {
+    "tag": "bright:好",
+    "seconds": 0.568,
+    "before": -18.318,
+    "after": -18.318,
+    "changed": false
+   },
+   {
+    "tag": "bright:好哦",
+    "seconds": 0.728,
+    "before": -18.606,
+    "after": -18.606,
+    "changed": false
+   },
+   {
+    "tag": "bright:好啊",
+    "seconds": 0.778,
+    "before": -19.241,
+    "after": -19.241,
+    "changed": false
+   },
+   {
+    "tag": "bright:好啦",
+    "seconds": 0.778,
+    "before": -22.041,
+    "after": -22.041,
+    "changed": false
+   },
+   {
+    "tag": "bright:我也是",
+    "seconds": 0.998,
+    "before": -15.831,
+    "after": -17.446,
+    "changed": true
+   },
+   {
+    "tag": "bright:我来了",
+    "seconds": 0.988,
+    "before": -15.969,
+    "after": -17.524,
+    "changed": true
+   },
+   {
+    "tag": "bright:明白啦",
+    "seconds": 0.858,
+    "before": -16.99,
+    "after": -17.712,
+    "changed": true
+   },
+   {
+    "tag": "bright:来啦",
+    "seconds": 1.158,
+    "before": -14.865,
+    "after": -16.528,
+    "changed": true
+   },
+   {
+    "tag": "bright:真的呀",
+    "seconds": 0.898,
+    "before": -16.675,
+    "after": -17.741,
+    "changed": true
+   }
+  ]
+ },
+ "readings": {
+  "r7": {
+   "pilot": {
+    "total": 40,
+    "firstPass": 36,
+    "usable": 40,
+    "firstMedian": 5.0381,
+    "betweenDb": 0.034,
+    "peak": 0.66083,
+    "gapMedian": 240,
+    "failures": [],
+    "deliveredParts": 49,
+    "seconds": 124.449,
+    "medianCharsPerSecond": 4.13,
+    "medianStartDb": -0.457,
+    "medianEndDb": -6.563,
+    "joins": 9,
+    "estimatedWaits": 6,
+    "maxEstimatedWaitMs": 9748,
+    "medianJoinMs": 216,
+    "wholeFixed": 0,
+    "wholeFixedMedianMs": null,
+    "fixedParts": 2,
+    "readbackWaves": 54
+   },
+   "ordinary": {
+    "total": 6,
+    "firstPass": 2,
+    "usable": 6,
+    "firstMedian": 2.98385,
+    "betweenDb": null,
+    "peak": 0.44354,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 6,
+    "seconds": 7.978,
+    "medianCharsPerSecond": 4.064,
+    "medianStartDb": -2.413,
+    "medianEndDb": -7.648,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "wholeFixed": 0,
+    "wholeFixedMedianMs": null,
+    "fixedParts": 0,
+    "readbackWaves": 11
+   },
+   "public": {
+    "total": 16,
+    "firstPass": 15,
+    "usable": 16,
+    "firstMedian": 0.01285,
+    "betweenDb": null,
+    "peak": 0.55543,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 16,
+    "seconds": 16.618,
+    "medianCharsPerSecond": 3.385,
+    "medianStartDb": -2.103,
+    "medianEndDb": -7.374,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "wholeFixed": 10,
+    "wholeFixedMedianMs": 4.45,
+    "fixedParts": 10,
+    "readbackWaves": 6
+   },
+   "blind": {
+    "total": 32,
+    "firstPass": 27,
+    "usable": 32,
+    "firstMedian": 1.30785,
+    "betweenDb": 0.037,
+    "peak": 0.76494,
+    "gapMedian": 240.0,
+    "failures": [],
+    "deliveredParts": 52,
+    "seconds": 130.729,
+    "medianCharsPerSecond": 4.05,
+    "medianStartDb": -1.55,
+    "medianEndDb": -5.482,
+    "joins": 20,
+    "estimatedWaits": 5,
+    "maxEstimatedWaitMs": 2485,
+    "medianJoinMs": 149.5,
+    "wholeFixed": 1,
+    "wholeFixedMedianMs": 23.5,
+    "fixedParts": 3,
+    "readbackWaves": 58
+   },
+   "challenge": {
+    "total": 32,
+    "firstPass": 28,
+    "usable": 32,
+    "firstMedian": 1.2365,
+    "betweenDb": null,
+    "peak": 0.61173,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 32,
+    "seconds": 84.746,
+    "medianCharsPerSecond": 4.09,
+    "medianStartDb": -1.326,
+    "medianEndDb": -5.832,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "wholeFixed": 0,
+    "wholeFixedMedianMs": null,
+    "fixedParts": 0,
+    "readbackWaves": 41
+   },
+   "recheck": {
+    "total": 3,
+    "firstPass": 2,
+    "usable": 3,
+    "firstMedian": 1.6364,
+    "betweenDb": null,
+    "peak": 0.55755,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 3,
+    "seconds": 8.924,
+    "medianCharsPerSecond": 4.3,
+    "medianStartDb": -1.133,
+    "medianEndDb": -8.699,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "wholeFixed": 0,
+    "wholeFixedMedianMs": null,
+    "fixedParts": 0,
+    "readbackWaves": 7
+   },
+   "followup": {
+    "total": 24,
+    "firstPass": 19,
+    "usable": 23,
+    "firstMedian": 1.3029,
+    "betweenDb": 0.026,
+    "peak": 0.76782,
+    "gapMedian": 235.0,
+    "failures": [
+     3
+    ],
+    "deliveredParts": 31,
+    "seconds": 78.42,
+    "medianCharsPerSecond": 4.249,
+    "medianStartDb": -0.847,
+    "medianEndDb": -4.434,
+    "joins": 8,
+    "estimatedWaits": 2,
+    "maxEstimatedWaitMs": 69,
+    "medianJoinMs": 195.5,
+    "wholeFixed": 0,
+    "wholeFixedMedianMs": null,
+    "fixedParts": 1,
+    "readbackWaves": 45
+   }
+  },
+  "r8": {
+   "pilot": {
+    "total": 40,
+    "firstPass": 32,
+    "usable": 39,
+    "firstMedian": 1.6687,
+    "betweenDb": 0.245,
+    "peak": 0.61874,
+    "gapMedian": 240,
+    "failures": [
+     32
+    ],
+    "deliveredParts": 48,
+    "seconds": 125.82,
+    "medianCharsPerSecond": 4.049,
+    "medianStartDb": -2.399,
+    "medianEndDb": -6.154,
+    "joins": 9,
+    "estimatedWaits": 5,
+    "maxEstimatedWaitMs": 2878,
+    "medianJoinMs": 186,
+    "wholeFixed": 0,
+    "wholeFixedMedianMs": null,
+    "fixedParts": 0,
+    "readbackWaves": 68
+   },
+   "ordinary": {
+    "total": 6,
+    "firstPass": 4,
+    "usable": 6,
+    "firstMedian": 0.8344,
+    "betweenDb": null,
+    "peak": 0.42063,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 6,
+    "seconds": 8.648,
+    "medianCharsPerSecond": 3.892,
+    "medianStartDb": -1.244,
+    "medianEndDb": -8.161,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "wholeFixed": 0,
+    "wholeFixedMedianMs": null,
+    "fixedParts": 0,
+    "readbackWaves": 8
+   },
+   "public": {
+    "total": 16,
+    "firstPass": 16,
+    "usable": 16,
+    "firstMedian": 0.00075,
+    "betweenDb": null,
+    "peak": 0.42953,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 16,
+    "seconds": 15.868,
+    "medianCharsPerSecond": 3.497,
+    "medianStartDb": -2.657,
+    "medianEndDb": -6.145,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "wholeFixed": 16,
+    "wholeFixedMedianMs": 0.75,
+    "fixedParts": 16,
+    "readbackWaves": 0
+   },
+   "blind": {
+    "total": 32,
+    "firstPass": 26,
+    "usable": 32,
+    "firstMedian": 1.06275,
+    "betweenDb": 0.148,
+    "peak": 0.60312,
+    "gapMedian": 230.0,
+    "failures": [],
+    "deliveredParts": 52,
+    "seconds": 130.86,
+    "medianCharsPerSecond": 3.989,
+    "medianStartDb": -1.542,
+    "medianEndDb": -5.323,
+    "joins": 20,
+    "estimatedWaits": 5,
+    "maxEstimatedWaitMs": 1344,
+    "medianJoinMs": 151.5,
+    "wholeFixed": 7,
+    "wholeFixedMedianMs": 1.3,
+    "fixedParts": 9,
+    "readbackWaves": 53
+   },
+   "challenge": {
+    "total": 32,
+    "firstPass": 27,
+    "usable": 31,
+    "firstMedian": 1.8605,
+    "betweenDb": null,
+    "peak": 0.79818,
+    "gapMedian": null,
+    "failures": [
+     5
+    ],
+    "deliveredParts": 31,
+    "seconds": 81.818,
+    "medianCharsPerSecond": 3.974,
+    "medianStartDb": -3.725,
+    "medianEndDb": -5.16,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "wholeFixed": 0,
+    "wholeFixedMedianMs": null,
+    "fixedParts": 0,
+    "readbackWaves": 41
+   },
+   "recheck": {
+    "total": 3,
+    "firstPass": 1,
+    "usable": 3,
+    "firstMedian": 3.2537,
+    "betweenDb": null,
+    "peak": 0.50287,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 3,
+    "seconds": 9.814,
+    "medianCharsPerSecond": 3.991,
+    "medianStartDb": -0.538,
+    "medianEndDb": -5.344,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "wholeFixed": 0,
+    "wholeFixedMedianMs": null,
+    "fixedParts": 0,
+    "readbackWaves": 7
+   },
+   "followup": {
+    "total": 24,
+    "firstPass": 18,
+    "usable": 24,
+    "firstMedian": 1.47445,
+    "betweenDb": 0.073,
+    "peak": 0.53293,
+    "gapMedian": 240.0,
+    "failures": [],
+    "deliveredParts": 32,
+    "seconds": 82.992,
+    "medianCharsPerSecond": 4.1,
+    "medianStartDb": -0.887,
+    "medianEndDb": -5.163,
+    "joins": 8,
+    "estimatedWaits": 2,
+    "maxEstimatedWaitMs": 691,
+    "medianJoinMs": 202.0,
+    "wholeFixed": 0,
+    "wholeFixedMedianMs": null,
+    "fixedParts": 1,
+    "readbackWaves": 48
+   },
+   "repair": {
+    "total": 5,
+    "firstPass": 2,
+    "usable": 4,
+    "firstMedian": 1.93535,
+    "betweenDb": 0.125,
+    "peak": 0.56119,
+    "gapMedian": 180,
+    "failures": [
+     0
+    ],
+    "deliveredParts": 5,
+    "seconds": 11.786,
+    "medianCharsPerSecond": 4.133,
+    "medianStartDb": -0.741,
+    "medianEndDb": -5.344,
+    "joins": 1,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": 177,
+    "wholeFixed": 0,
+    "wholeFixedMedianMs": null,
+    "fixedParts": 0,
+    "readbackWaves": 19
+   }
+  }
+ },
+ "dialogues": {
+  "r7": {
+   "turns": 9,
+   "complete": 9,
+   "asrCorrections": 0,
+   "medianAsrMs": 462.89,
+   "medianInputEndToPlayheadMs": 1662.04,
+   "inputEndToPlayheadMs": [
+    4822.1,
+    2108.49,
+    1973.79,
+    1236.82,
+    1385.08,
+    1545.92,
+    1662.04,
+    1567.17,
+    1788.03
+   ],
+   "interruption": {
+    "active": true,
+    "discardedReadyBuffer": false,
+    "stopped": true,
+    "signalMs": 0.11,
+    "drainedMs": 20.65,
+    "refusedLateRead": true
+   },
+   "stopToNextPlayheadMs": 3793.96,
+   "interruptionInputEndToPlayheadMs": 1567.17
+  },
+  "r8": {
+   "turns": 9,
+   "complete": 9,
+   "asrCorrections": 0,
+   "medianAsrMs": 1217.11,
+   "medianInputEndToPlayheadMs": 2278.43,
+   "inputEndToPlayheadMs": [
+    9465.75,
+    2581.52,
+    7474.24,
+    2235.15,
+    1589.71,
+    2278.43,
+    3721.37,
+    1729.63,
+    1863.16
+   ],
+   "interruption": {
+    "active": true,
+    "discardedReadyBuffer": false,
+    "stopped": true,
+    "signalMs": 0.07,
+    "drainedMs": 91.45,
+    "refusedLateRead": true
+   },
+   "stopToNextPlayheadMs": 4018.32,
+   "interruptionInputEndToPlayheadMs": 1729.63
+  },
+  "r8Before": {
+   "turns": 9,
+   "complete": 8,
+   "asrCorrections": 0,
+   "medianAsrMs": 893.67,
+   "medianInputEndToPlayheadMs": 2103.43,
+   "inputEndToPlayheadMs": [
+    5699.56,
+    1824.19,
+    2495.5,
+    1959.99,
+    1700.05,
+    3937.19,
+    628.28,
+    2246.86
+   ],
+   "interruption": {
+    "active": true,
+    "discardedReadyBuffer": false,
+    "stopped": true,
+    "signalMs": 0.13,
+    "drainedMs": 74.73,
+    "refusedLateRead": true
+   },
+   "stopToNextPlayheadMs": 2906.75,
+   "interruptionInputEndToPlayheadMs": 628.28
+  }
+ },
+ "story": {
+  "r7": {
+   "voice": "r7",
+   "paragraphs": 20,
+   "characters": 2975,
+   "source": "3daf33c318a03f3aee13a7116b1e514066aa32125836ae79a65b8154f1ae8593",
+   "speed": 1,
+   "summary": {
+    "delivered": 200,
+    "completeParagraphs": 18,
+    "attempted": 202,
+    "blocked": [
+     [
+      15,
+      7
+     ],
+     [
+      16,
+      5
+     ]
+    ],
+    "audioMs": 641614,
+    "longestUnblockedAudioMs": 492915,
+    "plannedMs": 19678,
+    "coldMs": 8520.52,
+    "medianSegmentMs": 1802.64,
+    "extraCount": 55,
+    "extraTotalMs": 292786.95,
+    "extraOver100ms": 52,
+    "maxExtraMs": 30688.65,
+    "memory": {
+     "peakWorkingSetMiB": 684.2,
+     "peakCommitMiB": 656.0
+    },
+    "processReplacements": 0
+   },
+   "elapsedSeconds": 962.76
+  },
+  "r8": {
+   "voice": "r8",
+   "paragraphs": 20,
+   "characters": 2975,
+   "source": "3daf33c318a03f3aee13a7116b1e514066aa32125836ae79a65b8154f1ae8593",
+   "speed": 1,
+   "summary": {
+    "delivered": 211,
+    "completeParagraphs": 20,
+    "attempted": 211,
+    "blocked": [],
+    "audioMs": 671567,
+    "longestUnblockedAudioMs": 671567,
+    "plannedMs": 21225,
+    "coldMs": 8912.97,
+    "medianSegmentMs": 1641.56,
+    "extraCount": 17,
+    "extraTotalMs": 21338.3,
+    "extraOver100ms": 15,
+    "maxExtraMs": 4378.63,
+    "memory": {
+     "peakWorkingSetMiB": 671.2,
+     "peakCommitMiB": 645.0
+    },
+    "processReplacements": 0
+   },
+   "elapsedSeconds": 723.17
+  }
+ },
+ "mixed": {
+  "r7": {
+   "voice": "r7",
+   "minimumSeconds": 1800,
+   "workerReplacements": 0,
+   "memory": {
+    "peakWorkingSetMiB": 688.2,
+    "workingSetMiB": 557.9,
+    "peakCommitMiB": 661.1
+   },
+   "elapsedSeconds": 1803.92,
+   "summary": {
+    "turns": 244,
+    "parts": 511,
+    "ok": 510,
+    "audioMs": 1340472,
+    "joins": 266,
+    "waitsOver100ms": 27,
+    "waitMs": 36970.86,
+    "maxWaitMs": 2967.64,
+    "interrupts": 17,
+    "fixed": 28,
+    "fixedMedianMs": 4.08,
+    "dynamic": 482,
+    "dynamicMedianMs": 1371.34,
+    "blocked": [
+     [
+      92,
+      "story"
+     ]
+    ]
+   },
+   "interruptions": {
+    "active": 17,
+    "refusedLateRead": 17,
+    "medianDrainedMs": 43.31,
+    "maxDrainedMs": 138.14
+   }
+  },
+  "r8": {
+   "voice": "r8",
+   "minimumSeconds": 1800,
+   "workerReplacements": 0,
+   "elapsedSeconds": 1835.78,
+   "summary": {
+    "turns": 257,
+    "parts": 541,
+    "ok": 541,
+    "audioMs": 1411130,
+    "joins": 284,
+    "waitsOver100ms": 24,
+    "waitMs": 27139.13,
+    "maxWaitMs": 3706.37,
+    "interrupts": 18,
+    "fixed": 75,
+    "fixedMedianMs": 4.47,
+    "dynamic": 466,
+    "dynamicMedianMs": 1438.55,
+    "blocked": []
+   },
+   "memory": {
+    "peakWorkingSetMiB": 677.6,
+    "workingSetMiB": 526.8,
+    "peakCommitMiB": 651.2
+   },
+   "interruptions": {
+    "active": 18,
+    "refusedLateRead": 18,
+    "medianDrainedMs": 43.48,
+    "maxDrainedMs": 154.13
+   }
+  }
+ },
+ "onsetProbe": [
+  {
+   "text": "练了这么久，站在那里的时候一定很紧张吧。",
+   "seed": 2807,
+   "prefix": "",
+   "ok": true,
+   "heard": "练了这么久站在那里的时候一定很紧张吧",
+   "file": "soft-onset/0-2807.wav",
+   "sha256": "4810b8ce6c8ef87b8c78e28693a7f2336e02232c06c5c5cc31b06dae0dab8ef8"
+  },
+  {
+   "text": "练了这么久，站在那里的时候一定很紧张吧。",
+   "seed": 5423,
+   "prefix": "…",
+   "ok": true,
+   "heard": "练了这么久站在那里的时候一定很紧张吧",
+   "file": "soft-onset/0-5423.wav",
+   "sha256": "4401414e1c4347e184e0c863164fa3fb4134fb5d9322190afaaed7fee928b406"
+  },
+  {
+   "text": "练习的时候一定很累吧。",
+   "seed": 2807,
+   "prefix": "",
+   "ok": true,
+   "heard": "练习的时候一定很累吧",
+   "file": "soft-onset/1-2807.wav",
+   "sha256": "84812cf4d67d480fed44fb9e70ea2261a5e905e0e8d104c44e38ea0c2f2cd6e0"
+  },
+  {
+   "text": "练习的时候一定很累吧。",
+   "seed": 5423,
+   "prefix": "…",
+   "ok": true,
+   "heard": "练习的时候一定很累吧",
+   "file": "soft-onset/1-5423.wav",
+   "sha256": "ee2db9340e7a7d34ba8e34a3966c460cad0640d7152fb71d7a22c78102897246"
+  },
+  {
+   "text": "路上有什么好玩的事？",
+   "seed": 2807,
+   "prefix": "",
+   "ok": true,
+   "heard": "路上有什么好玩的事",
+   "file": "soft-onset/2-2807.wav",
+   "sha256": "6d9fa72272ed620addcc8346fcd79766770a96851dac9df5022affdc0b293d2a"
+  },
+  {
+   "text": "路上有什么好玩的事？",
+   "seed": 5423,
+   "prefix": "…",
+   "ok": true,
+   "heard": "哎路上有什么好玩的事",
+   "file": "soft-onset/2-5423.wav",
+   "sha256": "c7864608b843dbb5e052be1c77c827570da6c88c4da724e4c7bf01d64aea298b"
+  },
+  {
+   "text": "凉一点再慢慢地喝吧。",
+   "seed": 2807,
+   "prefix": "",
+   "ok": false,
+   "heard": "一点再慢慢的喝吧",
+   "file": "soft-onset/3-2807.wav",
+   "sha256": "aa80887e55eec8ada2b4954a6d5f22195f7db8579dedcb1dcbc0d93d148a8dff"
+  },
+  {
+   "text": "凉一点再慢慢地喝吧。",
+   "seed": 5423,
+   "prefix": "…",
+   "ok": true,
+   "heard": "凉一点再慢慢的喝吧",
+   "file": "soft-onset/3-5423.wav",
+   "sha256": "8ff8c44ddaa6b22a16664d7b13790c268add8ffbe1038bb6fa90b39b18ebb2bf"
+  },
+  {
+   "text": "林子里的风吹到外面来了。",
+   "seed": 2807,
+   "prefix": "",
+   "ok": true,
+   "heard": "林子里的风吹到外面来了",
+   "file": "soft-onset/4-2807.wav",
+   "sha256": "841613db45efe77323ccedb3f05c174f2ae46d6fb2baab1b08bb09e4acfacfd0"
+  },
+  {
+   "text": "林子里的风吹到外面来了。",
+   "seed": 5423,
+   "prefix": "…",
+   "ok": false,
+   "heard": "影子里的风吹到外面来了",
+   "file": "soft-onset/4-5423.wav",
+   "sha256": "51f380bf6bfb70bdb9ba6845822c65ea41e07445de5b52a49e663b66aeab1f8c"
+  },
+  {
+   "text": "来到这里一定很辛苦。",
+   "seed": 2807,
+   "prefix": "",
+   "ok": true,
+   "heard": "来到这里一定很辛苦",
+   "file": "soft-onset/5-2807.wav",
+   "sha256": "b8aa920111f5057a724ce9c9d00777a7505aee66ef7211a837093431695505a8"
+  },
+  {
+   "text": "来到这里一定很辛苦。",
+   "seed": 5423,
+   "prefix": "…",
+   "ok": false,
+   "heard": "你来到这里一定很辛苦",
+   "file": "soft-onset/5-5423.wav",
+   "sha256": "c70748de1dce6e1172d0faa2c4368b090555a6205fd4b48a3cd0c2ea920ace1c"
+  },
+  {
+   "text": "亮着灯就能看见你啦。",
+   "seed": 2807,
+   "prefix": "",
+   "ok": true,
+   "heard": "亮着灯就能看见你啦",
+   "file": "soft-onset/6-2807.wav",
+   "sha256": "33c9d1ea91e9075196e9fd1b0c7444db6a8d2f01b7d63b5728c7188721b606f4"
+  },
+  {
+   "text": "亮着灯就能看见你啦。",
+   "seed": 5423,
+   "prefix": "…",
+   "ok": false,
+   "heard": "你亮着灯就能看见你了",
+   "file": "soft-onset/6-5423.wav",
+   "sha256": "f38a0b3bb9a1c085ae69c4394bf0ff6799aa0f6d0c25d2e053ae8a3bd369cfdd"
+  },
+  {
+   "text": "留一口热水吧。",
+   "seed": 2807,
+   "prefix": "",
+   "ok": true,
+   "heard": "流一口热水吧",
+   "file": "soft-onset/7-2807.wav",
+   "sha256": "97c5218d516231e399c8a9e484e22cc6ea5e1074af7f247bb06a59111165d3c3"
+  },
+  {
+   "text": "留一口热水吧。",
+   "seed": 5423,
+   "prefix": "…",
+   "ok": false,
+   "heard": "流一口热水吧",
+   "file": "soft-onset/7-5423.wav",
+   "sha256": "bacfdf1e206e7a758f084fb07b9514c54421e6a8637c7b73f54c2ade3464831f"
+  },
+  {
+   "text": "两张票都拿到了吗？",
+   "seed": 2807,
+   "prefix": "",
+   "ok": true,
+   "heard": "两张票都拿到了吗",
+   "file": "soft-onset/8-2807.wav",
+   "sha256": "0b21405d45f8feb5778991c46ba60ea734c3fd13cdcd3f118d682b63861de0f1"
+  },
+  {
+   "text": "两张票都拿到了吗？",
+   "seed": 5423,
+   "prefix": "…",
+   "ok": false,
+   "heard": "一两张票都拿到了吗",
+   "file": "soft-onset/8-5423.wav",
+   "sha256": "0a126190e32cab5844acac793e415934ffc32afc4796fd149b4ca38ba6c5f1b5"
+  },
+  {
+   "text": "累了就先把书放下。",
+   "seed": 2807,
+   "prefix": "",
+   "ok": false,
+   "heard": "用了就先把书放下",
+   "file": "soft-onset/9-2807.wav",
+   "sha256": "a732eac097d516511b0a09df447322d6f1c569d046b9e609e3dafde579947b9a"
+  },
+  {
+   "text": "累了就先把书放下。",
+   "seed": 5423,
+   "prefix": "…",
+   "ok": true,
+   "heard": "累了就先把书放下",
+   "file": "soft-onset/9-5423.wav",
+   "sha256": "3f93b437d821ab1fb8987b8733eff6a27c1ffe3f602d4c754de7f2131fdcd532"
+  },
+  {
+   "text": "蓝色的好像更合适。",
+   "seed": 2807,
+   "prefix": "",
+   "ok": true,
+   "heard": "蓝色的好像更合适",
+   "file": "soft-onset/10-2807.wav",
+   "sha256": "0db8f2db1933a609a26db0ec266df7eefe26fdddc0e9a5c4bd44ecd92a6aa927"
+  },
+  {
+   "text": "蓝色的好像更合适。",
+   "seed": 5423,
+   "prefix": "…",
+   "ok": false,
+   "heard": "黑色的好像更合适",
+   "file": "soft-onset/10-5423.wav",
+   "sha256": "9b76f02c1b361780dee4e50937680db4d5b8ad7d58d0a6c901dfcf63a72d2444"
+  },
+  {
+   "text": "柳树下有个小秋千。",
+   "seed": 2807,
+   "prefix": "",
+   "ok": true,
+   "heard": "柳树下有个小秋千",
+   "file": "soft-onset/11-2807.wav",
+   "sha256": "c84d541472bc0418a8d8f0eb7c2ab8de5bea2c9b0f8b57b83d8178a492414594"
+  },
+  {
+   "text": "柳树下有个小秋千。",
+   "seed": 5423,
+   "prefix": "…",
+   "ok": false,
+   "heard": "玉树下有个小秋千",
+   "file": "soft-onset/11-5423.wav",
+   "sha256": "4ace37e2eb6d9a52bf34059b1f061888b593347e746e83aab74ce45fee6145d0"
+  }
+ ],
+ "pairedMixed": {
+  "r7": {
+   "turns": 244,
+   "parts": 511,
+   "ok": 510,
+   "audioMs": 1340472,
+   "joins": 266,
+   "waitsOver100ms": 27,
+   "waitMs": 36970.86,
+   "maxWaitMs": 2967.64,
+   "interrupts": 17,
+   "fixed": 28,
+   "fixedMedianMs": 4.08,
+   "dynamic": 482,
+   "dynamicMedianMs": 1371.34,
+   "blocked": [
+    [
+     92,
+     "story"
+    ]
+   ]
+  },
+  "r8": {
+   "turns": 244,
+   "parts": 516,
+   "ok": 516,
+   "audioMs": 1351760,
+   "joins": 272,
+   "waitsOver100ms": 24,
+   "waitMs": 27139.13,
+   "maxWaitMs": 3706.37,
+   "interrupts": 17,
+   "fixed": 71,
+   "fixedMedianMs": 4.47,
+   "dynamic": 445,
+   "dynamicMedianMs": 1447.26,
+   "blocked": []
+  }
+ },
+ "latency": {
+  "times": [
+   {
+    "version": "r7",
+    "cold": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 8323.0,
+     "durationMs": 2378,
+     "digest": "71bf3e3510a2fd32"
+    },
+    "stops": [
+     {
+      "delayMs": 50,
+      "stopMs": 147.04,
+      "workerReused": true,
+      "next": {
+       "text": "你想坐在这里吗？",
+       "ok": true,
+       "milliseconds": 1060.38,
+       "durationMs": 1328,
+       "digest": "68806e8cdd9da40a"
+      }
+     },
+     {
+      "delayMs": 180,
+      "stopMs": 26.16,
+      "workerReused": true,
+      "next": {
+       "text": "你想坐在这里吗？",
+       "ok": true,
+       "milliseconds": 1145.77,
+       "durationMs": 1328,
+       "digest": "68806e8cdd9da40a"
+      }
+     },
+     {
+      "delayMs": 450,
+      "stopMs": 166.56,
+      "workerReused": true,
+      "next": {
+       "text": "你想坐在这里吗？",
+       "ok": true,
+       "milliseconds": 1127.08,
+       "durationMs": 1328,
+       "digest": "68806e8cdd9da40a"
+      }
+     },
+     {
+      "delayMs": 850,
+      "stopMs": 42.64,
+      "workerReused": true,
+      "next": {
+       "text": "你想坐在这里吗？",
+       "ok": true,
+       "milliseconds": 1124.3,
+       "durationMs": 1328,
+       "digest": "68806e8cdd9da40a"
+      }
+     }
+    ],
+    "peakWorkingSetMiB": 613.1,
+    "workingSetMiB": 505.4,
+    "peakCommitMiB": 609.5,
+    "warm": [
+     {
+      "text": "我把第一张纸折起来了。",
+      "ok": true,
+      "milliseconds": 1390.95,
+      "durationMs": 2378,
+      "digest": "71bf3e3510a2fd32"
+     },
+     {
+      "text": "你想坐在这里吗？",
+      "ok": true,
+      "milliseconds": 1336.65,
+      "durationMs": 1328,
+      "digest": "68806e8cdd9da40a"
+     },
+     {
+      "text": "那边的灯已经亮了。",
+      "ok": true,
+      "milliseconds": 1192.18,
+      "durationMs": 1768,
+      "digest": "ba3c4a65d670563e"
+     },
+     {
+      "text": "窗台上有一只小鸟。",
+      "ok": true,
+      "milliseconds": 1196.97,
+      "durationMs": 2088,
+      "digest": "0931a6e28aaa83fb"
+     }
+    ],
+    "short": [
+     {
+      "text": "等等。",
+      "ok": true,
+      "milliseconds": 8.03,
+      "durationMs": 648,
+      "digest": "e4cc0d0545ef6a2f"
+     },
+     {
+      "text": "让我重说。",
+      "ok": true,
+      "milliseconds": 8.43,
+      "durationMs": 1108,
+      "digest": "f58abe1b87c9896a"
+     },
+     {
+      "text": "我记错了。",
+      "ok": true,
+      "milliseconds": 3.16,
+      "durationMs": 1118,
+      "digest": "247c281f66dc1fad"
+     },
+     {
+      "text": "等我一下。",
+      "ok": true,
+      "milliseconds": 7.83,
+      "durationMs": 928,
+      "digest": "ab644f08f0945b8a"
+     },
+     {
+      "text": "我在听呢。",
+      "ok": true,
+      "milliseconds": 9.02,
+      "durationMs": 998,
+      "digest": "5b8d5ec186cf0088"
+     },
+     {
+      "text": "我再想想。",
+      "ok": true,
+      "milliseconds": 8.24,
+      "durationMs": 1128,
+      "digest": "429516f1b68f9348"
+     },
+     {
+      "text": "你呢？",
+      "ok": true,
+      "milliseconds": 9.53,
+      "durationMs": 648,
+      "digest": "d55fed8f614c4ece"
+     },
+     {
+      "text": "后来呢？",
+      "ok": true,
+      "milliseconds": 7.7,
+      "durationMs": 998,
+      "digest": "1d35a585b6a25c58"
+     }
+    ],
+    "warmMedianMs": 1266.81,
+    "shortMedianMs": 8.13,
+    "after1200msPreparation": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 6885.66,
+     "durationMs": 2378,
+     "digest": "71bf3e3510a2fd32"
+    },
+    "preview": {
+     "text": "你回来了呀。我有件小事，想说给你听。",
+     "ok": true,
+     "milliseconds": 49.89,
+     "durationMs": 3458,
+     "digest": "8ffb7515491689c9"
+    },
+    "afterPreview": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 6132.51,
+     "durationMs": 2378,
+     "digest": "71bf3e3510a2fd32"
+    }
+   },
+   {
+    "version": "r8",
+    "cold": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 10980.86,
+     "durationMs": 2238,
+     "digest": "3cc1ebb26e195dde"
+    },
+    "stops": [
+     {
+      "delayMs": 50,
+      "stopMs": 178.58,
+      "workerReused": true,
+      "next": {
+       "text": "你想坐在这里吗？",
+       "ok": true,
+       "milliseconds": 1148.3,
+       "durationMs": 1578,
+       "digest": "2f8df1e58117cc9c"
+      }
+     },
+     {
+      "delayMs": 180,
+      "stopMs": 18.85,
+      "workerReused": true,
+      "next": {
+       "text": "你想坐在这里吗？",
+       "ok": true,
+       "milliseconds": 1152.25,
+       "durationMs": 1578,
+       "digest": "2f8df1e58117cc9c"
+      }
+     },
+     {
+      "delayMs": 450,
+      "stopMs": 41.09,
+      "workerReused": true,
+      "next": {
+       "text": "你想坐在这里吗？",
+       "ok": true,
+       "milliseconds": 1410.28,
+       "durationMs": 1578,
+       "digest": "2f8df1e58117cc9c"
+      }
+     },
+     {
+      "delayMs": 850,
+      "stopMs": 196.35,
+      "workerReused": true,
+      "next": {
+       "text": "你想坐在这里吗？",
+       "ok": true,
+       "milliseconds": 1372.73,
+       "durationMs": 1578,
+       "digest": "2f8df1e58117cc9c"
+      }
+     }
+    ],
+    "peakWorkingSetMiB": 611.4,
+    "workingSetMiB": 508.0,
+    "peakCommitMiB": 608.6,
+    "warm": [
+     {
+      "text": "我把第一张纸折起来了。",
+      "ok": true,
+      "milliseconds": 1696.84,
+      "durationMs": 2238,
+      "digest": "3cc1ebb26e195dde"
+     },
+     {
+      "text": "你想坐在这里吗？",
+      "ok": true,
+      "milliseconds": 1651.44,
+      "durationMs": 1578,
+      "digest": "2f8df1e58117cc9c"
+     },
+     {
+      "text": "那边的灯已经亮了。",
+      "ok": true,
+      "milliseconds": 1264.13,
+      "durationMs": 1938,
+      "digest": "b4e2f0dabe1483fc"
+     },
+     {
+      "text": "窗台上有一只小鸟。",
+      "ok": true,
+      "milliseconds": 2207.11,
+      "durationMs": 2218,
+      "digest": "e589a8e73ca59e58"
+     }
+    ],
+    "short": [
+     {
+      "text": "等等。",
+      "ok": true,
+      "milliseconds": 5.86,
+      "durationMs": 688,
+      "digest": "1f03344d624fbba2"
+     },
+     {
+      "text": "让我重说。",
+      "ok": true,
+      "milliseconds": 5.36,
+      "durationMs": 1018,
+      "digest": "6bc3425ae90938bd"
+     },
+     {
+      "text": "我记错了。",
+      "ok": true,
+      "milliseconds": 5.49,
+      "durationMs": 988,
+      "digest": "64c5e005e8b72e18"
+     },
+     {
+      "text": "等我一下。",
+      "ok": true,
+      "milliseconds": 5.21,
+      "durationMs": 778,
+      "digest": "ca38e88ddc63aae9"
+     },
+     {
+      "text": "我在听呢。",
+      "ok": true,
+      "milliseconds": 5.29,
+      "durationMs": 1668,
+      "digest": "c561cfd66849e399"
+     },
+     {
+      "text": "我再想想。",
+      "ok": true,
+      "milliseconds": 6.1,
+      "durationMs": 1378,
+      "digest": "963b358e7be2beb8"
+     },
+     {
+      "text": "你呢？",
+      "ok": true,
+      "milliseconds": 5.48,
+      "durationMs": 698,
+      "digest": "f10033ae3540bb38"
+     },
+     {
+      "text": "后来呢？",
+      "ok": true,
+      "milliseconds": 5.54,
+      "durationMs": 918,
+      "digest": "88e794d18d31b495"
+     }
+    ],
+    "warmMedianMs": 1674.14,
+    "shortMedianMs": 5.49,
+    "after1200msPreparation": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 10267.1,
+     "durationMs": 2238,
+     "digest": "3cc1ebb26e195dde"
+    },
+    "preview": {
+     "text": "你回来了呀。我有件小事，想说给你听。",
+     "ok": true,
+     "milliseconds": 41.19,
+     "durationMs": 3738,
+     "digest": "91ce9e880390a29a"
+    },
+    "afterPreview": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 5826.08,
+     "durationMs": 2238,
+     "digest": "3cc1ebb26e195dde"
+    }
+   }
+  ],
+  "switch": [
+   {
+    "version": "r3",
+    "prebuilt": false,
+    "preview": {
+     "text": "你回来了呀。我有件小事，想说给你听。",
+     "ok": true,
+     "milliseconds": 11455.98,
+     "durationMs": 3460,
+     "digest": "e2e689a817770785"
+    },
+    "dynamic": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 1850.4,
+     "durationMs": 1980,
+     "digest": "1558e10d319ba56a"
+    },
+    "previousExited": true
+   },
+   {
+    "version": "r4",
+    "prebuilt": true,
+    "preview": {
+     "text": "你回来了呀。我有件小事，想说给你听。",
+     "ok": true,
+     "milliseconds": 8.09,
+     "durationMs": 3516,
+     "digest": "e48f4cef693572de"
+    },
+    "dynamic": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 12420.29,
+     "durationMs": 2426,
+     "digest": "8cd51906073aba64"
+    },
+    "previousExited": true
+   },
+   {
+    "version": "r5",
+    "prebuilt": true,
+    "preview": {
+     "text": "你回来了呀。我有件小事，想说给你听。",
+     "ok": true,
+     "milliseconds": 8.94,
+     "durationMs": 3338,
+     "digest": "70443bd97f751250"
+    },
+    "dynamic": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 10078.1,
+     "durationMs": 2158,
+     "digest": "0bc6c16e0f5075e9"
+    },
+    "previousExited": true
+   },
+   {
+    "version": "r6",
+    "prebuilt": true,
+    "preview": {
+     "text": "你回来了呀。我有件小事，想说给你听。",
+     "ok": true,
+     "milliseconds": 93.44,
+     "durationMs": 3888,
+     "digest": "8fb5298e1cea302d"
+    },
+    "dynamic": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 7686.49,
+     "durationMs": 2438,
+     "digest": "5d769c2abebbcf7b"
+    },
+    "previousExited": true
+   },
+   {
+    "version": "r7",
+    "prebuilt": true,
+    "preview": {
+     "text": "你回来了呀。我有件小事，想说给你听。",
+     "ok": true,
+     "milliseconds": 71.32,
+     "durationMs": 3458,
+     "digest": "8ffb7515491689c9"
+    },
+    "dynamic": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 6842.06,
+     "durationMs": 2378,
+     "digest": "71bf3e3510a2fd32"
+    },
+    "previousExited": true
+   },
+   {
+    "version": "r8",
+    "prebuilt": true,
+    "preview": {
+     "text": "你回来了呀。我有件小事，想说给你听。",
+     "ok": true,
+     "milliseconds": 66.07,
+     "durationMs": 3738,
+     "digest": "91ce9e880390a29a"
+    },
+    "dynamic": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 6057.15,
+     "durationMs": 2238,
+     "digest": "3cc1ebb26e195dde"
+    },
+    "previousExited": true
+   },
+   {
+    "version": "r3",
+    "prebuilt": false,
+    "preview": {
+     "text": "你回来了呀。我有件小事，想说给你听。",
+     "ok": true,
+     "milliseconds": 7336.42,
+     "durationMs": 3460,
+     "digest": "e2e689a817770785"
+    },
+    "dynamic": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 1237.61,
+     "durationMs": 1980,
+     "digest": "1558e10d319ba56a"
+    },
+    "previousExited": true
+   }
+  ],
+  "handoff": {
+   "delayMs": 150,
+   "signalMs": 0.1,
+   "workerReused": true,
+   "busyRetries": 1,
+   "waitForNextMs": 6485.02,
+   "next": {
+    "text": "你想坐在这里吗？",
+    "ok": true,
+    "milliseconds": 1477.89,
+    "durationMs": 1578,
+    "digest": "2f8df1e58117cc9c"
+   }
+  },
+  "handoff7": {
+   "delayMs": 150,
+   "signalMs": 0.07,
+   "workerReused": true,
+   "busyRetries": 1,
+   "waitForNextMs": 6815.15,
+   "next": {
+    "text": "你想坐在这里吗？",
+    "ok": true,
+    "milliseconds": 1805.85,
+    "durationMs": 1328,
+    "digest": "68806e8cdd9da40a"
+   }
+  },
+  "smoke": [
+   {
+    "version": "r8",
+    "cold": {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 8130.37,
+     "durationMs": 2238,
+     "digest": "3cc1ebb26e195dde"
+    },
+    "stops": [
+     {
+      "delayMs": 180,
+      "stopMs": 14.56,
+      "workerReused": true,
+      "next": {
+       "text": "你想坐在这里吗？",
+       "ok": true,
+       "milliseconds": 800.03,
+       "durationMs": 1578,
+       "digest": "2f8df1e58117cc9c"
+      }
+     }
+    ],
+    "peakWorkingSetMiB": 600.1,
+    "workingSetMiB": 506.2,
+    "peakCommitMiB": 598.2,
+    "preview": {
+     "text": "你回来了呀。我有件小事，想说给你听。",
+     "ok": true,
+     "milliseconds": 29.36,
+     "durationMs": 3738,
+     "digest": "91ce9e880390a29a"
+    }
+   }
+  ]
+ },
+ "readbackArchive": {
+  "sha256": "4cef8ea129370591b9c190d6689153d6d258ba9d33c9748d1f75f0dfb92dd493",
+  "bytes": 52642755
+ }
+}

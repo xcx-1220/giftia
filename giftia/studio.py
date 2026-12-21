@@ -11,7 +11,7 @@ from uuid import uuid4
 from .growth import quiet_context
 from .formation import ABOUT, RETRACT, MODES, alternatives
 from .provenance import fingerprint, forget_anchors
-from . import reading_path, hobby_practice, shared_reading, studio_archive
+from . import reading_path, hobby_practice, interests, shared_reading, studio_archive
 from .hobbies import Hobbies, asks_hobby
 from .library import LIBRARY
 from .projects import Portfolio, asks_project
@@ -197,9 +197,15 @@ class Studio:
     def require_access(self):
         """编辑器和内部读接口都只属于创建它的那一任。每次公开读取复核一次，不逐页查询。"""
         j = self.journal
+        if getattr(j, "season", "") == "closed":
+            raise PermissionError("书房目前不可用。")
         try:
             if current_key := getattr(j, "current_key", None):
-                bound = current_key() == j.state.key
+                live = current_key()
+                if not live and j.store.meta_get("studio_revision", "") != self.revision:
+                    # 长时间离开，重新安排日程后，旧视图已经过期。跨越寿命阶段时也只报告过期。
+                    raise Stale
+                bound = live == j.state.key
             else:
                 # 独立构造 Journal 的调用方没有回调，按实际的会话结构重建当前私聊键。
                 from .conversation import Conversation, period
@@ -289,6 +295,11 @@ class Studio:
         self.require_access()
         return self.reading.progress()
 
+    def wish(self):
+        self.require_access()
+        if not self.unverified:
+            return interests.wish(self.hobbies)
+
     def set_decision_seed(self, seed, *, learn=None):
         """仅供本地隔离回放。可在同一条轨迹中途切换机会，不改已经做过的事。"""
         hobby_practice.set_seed(self.hobbies, seed, learn)
@@ -364,6 +375,7 @@ class Studio:
         portfolio["projects"].extend(self.hobbies.view())
         portfolio["projects"].sort(key=lambda p: p["updated"], reverse=True)
         return {"version": self.version, "revision": self.revision, "items": items, "model": model, "outlook": outlook,
+                "keepsakesEnabled": self.hobbies.corner.enabled, "keepsake": self.hobbies.corner.view(),
                 **({"archiveUnavailable": True} if self.unverified else {}),
                 **portfolio, "hobbiesEnabled": self.hobbies.enabled, "hobbiesPaused": self.hobbies.paused,
                 "links": self.links, "linksAvailable": self.mind.reading_links,
@@ -376,18 +388,23 @@ class Studio:
 
     def room(self):
         """仅返回已完成的页码、稿件坐标和桌面物件。房间不需要整本书或对话片段。"""
+        from .life_journal import parse_time
         self.require_access()
         state = rhythm(self.now, feelings=self.mind.feelings_at(self.now))
         data = {"version": self.version, "revision": self.revision, "phase": state.phase, "energy": state.energy,
-                "hour": self.now.hour, "bookmark": None, "draft": None}
+                "hour": self.now.hour, "bookmark": None, "draft": None, "shelf": [], "trail": None,
+                "keepsakesEnabled": self.hobbies.corner.enabled, "keepsake": None}
         if not can_work(self.rules):
             data.update(self.portfolio.room(state, []))
             return data
         recent = {"bookmark": "", "draft": ""}
+        data.update(shelf=self.reading.shelf(), keepsake=self.hobbies.corner.view(), trail=interests.recent(self.hobbies))
         for item in self._items:
-            if item["state"] not in ("active", "complete"):
+            if not self.reading.available(item):
                 continue
             for index, s in enumerate(item["steps"]):
+                if parse_time(s["at"], self.now) > self.now:
+                    continue
                 if s["kind"] in ("read", "again"):
                     slot, hint = "bookmark", f"第 {s['page']} 页"
                 elif s["kind"] in ("poem", "story") and can_work(self.rules, True):
@@ -412,6 +429,10 @@ class Studio:
                 or self.version != payload.get("version")):
             raise Stale
         action = payload.get("action")
+        if action in ("keepsake", "keepsakes"):
+            self.hobbies.corner.change(payload, Stale)
+            self.save()
+            return self.view(model)
         if isinstance(action, str) and (action == "projects" or action.startswith("project_")):
             if self.hobbies.handles(payload):
                 self.hobbies.change(payload, Stale)
@@ -613,7 +634,8 @@ class Studio:
             if taste and key == "steady":
                 preference = taste[-1].key
                 proof.append(evidence(taste[-1]))
-            note = think(book[page-1], notes, preference, bool(revisit))
+            note = think(book[page-1], notes, preference, bool(revisit),
+                         tie_break=lambda tied: self.reading.pick_line(item, book[page-1], tied))
             if revisit:
                 note["note"] += " 之前的问题还可以换一种读法。"
                 if feedback == "reread":
@@ -686,6 +708,8 @@ class Studio:
         if (not quiet_context(u) and not self.mind.pending_repair and not alternatives(text)
                 and decision.action in ("", "motive", "future", "uncertain", "activity", "daily",
                                         "no_activity", "frank", "preference", "reflect")):
+            if local := self.hobbies.corner.cue(text) or interests.cue(self.hobbies, text):
+                return local, ""
             if reading := self.reading.cue(text):
                 return reading
             if work := self.hobbies.duets.cue(text) or self.hobbies.preference(text):
