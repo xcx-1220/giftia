@@ -12,7 +12,9 @@ PWA = ("web/.well-known/assetlinks.json", "web/manifest.json", "web/icons/icon-1
 HARNESS = ("package.json", "package-lock.json", ".npmrc", "profile.patch.yml", "document.patch.yml",
            "development.patch.yml", "stage5_cloud.sh", "stage5_live_cloud.sh", "r2_cloud.sh", "r2_cutover.sh",
            "verify_stage4_browser.js", "native_ui_deploy.sh", "web/isla-0659c342.webp",
-           "voice_sources/short.json", "attunement_examples.txt", "attunement_holdout.txt", "attunement_transfer.txt")
+           "web/xiyin-avatar-9a44addc.webp", "web/xiyin-window-8471cd39.webp",
+           "voice_sources/short.json", "attunement_examples.txt",
+           "attunement_holdout.txt", "attunement_transfer.txt")
 
 
 def file_mode(info):

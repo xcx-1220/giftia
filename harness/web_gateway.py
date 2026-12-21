@@ -30,11 +30,11 @@ import web_voice
 from web_studio import StudioRequests
 
 COOKIE = "isla_fixture"
-ARTWORK = "/isla-0659c342.webp"
+ARTWORK = ("/isla-0659c342.webp", "/xiyin-avatar-9a44addc.webp", "/xiyin-window-8471cd39.webp")
 ASSETS = {"/": ("index.html", "text/html"), "/chat.js": ("chat.js", "text/javascript"),
           "/room.css": ("room.css", "text/css"), "/room.js": ("room.js", "text/javascript"),
           "/listening.js": ("listening.js", "text/javascript"), "/mic-worklet.js": ("mic-worklet.js", "text/javascript"),
-          ARTWORK: (ARTWORK[1:], "image/webp"),
+          **{name: (name[1:], "image/webp") for name in ARTWORK},
           "/chat.css": ("chat.css", "text/css"), "/sw.js": ("sw.js", "text/javascript")}
 PWA_ASSETS = {"/.well-known/assetlinks.json": "application/json",
               "/manifest.json": "application/manifest+json",
@@ -293,7 +293,7 @@ class WebGateway(Gateway):
                          else f"{content_type}; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         cache_policy = "no-store"
-        if code == 200 and self.path == ARTWORK and content_type == "image/webp":
+        if code == 200 and self.path in ARTWORK and content_type == "image/webp":
             cache_policy = "public, max-age=31536000, immutable"
         elif content_type == "text/html":
             # Keep the login page and offline shell identical to the reviewed file through the CDN.

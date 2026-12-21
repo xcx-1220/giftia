@@ -26,7 +26,9 @@ RELEASES = DATA / "releases"
 MANIFEST = STATE / "release.json"
 ORIGIN = "https://giftia.icu"
 LOOPBACK = "http://127.0.0.1:8111"
+WINDOW_ART = ("xiyin-avatar-9a44addc.webp", "xiyin-window-8471cd39.webp")
 ASSETS = {"/": "index.html", "/chat.css": "chat.css", "/chat.js": "chat.js", "/sw.js": "sw.js",
+          **{"/" + name: name for name in WINDOW_ART},
           "/isla-0659c342.webp": "isla-0659c342.webp", "/room.css": "room.css", "/room.js": "room.js",
           "/listening.js": "listening.js", "/mic-worklet.js": "mic-worklet.js"}
 IDENTITY_FILES = (Path("giftia/identity.py"), Path("giftia/push.py"), Path("web/manifest.json"),
@@ -174,7 +176,8 @@ def restore_code(folder):
     marks = json.loads((folder / "files.json").read_text(encoding="utf-8"))
     required = {str(item) for item in FILES}
     with_defaults = required | {str(item) for item in DEFAULTS}
-    pre_seventh = required - {str(item) for item in SEVENTH_FILES}
+    before_window_art = required - {"harness/web/" + name for name in WINDOW_ART}
+    pre_seventh = before_window_art - {str(item) for item in SEVENTH_FILES}
     pre_growth = pre_seventh - {str(item) for item in GROWTH_FILES}
     pre_companion = pre_growth - {str(item) for item in COMPANION_FILES}
     pre_voice = pre_companion - {str(item) for item in VOICE_FILES}
@@ -187,7 +190,8 @@ def restore_code(folder):
     phase_one = phase_two - {"giftia/appraisal.py", "giftia/psyche.py", "giftia/psyche_history.py", "giftia/motivation.py"}
     legacy = phase_one - {"giftia/dialogue.py", "giftia/inner_life.py", "giftia/retrieval.py"}
     compatible = legacy - {"harness/serve_release.py"}
-    if set(marks) not in (required, with_defaults, pre_seventh, pre_seventh | {str(item) for item in DEFAULTS},
+    if set(marks) not in (required, with_defaults, before_window_art, before_window_art | {str(item) for item in DEFAULTS},
+                          pre_seventh, pre_seventh | {str(item) for item in DEFAULTS},
                           pre_growth, pre_growth | {str(item) for item in DEFAULTS},
                           pre_companion, pre_companion | {str(item) for item in DEFAULTS},
                           pre_voice, pre_voice | {str(item) for item in DEFAULTS},

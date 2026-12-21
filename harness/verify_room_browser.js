@@ -81,7 +81,9 @@ async page => {
     await p.getByLabel('会话凭据').fill(f.owner);
     await click('#enter');
     await wait('#open-room');
+    check(await p.locator('#window-painting').getAttribute('href') === null, 'Closed room fetched the portrait');
     await click('#open-room');
+    await wait('#room[data-painted=true] #window-painting');
     await wait('.read-reply');
     if (f.timing) {
       // Real page capture → independent recognizer → scripted offline text → synthesis → playing.
@@ -147,6 +149,12 @@ async page => {
       check(before === reads() && !await visible('#end-speech') && !errors.length, 'Late reply played over partner');
       await reset();
       return {status:'PASS',times,overlapSilent:true};
+    }
+    for (const [control, target] of [['#room-bookmark', '.marked-card .source-page[open]'],
+                                     ['#room-draft', '.marked-card.manuscript .study-quote']]) {
+      await click(control);
+      await wait('#reader[open] ' + target);
+      await click('#reader [aria-label="关闭书架"]');
     }
     await p.emulateMedia({reducedMotion:'reduce'});
     await wait('#room[data-still="true"]');

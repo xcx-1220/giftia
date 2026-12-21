@@ -7,15 +7,16 @@ HERE = Path(__file__).resolve().parent
 
 
 def build():
-    html = (HERE / "web/index.html").read_text(encoding="utf8")
-    svg = html[html.index('<svg id="window-art"'):].split('</svg>',1)[0]+'</svg>'
+    # Keep the original two test subjects independent of the live window artwork.
+    source = HERE / "evaluation/room"
+    svg = (source / "window-v16.svg").read_text(encoding="utf8")
     end = svg.index('<path d="M-40 520')
     body = svg[svg.index('<g class="sitter">'):end]
     canvas = ('<foreignObject width="500" height="640" id="gl-layer" style="display:none">'
               '<canvas xmlns="http://www.w3.org/1999/xhtml" width="500" height="640"></canvas></foreignObject>')
     scene = svg[:end]+canvas+svg[end:]
-    css = (HERE / "web/room.css").read_text(encoding="utf8").split(".mic-dock {")[0]
-    spatial = (HERE / "evaluation/room/spatial.js").read_text(encoding="utf8")
+    css = (source / "window-v16.css").read_text(encoding="utf8")
+    spatial = (source / "spatial.js").read_text(encoding="utf8")
     print("Additional compressed bytes ignoring common scenery, controls and runtime",
           len(compress(body.encode(), 9)), len(compress(spatial.encode(), 9)))
     template = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">

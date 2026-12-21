@@ -15,7 +15,7 @@ from role_service import RoleService
 from stage1 import Lab, SOURCE
 from stage5_probe import prepare
 from verify import require
-from verify_r2_release import TLSProxy, client, run_candidate, tls_proxy
+from verify_r2_release import TLSProxy, client, run_candidate, tls_proxy, verify_assets
 from verify_stage4 import OWNER
 
 
@@ -37,6 +37,9 @@ class SwitchableOrigin(TLSProxy):
         assets = {'/': ('index.html', 'text/html'), '/index.html': ('index.html', 'text/html'),
                   '/sw.js': ('sw.js', 'text/javascript'), '/app.js': ('app.js', 'text/javascript'),
                   '/chat.js': ('chat.js', 'text/javascript'), '/chat.css': ('chat.css', 'text/css'),
+                  '/room.js': ('room.js', 'text/javascript'), '/room.css': ('room.css', 'text/css'),
+                  '/listening.js': ('listening.js', 'text/javascript'),
+                  '/mic-worklet.js': ('mic-worklet.js', 'text/javascript'),
                   '/isla-0659c342.webp': ('isla-0659c342.webp', 'image/webp'),
                   '/push.js': ('push.js', 'text/javascript'),
                   '/style.css': ('style.css', 'text/css'), '/manifest.json': ('manifest.json', 'application/json'),
@@ -128,6 +131,9 @@ BROWSER = r"""async page => {
     await current.locator('#presence-dialog[open]').waitFor({timeout: 5000});
     await current.getByRole('button', {name:'关闭声音与表情设置'}).click();
     await current.locator('.portrait').evaluate(image => image.decode());
+    await current.locator('#open-room').click();
+    await current.locator('#room[data-painted=true]').waitFor({timeout:5000});
+    await current.locator('#open-room').click();
     const studio = await current.evaluate(async () => {
       const session = await (await fetch('/api/web/state')).json();
       const call = (opts, view = session.conversation) => fetch('/api/web/studio', {
@@ -165,7 +171,7 @@ BROWSER = r"""async page => {
     await context.setOffline(false);
     await current.getByText('搭档 · 隔离会话', {exact:true}).waitFor();
     return {studio, updatedLegacyWorker:true, previousCache:fixture.previousCache, currentCache:fixture.currentCache,
-      priorSessionRetained:fixture.previousHarness, shortcuts:true,
+      priorSessionRetained:fixture.previousHarness, shortcuts:true, windowPortrait:true,
       coldOpen:true, coldNewShell, offlineShell:true, recoveredSession:true, cachedApiResponses:0};
   } finally {
     await context.close();
@@ -230,6 +236,7 @@ const {chromium} = require(process.argv[2]);
                 require(result.returncode == 0, result.stderr or result.stdout)
                 evidence = json.loads(result.stdout)
                 require(evidence['coldOpen'] and evidence['recoveredSession'], 'Missing cache transition evidence')
+                verify_assets(client(origin, cert))
                 (root / 'browser-cache-result.json').write_text(result.stdout, encoding='utf-8')
                 print(result.stdout.strip())
             finally:

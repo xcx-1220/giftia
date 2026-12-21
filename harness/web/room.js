@@ -18,7 +18,19 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const marks = ['bookmark', 'draft'];
   const motion = byId('window-art');
+  const painting = byId('window-painting');
   const lip = byId('lip-sync');
+  // Keep the login screen and text-only chat light. A failed load leaves the familiar cover in place.
+  painting.addEventListener('load', () => { panel.dataset.painted = 'true'; });
+  painting.addEventListener('error', () => {
+    panel.dataset.painted = 'false';
+    painting.removeAttribute('href');
+  });
+  function showPortrait() {
+    if (!panel.hidden && !painting.hasAttribute('href')) {
+      painting.setAttribute('href', painting.dataset.src);
+    }
+  }
   let view = null;
   let sequence = 0;
   let previous = 0;
@@ -56,9 +68,11 @@
   }
   function look(posture, duration=0) {
     clearTimeout(lookTimer);
+    lookTimer = null;
     if (panel.hidden) return;
     panel.dataset.look = posture;
     if (duration) lookTimer = setTimeout(() => {
+      lookTimer = null;
       if (!activeSpeech) gaze();
     }, duration);
   }
@@ -145,7 +159,7 @@
         target.querySelector('small').textContent = view[key]?.hint || '';
         target.title = view[key] ? view[key].title + ' · ' + view[key].hint : '';
       }
-      if (first && !activeSpeech) gaze();
+      if (!activeSpeech && (first || !lookTimer)) gaze();
     } catch (e) {
       if (!current()) return;
       wipe();
@@ -167,6 +181,7 @@
       inFlight = false;
       wipe();
     } else {
+      showPortrait();
       refresh(true);
       timer = setInterval(refresh, 15000);
     }
@@ -350,6 +365,7 @@
   for (const key of marks) byId('room-' + key).addEventListener('click', () => visit(key));
   byId('room-shelf').addEventListener('click', () => visit('shelf'));
   reduced.addEventListener('change', syncMotion);
+  window.addEventListener('online', showPortrait);
   window.addEventListener('offline', () => { invalidate(); silent(); stopReading(); });
   window.addEventListener('pagehide', () => { silent(); invalidate(); });
   document.addEventListener('visibilitychange', () => {
