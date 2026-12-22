@@ -88,6 +88,8 @@ const voices = [
     hint:'浅夏试着把重音、换气和句尾读得自然些。点停止会中止后续合成。'},
   {voiceURI:'xiyin-zh-r8', version:'r8', flag:'voiceEighth', name:'晚汐（第八版试用）', gain:.84, cancellable:true,
     hint:'晚汐试着把短答读得轻一些，让前后两句的语气接起来。点停止会中止后续合成。'},
+  {voiceURI:'xiyin-zh-r9', version:'r9', flag:'voiceNinth', name:'轻汀（第九版试用）', gain:.84, cancellable:true,
+    hint:'轻汀试着让短答和后面的解释连在一起，换气时也可以叫停。'},
 ];
 let availableVoices = [];
 const chosenSound = () => availableVoices.find(v => v.voiceURI === byId('voice-choice').value);
@@ -104,6 +106,9 @@ let activeSpeech = null;
 // Device-only playback progress. It cannot tell us whether a person actually heard anything.
 const playback = new Map();
 let pendingReading = null;
+// A reply can still arrive after mute, a voice change or a manual stop. Opting
+// back in only applies to future messages, even while the old text is pending.
+let pendingVoice = null;
 let nextMotion = null;
 let voiceList = [];
 let speechGeneration = 0;
@@ -139,6 +144,9 @@ function face(expression, gesture = 'still') {
 }
 
 function speechControls() {
+  // Keep the live region quiet during an ordinary breath. A screen reader
+  // should announce preparation only at startup or after a real delay.
+  const waiting = activeSpeech?.loading && (!activeSpeech.started || activeSpeech.slowPart);
   for (const control of timeline.querySelectorAll('.read-reply')) {
     const key = control.dataset.read;
     const playing = activeSpeech?.id === key;
@@ -150,8 +158,8 @@ function speechControls() {
     }
     control.setAttribute('aria-pressed', String(playing));
     control.setAttribute('aria-label', playing ? '停止朗读' : '朗读这条回复');
-    control.title = playing ? (activeSpeech.loading ? '正在合成，点此停止' : '停止朗读') : '朗读这条回复';
-    control.setAttribute('aria-busy', String(playing && !!activeSpeech.loading));
+    control.title = playing ? (waiting ? '正在准备声音，点此停止' : '停止朗读') : '朗读这条回复';
+    control.setAttribute('aria-busy', String(playing && !!waiting));
     control.hidden = !voiceList.length;
   }
   const inChat = activeSpeech && activeSpeech.id !== 'preview';
@@ -163,7 +171,7 @@ function speechControls() {
     if (badge.firstChild?.dataset.expression !== expression) badge.replaceChildren(face(expression));
     dock.dataset.playing = String(!activeSpeech.loading && !activeSpeech.pausing && !activeSpeech.held);
     const label = activeSpeech.held ? '朗读已暂停，后面还没读完' :
-      activeSpeech.loading ? '正在准备声音…' : speakerName + '正在朗读';
+      waiting ? '正在准备声音…' : speakerName + '正在朗读';
     if (byId('speech-progress').textContent !== label) byId('speech-progress').textContent = label;
   } else {
     byId('speaking-face').replaceChildren();
@@ -174,6 +182,7 @@ function speechControls() {
 
 function stopReading(completed = false) {
   speechGeneration++;
+  pendingVoice = null;
   if (!activeSpeech) return;
   const old = activeSpeech;
   activeSpeech = null;
@@ -190,6 +199,9 @@ function stopReading(completed = false) {
   old.continuePlayback?.();
   old.continuePlayback = null;
   clearTimeout(old.timer);
+  clearTimeout(old.delayNotice);
+  old.endPause?.();
+  old.endPause = null;
   if (old.audio) {
     old.controller.abort();
     old.audio.onended = old.audio.onerror = old.audio.onplaying = null;
@@ -268,7 +280,8 @@ function hostSpeech(id, profile, generation, unavailable) {
   }
   activeSpeech = job;
   speechControls();
-  const current = () => generation === speechGeneration && job.view === conversation && !controller.signal.aborted && !document.hidden;
+  const current = () => job === activeSpeech && generation === speechGeneration && job.view === conversation &&
+    !controller.signal.aborted && !document.hidden && navigator.onLine;
   // 留出最多一个分句的预取空间。退出、撤回、切换页面或新输入都会让旧任务失效。
   async function fetchPart(part) {
     const value = id === 'preview' ? {preview: true} : {id, part};
@@ -295,9 +308,15 @@ function hostSpeech(id, profile, generation, unavailable) {
     }
     return null;
   }
-  async function play(part, pendingPart) {
+  async function play(part, pendingPart, resumeAt = 0) {
     if (!current()) return;
     job.loading = true;
+    job.slowPart = false;
+    if (part > 0) job.delayNotice = setTimeout(() => {
+      if (!current() || !job.loading) return;
+      job.slowPart = true;
+      speechControls();
+    }, 900);
     speechControls();
     const result = await pendingPart;
     if (!current()) return;
@@ -305,13 +324,19 @@ function hostSpeech(id, profile, generation, unavailable) {
     job.url = URL.createObjectURL(result.blob);
     job.part = part;
     job.held = Boolean(job.waitForResume);
+    // Reuse the unlocked player. Decode the *one* prefetched part during the
+    // intended pause, counting from ended, not from when the response arrived.
+    // No second element can start up after a stop or a change of conversation.
+    audio.preload = 'auto';
     audio.src = job.url;
     audio.preservesPitch = true;
     audio.playbackRate = speed * pace;
-    audio.onerror = unavailable;
+    const livePart = () => current() && job.part === part && Boolean(job.url);
+    audio.onerror = error => { if (livePart()) unavailable(error); };
     let next;
     audio.onended = () => {
-      if (!current()) return;
+      if (!livePart()) return;
+      const afterPause = performance.now() + result.pause / speed;
       job.clip = null;
       if (result.more) window.XiyinRoom?.breath(result.pause / speed);
       job.played = part + 1;
@@ -319,15 +344,28 @@ function hostSpeech(id, profile, generation, unavailable) {
       job.url = null;
       if (!result.more) { stopReading(true); return; }
       job.pausing = true;
-      speechControls();
-      job.timer = setTimeout(() => play(part + 1, next).catch(unavailable), result.pause / speed);
+      play(part + 1, next, afterPause).catch(unavailable);
     };
     audio.onplaying = () => {
-      if (!current() || job.waitForResume) { audio.pause(); return; }
+      if (!livePart()) return;
+      if (job.waitForResume) { audio.pause(); return; }
       if (!job.started && id !== 'preview') window.XiyinMic?.firstSound();
-      if (job.clip) window.XiyinRoom?.respond({expression:profile.expression});
+      if (!job.clip) {
+        // A decoded but unheard part must not move her lips or restart a gesture.
+        job.clip = {blob:result.blob, feeling:profile.expression};
+        window.XiyinRoom?.sound(job);
+        if (result.more) next = fetchPart(part + 1).catch(() => null);
+      } else window.XiyinRoom?.respond({expression:profile.expression});
       job.started = true;
     };
+    const left = resumeAt - performance.now();
+    if (left > 0) {
+      await new Promise(resolve => {
+        job.endPause = resolve;
+        job.timer = setTimeout(resolve, left);
+      });
+      job.endPause = job.timer = null;
+    }
     while (current()) {
       if (job.waitForResume) await new Promise(resolve => { job.continuePlayback = resolve; });
       if (!current()) return;
@@ -336,16 +374,12 @@ function hostSpeech(id, profile, generation, unavailable) {
         if (error.name !== 'AbortError' || !job.waitForResume) throw error;
       }
     }
-    if (!current()) return;
-    // Keep just the current audio element's in-memory blob so reopening the window
-    // mid-sentence can pick up at the live playback position without another request.
-    job.clip = {blob:result.blob, feeling:profile.expression};
-    window.XiyinRoom?.sound(job);
+    if (!livePart()) return;
+    clearTimeout(job.delayNotice);
     job.loading = false;
     job.pausing = Boolean(job.waitForResume);
     if (job.pausing) audio.pause();
     speechControls();
-    if (result.more) next = fetchPart(part + 1).catch(() => null);
   }
   play(0, fetchPart(0)).catch(unavailable);
 }
@@ -444,13 +478,14 @@ function configurePresentation() {
 function newReplies(incoming) {
   const requested = incoming.find(item => item.id === pendingReading);
   if (!requested) return;
-  if (['cancelled', 'failed'].includes(requested.status)) pendingReading = null;
+  if (['cancelled', 'failed'].includes(requested.status)) pendingVoice = pendingReading = null;
   if (requested.status !== 'ready') return;
-  pendingReading = null;
+  const read = pendingVoice === requested.id;
+  pendingVoice = pendingReading = null;
   if (document.hidden || !isPartner || requested.attachmentId || window.XiyinRoom?.isCompanion?.()) return;
   nextMotion = requested.id;
-  window.XiyinRoom?.respond(requested.presence);
-  if (byId('auto-speak').checked && !activeSpeech && !presenceDialog.open && !window.XiyinMic?.busy() &&
+  window.XiyinRoom?.respond(requested.presence, String(requested.reply || '').trim().length >= 72);
+  if (read && byId('auto-speak').checked && !activeSpeech && !presenceDialog.open && !window.XiyinMic?.busy() &&
       !window.XiyinWorkshop?.playing()) {
     readAloud(requested.id, requested.reply, requested.presence);
   }
@@ -622,6 +657,7 @@ function setSession(connected) {
   byId('open-files').hidden = !connected;
   byId('identity').hidden = !connected;
   if (connected) return;
+  window.XiyinWorkshop?.revokeDraft?.();
   returnFocus = null;
   window.XiyinMic?.reset();
   window.XiyinRoom?.reset();
@@ -1062,6 +1098,7 @@ function renderStudio(id) {
   const current = data.items.find(item => item.id === (id?.bookId || id));
   const top = node('div', 'study-bar');
   studioBox.replaceChildren(top);
+  if (id?.inquiry && !id.bookId && window.XiyinTogether?.inquiry?.(top, data, id.inquiry)) return;
   if (id?.projectId && window.XiyinRoom?.project?.(top, data, id.projectId, id.number, id.duet)) return;
   if (id?.bookId && current && window.XiyinTogether?.page(top, current, id)) return;
   if (!current) {
@@ -1084,6 +1121,7 @@ function renderStudio(id) {
     }
     intro.append(shortcuts);
     studioBox.append(intro);
+    window.XiyinTogether?.questions?.(studioBox, data);
     if (!data.canRead || !data.canWrite) studioBox.append(node('p', 'study-hint', '日常里的阅读或写作已暂停，可以在对话中恢复。'));
     window.XiyinRoom?.projects?.(studioBox, data);
     for (const entry of [...data.items].reverse()) {
@@ -1100,14 +1138,18 @@ function renderStudio(id) {
     return;
   }
   const act = (action, args = {}) => {
-    if (data === studioData && top.isConnected) loadStudio({id:current.id, action, ...args}, action === 'remove' ? null : current.id);
+    if (data !== studioData || !top.isConnected || !isPartner || studioBox.inert || document.hidden ||
+        reader.hasAttribute('data-checking') || !navigator.onLine) return;
+    const aim = action === 'reading_browse' ? {bookId:current.id,browsing:true} : action === 'remove' ? null : current.id;
+    loadStudio({id:current.id, action, ...args}, aim);
   };
   top.append(button('‹ 回到书房', () => renderStudio()), button('刷新进度', () => loadStudio(null, current.id)));
   studioBox.append(node('h3', 'study-title', current.title));
-  const reading = window.XiyinTogether?.summary(current, act);
+  const reading = window.XiyinTogether?.summary(current, act, id?.browsing);
   if (reading) studioBox.append(reading);
   else studioBox.append(node('p', 'study-hint', current.status + ' · 第 ' + current.read + ' / ' + current.pages + ' 页'),
     studyPanel('翻看原文', node('p', 'study-text', current.text)));
+  window.XiyinTogether?.questions?.(studioBox, data, current.id);
   const controls = node('div', 'study-actions');
   const stopped = ['pause', 'abandon', 'shelved'].includes(current.state);
   if (stopped) controls.append(button('重新拾起', () => act('resume')));
@@ -1282,13 +1324,13 @@ byId('discuss').addEventListener('click', () => {
   addQuote('《' + book.title + '》里有一段：“' + book.pages[bookmarks.get(book)] + '”');
 });
 
-function addQuote(quote) {
+function addQuote(quote, ask = true) {
   const draft = message.value;
   if (selection && draft.trim()) {
     readerStatus.textContent = '有一条还没发出的 PDF 问题，请先处理草稿再切回普通聊天。';
     return;
   }
-  const next = draft ? draft + '\n' + quote : quote + '\n你读到这里，会怎么想？';
+  const next = draft ? draft + '\n' + quote : ask ? quote + '\n你读到这里，会怎么想？' : quote;
   if (draft.includes(quote) || next.length > message.maxLength) {
     readerStatus.textContent = draft.includes(quote) ? '这段已经在草稿里了。' : '加上这段会超出字数，请先缩短草稿。';
     return;
@@ -1299,6 +1341,7 @@ function addQuote(quote) {
   window.XiyinRoom?.exitDesk?.();
   message.focus();
   message.setSelectionRange(next.length, next.length);
+  return true;
 }
 
 function setConnection(interrupted) {
@@ -1381,10 +1424,17 @@ async function refresh({waitFor = ''} = {}) {
       updateVoices();
     }
     if (historyRevision !== null && historyRevision !== state.historyRevision) {
+      // A silent withdrawal can leave ids, text and even the current account
+      // unchanged. Discard *all* renditions, including decoded/paused ones.
+      // Only the pending local request can yield a fresh read, authenticated
+      // against the new view. A previous mute already cleared pendingVoice.
+      const expected = pendingVoice && pendingVoice === pendingReading &&
+        !items.some(row => row.id === pendingVoice && row.status === 'ready') ? pendingVoice : null;
       stopReading();
       playback.clear();
       window.XiyinMic?.close();
       window.XiyinRoom?.invalidate();
+      if (expected && pendingReading === expected) pendingVoice = expected;
       if (openMemorySource) source.close();
       if (historyDialog.open) historyDialog.close();
     }
@@ -1404,12 +1454,17 @@ async function refresh({waitFor = ''} = {}) {
     setSession(true);
     window.XiyinMic?.update(isPartner && state.speechInput === true);
     window.XiyinRoom?.update(isPartner, state.studioRevision);
+    window.XiyinWorkshop?.verified?.(isPartner ? state.studioRevision : null);
     if (signature !== lastSnapshot) {
+      // A withdrawal or correction can keep the same turn id. Stop both the
+      // current rendition and its prefetch, and forget the obsolete progress.
+      const changed = id => {
+        const found = state.items.find(item => item.id === id);
+        return found?.status !== 'ready' || found.reply !== items.find(item => item.id === id)?.reply;
+      };
+      if (activeSpeech && activeSpeech.id !== 'preview' && changed(activeSpeech.id)) stopReading();
+      for (const id of playback.keys()) if (changed(id)) playback.delete(id);
       items = state.items;
-      for (const id of playback.keys()) {
-        if (!items.some(item => item.id === id && item.status === 'ready')) playback.delete(id);
-      }
-      if (activeSpeech && activeSpeech.id !== 'preview' && !items.some(item => item.id === activeSpeech.id)) stopReading();
       newReplies(items);
       lastSnapshot = signature;
       if (openAttachment && !items.some(item => item.kind === 'attachment' && item.id === openAttachment)) {
@@ -1838,6 +1893,7 @@ composer.addEventListener('submit', async event => {
   stopReading();
   window.XiyinRoom?.thinking();
   pendingReading = isPartner && !attachmentId ? pending.requestId : null;
+  pendingVoice = byId('auto-speak').checked && voiceList.length ? pendingReading : null;
   byId('notice').textContent = '';
   render();
   try {

@@ -1,0 +1,3841 @@
+{
+ "source": "synthetic only, no chat model, no external service, no human listener or physical device",
+ "release": {
+  "name": "xiyin-nano-zh-ort-1.28.0-r9",
+  "base": "226f0c52439f9c39488bdc8aaa4797d245ec7ac6525af130e848fbb865ee2860",
+  "target": "8cdfe420150f30a1a34073c3b168c2925ef167c2226cdfbe3c1a078f87103e07",
+  "adapter": "f8ef359b8b49268a63caee23a9ff96478b060bea58c42ae7a6883a6b34fdd165",
+  "codes": "1a08066c6e9fd0b74b7bd2ed8cc5d5c657d259febd4544cf80941d3c106eeb8a",
+  "audio": "305ade6551b655d9e46cdbc5011d94799cd05aa5a4848a54deb79f98f873c780",
+  "manifest": "eeeb5b4c1ce74513eb41cb01eb30ad6a9318cd86a07b02cfdaf9e78f1fceefb1",
+  "clips": 244,
+  "package": "d4a33857c73d75b3176b8c0b87ce984267cd8d35d7f0499cc86becc44501c01d",
+  "packageBytes": 12193450
+ },
+ "training": {
+  "script": "644bb93a1effc1c4f79f272149b1e67a48ba345fbf3daabd82b73fc0405f10fe",
+  "total": {
+   "train": 256,
+   "check": 64,
+   "dev": 64
+  },
+  "accepted": {
+   "train": 237,
+   "check": 58,
+   "dev": 58
+  },
+  "gain": 0.65,
+  "heads": [
+   {
+    "head": 0,
+    "baseline": 2.3804612159729004,
+    "fitted": 2.3655102252960205,
+    "epoch": 2
+   },
+   {
+    "head": 1,
+    "baseline": 3.501971483230591,
+    "fitted": 3.499208927154541,
+    "epoch": 1
+   },
+   {
+    "head": 2,
+    "baseline": 4.1247453689575195,
+    "fitted": 4.121695041656494,
+    "epoch": 1
+   },
+   {
+    "head": 3,
+    "baseline": 3.7683184146881104,
+    "fitted": 3.7617924213409424,
+    "epoch": 2
+   },
+   {
+    "head": 4,
+    "baseline": 4.494272708892822,
+    "fitted": 4.479715824127197,
+    "epoch": 1
+   },
+   {
+    "head": 5,
+    "baseline": 4.571639060974121,
+    "fitted": 4.561645984649658,
+    "epoch": 1
+   },
+   {
+    "head": 6,
+    "baseline": 4.720278263092041,
+    "fitted": 4.708806037902832,
+    "epoch": 2
+   },
+   {
+    "head": 7,
+    "baseline": 4.626354694366455,
+    "fitted": 4.614352226257324,
+    "epoch": 1
+   }
+  ],
+  "dev": [
+   {
+    "gain": 0,
+    "frames": 2114,
+    "examples": 58,
+    "loss": 4.023505,
+    "improved": 0,
+    "onset": 3.039377,
+    "release": 3.673131,
+    "focus_frames": 229,
+    "focus": 4.313785,
+    "rest": 3.98824,
+    "returns_frames": 294,
+    "returns": 4.496095,
+    "soft_onset_frames": 66,
+    "soft_onset": 2.935521,
+    "soft": 4.051607,
+    "soft_examples": 22,
+    "short": 3.88911,
+    "short_examples": 4
+   },
+   {
+    "gain": 0.25,
+    "frames": 2114,
+    "examples": 58,
+    "loss": 4.016898,
+    "improved": 56,
+    "onset": 3.006082,
+    "release": 3.667116,
+    "focus_frames": 229,
+    "focus": 4.30826,
+    "rest": 3.981502,
+    "returns_frames": 294,
+    "returns": 4.468904,
+    "soft_onset_frames": 66,
+    "soft_onset": 2.8908,
+    "soft": 4.045037,
+    "soft_examples": 22,
+    "short": 3.879911,
+    "short_examples": 4
+   },
+   {
+    "gain": 0.45,
+    "frames": 2114,
+    "examples": 58,
+    "loss": 4.013649,
+    "improved": 53,
+    "onset": 2.98466,
+    "release": 3.664993,
+    "focus_frames": 229,
+    "focus": 4.305684,
+    "rest": 3.978172,
+    "returns_frames": 294,
+    "returns": 4.452266,
+    "soft_onset_frames": 66,
+    "soft_onset": 2.861279,
+    "soft": 4.041894,
+    "soft_examples": 22,
+    "short": 3.875082,
+    "short_examples": 4
+   },
+   {
+    "gain": 0.65,
+    "frames": 2114,
+    "examples": 58,
+    "loss": 4.01217,
+    "improved": 52,
+    "onset": 2.968399,
+    "release": 3.663989,
+    "focus_frames": 229,
+    "focus": 4.304323,
+    "rest": 3.976678,
+    "returns_frames": 294,
+    "returns": 4.439987,
+    "soft_onset_frames": 66,
+    "soft_onset": 2.838321,
+    "soft": 4.040504,
+    "soft_examples": 22,
+    "short": 3.872267,
+    "short_examples": 4
+   },
+   {
+    "gain": 0.8,
+    "frames": 2114,
+    "examples": 58,
+    "loss": 4.012259,
+    "improved": 48,
+    "onset": 2.959524,
+    "release": 3.664608,
+    "focus_frames": 229,
+    "focus": 4.304164,
+    "rest": 3.976796,
+    "returns_frames": 294,
+    "returns": 4.434286,
+    "soft_onset_frames": 66,
+    "soft_onset": 2.825514,
+    "soft": 4.040749,
+    "soft_examples": 22,
+    "short": 3.871207,
+    "short_examples": 4
+   },
+   {
+    "gain": 1.0,
+    "frames": 2114,
+    "examples": 58,
+    "loss": 4.014091,
+    "improved": 42,
+    "onset": 2.952238,
+    "release": 3.667226,
+    "focus_frames": 229,
+    "focus": 4.305361,
+    "rest": 3.978705,
+    "returns_frames": 294,
+    "returns": 4.430649,
+    "soft_onset_frames": 66,
+    "soft_onset": 2.813942,
+    "soft": 4.042747,
+    "soft_examples": 22,
+    "short": 3.871992,
+    "short_examples": 4
+   }
+  ],
+  "check": [
+   {
+    "gain": 0,
+    "frames": 2142,
+    "examples": 58,
+    "loss": 4.029023,
+    "improved": 0,
+    "onset": 3.002396,
+    "release": 3.777381,
+    "focus_frames": 232,
+    "focus": 4.339538,
+    "rest": 3.991306,
+    "returns_frames": 281,
+    "returns": 4.463993,
+    "soft_onset_frames": 63,
+    "soft_onset": 2.863014,
+    "soft": 4.045429,
+    "soft_examples": 21,
+    "short": 3.72789,
+    "short_examples": 1
+   },
+   {
+    "gain": 0.65,
+    "frames": 2142,
+    "examples": 58,
+    "loss": 4.016844,
+    "improved": 53,
+    "onset": 2.928189,
+    "release": 3.764672,
+    "focus_frames": 232,
+    "focus": 4.333165,
+    "rest": 3.978422,
+    "returns_frames": 281,
+    "returns": 4.40296,
+    "soft_onset_frames": 63,
+    "soft_onset": 2.751958,
+    "soft": 4.032223,
+    "soft_examples": 21,
+    "short": 3.734679,
+    "short_examples": 1
+   }
+  ]
+ },
+ "tests": {
+  "r8": {
+   "pilot": {
+    "total": 16,
+    "firstPass": 13,
+    "usable": 15,
+    "firstMedian": 1.3446,
+    "betweenDb": 0.201,
+    "peak": 0.45169,
+    "gapMedian": 280,
+    "failures": [
+     15
+    ],
+    "deliveredParts": 19,
+    "seconds": 47.433,
+    "medianCharsPerSecond": 3.879,
+    "medianStartDb": -1.743,
+    "medianEndDb": -5.235,
+    "joins": 4,
+    "estimatedWaits": 2,
+    "maxEstimatedWaitMs": 1009,
+    "medianJoinMs": 223.5,
+    "archived": 24,
+    "fixedSegments": 2,
+    "dynamicFirstMs": {
+     "n": 13,
+     "median": 1373.3,
+     "p90": 3135.0
+    },
+    "failedLines": [
+     "吕老师也会来吗？"
+    ]
+   },
+   "blind": {
+    "total": 32,
+    "firstPass": 26,
+    "usable": 32,
+    "firstMedian": 1.04295,
+    "betweenDb": 0.148,
+    "peak": 0.60312,
+    "gapMedian": 230.0,
+    "failures": [],
+    "deliveredParts": 52,
+    "seconds": 130.86,
+    "medianCharsPerSecond": 3.989,
+    "medianStartDb": -1.542,
+    "medianEndDb": -5.323,
+    "joins": 20,
+    "estimatedWaits": 4,
+    "maxEstimatedWaitMs": 1245,
+    "medianJoinMs": 151.5,
+    "archived": 53,
+    "fixedSegments": 9,
+    "dynamicFirstMs": {
+     "n": 23,
+     "median": 1126.1,
+     "p90": 1920.4
+    },
+    "failedLines": []
+   },
+   "ordinary": {
+    "total": 6,
+    "firstPass": 4,
+    "usable": 6,
+    "firstMedian": 0.90955,
+    "betweenDb": null,
+    "peak": 0.42063,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 6,
+    "seconds": 8.648,
+    "medianCharsPerSecond": 3.892,
+    "medianStartDb": -1.244,
+    "medianEndDb": -8.161,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 8,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 6,
+     "median": 909.55,
+     "p90": 1684.5
+    },
+    "failedLines": []
+   },
+   "challenge": {
+    "total": 32,
+    "firstPass": 27,
+    "usable": 32,
+    "firstMedian": 1.08685,
+    "betweenDb": null,
+    "peak": 0.79818,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 32,
+    "seconds": 85.576,
+    "medianCharsPerSecond": 3.748,
+    "medianStartDb": -3.133,
+    "medianEndDb": -5.2,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 40,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 32,
+     "median": 1086.85,
+     "p90": 2059.2
+    },
+    "failedLines": []
+   },
+   "followup": {
+    "total": 24,
+    "firstPass": 18,
+    "usable": 24,
+    "firstMedian": 1.20145,
+    "betweenDb": 0.073,
+    "peak": 0.53293,
+    "gapMedian": 240.0,
+    "failures": [],
+    "deliveredParts": 32,
+    "seconds": 82.992,
+    "medianCharsPerSecond": 4.019,
+    "medianStartDb": -0.887,
+    "medianEndDb": -5.163,
+    "joins": 8,
+    "estimatedWaits": 2,
+    "maxEstimatedWaitMs": 111,
+    "medianJoinMs": 202.0,
+    "archived": 48,
+    "fixedSegments": 1,
+    "dynamicFirstMs": {
+     "n": 23,
+     "median": 1208.2,
+     "p90": 2324.5
+    },
+    "failedLines": []
+   },
+   "public": {
+    "total": 16,
+    "firstPass": 16,
+    "usable": 16,
+    "firstMedian": 0.00095,
+    "betweenDb": null,
+    "peak": 0.42953,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 16,
+    "seconds": 15.868,
+    "medianCharsPerSecond": 3.497,
+    "medianStartDb": -2.657,
+    "medianEndDb": -6.145,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 0,
+    "fixedSegments": 16,
+    "dynamicFirstMs": {
+     "n": 0,
+     "median": null,
+     "p90": null
+    },
+    "failedLines": []
+   },
+   "context": {
+    "total": 6,
+    "firstPass": 6,
+    "usable": 6,
+    "firstMedian": 0.7857,
+    "betweenDb": null,
+    "peak": 0.49316,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 6,
+    "seconds": 8.948,
+    "medianCharsPerSecond": 4.088,
+    "medianStartDb": -2.908,
+    "medianEndDb": -8.611,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 6,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 6,
+     "median": 785.7,
+     "p90": 831.3
+    },
+    "failedLines": []
+   },
+   "fresh": {
+    "total": 24,
+    "firstPass": 19,
+    "usable": 23,
+    "firstMedian": 0.734,
+    "betweenDb": null,
+    "peak": 0.59673,
+    "gapMedian": null,
+    "failures": [
+     8
+    ],
+    "deliveredParts": 23,
+    "seconds": 30.054,
+    "medianCharsPerSecond": 3.515,
+    "medianStartDb": -2.742,
+    "medianEndDb": -6.207,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 31,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 23,
+     "median": 734.0,
+     "p90": 1761.7
+    },
+    "failedLines": [
+     "猫睡着啦。"
+    ]
+   },
+   "dialogue": {
+    "total": 16,
+    "firstPass": 12,
+    "usable": 15,
+    "firstMedian": 1.0861,
+    "betweenDb": 0.234,
+    "peak": 0.60865,
+    "gapMedian": 220.0,
+    "failures": [
+     9
+    ],
+    "deliveredParts": 28,
+    "seconds": 70.448,
+    "medianCharsPerSecond": 3.819,
+    "medianStartDb": -0.37,
+    "medianEndDb": -5.165,
+    "joins": 13,
+    "estimatedWaits": 2,
+    "maxEstimatedWaitMs": 778,
+    "medianJoinMs": 141,
+    "archived": 37,
+    "fixedSegments": 2,
+    "dynamicFirstMs": {
+     "n": 13,
+     "median": 1090.2,
+     "p90": 1732.9
+    },
+    "failedLines": [
+     "她说的是还书。我听成她还想再借一本了。"
+    ]
+   },
+   "joins": {
+    "total": 4,
+    "firstPass": 4,
+    "usable": 4,
+    "firstMedian": 0.0013,
+    "betweenDb": 1.157,
+    "peak": 0.4629,
+    "gapMedian": 265.0,
+    "failures": [],
+    "deliveredParts": 8,
+    "seconds": 18.034,
+    "medianCharsPerSecond": 3.914,
+    "medianStartDb": -1.667,
+    "medianEndDb": -4.524,
+    "joins": 4,
+    "estimatedWaits": 4,
+    "maxEstimatedWaitMs": 1094,
+    "medianJoinMs": 241.0,
+    "archived": 4,
+    "fixedSegments": 4,
+    "dynamicFirstMs": {
+     "n": 0,
+     "median": null,
+     "p90": null
+    },
+    "failedLines": []
+   },
+   "confirmation": {
+    "total": 32,
+    "firstPass": 23,
+    "usable": 28,
+    "firstMedian": 0.6445,
+    "betweenDb": null,
+    "peak": 0.60661,
+    "gapMedian": null,
+    "failures": [
+     2,
+     5,
+     16,
+     29
+    ],
+    "deliveredParts": 28,
+    "seconds": 37.084,
+    "medianCharsPerSecond": 3.449,
+    "medianStartDb": -2.736,
+    "medianEndDb": -7.436,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 47,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 28,
+     "median": 644.5,
+     "p90": 1194.6
+    },
+    "failedLines": [
+     "落雨了。",
+     "留半碗给你。",
+     "轮到你了！",
+     "不是那天。"
+    ]
+   },
+   "unseen": {
+    "total": 16,
+    "firstPass": 11,
+    "usable": 15,
+    "firstMedian": 0.935,
+    "betweenDb": 0.083,
+    "peak": 0.64224,
+    "gapMedian": 240.0,
+    "failures": [
+     1
+    ],
+    "deliveredParts": 29,
+    "seconds": 74.461,
+    "medianCharsPerSecond": 3.863,
+    "medianStartDb": -2.7,
+    "medianEndDb": -5.461,
+    "joins": 14,
+    "estimatedWaits": 1,
+    "maxEstimatedWaitMs": 802,
+    "medianJoinMs": 186.0,
+    "archived": 42,
+    "fixedSegments": 1,
+    "dynamicFirstMs": {
+     "n": 14,
+     "median": 968.25,
+     "p90": 2123.4
+    },
+    "failedLines": [
+     "老街那头还有一盏路灯。拐过弯，就是小时候买糖的地方。"
+    ]
+   }
+  },
+  "r9": {
+   "pilot": {
+    "total": 16,
+    "firstPass": 15,
+    "usable": 16,
+    "firstMedian": 1.01245,
+    "betweenDb": 0.126,
+    "peak": 0.54683,
+    "gapMedian": 260,
+    "failures": [],
+    "deliveredParts": 19,
+    "seconds": 48.645,
+    "medianCharsPerSecond": 4.162,
+    "medianStartDb": -0.603,
+    "medianEndDb": -5.861,
+    "joins": 3,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": 213,
+    "archived": 21,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 16,
+     "median": 1012.45,
+     "p90": 1511.6
+    },
+    "failedLines": []
+   },
+   "blind": {
+    "total": 32,
+    "firstPass": 25,
+    "usable": 32,
+    "firstMedian": 0.9025,
+    "betweenDb": 0.086,
+    "peak": 0.61447,
+    "gapMedian": 250.0,
+    "failures": [],
+    "deliveredParts": 50,
+    "seconds": 131.016,
+    "medianCharsPerSecond": 4.091,
+    "medianStartDb": -0.827,
+    "medianEndDb": -5.267,
+    "joins": 18,
+    "estimatedWaits": 1,
+    "maxEstimatedWaitMs": 422,
+    "medianJoinMs": 135.0,
+    "archived": 53,
+    "fixedSegments": 7,
+    "dynamicFirstMs": {
+     "n": 25,
+     "median": 985.6,
+     "p90": 2024.1
+    },
+    "failedLines": []
+   },
+   "ordinary": {
+    "total": 6,
+    "firstPass": 6,
+    "usable": 6,
+    "firstMedian": 0.7923,
+    "betweenDb": null,
+    "peak": 0.4669,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 6,
+    "seconds": 9.088,
+    "medianCharsPerSecond": 3.752,
+    "medianStartDb": -3.185,
+    "medianEndDb": -9.089,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 6,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 6,
+     "median": 792.3,
+     "p90": 847.8
+    },
+    "failedLines": []
+   },
+   "challenge": {
+    "total": 32,
+    "firstPass": 29,
+    "usable": 32,
+    "firstMedian": 0.98545,
+    "betweenDb": null,
+    "peak": 0.63107,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 32,
+    "seconds": 82.526,
+    "medianCharsPerSecond": 4.162,
+    "medianStartDb": -2.143,
+    "medianEndDb": -5.164,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 38,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 32,
+     "median": 985.45,
+     "p90": 1452.8
+    },
+    "failedLines": []
+   },
+   "followup": {
+    "total": 24,
+    "firstPass": 17,
+    "usable": 24,
+    "firstMedian": 0.9954,
+    "betweenDb": 0.123,
+    "peak": 0.59975,
+    "gapMedian": 235.0,
+    "failures": [],
+    "deliveredParts": 32,
+    "seconds": 83.912,
+    "medianCharsPerSecond": 4.022,
+    "medianStartDb": -1.359,
+    "medianEndDb": -5.983,
+    "joins": 8,
+    "estimatedWaits": 1,
+    "maxEstimatedWaitMs": 553,
+    "medianJoinMs": 220.5,
+    "archived": 41,
+    "fixedSegments": 1,
+    "dynamicFirstMs": {
+     "n": 23,
+     "median": 997.0,
+     "p90": 2329.5
+    },
+    "failedLines": []
+   },
+   "public": {
+    "total": 16,
+    "firstPass": 16,
+    "usable": 16,
+    "firstMedian": 0.00075,
+    "betweenDb": null,
+    "peak": 0.54541,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 16,
+    "seconds": 16.498,
+    "medianCharsPerSecond": 3.553,
+    "medianStartDb": -1.696,
+    "medianEndDb": -6.325,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 0,
+    "fixedSegments": 16,
+    "dynamicFirstMs": {
+     "n": 0,
+     "median": null,
+     "p90": null
+    },
+    "failedLines": []
+   },
+   "context": {
+    "total": 6,
+    "firstPass": 6,
+    "usable": 6,
+    "firstMedian": 0.7038,
+    "betweenDb": null,
+    "peak": 0.52288,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 6,
+    "seconds": 9.508,
+    "medianCharsPerSecond": 3.768,
+    "medianStartDb": -1.722,
+    "medianEndDb": -8.94,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 6,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 6,
+     "median": 703.8,
+     "p90": 800.1
+    },
+    "failedLines": []
+   },
+   "fresh": {
+    "total": 24,
+    "firstPass": 18,
+    "usable": 23,
+    "firstMedian": 0.7567,
+    "betweenDb": null,
+    "peak": 0.5104,
+    "gapMedian": null,
+    "failures": [
+     8
+    ],
+    "deliveredParts": 23,
+    "seconds": 30.764,
+    "medianCharsPerSecond": 3.311,
+    "medianStartDb": -2.531,
+    "medianEndDb": -6.814,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 34,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 23,
+     "median": 756.7,
+     "p90": 2389.4
+    },
+    "failedLines": [
+     "猫睡着啦。"
+    ]
+   },
+   "dialogue": {
+    "total": 16,
+    "firstPass": 14,
+    "usable": 16,
+    "firstMedian": 1.3505,
+    "betweenDb": 0.118,
+    "peak": 0.56257,
+    "gapMedian": 230,
+    "failures": [],
+    "deliveredParts": 29,
+    "seconds": 76.038,
+    "medianCharsPerSecond": 3.972,
+    "medianStartDb": -1.528,
+    "medianEndDb": -5.647,
+    "joins": 13,
+    "estimatedWaits": 3,
+    "maxEstimatedWaitMs": 1215,
+    "medianJoinMs": 148,
+    "archived": 33,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 16,
+     "median": 1350.5,
+     "p90": 2124.7
+    },
+    "failedLines": []
+   },
+   "joins": {
+    "total": 4,
+    "firstPass": 4,
+    "usable": 4,
+    "firstMedian": 2.21965,
+    "betweenDb": null,
+    "peak": 0.50499,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 4,
+    "seconds": 17.962,
+    "medianCharsPerSecond": 4.047,
+    "medianStartDb": -2.506,
+    "medianEndDb": -3.292,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 4,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 4,
+     "median": 2219.65,
+     "p90": 2798.6
+    },
+    "failedLines": []
+   },
+   "confirmation": {
+    "total": 32,
+    "firstPass": 23,
+    "usable": 31,
+    "firstMedian": 0.6594,
+    "betweenDb": null,
+    "peak": 0.56419,
+    "gapMedian": null,
+    "failures": [
+     16
+    ],
+    "deliveredParts": 31,
+    "seconds": 38.958,
+    "medianCharsPerSecond": 3.546,
+    "medianStartDb": -2.053,
+    "medianEndDb": -6.585,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 50,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 31,
+     "median": 659.4,
+     "p90": 1948.8
+    },
+    "failedLines": [
+     "轮到你了！"
+    ]
+   },
+   "unseen": {
+    "total": 16,
+    "firstPass": 11,
+    "usable": 16,
+    "firstMedian": 1.05625,
+    "betweenDb": 0.103,
+    "peak": 0.61871,
+    "gapMedian": 230,
+    "failures": [],
+    "deliveredParts": 31,
+    "seconds": 80.114,
+    "medianCharsPerSecond": 3.972,
+    "medianStartDb": -0.551,
+    "medianEndDb": -4.969,
+    "joins": 15,
+    "estimatedWaits": 1,
+    "maxEstimatedWaitMs": 632,
+    "medianJoinMs": 197,
+    "archived": 40,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 16,
+     "median": 1056.25,
+     "p90": 2690.0
+    },
+    "failedLines": []
+   }
+  }
+ },
+ "firstRehearsal": {
+  "initialWeights": {
+   "pilot": {
+    "total": 16,
+    "firstPass": 15,
+    "usable": 16,
+    "firstMedian": 1.2386,
+    "betweenDb": 0.126,
+    "peak": 0.54683,
+    "gapMedian": 260,
+    "failures": [],
+    "deliveredParts": 19,
+    "seconds": 48.515,
+    "medianCharsPerSecond": 4.062,
+    "medianStartDb": -0.994,
+    "medianEndDb": -5.861,
+    "joins": 3,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": 213,
+    "archived": 21,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 16,
+     "median": 1238.6,
+     "p90": 1796.2
+    },
+    "failedLines": []
+   },
+   "ordinary": {
+    "total": 6,
+    "firstPass": 6,
+    "usable": 6,
+    "firstMedian": 0.7146,
+    "betweenDb": null,
+    "peak": 0.47768,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 6,
+    "seconds": 9.078,
+    "medianCharsPerSecond": 3.974,
+    "medianStartDb": -3.185,
+    "medianEndDb": -8.162,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 6,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 6,
+     "median": 714.6,
+     "p90": 788.0
+    },
+    "failedLines": []
+   },
+   "challenge": {
+    "total": 32,
+    "firstPass": 27,
+    "usable": 30,
+    "firstMedian": 1.15595,
+    "betweenDb": null,
+    "peak": 0.65786,
+    "gapMedian": null,
+    "failures": [
+     0,
+     20
+    ],
+    "deliveredParts": 30,
+    "seconds": 77.08,
+    "medianCharsPerSecond": 4.193,
+    "medianStartDb": -1.907,
+    "medianEndDb": -5.723,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 51,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 30,
+     "median": 1155.95,
+     "p90": 1782.5
+    },
+    "failedLines": [
+     "汐音，潮汐的汐，声音的音。",
+     "我这页停在第108行了。"
+    ]
+   },
+   "followup": {
+    "total": 24,
+    "firstPass": 17,
+    "usable": 24,
+    "firstMedian": 2.39875,
+    "betweenDb": 0.123,
+    "peak": 0.59975,
+    "gapMedian": 230.0,
+    "failures": [],
+    "deliveredParts": 32,
+    "seconds": 83.494,
+    "medianCharsPerSecond": 4.022,
+    "medianStartDb": -1.328,
+    "medianEndDb": -5.826,
+    "joins": 8,
+    "estimatedWaits": 6,
+    "maxEstimatedWaitMs": 4986,
+    "medianJoinMs": 220.5,
+    "archived": 42,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 24,
+     "median": 2398.75,
+     "p90": 6295.6
+    },
+    "failedLines": []
+   }
+  },
+  "beforeShortCalibration": {
+   "pilot": {
+    "total": 16,
+    "firstPass": 15,
+    "usable": 16,
+    "firstMedian": 1.3872,
+    "betweenDb": 0.126,
+    "peak": 0.54683,
+    "gapMedian": 260,
+    "failures": [],
+    "deliveredParts": 19,
+    "seconds": 48.645,
+    "medianCharsPerSecond": 4.162,
+    "medianStartDb": -0.603,
+    "medianEndDb": -5.861,
+    "joins": 3,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": 213,
+    "archived": 21,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 16,
+     "median": 1387.2,
+     "p90": 1953.5
+    },
+    "failedLines": []
+   },
+   "blind": {
+    "total": 32,
+    "firstPass": 24,
+    "usable": 32,
+    "firstMedian": 1.59355,
+    "betweenDb": 0.086,
+    "peak": 0.61447,
+    "gapMedian": 250.0,
+    "failures": [],
+    "deliveredParts": 50,
+    "seconds": 131.186,
+    "medianCharsPerSecond": 4.054,
+    "medianStartDb": -0.776,
+    "medianEndDb": -5.524,
+    "joins": 18,
+    "estimatedWaits": 8,
+    "maxEstimatedWaitMs": 5246,
+    "medianJoinMs": 135.0,
+    "archived": 56,
+    "fixedSegments": 7,
+    "dynamicFirstMs": {
+     "n": 25,
+     "median": 1771.8,
+     "p90": 5094.4
+    },
+    "failedLines": []
+   },
+   "ordinary": {
+    "total": 6,
+    "firstPass": 6,
+    "usable": 6,
+    "firstMedian": 0.88705,
+    "betweenDb": null,
+    "peak": 0.47768,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 6,
+    "seconds": 9.078,
+    "medianCharsPerSecond": 3.974,
+    "medianStartDb": -3.185,
+    "medianEndDb": -8.162,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 6,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 6,
+     "median": 887.05,
+     "p90": 1121.1
+    },
+    "failedLines": []
+   },
+   "challenge": {
+    "total": 32,
+    "firstPass": 29,
+    "usable": 32,
+    "firstMedian": 1.41635,
+    "betweenDb": null,
+    "peak": 0.63107,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 32,
+    "seconds": 82.526,
+    "medianCharsPerSecond": 4.162,
+    "medianStartDb": -2.143,
+    "medianEndDb": -5.164,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 38,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 32,
+     "median": 1416.35,
+     "p90": 2796.8
+    },
+    "failedLines": []
+   },
+   "followup": {
+    "total": 24,
+    "firstPass": 17,
+    "usable": 24,
+    "firstMedian": 1.4991,
+    "betweenDb": 0.123,
+    "peak": 0.59975,
+    "gapMedian": 235.0,
+    "failures": [],
+    "deliveredParts": 32,
+    "seconds": 83.912,
+    "medianCharsPerSecond": 4.022,
+    "medianStartDb": -1.359,
+    "medianEndDb": -5.983,
+    "joins": 8,
+    "estimatedWaits": 1,
+    "maxEstimatedWaitMs": 2171,
+    "medianJoinMs": 220.5,
+    "archived": 41,
+    "fixedSegments": 1,
+    "dynamicFirstMs": {
+     "n": 23,
+     "median": 1542.3,
+     "p90": 3359.9
+    },
+    "failedLines": []
+   },
+   "public": {
+    "total": 16,
+    "firstPass": 16,
+    "usable": 16,
+    "firstMedian": 0.00145,
+    "betweenDb": null,
+    "peak": 0.54541,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 16,
+    "seconds": 16.498,
+    "medianCharsPerSecond": 3.553,
+    "medianStartDb": -1.696,
+    "medianEndDb": -6.325,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 0,
+    "fixedSegments": 16,
+    "dynamicFirstMs": {
+     "n": 0,
+     "median": null,
+     "p90": null
+    },
+    "failedLines": []
+   },
+   "context": {
+    "total": 6,
+    "firstPass": 5,
+    "usable": 6,
+    "firstMedian": 1.0061,
+    "betweenDb": null,
+    "peak": 0.52288,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 6,
+    "seconds": 9.008,
+    "medianCharsPerSecond": 4.006,
+    "medianStartDb": -2.428,
+    "medianEndDb": -9.672,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 8,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 6,
+     "median": 1006.1,
+     "p90": 3584.9
+    },
+    "failedLines": []
+   },
+   "fresh": {
+    "total": 24,
+    "firstPass": 14,
+    "usable": 21,
+    "firstMedian": 1.037,
+    "betweenDb": null,
+    "peak": 0.50761,
+    "gapMedian": null,
+    "failures": [
+     1,
+     5,
+     8
+    ],
+    "deliveredParts": 21,
+    "seconds": 27.558,
+    "medianCharsPerSecond": 3.316,
+    "medianStartDb": -3.107,
+    "medianEndDb": -6.453,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 40,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 21,
+     "median": 1037.0,
+     "p90": 3476.9
+    },
+    "failedLines": [
+     "留一块给我。",
+     "那就后天。",
+     "猫睡着啦。"
+    ]
+   },
+   "dialogue": {
+    "total": 16,
+    "firstPass": 13,
+    "usable": 15,
+    "firstMedian": 1.5914,
+    "betweenDb": 0.116,
+    "peak": 0.56257,
+    "gapMedian": 215.0,
+    "failures": [
+     9
+    ],
+    "deliveredParts": 27,
+    "seconds": 71.259,
+    "medianCharsPerSecond": 4.068,
+    "medianStartDb": -1.528,
+    "medianEndDb": -5.667,
+    "joins": 12,
+    "estimatedWaits": 3,
+    "maxEstimatedWaitMs": 1317,
+    "medianJoinMs": 144.5,
+    "archived": 35,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 15,
+     "median": 1591.4,
+     "p90": 2301.7
+    },
+    "failedLines": [
+     "她说的是还书。我听成她还想再借一本了。"
+    ]
+   },
+   "joins": {
+    "total": 4,
+    "firstPass": 4,
+    "usable": 4,
+    "firstMedian": 2.23545,
+    "betweenDb": null,
+    "peak": 0.50499,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 4,
+    "seconds": 17.962,
+    "medianCharsPerSecond": 4.047,
+    "medianStartDb": -2.506,
+    "medianEndDb": -3.292,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 4,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 4,
+     "median": 2235.45,
+     "p90": 2395.0
+    },
+    "failedLines": []
+   }
+  },
+  "afterShortCalibration": {
+   "fresh": {
+    "total": 24,
+    "firstPass": 17,
+    "usable": 23,
+    "firstMedian": 0.9323,
+    "betweenDb": null,
+    "peak": 0.5104,
+    "gapMedian": null,
+    "failures": [
+     8
+    ],
+    "deliveredParts": 23,
+    "seconds": 30.934,
+    "medianCharsPerSecond": 3.311,
+    "medianStartDb": -2.605,
+    "medianEndDb": -6.814,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 35,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 23,
+     "median": 932.3,
+     "p90": 2462.6
+    },
+    "failedLines": [
+     "猫睡着啦。"
+    ]
+   },
+   "dialogue": {
+    "total": 16,
+    "firstPass": 14,
+    "usable": 16,
+    "firstMedian": 1.19105,
+    "betweenDb": 0.118,
+    "peak": 0.56257,
+    "gapMedian": 230,
+    "failures": [],
+    "deliveredParts": 29,
+    "seconds": 76.038,
+    "medianCharsPerSecond": 3.972,
+    "medianStartDb": -1.528,
+    "medianEndDb": -5.647,
+    "joins": 13,
+    "estimatedWaits": 2,
+    "maxEstimatedWaitMs": 874,
+    "medianJoinMs": 148,
+    "archived": 33,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 16,
+     "median": 1191.05,
+     "p90": 1736.3
+    },
+    "failedLines": []
+   },
+   "ordinary": {
+    "total": 6,
+    "firstPass": 6,
+    "usable": 6,
+    "firstMedian": 0.84675,
+    "betweenDb": null,
+    "peak": 0.4669,
+    "gapMedian": null,
+    "failures": [],
+    "deliveredParts": 6,
+    "seconds": 9.088,
+    "medianCharsPerSecond": 3.752,
+    "medianStartDb": -3.185,
+    "medianEndDb": -9.089,
+    "joins": 0,
+    "estimatedWaits": 0,
+    "maxEstimatedWaitMs": 0,
+    "medianJoinMs": null,
+    "archived": 6,
+    "fixedSegments": 0,
+    "dynamicFirstMs": {
+     "n": 6,
+     "median": 846.75,
+     "p90": 893.0
+    },
+    "failedLines": []
+   }
+  }
+ },
+ "voices": {
+  "r8": {
+   "mixed": {
+    "turns": 244,
+    "parts": 516,
+    "ok": 516,
+    "audioMs": 1351760,
+    "joins": 272,
+    "waitsOver100ms": 34,
+    "waitMs": 62702.46,
+    "maxWaitMs": 14193.32,
+    "interrupts": 17,
+    "fixed": 71,
+    "fixedMedianMs": 7.96,
+    "dynamic": 445,
+    "dynamicMedianMs": 1573.26,
+    "blocked": [],
+    "elapsedSeconds": 1822.07,
+    "workerReplacements": 0,
+    "memory": {
+     "peakWorkingSetMiB": 675.8,
+     "workingSetMiB": 474.8,
+     "peakCommitMiB": 649.9
+    },
+    "repeatedParts": 229,
+    "maxRepeatedDurationDriftMs": 0,
+    "waitMsDistribution": {
+     "n": 272,
+     "median": 0.0,
+     "p90": 311.53
+    },
+    "repeatedPcmChanges": null
+   },
+   "handoff": {
+    "fixed": {
+     "usable": 4,
+     "firstPass": 4,
+     "firstMs": {
+      "n": 4,
+      "median": 1.2,
+      "p90": 14.1
+     },
+     "extraWaitMs": {
+      "n": 4,
+      "median": 762.2,
+      "p90": 950.7
+     },
+     "absStepDb": {
+      "n": 4,
+      "median": 1.16,
+      "p90": 1.65
+     }
+    },
+    "live": {
+     "usable": 4,
+     "firstPass": 3,
+     "firstMs": {
+      "n": 4,
+      "median": 389.1,
+      "p90": 1065.7
+     },
+     "extraWaitMs": {
+      "n": 4,
+      "median": 958.2,
+      "p90": 1859.3
+     },
+     "absStepDb": {
+      "n": 4,
+      "median": 0.48,
+      "p90": 0.66
+     }
+    },
+    "joined": {
+     "usable": 4,
+     "firstPass": 3,
+     "firstMs": {
+      "n": 4,
+      "median": 2065.1,
+      "p90": 2384.0
+     },
+     "extraWaitMs": {
+      "n": 4,
+      "median": 0.0,
+      "p90": 0
+     },
+     "absStepDb": {
+      "n": 0,
+      "median": null,
+      "p90": null
+     }
+    },
+    "comma": {
+     "usable": 4,
+     "firstPass": 4,
+     "firstMs": {
+      "n": 4,
+      "median": 1753.55,
+      "p90": 2017.8
+     },
+     "extraWaitMs": {
+      "n": 4,
+      "median": 0.0,
+      "p90": 0
+     },
+     "absStepDb": {
+      "n": 0,
+      "median": null,
+      "p90": null
+     }
+    }
+   },
+   "processMs": {
+    "cold": {
+     "n": 10,
+     "median": 4782.035,
+     "p90": 4857.05
+    },
+    "warm": {
+     "n": 10,
+     "median": 767.3,
+     "p90": 831.36
+    },
+    "fixed": {
+     "n": 10,
+     "median": 12.165,
+     "p90": 12.66
+    }
+   },
+   "offlineTurns": {
+    "n": 9,
+    "ok": 9,
+    "transcriptEdits": 0,
+    "interruption": {
+     "active": true,
+     "discardedReadyBuffer": false,
+     "stopped": true,
+     "signalMs": 0.17,
+     "drainedMs": 153.67,
+     "refusedLateRead": true
+    }
+   },
+   "live": {
+    "captureTailMs": {
+     "n": 9,
+     "median": 394.04,
+     "p90": 425.48
+    },
+    "asrMs": {
+     "n": 9,
+     "median": 205.59,
+     "p90": 231.41
+    },
+    "scriptSelectionMs": {
+     "n": 9,
+     "median": 0.03,
+     "p90": 0.1
+    },
+    "textArrivalMs": {
+     "n": 9,
+     "median": 7.25,
+     "p90": 7.64
+    },
+    "automatedClickMs": {
+     "n": 9,
+     "median": 31.7,
+     "p90": 35.2
+    },
+    "playerToDigitalMs": {
+     "n": 9,
+     "median": 80.7,
+     "p90": 84.2
+    },
+    "inputEndToDigitalMs": {
+     "n": 9,
+     "median": 1203.57,
+     "p90": 4345.06
+    },
+    "lastInputToDigitalMs": {
+     "n": 9,
+     "median": 1564.41,
+     "p90": 4739.1
+    },
+    "clickToWorkerMs": {
+     "n": 9,
+     "median": 4.74,
+     "p90": 152.37
+    },
+    "firstSynthesisMs": {
+     "n": 9,
+     "median": 884.61,
+     "p90": 3869.94
+    },
+    "firstFixedMs": {
+     "n": 1,
+     "median": 11.22,
+     "p90": 11.22
+    },
+    "firstDynamicMs": {
+     "n": 8,
+     "median": 939.21,
+     "p90": 3869.94
+    },
+    "readyToPlayingMs": {
+     "n": 9,
+     "median": 7.61,
+     "p90": 10.39
+    },
+    "pausedMs": {
+     "n": 1,
+     "median": 0.2,
+     "p90": 0.2
+    },
+    "lastSignalAfterStopMs": {
+     "n": 1,
+     "median": 4.4,
+     "p90": 4.4
+    },
+    "joinsMs": {
+     "n": 4,
+     "median": 222.2,
+     "p90": 394.9
+    },
+    "interruptions": [
+     {
+      "cut": "fixed",
+      "stopToPausedMs": 0.2,
+      "lastSignalAfterStopMs": 4.4,
+      "stopToNextSignalMs": 2855.5
+     }
+    ],
+    "phoneSpeakerMs": null,
+    "bluetoothMs": null,
+    "chatModelMs": null,
+    "longestClockErrorMs": 1.1,
+    "microphoneCalls": 0
+   },
+   "cut": {
+    "captureTailMs": {
+     "n": 6,
+     "median": 390.31,
+     "p90": 391.86
+    },
+    "asrMs": {
+     "n": 6,
+     "median": 240.595,
+     "p90": 274.78
+    },
+    "scriptSelectionMs": {
+     "n": 6,
+     "median": 0.045,
+     "p90": 0.15
+    },
+    "textArrivalMs": {
+     "n": 6,
+     "median": 5.93,
+     "p90": 9.53
+    },
+    "automatedClickMs": {
+     "n": 6,
+     "median": 28.95,
+     "p90": 46.8
+    },
+    "playerToDigitalMs": {
+     "n": 6,
+     "median": 70.85,
+     "p90": 80.6
+    },
+    "inputEndToDigitalMs": {
+     "n": 6,
+     "median": 1151.8,
+     "p90": 1345.17
+    },
+    "lastInputToDigitalMs": {
+     "n": 6,
+     "median": 1543.235,
+     "p90": 1734.36
+    },
+    "clickToWorkerMs": {
+     "n": 6,
+     "median": 5.36,
+     "p90": 182.48
+    },
+    "firstSynthesisMs": {
+     "n": 6,
+     "median": 792.87,
+     "p90": 899.61
+    },
+    "firstFixedMs": {
+     "n": 0,
+     "median": null,
+     "p90": null
+    },
+    "firstDynamicMs": {
+     "n": 6,
+     "median": 792.87,
+     "p90": 899.61
+    },
+    "readyToPlayingMs": {
+     "n": 6,
+     "median": 7.175,
+     "p90": 8.86
+    },
+    "pausedMs": {
+     "n": 3,
+     "median": 0.3,
+     "p90": 0.3
+    },
+    "lastSignalAfterStopMs": {
+     "n": 3,
+     "median": 9.7,
+     "p90": 14.7
+    },
+    "joinsMs": {
+     "n": 3,
+     "median": 189.8,
+     "p90": 194.7
+    },
+    "interruptions": [
+     {
+      "cut": "opening",
+      "stopToPausedMs": 0.3,
+      "lastSignalAfterStopMs": 14.7,
+      "stopToNextSignalMs": 4260.8
+     },
+     {
+      "cut": "middle",
+      "stopToPausedMs": 0.3,
+      "lastSignalAfterStopMs": 9.7,
+      "stopToNextSignalMs": 4344.2
+     },
+     {
+      "cut": "join",
+      "stopToPausedMs": 0.1,
+      "lastSignalAfterStopMs": 0.0,
+      "stopToNextSignalMs": 4231.7
+     }
+    ],
+    "phoneSpeakerMs": null,
+    "bluetoothMs": null,
+    "chatModelMs": null,
+    "longestClockErrorMs": 1.35,
+    "microphoneCalls": 0
+   }
+  },
+  "r9": {
+   "mixed": {
+    "turns": 184,
+    "parts": 379,
+    "ok": 377,
+    "audioMs": 996513,
+    "joins": 193,
+    "waitsOver100ms": 64,
+    "waitMs": 269078.38,
+    "maxWaitMs": 18888.61,
+    "interrupts": 13,
+    "fixed": 51,
+    "fixedMedianMs": 7.68,
+    "dynamic": 326,
+    "dynamicMedianMs": 1909.01,
+    "blocked": [
+     [
+      108,
+      "dialog"
+     ],
+     [
+      131,
+      "story"
+     ]
+    ],
+    "elapsedSeconds": 1806.63,
+    "workerReplacements": 0,
+    "memory": {
+     "peakWorkingSetMiB": 673.8,
+     "workingSetMiB": 564.2,
+     "peakCommitMiB": 648.3
+    },
+    "repeatedParts": 138,
+    "maxRepeatedDurationDriftMs": 0,
+    "waitMsDistribution": {
+     "n": 193,
+     "median": 0.0,
+     "p90": 4460.83
+    },
+    "repeatedPcmChanges": null,
+    "stage": "before final short and long soft-voice retry ordering, concurrent CPU load"
+   },
+   "handoff": {
+    "fixed": {
+     "usable": 4,
+     "firstPass": 4,
+     "firstMs": {
+      "n": 4,
+      "median": 6.25,
+      "p90": 11.0
+     },
+     "extraWaitMs": {
+      "n": 4,
+      "median": 884.1,
+      "p90": 1123.0
+     },
+     "absStepDb": {
+      "n": 4,
+      "median": 0.7,
+      "p90": 0.96
+     }
+    },
+    "live": {
+     "usable": 4,
+     "firstPass": 1,
+     "firstMs": {
+      "n": 4,
+      "median": 1331.15,
+      "p90": 2348.8
+     },
+     "extraWaitMs": {
+      "n": 4,
+      "median": 793.75,
+      "p90": 1150.2
+     },
+     "absStepDb": {
+      "n": 4,
+      "median": 0.925,
+      "p90": 1.09
+     }
+    },
+    "joined": {
+     "usable": 4,
+     "firstPass": 4,
+     "firstMs": {
+      "n": 4,
+      "median": 1620.05,
+      "p90": 1680.5
+     },
+     "extraWaitMs": {
+      "n": 4,
+      "median": 0.0,
+      "p90": 0
+     },
+     "absStepDb": {
+      "n": 0,
+      "median": null,
+      "p90": null
+     }
+    },
+    "comma": {
+     "usable": 4,
+     "firstPass": 4,
+     "firstMs": {
+      "n": 4,
+      "median": 1713.1,
+      "p90": 1829.1
+     },
+     "extraWaitMs": {
+      "n": 4,
+      "median": 0.0,
+      "p90": 0
+     },
+     "absStepDb": {
+      "n": 0,
+      "median": null,
+      "p90": null
+     }
+    }
+   },
+   "processMs": {
+    "cold": {
+     "n": 10,
+     "median": 4776.37,
+     "p90": 4857.11
+    },
+    "warm": {
+     "n": 10,
+     "median": 777.695,
+     "p90": 827.15
+    },
+    "fixed": {
+     "n": 10,
+     "median": 11.955,
+     "p90": 12.36
+    }
+   },
+   "retested": [
+    {
+     "part": 2,
+     "text": "雨天回家的路上，还有什么想说给我听的吗？",
+     "style": "tender",
+     "fixed": false,
+     "more": false,
+     "ok": true,
+     "audioMs": 3655,
+     "generationMs": 12492.58,
+     "pauseMs": 0,
+     "pcmSha256": "317b73f85ea2b1aa026ebc790210fd1716cc3ed608959052924f4a970186bd08",
+     "turn": 108,
+     "audio": {
+      "file": "retest/r9/108.wav",
+      "sha256": "82514abeddce571b8a87ac877343bf4dcb7987468291d0c6e563afacfb214051"
+     }
+    },
+    {
+     "part": 8,
+     "text": "盖子开得很顺，底下四个小脚也很稳。",
+     "style": "thoughtful",
+     "fixed": false,
+     "more": true,
+     "ok": true,
+     "audioMs": 2987,
+     "generationMs": 8348.78,
+     "pauseMs": 119,
+     "pcmSha256": "ea0df97a6754f86fa16da6d9d68ec152a7c50baa4958e7b4ed97ac20537dbd71",
+     "turn": 131,
+     "audio": {
+      "file": "retest/r9/131.wav",
+      "sha256": "c754572808ff733748463e60a2153899446c18b31f59badfd98155ee590e9a56"
+     }
+    }
+   ],
+   "offlineTurns": {
+    "n": 9,
+    "ok": 9,
+    "transcriptEdits": 0,
+    "interruption": {
+     "active": true,
+     "discardedReadyBuffer": false,
+     "stopped": true,
+     "signalMs": 0.12,
+     "drainedMs": 69.29,
+     "refusedLateRead": true
+    }
+   },
+   "live": {
+    "captureTailMs": {
+     "n": 9,
+     "median": 394.06,
+     "p90": 425.18
+    },
+    "asrMs": {
+     "n": 9,
+     "median": 193.2,
+     "p90": 221.26
+    },
+    "scriptSelectionMs": {
+     "n": 9,
+     "median": 0.03,
+     "p90": 0.11
+    },
+    "textArrivalMs": {
+     "n": 9,
+     "median": 7.25,
+     "p90": 8.08
+    },
+    "automatedClickMs": {
+     "n": 9,
+     "median": 27.8,
+     "p90": 34.9
+    },
+    "playerToDigitalMs": {
+     "n": 9,
+     "median": 76.1,
+     "p90": 83.7
+    },
+    "inputEndToDigitalMs": {
+     "n": 9,
+     "median": 1276.75,
+     "p90": 3763.32
+    },
+    "lastInputToDigitalMs": {
+     "n": 9,
+     "median": 1637.19,
+     "p90": 4160.3
+    },
+    "clickToWorkerMs": {
+     "n": 9,
+     "median": 4.67,
+     "p90": 152.8
+    },
+    "firstSynthesisMs": {
+     "n": 9,
+     "median": 967.92,
+     "p90": 3410.32
+    },
+    "firstFixedMs": {
+     "n": 1,
+     "median": 0.66,
+     "p90": 0.66
+    },
+    "firstDynamicMs": {
+     "n": 8,
+     "median": 1101.85,
+     "p90": 3410.32
+    },
+    "readyToPlayingMs": {
+     "n": 9,
+     "median": 8.07,
+     "p90": 10.49
+    },
+    "pausedMs": {
+     "n": 1,
+     "median": 0.3,
+     "p90": 0.3
+    },
+    "lastSignalAfterStopMs": {
+     "n": 1,
+     "median": 14.0,
+     "p90": 14.0
+    },
+    "joinsMs": {
+     "n": 4,
+     "median": 197.75,
+     "p90": 224.6
+    },
+    "interruptions": [
+     {
+      "cut": "fixed",
+      "stopToPausedMs": 0.3,
+      "lastSignalAfterStopMs": 14.0,
+      "stopToNextSignalMs": 2838.6
+     }
+    ],
+    "phoneSpeakerMs": null,
+    "bluetoothMs": null,
+    "chatModelMs": null,
+    "longestClockErrorMs": 1.5,
+    "microphoneCalls": 0
+   },
+   "cut": {
+    "captureTailMs": {
+     "n": 6,
+     "median": 390.47,
+     "p90": 392.72
+    },
+    "asrMs": {
+     "n": 6,
+     "median": 243.1,
+     "p90": 271.14
+    },
+    "scriptSelectionMs": {
+     "n": 6,
+     "median": 0.04,
+     "p90": 0.09
+    },
+    "textArrivalMs": {
+     "n": 6,
+     "median": 6.43,
+     "p90": 8.87
+    },
+    "automatedClickMs": {
+     "n": 6,
+     "median": 32.15,
+     "p90": 50.1
+    },
+    "playerToDigitalMs": {
+     "n": 6,
+     "median": 80.1,
+     "p90": 83.5
+    },
+    "inputEndToDigitalMs": {
+     "n": 6,
+     "median": 1141.9,
+     "p90": 1298.44
+    },
+    "lastInputToDigitalMs": {
+     "n": 6,
+     "median": 1533.835,
+     "p90": 1687.49
+    },
+    "clickToWorkerMs": {
+     "n": 6,
+     "median": 5.23,
+     "p90": 172.4
+    },
+    "firstSynthesisMs": {
+     "n": 6,
+     "median": 755.215,
+     "p90": 809.4
+    },
+    "firstFixedMs": {
+     "n": 0,
+     "median": null,
+     "p90": null
+    },
+    "firstDynamicMs": {
+     "n": 6,
+     "median": 755.215,
+     "p90": 809.4
+    },
+    "readyToPlayingMs": {
+     "n": 6,
+     "median": 6.695,
+     "p90": 8.7
+    },
+    "pausedMs": {
+     "n": 3,
+     "median": 0.2,
+     "p90": 0.4
+    },
+    "lastSignalAfterStopMs": {
+     "n": 3,
+     "median": 0.0,
+     "p90": 0.0
+    },
+    "joinsMs": {
+     "n": 3,
+     "median": 155.6,
+     "p90": 165.0
+    },
+    "interruptions": [
+     {
+      "cut": "opening",
+      "stopToPausedMs": 0.4,
+      "lastSignalAfterStopMs": 0.0,
+      "stopToNextSignalMs": 4243.8
+     },
+     {
+      "cut": "middle",
+      "stopToPausedMs": 0.2,
+      "lastSignalAfterStopMs": 0.0,
+      "stopToNextSignalMs": 4269.0
+     },
+     {
+      "cut": "join",
+      "stopToPausedMs": 0.2,
+      "lastSignalAfterStopMs": 0.0,
+      "stopToNextSignalMs": 4256.4
+     }
+    ],
+    "phoneSpeakerMs": null,
+    "bluetoothMs": null,
+    "chatModelMs": null,
+    "longestClockErrorMs": 1.65,
+    "microphoneCalls": 0
+   }
+  }
+ },
+ "listenerPreference": null,
+ "phone": null,
+ "bluetooth": null,
+ "levels": {
+  "sameDuration": 244,
+  "changed": 244,
+  "before": {
+   "startDb": {
+    "n": 244,
+    "median": -2.079,
+    "p90": 1.622
+   },
+   "endDb": {
+    "n": 244,
+    "median": -5.906,
+    "p90": -2.31
+   },
+   "rms": {
+    "n": 244,
+    "median": 0.097,
+    "p90": 0.109
+   },
+   "peak": {
+    "n": 244,
+    "median": 0.367,
+    "p90": 0.444
+   },
+   "medianPitchHz": {
+    "n": 244,
+    "median": 250.0,
+    "p90": 275.9
+   },
+   "pickupDb": {
+    "n": 244,
+    "median": -19.119,
+    "p90": -17.744
+   },
+   "weakestOpeningP10Db": -16.769,
+   "maxPeak": 0.5457
+  },
+  "after": {
+   "startDb": {
+    "n": 244,
+    "median": -1.805,
+    "p90": 1.705
+   },
+   "endDb": {
+    "n": 244,
+    "median": -5.907,
+    "p90": -2.283
+   },
+   "rms": {
+    "n": 244,
+    "median": 0.097,
+    "p90": 0.109
+   },
+   "peak": {
+    "n": 244,
+    "median": 0.367,
+    "p90": 0.444
+   },
+   "medianPitchHz": {
+    "n": 244,
+    "median": 250.0,
+    "p90": 275.9
+   },
+   "pickupDb": {
+    "n": 244,
+    "median": -19.12,
+    "p90": -17.743
+   },
+   "weakestOpeningP10Db": -15.825,
+   "maxPeak": 0.5457
+  }
+ },
+ "preview": [
+  {
+   "name": "r8",
+   "seed": null,
+   "ok": true,
+   "heard": "你回来了呀我有件小事想说给你听",
+   "sha256": "91ce9e880390a29a84dce3f6e67a98c1c9eead575ec6d358a2dcb5134fd74965",
+   "seconds": 3.738,
+   "peak": 0.51285,
+   "rms": 0.094089,
+   "onset": 70,
+   "tail": 100,
+   "gap": 300,
+   "greetingMs": 980,
+   "gapMs": 310,
+   "beforeHz": 246.2,
+   "afterHz": 250.0,
+   "stepDb": 0.39
+  },
+  {
+   "name": "r9",
+   "seed": null,
+   "ok": true,
+   "heard": "你回来了呀我有件小事想说给你听",
+   "sha256": "64d751e26cdb8a1527e953d3fbf52c78e3f1c7b632a85da7e2d05757f2909a0c",
+   "seconds": 3.758,
+   "peak": 0.47467,
+   "rms": 0.094504,
+   "onset": 70,
+   "tail": 40,
+   "gap": 210,
+   "greetingMs": 1100,
+   "gapMs": 230,
+   "beforeHz": 296.3,
+   "afterHz": 258.1,
+   "stepDb": 5.83
+  },
+  {
+   "name": "period-2257",
+   "seed": 2257,
+   "ok": true,
+   "heard": "你回来了呀我有件小事想说给你听",
+   "sha256": "64d751e26cdb8a1527e953d3fbf52c78e3f1c7b632a85da7e2d05757f2909a0c",
+   "seconds": 3.758,
+   "peak": 0.47467,
+   "rms": 0.094504,
+   "onset": 70,
+   "tail": 40,
+   "gap": 210,
+   "greetingMs": 1100,
+   "gapMs": 230,
+   "beforeHz": 296.3,
+   "afterHz": 258.1,
+   "stepDb": 5.83
+  },
+  {
+   "name": "comma-2257",
+   "seed": 2257,
+   "ok": true,
+   "heard": "你回来了呀我有件小事想说给你听",
+   "sha256": "f5e20ebc3163436f332f7bab516d81360e8f1b1720f2af8e9c1b18028d36130d",
+   "seconds": 3.508,
+   "peak": 0.40546,
+   "rms": 0.094767,
+   "onset": 70,
+   "tail": 90,
+   "gap": 220,
+   "greetingMs": 890,
+   "gapMs": 220,
+   "beforeHz": 258.1,
+   "afterHz": 275.9,
+   "stepDb": -1.03
+  },
+  {
+   "name": "split-2257",
+   "seed": 2257,
+   "ok": true,
+   "heard": "你回来了呀我有件小事想说给你听",
+   "sha256": "26cb6be4f6acea3c967723c0f698aa7b3a99e357ce99d26e710f888da6553137",
+   "seconds": 3.605,
+   "peak": 0.4837,
+   "rms": 0.094832,
+   "onset": 70,
+   "tail": 50,
+   "gap": 260,
+   "greetingMs": 980,
+   "gapMs": 260,
+   "beforeHz": 285.7,
+   "afterHz": 250.0,
+   "stepDb": -0.26
+  },
+  {
+   "name": "period-1729",
+   "seed": 1729,
+   "ok": true,
+   "heard": "你回来了呀我有件小事想说给你听",
+   "sha256": "270dfe255ea7c147f8efa7990b06913affde62bbe32b83afad54157ffe23d6a2",
+   "seconds": 3.768,
+   "peak": 0.32959,
+   "rms": 0.094541,
+   "onset": 70,
+   "tail": 100,
+   "gap": 210,
+   "greetingMs": 1000,
+   "gapMs": 220,
+   "beforeHz": 231.9,
+   "afterHz": 238.9,
+   "stepDb": -0.13
+  },
+  {
+   "name": "comma-1729",
+   "seed": 1729,
+   "ok": true,
+   "heard": "你回来了呀我有件小事想说给你听",
+   "sha256": "de23bf2f5b4417b568255c1d370c4b1254b4240dad4fde71ef8cff2051e7307f",
+   "seconds": 3.658,
+   "peak": 0.4097,
+   "rms": 0.094436,
+   "onset": 70,
+   "tail": 100,
+   "gap": 210,
+   "greetingMs": 980,
+   "gapMs": 210,
+   "beforeHz": 242.4,
+   "afterHz": 275.9,
+   "stepDb": -1.83
+  },
+  {
+   "name": "split-1729",
+   "seed": 1729,
+   "ok": true,
+   "heard": "你回来了呀我有件小事想说给你听",
+   "sha256": "c90c1b576bb98313166edd47f468edb595c61b04e9141efcae343a8951205a8a",
+   "seconds": 3.775,
+   "peak": 0.37119,
+   "rms": 0.093818,
+   "onset": 70,
+   "tail": 50,
+   "gap": 280,
+   "greetingMs": 1130,
+   "gapMs": 300,
+   "beforeHz": 205.1,
+   "afterHz": 250.0,
+   "stepDb": 0.2
+  },
+  {
+   "name": "period-1225",
+   "seed": 1225,
+   "ok": true,
+   "heard": "你回来了呀我有件小事想说给你听",
+   "sha256": "cacee2f8495b471cd994a2665cc3990cd9ee3d85c9842c56ea2f578df1c010bb",
+   "seconds": 3.608,
+   "peak": 0.42496,
+   "rms": 0.094996,
+   "onset": 70,
+   "tail": 40,
+   "gap": 260,
+   "greetingMs": 1080,
+   "gapMs": 270,
+   "beforeHz": 235.3,
+   "afterHz": 250.0,
+   "stepDb": 0.97
+  },
+  {
+   "name": "comma-1225",
+   "seed": 1225,
+   "ok": true,
+   "heard": "你回来了呀我有件小事想说给你听",
+   "sha256": "71f221180f4c2d997b647065c470b3026602a1df988bbe37a0fda58b487afd2f",
+   "seconds": 3.708,
+   "peak": 0.44293,
+   "rms": 0.094324,
+   "onset": 80,
+   "tail": 40,
+   "gap": 290,
+   "greetingMs": 1060,
+   "gapMs": 310,
+   "beforeHz": 210.5,
+   "afterHz": 250.0,
+   "stepDb": -0.54
+  },
+  {
+   "name": "split-1225",
+   "seed": 1225,
+   "ok": false
+  },
+  {
+   "name": "period-2807",
+   "seed": 2807,
+   "ok": true,
+   "heard": "你回来了呀我有件小事想说给你听",
+   "sha256": "75970c4d57bf441c0f03c937d3707874241d070947f185caf786a8541f2d8967",
+   "seconds": 3.978,
+   "peak": 0.4574,
+   "rms": 0.095143,
+   "onset": 70,
+   "tail": 90,
+   "gap": 250,
+   "greetingMs": 1410,
+   "gapMs": 260,
+   "beforeHz": 266.7,
+   "afterHz": 258.1,
+   "stepDb": -0.32
+  },
+  {
+   "name": "comma-2807",
+   "seed": 2807,
+   "ok": true,
+   "heard": "你回来了呀我有件小事想说给你听",
+   "sha256": "b9264b7e631eecfcab47d66a92453486ace73282d6eace4305e58481d6544087",
+   "seconds": 3.668,
+   "peak": 0.40607,
+   "rms": 0.094286,
+   "onset": 80,
+   "tail": 110,
+   "gap": 200,
+   "greetingMs": 1040,
+   "gapMs": 210,
+   "beforeHz": 250.0,
+   "afterHz": 258.1,
+   "stepDb": 0.31
+  },
+  {
+   "name": "split-2807",
+   "seed": 2807,
+   "ok": true,
+   "heard": "你回来了呀我有件小事想说给你听",
+   "sha256": "73b87f5bb5c5764026aec1bf95c3f54e79b4aba55df43dca93298908492422cd",
+   "seconds": 4.215,
+   "peak": 0.40948,
+   "rms": 0.095667,
+   "onset": 70,
+   "tail": 50,
+   "gap": 300,
+   "greetingMs": 1320,
+   "gapMs": 300,
+   "beforeHz": 285.7,
+   "afterHz": 266.7,
+   "stepDb": -0.11
+  },
+  {
+   "name": "period-3107",
+   "seed": 3107,
+   "ok": true,
+   "heard": "你回来了呀我有件小事想说给你听",
+   "sha256": "0a133b8347509cf612be38005aed75b2d1f11647062d84373d1137fbd1e18abd",
+   "seconds": 3.608,
+   "peak": 0.46039,
+   "rms": 0.095403,
+   "onset": 70,
+   "tail": 60,
+   "gap": 260,
+   "greetingMs": 1020,
+   "gapMs": 270,
+   "beforeHz": 285.7,
+   "afterHz": 242.4,
+   "stepDb": -2.63
+  },
+  {
+   "name": "comma-3107",
+   "seed": 3107,
+   "ok": true,
+   "heard": "你回来了呀我有件小事想说给你听",
+   "sha256": "ac11825fc4d28ba1f8ca92a54815cdab0c9c4f5f31257e6f983e134ea4341eee",
+   "seconds": 3.468,
+   "peak": 0.39667,
+   "rms": 0.094712,
+   "onset": 70,
+   "tail": 40,
+   "gap": 140,
+   "greetingMs": 960,
+   "gapMs": 160,
+   "beforeHz": 242.4,
+   "afterHz": 242.4,
+   "stepDb": 0.6
+  },
+  {
+   "name": "split-3107",
+   "seed": 3107,
+   "ok": true,
+   "heard": "你回来了呀我有件小事想说给你听",
+   "sha256": "3100ef7e4b221ffcfb1774f941433caa88ac8d116e778d82912a78105eacdbef",
+   "seconds": 3.775,
+   "peak": 0.52792,
+   "rms": 0.095969,
+   "onset": 80,
+   "tail": 60,
+   "gap": 330,
+   "greetingMs": 1180,
+   "gapMs": 330,
+   "beforeHz": 275.9,
+   "afterHz": 258.1,
+   "stepDb": -0.18
+  }
+ ],
+ "probes": {
+  "probe": {
+   "rows": 16,
+   "attempts": 216
+  },
+  "short-probe": {
+   "rows": 48,
+   "attempts": 384
+  },
+  "edge-probe": {
+   "rows": 13,
+   "attempts": 183
+  },
+  "weak-probe": {
+   "rows": 2,
+   "attempts": 24
+  }
+ },
+ "matched": {
+  "blind": {
+   "included": 32,
+   "total": 32,
+   "r8": {
+    "pitchHz": {
+     "n": 32,
+     "median": 250.0,
+     "p90": 258.1
+    },
+    "peak": {
+     "n": 32,
+     "median": 0.429,
+     "p90": 0.543
+    },
+    "rms": {
+     "n": 32,
+     "median": 0.099,
+     "p90": 0.105
+    },
+    "pickupDb": {
+     "n": 32,
+     "median": -18.035,
+     "p90": -16.654
+    },
+    "openingDb": {
+     "n": 32,
+     "median": -1.951,
+     "p90": 0.868
+    },
+    "endingDb": {
+     "n": 32,
+     "median": -5.886,
+     "p90": -4.135
+    },
+    "syllablesPerSec": {
+     "n": 32,
+     "median": 3.989,
+     "p90": 4.643
+    },
+    "seconds": {
+     "n": 32,
+     "median": 3.952,
+     "p90": 7.018
+    }
+   },
+   "r9": {
+    "pitchHz": {
+     "n": 32,
+     "median": 235.3,
+     "p90": 258.1
+    },
+    "peak": {
+     "n": 32,
+     "median": 0.44,
+     "p90": 0.533
+    },
+    "rms": {
+     "n": 32,
+     "median": 0.099,
+     "p90": 0.106
+    },
+    "pickupDb": {
+     "n": 32,
+     "median": -18.005,
+     "p90": -16.83
+    },
+    "openingDb": {
+     "n": 32,
+     "median": -1.233,
+     "p90": 0.696
+    },
+    "endingDb": {
+     "n": 32,
+     "median": -5.623,
+     "p90": -1.718
+    },
+    "syllablesPerSec": {
+     "n": 32,
+     "median": 4.091,
+     "p90": 4.521
+    },
+    "seconds": {
+     "n": 32,
+     "median": 4.022,
+     "p90": 7.02
+    }
+   }
+  },
+  "context": {
+   "included": 6,
+   "total": 6,
+   "r8": {
+    "pitchHz": {
+     "n": 6,
+     "median": 266.7,
+     "p90": 275.9
+    },
+    "peak": {
+     "n": 6,
+     "median": 0.382,
+     "p90": 0.493
+    },
+    "rms": {
+     "n": 6,
+     "median": 0.098,
+     "p90": 0.105
+    },
+    "pickupDb": {
+     "n": 6,
+     "median": -19.47,
+     "p90": -16.279
+    },
+    "openingDb": {
+     "n": 6,
+     "median": -2.908,
+     "p90": 1.53
+    },
+    "endingDb": {
+     "n": 6,
+     "median": -8.611,
+     "p90": -5.98
+    },
+    "syllablesPerSec": {
+     "n": 6,
+     "median": 4.088,
+     "p90": 4.418
+    },
+    "seconds": {
+     "n": 6,
+     "median": 1.468,
+     "p90": 1.648
+    }
+   },
+   "r9": {
+    "pitchHz": {
+     "n": 6,
+     "median": 258.1,
+     "p90": 266.7
+    },
+    "peak": {
+     "n": 6,
+     "median": 0.372,
+     "p90": 0.523
+    },
+    "rms": {
+     "n": 6,
+     "median": 0.096,
+     "p90": 0.106
+    },
+    "pickupDb": {
+     "n": 6,
+     "median": -18.692,
+     "p90": -16.43
+    },
+    "openingDb": {
+     "n": 6,
+     "median": -1.722,
+     "p90": 1.125
+    },
+    "endingDb": {
+     "n": 6,
+     "median": -8.94,
+     "p90": -5.827
+    },
+    "syllablesPerSec": {
+     "n": 6,
+     "median": 3.768,
+     "p90": 4.518
+    },
+    "seconds": {
+     "n": 6,
+     "median": 1.593,
+     "p90": 1.848
+    }
+   }
+  },
+  "fresh": {
+   "included": 23,
+   "total": 24,
+   "r8": {
+    "pitchHz": {
+     "n": 23,
+     "median": 242.4,
+     "p90": 285.7
+    },
+    "peak": {
+     "n": 23,
+     "median": 0.418,
+     "p90": 0.499
+    },
+    "rms": {
+     "n": 23,
+     "median": 0.099,
+     "p90": 0.112
+    },
+    "pickupDb": {
+     "n": 23,
+     "median": -18.903,
+     "p90": -16.726
+    },
+    "openingDb": {
+     "n": 23,
+     "median": -2.742,
+     "p90": 0.607
+    },
+    "endingDb": {
+     "n": 23,
+     "median": -6.207,
+     "p90": -2.785
+    },
+    "syllablesPerSec": {
+     "n": 23,
+     "median": 3.515,
+     "p90": 4.174
+    },
+    "seconds": {
+     "n": 23,
+     "median": 1.268,
+     "p90": 1.558
+    }
+   },
+   "r9": {
+    "pitchHz": {
+     "n": 23,
+     "median": 235.5,
+     "p90": 258.3
+    },
+    "peak": {
+     "n": 23,
+     "median": 0.398,
+     "p90": 0.477
+    },
+    "rms": {
+     "n": 23,
+     "median": 0.099,
+     "p90": 0.11
+    },
+    "pickupDb": {
+     "n": 23,
+     "median": -18.375,
+     "p90": -17.791
+    },
+    "openingDb": {
+     "n": 23,
+     "median": -2.531,
+     "p90": 1.708
+    },
+    "endingDb": {
+     "n": 23,
+     "median": -6.814,
+     "p90": -4.071
+    },
+    "syllablesPerSec": {
+     "n": 23,
+     "median": 3.311,
+     "p90": 4.06
+    },
+    "seconds": {
+     "n": 23,
+     "median": 1.278,
+     "p90": 1.608
+    }
+   }
+  },
+  "dialogue": {
+   "included": 15,
+   "total": 16,
+   "r8": {
+    "pitchHz": {
+     "n": 15,
+     "median": 242.4,
+     "p90": 258.1
+    },
+    "peak": {
+     "n": 15,
+     "median": 0.48,
+     "p90": 0.597
+    },
+    "rms": {
+     "n": 15,
+     "median": 0.1,
+     "p90": 0.107
+    },
+    "pickupDb": {
+     "n": 15,
+     "median": -17.072,
+     "p90": -15.816
+    },
+    "openingDb": {
+     "n": 15,
+     "median": -1.521,
+     "p90": 1.325
+    },
+    "endingDb": {
+     "n": 15,
+     "median": -4.973,
+     "p90": -1.833
+    },
+    "syllablesPerSec": {
+     "n": 15,
+     "median": 3.819,
+     "p90": 4.494
+    },
+    "seconds": {
+     "n": 15,
+     "median": 4.65,
+     "p90": 5.653
+    }
+   },
+   "r9": {
+    "pitchHz": {
+     "n": 15,
+     "median": 235.3,
+     "p90": 258.1
+    },
+    "peak": {
+     "n": 15,
+     "median": 0.47,
+     "p90": 0.549
+    },
+    "rms": {
+     "n": 15,
+     "median": 0.1,
+     "p90": 0.108
+    },
+    "pickupDb": {
+     "n": 15,
+     "median": -17.047,
+     "p90": -15.391
+    },
+    "openingDb": {
+     "n": 15,
+     "median": -2.495,
+     "p90": 0.855
+    },
+    "endingDb": {
+     "n": 15,
+     "median": -5.667,
+     "p90": 0.738
+    },
+    "syllablesPerSec": {
+     "n": 15,
+     "median": 4.068,
+     "p90": 4.252
+    },
+    "seconds": {
+     "n": 15,
+     "median": 4.8,
+     "p90": 5.932
+    }
+   }
+  },
+  "confirmation": {
+   "included": 28,
+   "total": 32,
+   "r8": {
+    "pitchHz": {
+     "n": 28,
+     "median": 246.2,
+     "p90": 285.7
+    },
+    "peak": {
+     "n": 28,
+     "median": 0.401,
+     "p90": 0.46
+    },
+    "rms": {
+     "n": 28,
+     "median": 0.098,
+     "p90": 0.107
+    },
+    "pickupDb": {
+     "n": 28,
+     "median": -18.908,
+     "p90": -17.694
+    },
+    "openingDb": {
+     "n": 28,
+     "median": -2.736,
+     "p90": 2.3
+    },
+    "endingDb": {
+     "n": 28,
+     "median": -7.436,
+     "p90": -3.729
+    },
+    "syllablesPerSec": {
+     "n": 28,
+     "median": 3.449,
+     "p90": 4.006
+    },
+    "seconds": {
+     "n": 28,
+     "median": 1.293,
+     "p90": 1.608
+    }
+   },
+   "r9": {
+    "pitchHz": {
+     "n": 28,
+     "median": 250.0,
+     "p90": 266.7
+    },
+    "peak": {
+     "n": 28,
+     "median": 0.39,
+     "p90": 0.454
+    },
+    "rms": {
+     "n": 28,
+     "median": 0.098,
+     "p90": 0.111
+    },
+    "pickupDb": {
+     "n": 28,
+     "median": -19.368,
+     "p90": -17.471
+    },
+    "openingDb": {
+     "n": 28,
+     "median": -2.159,
+     "p90": 0.727
+    },
+    "endingDb": {
+     "n": 28,
+     "median": -6.792,
+     "p90": -3.671
+    },
+    "syllablesPerSec": {
+     "n": 28,
+     "median": 3.505,
+     "p90": 4.209
+    },
+    "seconds": {
+     "n": 28,
+     "median": 1.228,
+     "p90": 1.518
+    }
+   }
+  },
+  "unseen": {
+   "included": 15,
+   "total": 16,
+   "r8": {
+    "pitchHz": {
+     "n": 15,
+     "median": 242.4,
+     "p90": 250.0
+    },
+    "peak": {
+     "n": 15,
+     "median": 0.48,
+     "p90": 0.605
+    },
+    "rms": {
+     "n": 15,
+     "median": 0.102,
+     "p90": 0.108
+    },
+    "pickupDb": {
+     "n": 15,
+     "median": -18.088,
+     "p90": -15.765
+    },
+    "openingDb": {
+     "n": 15,
+     "median": -6.877,
+     "p90": 0.558
+    },
+    "endingDb": {
+     "n": 15,
+     "median": -5.874,
+     "p90": -2.472
+    },
+    "syllablesPerSec": {
+     "n": 15,
+     "median": 3.863,
+     "p90": 4.383
+    },
+    "seconds": {
+     "n": 15,
+     "median": 5.201,
+     "p90": 5.705
+    }
+   },
+   "r9": {
+    "pitchHz": {
+     "n": 15,
+     "median": 246.2,
+     "p90": 258.1
+    },
+    "peak": {
+     "n": 15,
+     "median": 0.5,
+     "p90": 0.597
+    },
+    "rms": {
+     "n": 15,
+     "median": 0.102,
+     "p90": 0.109
+    },
+    "pickupDb": {
+     "n": 15,
+     "median": -17.905,
+     "p90": -15.817
+    },
+    "openingDb": {
+     "n": 15,
+     "median": -4.66,
+     "p90": 1.312
+    },
+    "endingDb": {
+     "n": 15,
+     "median": -6.744,
+     "p90": -3.176
+    },
+    "syllablesPerSec": {
+     "n": 15,
+     "median": 3.922,
+     "p90": 4.188
+    },
+    "seconds": {
+     "n": 15,
+     "median": 5.053,
+     "p90": 5.91
+    }
+   }
+  }
+ },
+ "samePrefix": {
+  "r8": {
+   "turns": 184,
+   "parts": 386,
+   "ok": 386,
+   "audioMs": 1012034,
+   "joins": 202,
+   "waitsOver100ms": 24,
+   "waitMs": 47400.64,
+   "maxWaitMs": 14193.32,
+   "interrupts": 13,
+   "fixed": 55,
+   "fixedMedianMs": 8.43,
+   "dynamic": 331,
+   "dynamicMedianMs": 1432.8,
+   "blocked": []
+  },
+  "r9": {
+   "turns": 184,
+   "parts": 379,
+   "ok": 377,
+   "audioMs": 996513,
+   "joins": 193,
+   "waitsOver100ms": 64,
+   "waitMs": 269078.38,
+   "maxWaitMs": 18888.61,
+   "interrupts": 13,
+   "fixed": 51,
+   "fixedMedianMs": 7.68,
+   "dynamic": 326,
+   "dynamicMedianMs": 1909.01,
+   "blocked": [
+    [
+     108,
+     "dialog"
+    ],
+    [
+     131,
+     "story"
+    ]
+   ]
+  }
+ },
+ "switch": [
+  {
+   "version": "r3",
+   "prebuilt": false,
+   "preview": {
+    "text": "你回来了呀。我有件小事，想说给你听。",
+    "ok": true,
+    "milliseconds": 6768.04,
+    "durationMs": 3460,
+    "digest": "e2e689a817770785"
+   },
+   "dynamic": {
+    "text": "我把第一张纸折起来了。",
+    "ok": true,
+    "milliseconds": 1055.96,
+    "durationMs": 1980,
+    "digest": "1558e10d319ba56a"
+   },
+   "previousExited": true
+  },
+  {
+   "version": "r4",
+   "prebuilt": true,
+   "preview": {
+    "text": "你回来了呀。我有件小事，想说给你听。",
+    "ok": true,
+    "milliseconds": 5.67,
+    "durationMs": 3516,
+    "digest": "e48f4cef693572de"
+   },
+   "dynamic": {
+    "text": "我把第一张纸折起来了。",
+    "ok": true,
+    "milliseconds": 6860.11,
+    "durationMs": 2426,
+    "digest": "8cd51906073aba64"
+   },
+   "previousExited": true
+  },
+  {
+   "version": "r5",
+   "prebuilt": true,
+   "preview": {
+    "text": "你回来了呀。我有件小事，想说给你听。",
+    "ok": true,
+    "milliseconds": 7.6,
+    "durationMs": 3338,
+    "digest": "70443bd97f751250"
+   },
+   "dynamic": {
+    "text": "我把第一张纸折起来了。",
+    "ok": true,
+    "milliseconds": 6586.25,
+    "durationMs": 2158,
+    "digest": "0bc6c16e0f5075e9"
+   },
+   "previousExited": true
+  },
+  {
+   "version": "r6",
+   "prebuilt": true,
+   "preview": {
+    "text": "你回来了呀。我有件小事，想说给你听。",
+    "ok": true,
+    "milliseconds": 60.57,
+    "durationMs": 3888,
+    "digest": "8fb5298e1cea302d"
+   },
+   "dynamic": {
+    "text": "我把第一张纸折起来了。",
+    "ok": true,
+    "milliseconds": 6439.21,
+    "durationMs": 2438,
+    "digest": "5d769c2abebbcf7b"
+   },
+   "previousExited": true
+  },
+  {
+   "version": "r7",
+   "prebuilt": true,
+   "preview": {
+    "text": "你回来了呀。我有件小事，想说给你听。",
+    "ok": true,
+    "milliseconds": 66.87,
+    "durationMs": 3458,
+    "digest": "8ffb7515491689c9"
+   },
+   "dynamic": {
+    "text": "我把第一张纸折起来了。",
+    "ok": true,
+    "milliseconds": 6381.17,
+    "durationMs": 2378,
+    "digest": "71bf3e3510a2fd32"
+   },
+   "previousExited": true
+  },
+  {
+   "version": "r8",
+   "prebuilt": true,
+   "preview": {
+    "text": "你回来了呀。我有件小事，想说给你听。",
+    "ok": true,
+    "milliseconds": 62.81,
+    "durationMs": 3738,
+    "digest": "91ce9e880390a29a"
+   },
+   "dynamic": {
+    "text": "我把第一张纸折起来了。",
+    "ok": true,
+    "milliseconds": 4881.68,
+    "durationMs": 2238,
+    "digest": "3cc1ebb26e195dde"
+   },
+   "previousExited": true
+  },
+  {
+   "version": "r9",
+   "prebuilt": true,
+   "preview": {
+    "text": "你回来了呀。我有件小事，想说给你听。",
+    "ok": true,
+    "milliseconds": 53.27,
+    "durationMs": 3758,
+    "digest": "64d751e26cdb8a15"
+   },
+   "dynamic": {
+    "text": "我把第一张纸折起来了。",
+    "ok": true,
+    "milliseconds": 4904.55,
+    "durationMs": 2228,
+    "digest": "9af7ef8bc3e6dde4"
+   },
+   "previousExited": true
+  },
+  {
+   "version": "r3",
+   "prebuilt": false,
+   "preview": {
+    "text": "你回来了呀。我有件小事，想说给你听。",
+    "ok": true,
+    "milliseconds": 6193.98,
+    "durationMs": 3460,
+    "digest": "e2e689a817770785"
+   },
+   "dynamic": {
+    "text": "我把第一张纸折起来了。",
+    "ok": true,
+    "milliseconds": 1041.08,
+    "durationMs": 1980,
+    "digest": "1558e10d319ba56a"
+   },
+   "previousExited": true
+  }
+ ],
+ "handoff": {
+  "delayMs": 150,
+  "signalMs": 0.06,
+  "workerReused": true,
+  "busyRetries": 0,
+  "waitForNextMs": 4688.88,
+  "next": {
+   "text": "你想坐在这里吗？",
+   "ok": true,
+   "milliseconds": 4688.63,
+   "durationMs": 1358,
+   "digest": "6d290b77edd9b21c"
+  }
+ },
+ "latency": [
+  {
+   "version": "r8",
+   "cold": {
+    "text": "我把第一张纸折起来了。",
+    "ok": true,
+    "milliseconds": 5233.46,
+    "durationMs": 2238,
+    "digest": "3cc1ebb26e195dde"
+   },
+   "stops": [
+    {
+     "delayMs": 50,
+     "stopMs": 104.09,
+     "workerReused": true,
+     "next": {
+      "text": "你想坐在这里吗？",
+      "ok": true,
+      "milliseconds": 723.37,
+      "durationMs": 1578,
+      "digest": "2f8df1e58117cc9c"
+     }
+    },
+    {
+     "delayMs": 180,
+     "stopMs": 20.42,
+     "workerReused": true,
+     "next": {
+      "text": "你想坐在这里吗？",
+      "ok": true,
+      "milliseconds": 696.01,
+      "durationMs": 1578,
+      "digest": "2f8df1e58117cc9c"
+     }
+    },
+    {
+     "delayMs": 450,
+     "stopMs": 109.1,
+     "workerReused": true,
+     "next": {
+      "text": "你想坐在这里吗？",
+      "ok": true,
+      "milliseconds": 697.68,
+      "durationMs": 1578,
+      "digest": "2f8df1e58117cc9c"
+     }
+    },
+    {
+     "delayMs": 850,
+     "stopMs": 99.82,
+     "workerReused": true,
+     "next": {
+      "text": "你想坐在这里吗？",
+      "ok": true,
+      "milliseconds": 691.28,
+      "durationMs": 1578,
+      "digest": "2f8df1e58117cc9c"
+     }
+    }
+   ],
+   "peakWorkingSetMiB": 614.4,
+   "workingSetMiB": 509.7,
+   "peakCommitMiB": 611.4,
+   "warm": [
+    {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 882.96,
+     "durationMs": 2238,
+     "digest": "3cc1ebb26e195dde"
+    },
+    {
+     "text": "你想坐在这里吗？",
+     "ok": true,
+     "milliseconds": 688.25,
+     "durationMs": 1578,
+     "digest": "2f8df1e58117cc9c"
+    },
+    {
+     "text": "那边的灯已经亮了。",
+     "ok": true,
+     "milliseconds": 785.87,
+     "durationMs": 1938,
+     "digest": "b4e2f0dabe1483fc"
+    },
+    {
+     "text": "窗台上有一只小鸟。",
+     "ok": true,
+     "milliseconds": 894.21,
+     "durationMs": 2218,
+     "digest": "e589a8e73ca59e58"
+    }
+   ],
+   "short": [
+    {
+     "text": "等等。",
+     "ok": true,
+     "milliseconds": 2.7,
+     "durationMs": 688,
+     "digest": "1f03344d624fbba2"
+    },
+    {
+     "text": "让我重说。",
+     "ok": true,
+     "milliseconds": 2.18,
+     "durationMs": 1018,
+     "digest": "6bc3425ae90938bd"
+    },
+    {
+     "text": "我记错了。",
+     "ok": true,
+     "milliseconds": 2.34,
+     "durationMs": 988,
+     "digest": "64c5e005e8b72e18"
+    },
+    {
+     "text": "等我一下。",
+     "ok": true,
+     "milliseconds": 2.18,
+     "durationMs": 778,
+     "digest": "ca38e88ddc63aae9"
+    },
+    {
+     "text": "我在听呢。",
+     "ok": true,
+     "milliseconds": 2.21,
+     "durationMs": 1668,
+     "digest": "c561cfd66849e399"
+    },
+    {
+     "text": "我再想想。",
+     "ok": true,
+     "milliseconds": 2.88,
+     "durationMs": 1378,
+     "digest": "963b358e7be2beb8"
+    },
+    {
+     "text": "你呢？",
+     "ok": true,
+     "milliseconds": 2.55,
+     "durationMs": 698,
+     "digest": "f10033ae3540bb38"
+    },
+    {
+     "text": "后来呢？",
+     "ok": true,
+     "milliseconds": 2.26,
+     "durationMs": 918,
+     "digest": "88e794d18d31b495"
+    }
+   ],
+   "warmMedianMs": 834.41,
+   "shortMedianMs": 2.3,
+   "after1200msPreparation": {
+    "text": "我把第一张纸折起来了。",
+    "ok": true,
+    "milliseconds": 4414.72,
+    "durationMs": 2238,
+    "digest": "3cc1ebb26e195dde"
+   },
+   "preview": {
+    "text": "你回来了呀。我有件小事，想说给你听。",
+    "ok": true,
+    "milliseconds": 28.56,
+    "durationMs": 3738,
+    "digest": "91ce9e880390a29a"
+   },
+   "afterPreview": {
+    "text": "我把第一张纸折起来了。",
+    "ok": true,
+    "milliseconds": 1943.53,
+    "durationMs": 2238,
+    "digest": "3cc1ebb26e195dde"
+   }
+  },
+  {
+   "version": "r9",
+   "cold": {
+    "text": "我把第一张纸折起来了。",
+    "ok": true,
+    "milliseconds": 5424.61,
+    "durationMs": 2228,
+    "digest": "9af7ef8bc3e6dde4"
+   },
+   "stops": [
+    {
+     "delayMs": 50,
+     "stopMs": 97.67,
+     "workerReused": true,
+     "next": {
+      "text": "你想坐在这里吗？",
+      "ok": true,
+      "milliseconds": 610.3,
+      "durationMs": 1358,
+      "digest": "6d290b77edd9b21c"
+     }
+    },
+    {
+     "delayMs": 180,
+     "stopMs": 14.29,
+     "workerReused": true,
+     "next": {
+      "text": "你想坐在这里吗？",
+      "ok": true,
+      "milliseconds": 635.99,
+      "durationMs": 1358,
+      "digest": "6d290b77edd9b21c"
+     }
+    },
+    {
+     "delayMs": 450,
+     "stopMs": 121.4,
+     "workerReused": true,
+     "next": {
+      "text": "你想坐在这里吗？",
+      "ok": true,
+      "milliseconds": 702.14,
+      "durationMs": 1358,
+      "digest": "6d290b77edd9b21c"
+     }
+    },
+    {
+     "delayMs": 850,
+     "stopMs": 11.12,
+     "workerReused": true,
+     "next": {
+      "text": "你想坐在这里吗？",
+      "ok": true,
+      "milliseconds": 682.12,
+      "durationMs": 1358,
+      "digest": "6d290b77edd9b21c"
+     }
+    }
+   ],
+   "peakWorkingSetMiB": 609.5,
+   "workingSetMiB": 512.3,
+   "peakCommitMiB": 606.6,
+   "warm": [
+    {
+     "text": "我把第一张纸折起来了。",
+     "ok": true,
+     "milliseconds": 907.78,
+     "durationMs": 2228,
+     "digest": "9af7ef8bc3e6dde4"
+    },
+    {
+     "text": "你想坐在这里吗？",
+     "ok": true,
+     "milliseconds": 631.51,
+     "durationMs": 1358,
+     "digest": "6d290b77edd9b21c"
+    },
+    {
+     "text": "那边的灯已经亮了。",
+     "ok": true,
+     "milliseconds": 806.51,
+     "durationMs": 2088,
+     "digest": "9b9c53a406385c61"
+    },
+    {
+     "text": "窗台上有一只小鸟。",
+     "ok": true,
+     "milliseconds": 797.78,
+     "durationMs": 2088,
+     "digest": "6bdbe113e427e01f"
+    }
+   ],
+   "short": [
+    {
+     "text": "等等。",
+     "ok": true,
+     "milliseconds": 2.44,
+     "durationMs": 598,
+     "digest": "4b0fe3fbc9e4084d"
+    },
+    {
+     "text": "让我重说。",
+     "ok": true,
+     "milliseconds": 2.07,
+     "durationMs": 1098,
+     "digest": "2d740c68799a2774"
+    },
+    {
+     "text": "我记错了。",
+     "ok": true,
+     "milliseconds": 2.41,
+     "durationMs": 1038,
+     "digest": "609f03abce957dbc"
+    },
+    {
+     "text": "等我一下。",
+     "ok": true,
+     "milliseconds": 2.1,
+     "durationMs": 848,
+     "digest": "85d62b0bd49c9597"
+    },
+    {
+     "text": "我在听呢。",
+     "ok": true,
+     "milliseconds": 2.14,
+     "durationMs": 1178,
+     "digest": "ea2578b6aaa75c7a"
+    },
+    {
+     "text": "我再想想。",
+     "ok": true,
+     "milliseconds": 2.03,
+     "durationMs": 1158,
+     "digest": "9e36f9cb6b1fa9df"
+    },
+    {
+     "text": "你呢？",
+     "ok": true,
+     "milliseconds": 1.96,
+     "durationMs": 708,
+     "digest": "094268f5bb75d72b"
+    },
+    {
+     "text": "后来呢？",
+     "ok": true,
+     "milliseconds": 1.99,
+     "durationMs": 818,
+     "digest": "77e4de057ebcf2ac"
+    }
+   ],
+   "warmMedianMs": 802.14,
+   "shortMedianMs": 2.08,
+   "after1200msPreparation": {
+    "text": "我把第一张纸折起来了。",
+    "ok": true,
+    "milliseconds": 3886.16,
+    "durationMs": 2228,
+    "digest": "9af7ef8bc3e6dde4"
+   },
+   "preview": {
+    "text": "你回来了呀。我有件小事，想说给你听。",
+    "ok": true,
+    "milliseconds": 18.08,
+    "durationMs": 3758,
+    "digest": "64d751e26cdb8a15"
+   },
+   "afterPreview": {
+    "text": "我把第一张纸折起来了。",
+    "ok": true,
+    "milliseconds": 1197.12,
+    "durationMs": 2228,
+    "digest": "9af7ef8bc3e6dde4"
+   }
+  }
+ ],
+ "initialWeb": {
+  "live": {
+   "captureTailMs": {
+    "n": 9,
+    "median": 393.8,
+    "p90": 425.46
+   },
+   "asrMs": {
+    "n": 9,
+    "median": 2269.39,
+    "p90": 3086.53
+   },
+   "scriptSelectionMs": {
+    "n": 9,
+    "median": 0.05,
+    "p90": 0.25
+   },
+   "textArrivalMs": {
+    "n": 9,
+    "median": 13.04,
+    "p90": 20.58
+   },
+   "automatedClickMs": {
+    "n": 9,
+    "median": 38.6,
+    "p90": 53.1
+   },
+   "playerToDigitalMs": {
+    "n": 9,
+    "median": 76.7,
+    "p90": 80.0
+   },
+   "inputEndToDigitalMs": {
+    "n": 9,
+    "median": 4579.24,
+    "p90": 9332.79
+   },
+   "lastInputToDigitalMs": {
+    "n": 9,
+    "median": 4948.79,
+    "p90": 9726.59
+   },
+   "clickToWorkerMs": {
+    "n": 9,
+    "median": 7.23,
+    "p90": 184.44
+   },
+   "firstSynthesisMs": {
+    "n": 9,
+    "median": 1910.7,
+    "p90": 6454.05
+   },
+   "firstFixedMs": {
+    "n": 1,
+    "median": 1.54,
+    "p90": 1.54
+   },
+   "firstDynamicMs": {
+    "n": 8,
+    "median": 1919.505,
+    "p90": 6454.05
+   },
+   "readyToPlayingMs": {
+    "n": 9,
+    "median": 13.54,
+    "p90": 20.82
+   },
+   "pausedMs": {
+    "n": 1,
+    "median": 0.4,
+    "p90": 0.4
+   },
+   "lastSignalAfterStopMs": {
+    "n": 1,
+    "median": 9.4,
+    "p90": 9.4
+   },
+   "joinsMs": {
+    "n": 4,
+    "median": 1199.85,
+    "p90": 2254.9
+   },
+   "interruptions": [
+    {
+     "cut": "fixed",
+     "stopToPausedMs": 0.4,
+     "lastSignalAfterStopMs": 9.4,
+     "stopToNextSignalMs": 4623.5
+    }
+   ],
+   "phoneSpeakerMs": null,
+   "bluetoothMs": null,
+   "chatModelMs": null,
+   "longestClockErrorMs": 2.9,
+   "microphoneCalls": 0
+  },
+  "cut": {
+   "captureTailMs": {
+    "n": 6,
+    "median": 390.715,
+    "p90": 392.08
+   },
+   "asrMs": {
+    "n": 6,
+    "median": 1559.83,
+    "p90": 2331.29
+   },
+   "scriptSelectionMs": {
+    "n": 6,
+    "median": 0.065,
+    "p90": 0.16
+   },
+   "textArrivalMs": {
+    "n": 6,
+    "median": 12.155,
+    "p90": 16.97
+   },
+   "automatedClickMs": {
+    "n": 6,
+    "median": 38.0,
+    "p90": 79.1
+   },
+   "playerToDigitalMs": {
+    "n": 6,
+    "median": 70.95,
+    "p90": 82.9
+   },
+   "inputEndToDigitalMs": {
+    "n": 6,
+    "median": 4433.065,
+    "p90": 5466.52
+   },
+   "lastInputToDigitalMs": {
+    "n": 6,
+    "median": 4824.88,
+    "p90": 5855.45
+   },
+   "clickToWorkerMs": {
+    "n": 6,
+    "median": 9.375,
+    "p90": 235.9
+   },
+   "firstSynthesisMs": {
+    "n": 6,
+    "median": 2060.135,
+    "p90": 4097.73
+   },
+   "firstFixedMs": {
+    "n": 0,
+    "median": null,
+    "p90": null
+   },
+   "firstDynamicMs": {
+    "n": 6,
+    "median": 2060.135,
+    "p90": 4097.73
+   },
+   "readyToPlayingMs": {
+    "n": 6,
+    "median": 13.48,
+    "p90": 24.16
+   },
+   "pausedMs": {
+    "n": 3,
+    "median": 0.4,
+    "p90": 0.7
+   },
+   "lastSignalAfterStopMs": {
+    "n": 3,
+    "median": 4.9,
+    "p90": 15.6
+   },
+   "joinsMs": {
+    "n": 3,
+    "median": 185.9,
+    "p90": 194.5
+   },
+   "interruptions": [
+    {
+     "cut": "opening",
+     "stopToPausedMs": 0.7,
+     "lastSignalAfterStopMs": 4.9,
+     "stopToNextSignalMs": 7429.1
+    },
+    {
+     "cut": "middle",
+     "stopToPausedMs": 0.3,
+     "lastSignalAfterStopMs": 15.6,
+     "stopToNextSignalMs": 7650.5
+    },
+    {
+     "cut": "join",
+     "stopToPausedMs": 0.4,
+     "lastSignalAfterStopMs": 0.0,
+     "stopToNextSignalMs": 7911.9
+    }
+   ],
+   "phoneSpeakerMs": null,
+   "bluetoothMs": null,
+   "chatModelMs": null,
+   "longestClockErrorMs": 2.8,
+   "microphoneCalls": 0
+  }
+ },
+ "archive": {
+  "sha256": "c364ed4c557b55e12dbd339e1f70919a40cb89c926437bba58618e284f9cef0b",
+  "bytes": 131419107
+ }
+}

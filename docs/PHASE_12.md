@@ -1,8 +1,8 @@
 # 汐音第十二阶段计划书 · 没什么特别的一天
 
-2026 年 12 月 21 日　[最初的愿景](ISLA_EVOLUTION.md#original-vision) · [第十一阶段验收](PHASE_11_RESULTS.md) · [现行版本](archive/records/2026-12-21-eleventh.md) · [停更交接](HANDOVER.md)
+2026 年 12 月 21 日　[最初的愿景](ISLA_EVOLUTION.md#original-vision) · [第十一阶段验收](PHASE_11_RESULTS.md) · [开工前版本](archive/records/2026-12-21-eleventh.md) · [停更交接](HANDOVER.md)
 
-**本阶段只写下设想，暂未开工。** 正式站继续运行第十一阶段。先让搭档和汐音相处一段时间，等搭档想继续开发时，再用这段经历决定做什么、保留什么、放弃什么。本文不安排自动启动、采集、训练或上线。
+**2026 年 12 月 22 日实施。** 这份计划保留开工前的设想和条件。搭档选择按计划推进、推送上线通过验收的部分。实际范围和取舍见[第十二阶段验收](PHASE_12_RESULTS.md)，原始样本见[实验目录](../harness/evaluation/twelfth/README.md)。
 
 **如果今天没有约定、没有新作品，也没有心事要解决，和她待一会儿，还会觉得这是自己熟悉的汐音吗？**
 

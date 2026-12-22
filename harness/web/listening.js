@@ -109,7 +109,7 @@
     const job = interrupted;
     interrupted = null;
     resume.hidden = true;
-    if (!job || job !== activeSpeech || document.hidden || !speechEnabled) return;
+    if (!job || job !== activeSpeech || document.hidden || !navigator.onLine || !speechEnabled) return;
     job.held = job.waitForResume = job.pausing = false;
     if (job.continuePlayback) {
       const go = job.continuePlayback;
@@ -118,6 +118,8 @@
       go();
     } else if (job.audio) {
       if (job.audio.src && !job.audio.ended && !job.loading) job.audio.play().catch(() => {
+        // A second interruption or a different reply may have won the race.
+        if (job !== activeSpeech || job.waitForResume) return;
         stopReading();
         hint('请点消息旁的朗读键重新开始。');
       });
@@ -289,7 +291,7 @@
       // Only treat a whole utterance as a playback control. Keep longer corrections for review.
       const cue = text.replace(/[，。！？、,.!?…\s]/gu, '');
       const echo = item.fromSpeaker && item.echo.replace(/[^\u3400-\u9fff]/gu, '').includes(cue);
-      const assent = item.fromSpeaker && /^[嗯唔喔哦]{1,3}$/.test(cue);
+      const assent = result.uncertain === false && item.fromSpeaker && /^[嗯唔喔哦]{1,3}$/.test(cue);
       const go = result.uncertain === false && /^(?:你|请)?(?:继续|接着)(?:读|说|讲|往下读)?(?:吧|呀)?$/.test(cue);
       if (interrupted && !echo && (assent || go)) {
         resumeVoice();

@@ -10,7 +10,7 @@ import tempfile
 import unicodedata
 import zipfile
 
-from voice_engine import VERSION, CANDIDATE, FIFTH, SIXTH, SEVENTH, EIGHTH, PACK, FIXED, load, finish, encode, short_name
+from voice_engine import VERSION, CANDIDATE, FIFTH, SIXTH, SEVENTH, EIGHTH, NINTH, PACK, FIXED, load, finish, encode, short_name
 
 PROFILE = Path(__file__).with_name("voice_sources")
 INPUTS = json.loads((PROFILE / "checksums.json").read_text(encoding="utf8"))
@@ -142,10 +142,16 @@ def fourth(folder):
     print(CANDIDATE, marks["q.data"])
 
 
-def sibling(folder, *, sixth=False, seventh=False, eighth=False):
+def sibling(folder, *, sixth=False, seventh=False, eighth=False, ninth=False):
     """Only derive a new opt-in sibling from the verified previous release."""
     from voice_lab.merge import merge
-    if eighth:
+    if ninth:
+        from functools import partial
+        from voice_lab.eighth_words import generate as answers
+        from voice_lab.distribute_sixth import R9 as release
+        generate = partial(answers, ninth=True)
+        base, name, weights, clips, gain = EIGHTH, NINTH, "intake.npz", "ninth_short.json", release.GAIN
+    elif eighth:
         from voice_lab.eighth_words import generate
         from voice_lab.distribute_sixth import R8 as release
         base, name, weights, clips, gain = SEVENTH, EIGHTH, "exchange.npz", "eighth_short.json", release.GAIN
@@ -297,9 +303,10 @@ if __name__ == "__main__":
     mode.add_argument("--sixth", action="store_true", help="Derive an opt-in sibling of a completed R5 installation")
     mode.add_argument("--seventh", action="store_true", help="Derive an opt-in sibling of a completed R6 installation")
     mode.add_argument("--eighth", action="store_true", help="Derive an opt-in sibling of a completed R7 installation")
+    mode.add_argument("--ninth", action="store_true", help="Derive an opt-in sibling of a completed R8 installation")
     args = parser.parse_args()
-    if args.sixth or args.seventh or args.eighth:
-        sibling(args.folder.resolve(), sixth=args.sixth, seventh=args.seventh, eighth=args.eighth)
+    if args.sixth or args.seventh or args.eighth or args.ninth:
+        sibling(args.folder.resolve(), sixth=args.sixth, seventh=args.seventh, eighth=args.eighth, ninth=args.ninth)
         raise SystemExit()
     if args.fifth:
         fifth(args.folder.resolve())

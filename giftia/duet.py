@@ -363,7 +363,7 @@ class Duets:
             ids = tuple(dict.fromkeys((*ids, *self.s.mind.later.sources("draft"))))
         return ids
 
-    def openings(self):
+    def openings(self, *, with_proof=False):
         """关系只影响主动拿出来的时机。是否认同对方、保留哪一稿，已经在实际比较时决定。"""
         for p in self.h.public():
             if not (b := self.shown(p)) or not b["steps"]:
@@ -388,7 +388,8 @@ class Duets:
             if axis:
                 ids = tuple(dict.fromkeys((*ids, *self.s.mind.later.sources(axis))))
             cue = f"你们一起试过「{self.h.title(p)}」。{latest['note']}{lead}只谈实际做过的这一处。"
-            yield latest["at"], cue, question, ids
+            option = (latest["at"], cue, question, ids)
+            yield (*option, latest["seal"]) if with_proof else option
 
     def history(self, p):
         if not (b := self.shown(p)):
@@ -479,5 +480,6 @@ class Duets:
                 last = choice
             fact += f"{last['at'][:10]}，" + last["note"]
         return Decision(
-            "project", fact + "分清搭档的选择、自己的偏爱和两个人试过的版本。没有对外发送。", self.sources(p, b)
+            "project", fact + "分清搭档的选择、自己的偏爱和两个人试过的版本。没有对外发送。", self.sources(p, b),
+            studio_proofs=((last if b["steps"] else b)["seal"],)
         )

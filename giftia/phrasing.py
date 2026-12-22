@@ -24,10 +24,16 @@ DESIRE = re.compile(
     r"(?:其实|原本|说真的|说实话|说句实话|倒是|不过|可是|但|真的|是| ){0,3}"
     r"(?P<who>我朋友|我同学|我室友|我的朋友|朋友|同学|室友|他|她|我)?"
     r"(?:其实|还是|真(?:的)?|倒是|也是|还|也|是|确实|，|,| ){0,5}"
-    r"(?P<level>特别|有点儿?|比较|蛮|真挺|挺|很|太|真的很|好|不太|并不|不怎么|一点都不|不|没那么)?"
+    r"(?P<level>特别|有点儿?不?|比较|蛮|真挺|挺|很|太|真的很|好|不太|并不|不怎么|一点都不|不|没那么)?"
     r"(?P<what>" + WANT + r")(?:的|啊|呀|啦|呢|哦|唉|。|，|！|!|…| )*"
 )
-NEG = ("不太", "并不", "不怎么", "一点都不", "不", "没那么")
+NEG = ("不太", "并不", "不怎么", "一点都不", "不", "没那么", "有点不", "有点儿不")
+HEDGES = frozenset(("不太", "不怎么", "没那么", "有点", "有点儿", "有点不", "有点儿不"))
+SETTLE_FOR = re.compile(
+    r"(?:(?:那|咱们|你)(?:就|干脆|直接|还是|索性)|干脆|你应该|建议你|你就|要我说就|既然如此就)"
+    r"(?:先|直接|索性|干脆)?(?:别(?!勉强|着急|急着|急)|不(?!勉强|着急|急着|急|用.{0,4}决定)|去|先去|算了|放弃|退出|参加|报名|推了|取消|留[下着]|试试|拒绝)"
+    r"|[你他她](?:是|已经|都)?(?:下定决心|决定|想好[了啦]|打定主意|根本不|完全不|一点也不|肯定不|绝对不)"
+)
 THIRD = re.compile(r"朋友|同学|室友|(?<!其)[他她](?!们)")
 OWN_FAULT = re.compile(
     r"我(?:刚才|刚|又|好像|还|确实|是我|还真|刚刚|真)?(?:听岔|听错|听反|想岔|会错意|接错|理解反|理解错|想反|弄反|搞反|想多|会错|猜错|误会|当真|看错|说反|以为|没听|弄错)|抱歉|对不起|没听出来|误会了"
@@ -107,6 +113,8 @@ class Meaning:
     def guide(self, mistaken):
         subject = "他说的是" + self.who + "，不是他自己" if self.who else "他在说自己"
         start = "刚才那句确实听反了。认一下就好。" if mistaken else "前面没说错就不用道歉。"
+        if self.level in HEDGES:
+            start += f"「{self.level}」很重要。他只说了现在的意愿。别下结论、给选项或问他原因。这轮用一句短的陈述句。"
         return f"这次{subject}。最新的意思是「{self.phrase}」。{start}可以顺着这一点说个自己的反应，别揣测动机、代做决定或另起问题。"
 
 
@@ -120,6 +128,10 @@ def meaning(text):
     ):
         return
     text = without_address(text).strip()
+    if ((short := DESIRE.fullmatch(text)) and short["who"] and short["level"] in HEDGES
+            and short["what"].startswith(("想", "愿意", "喜欢", "舍得", "介意"))):
+        if short["what"] != "舍不得" or short["level"] not in NEG:
+            return Meaning(short["who"].replace("我的", "").lstrip("我"), short["level"], short["what"])
     # 分隔后再匹配，避免长度不受约束的多重回溯。
     pieces = re.split(r"[，,。！!… ]+", text, maxsplit=1)
     if len(pieces) < 2:
@@ -246,6 +258,26 @@ def correction(fact, triple, original, *, was_mistake, evasive):
     if not fact or len(original) > 130:
         return
     _, own, text = triple
+    if (fact.level in HEDGES and not fact.who and Q.search(original)
+            and re.search(r"(?:是|想|因为|不太).{1,30}还是.{1,25}[？?]",original)
+            and not re.search(r"你是说|我听错|我听岔|你原话|他还是她|你还是他|你还是她|不确定",original)):
+        lead = "我刚才听岔了。" if was_mistake else "嗯，"
+        return f"{lead}{fact.phrase}啊。"
+    if fact.level in HEDGES and not ABORT.search(original) and not re.search(
+        r"别替|不替|不是说|没有说|你还没|没决定|不用.{0,3}决定|谁说|没到|不等于|未必|不一定|要是|如果", original
+    ):
+        softened = fact.negative and re.search(
+            r"(?:^|[，。！ ]|你|就|既然|是)(?:不想|不愿意|不喜欢)(?:[去来上回报参演学听看]|[了吧啊的。 ，])", original
+        )
+        if SETTLE_FOR.search(original) or softened:
+            first = re.split(r"(?<=[。！])", original, maxsplit=1)[0]
+            if (first != original and fact.phrase in first and fact.check(first) == 1
+                    and not (CLAIRVOYANCE.search(first) or SETTLE_FOR.search(first))
+                    and (not was_mistake or OWN_FAULT.search(first))):
+                return first
+            subject = fact.who if fact.who in ("", "他", "她") else "你" + fact.who
+            lead = "我刚才听岔了。" if was_mistake else "嗯，"
+            return f"{lead}{subject}{fact.phrase}啊。"
     # 把准确的回应和独立的劝说、替人决定分开。保留自然的短句，以及相关的具体反应。
     head, _, extra = original.partition("。")
     if (

@@ -62,7 +62,7 @@ def expose(r, month, arm):
         r.now += timedelta(minutes=1)
 
 
-def one(snapshot_path, arm, months):
+def one(snapshot_path, arm, months, *, observe=None):
     record, probes = [], []
     with isolated(snapshot_path, 0) as r:
         r.serial = 800
@@ -142,12 +142,14 @@ def one(snapshot_path, arm, months):
                             alternate=control["cue"],
                         )
                     )
+            if observe is not None:
+                observe(r, arm, day)
             assert version == book(r).project_version() and path == book(r).journal.state.key
             print(arm, day, len(works), len(choices), len(guesses), customs, flush=True)
     return record, probes
 
 
-def evaluation(out, months):
+def evaluation(out, months, *, observe=None):
     out.mkdir(parents=True, exist_ok=True)
     monthly, trials = [], []
     with TemporaryDirectory(dir=BASE) as root:
@@ -156,7 +158,7 @@ def evaluation(out, months):
             start(r, STAR)
             snapshot(r, saved)
         for arm in ARMS:
-            status, decisions = one(saved, arm, months)
+            status, decisions = one(saved, arm, months, observe=observe)
             monthly.extend(status)
             trials.extend(decisions)
     by_case = {(t["arm"], t["day"], t["test"], t["index"]): t for t in trials}

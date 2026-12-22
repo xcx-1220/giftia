@@ -22,6 +22,13 @@
     } else image.setAttribute('aria-hidden', 'true');
     return image;
   }
+  function cluesFor(piece, size) {
+    return Number.isInteger(size) && size >= 5 && size <= 8 &&
+      [piece.across, piece.down].every(lines => Array.isArray(lines) && lines.length === size &&
+        lines.every(line => Array.isArray(line) && line.length <= 4 &&
+          line.every(n => Number.isInteger(n) && n > 0 && n <= size) &&
+          line.reduce((cells,n) => cells + n + 1,-1) <= size));
+  }
   function valid(piece) {
     if (piece?.type === 'melody') {
       const {bpm, notes} = piece;
@@ -39,9 +46,7 @@
       Array.isArray(piece.colors) && piece.colors.length === 4 &&
       piece.colors.every(c => typeof c === 'string' && /^#[\da-f]{6}$/i.test(c));
     if (piece.type !== 'nonogram' || size > 8 || !piece.rows.every(row => /^[01]+$/.test(row))) return false;
-    return [piece.across, piece.down].every(lines => Array.isArray(lines) && lines.length === size &&
-      lines.every(line => Array.isArray(line) && line.length <= 4 &&
-        line.every(n => Number.isInteger(n) && n > 0 && n <= size)));
+    return cluesFor(piece,size);
   }
   function versions(item) {
     return item.steps.filter(row => row.artifact?.type === item.kind && Number.isInteger(row.version) &&
@@ -184,13 +189,66 @@
     holder.dataset.piece = item.kind;
   }
 
-  let performanceJob;
+  let performanceJob, audition, suggestion;
+  // Only an independent, explicitly played edition can supply this local
+  // draft. Resolve it again on the next normal authenticated poll. Finishing
+  // the music never requests anything and never identifies a listener.
+  function clearAudition() {
+    audition?.link.remove();
+    audition = null;
+  }
+  function revokeDraft() {
+    if (!suggestion) return;
+    if (message.value === suggestion.after) message.value = suggestion.before;
+    suggestion = null;
+  }
+  // Once the partner edits, the entire draft is their own.
+  message.addEventListener('input',() => { suggestion = null; });
+  composer.addEventListener('submit',() => { if (sending) suggestion = null; });
+  function verified(revision) {
+    if (suggestion && suggestion.revision !== revision) revokeDraft();
+    if (!audition || refreshVersion <= audition.poll) return;
+    if (audition.revision !== revision || !audition.current()) { clearAudition(); return; }
+    if (!audition.link.isConnected) audition.bar.after(audition.link);
+  }
+  function offerSong(bar,source,half) {
+    const {item,entry,data,session} = source;
+    const current = () => bar.isConnected && studioData === data && session === sessionVersion &&
+      isPartner && !document.hidden && navigator.onLine && !studioBox.inert && reader.open &&
+      !reader.hasAttribute('data-checking') && !document.body.hasAttribute('data-rechecking') &&
+      !!data?.revision && data.projectsEnabled && !data.projectsPaused && permitted(item,data) &&
+      ['active','finished'].includes(item.state) && data.projects?.includes(item) &&
+      item.steps.includes(entry) && versions(item).includes(entry) && item.title &&
+      !/[《》\r\n]/u.test(item.title) && data.projects.filter(p=>p.kind==='melody' && p.title===item.title).length===1;
+    if (!current()) return;
+    const title = '《' + item.title + '》' + (entry.version === 1 ? '第一稿' : draftName(entry.version));
+    const quote = half ? '我刚听过' + title + '的前四小节。' : '我刚听完了' + title + '整首。';
+    const link = node('div','melody-offer');
+    const add = button('聊聊这段',event => {
+      if (!event.isTrusted || audition?.link !== link || !current()) return;
+      if (selection || sending || pending || suggestion) {
+        studioNotice('先处理聊天里还没发出的内容，再带回这段小曲吧。');
+        return;
+      }
+      const before = message.value;
+      if (addQuote(quote,false)) suggestion = {before,after:message.value,revision:data.revision};
+    });
+    add.setAttribute('aria-description',quote + ' 只放入草稿。');
+    link.append(node('small','',half ? '前四小节 · 只放入草稿' : '整首 · 只放入草稿'), add);
+    audition = {bar,link,current,revision:data.revision,poll:refreshVersion};
+  }
+  window.addEventListener('blur',() => {
+    if (performanceJob) performanceJob.interrupted = true;
+    clearAudition();
+  });
   function stop() {
+    clearAudition();
     const job = performanceJob;
     if (!job) return;
     performanceJob = null;
     cancelAnimationFrame(job.frame);
     clearTimeout(job.timer);
+    job.ctx.onstatechange = null;
     job.reset();
     // Cut both the audible note and the already scheduled ones. The new player can
     // start immediately; never let a late resume() start a detached performance.
@@ -247,6 +305,7 @@
     // The selected measure is available for a separate, explicit audition. Merely
     // choosing a spot or opening a comparison must never start the player.
     return measure => {
+      if (audition?.bar === bar) clearAudition();
       if (performanceJob?.control === excerpt || performanceJob?.control === firstHalf) stop();
       selected = measure;
       excerpt.hidden = !Audio || !measure;
@@ -287,12 +346,13 @@
         readerStatus.textContent = '';
         if (ctx.state !== 'running') await ctx.resume();
         if (job !== performanceJob) return;
-        if (document.hidden || !control.isConnected || !isPartner || !reader.open) { stop(); return; }
+        if (ctx.state !== 'running' || document.hidden || !control.isConnected || !isPartner || !reader.open) { stop(); return; }
+        ctx.onstatechange = () => { if (job === performanceJob && ctx.state !== 'running') stop(); };
         out.gain.value = .16;
         out.connect(ctx.destination);
         // A short attack and progressively softer overtones give a plucked, rounded tone.
         const timbre = ctx.createPeriodicWave(new Float32Array(6), new Float32Array([0,1,.34,.12,.05,.013]));
-        let tick = 0;
+        let tick = 0, sounding = 0, ended = 0;
         const start = ctx.currentTime + .04;
         const changes = [];
         for (const [midi, length, level] of notes) {
@@ -313,6 +373,8 @@
           envelope.gain.exponentialRampToValueAtTime(.00001, release+.12);
           oscillator.connect(envelope);
           envelope.connect(out);
+          sounding++;
+          oscillator.onended = () => { ended++; };
           oscillator.start(when);
           oscillator.stop(release+.13);
         }
@@ -331,7 +393,16 @@
           if (index !== -1) job.frame = requestAnimationFrame(advance);
         }
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches && byId('room-still').getAttribute('aria-pressed') !== 'true') advance();
-        job.timer = setTimeout(() => { if (performanceJob === job) stop(); }, ((lastTick-first)*beat + .22)*1000);
+        const end = start+(lastTick-first)*beat+.13;
+        job.timer = setTimeout(() => {
+          if (job !== performanceJob) return;
+          // A wall timer alone is never evidence that a suspended audio
+          // graph ran all the way to its final note (or closing rest).
+          const played = individual && event.isTrusted && !section && !job.interrupted && sounding &&
+            ended === sounding && ctx.state === 'running' && ctx.currentTime >= end;
+          stop();
+          if (played) offerSong(bar,individual,trigger === firstHalf);
+        }, ((lastTick-first)*beat + .34)*1000);
       } catch {
         if (job && performanceJob !== job) return;
         stop();
@@ -370,7 +441,7 @@
     };
   }
   function nonogram(box, piece) {
-    const n = piece.rows.length;
+    const n = piece.across.length;
     const board = node('div', 'number-weave');
     const controls = node('div', 'puzzle-tools');
     controls.setAttribute('role', 'group');
@@ -464,7 +535,8 @@
       else actions.append(lines(piece, true));
     });
     reveal.setAttribute('aria-expanded', 'false');
-    actions.append(reveal, button('重新填', () => {
+    if (piece.rows) actions.append(reveal);
+    actions.append(button('重新填', () => {
       if (!ink.some(Boolean)) return;
       history.push(ink.slice());
       ink.fill(0);
@@ -472,6 +544,23 @@
     }));
     const rule = node('p', 'study-hint', '数字是连续涂色的格数。比如 2 1 表示先涂两格，至少空一格，再涂一格。用 × 标记确定留白的格子。');
     box.append(controls, board, note, actions, studyPanel('怎么玩', rule));
+  }
+
+  // Notes can contain a tune, a swatch or clues alone. They have no numbered
+  // edition and cannot offer a performance claim, pin or combination with a draft.
+  function notebook(piece) {
+    const box = node('section','work-draft inquiry-sample');
+    const names = {melody:'小曲',weave:'织纹',nonogram:'数织'};
+    if (!Object.hasOwn(names,piece?.type)) return;
+    box.append(node('h4','',names[piece.type]));
+    if (piece.type === 'nonogram') {
+      if (!cluesFor(piece,piece.across?.length)) return;
+      nonogram(box,{across:piece.across,down:piece.down});
+    } else {
+      if (!valid(piece)) return;
+      renderPiece(box,piece,names[piece.type]);
+    }
+    return box;
   }
 
   function controls(group, data) {
@@ -595,7 +684,8 @@
           header.append(node('h4', '', title), node('time','',entry.at.slice(0,10).replaceAll('-','.')));
           if (item.kept === entry.version) header.append(node('span', 'draft-kept', '汐音收藏'));
           draft.append(header);
-          const highlight = renderPiece(draft, entry.artifact, entries.length > 1 ? title : '',sharedRange,true);
+          const highlight = renderPiece(draft, entry.artifact, entries.length > 1 ? title : '',sharedRange,
+            {item,entry,data:studioData,session:sessionVersion});
           panel.highlight = highlight;
           if (entry.metric) draft.append(node('p', 'draft-metric', entry.metric));
           const earlier = original(entry);
@@ -683,7 +773,8 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   window.addEventListener('offline', stop);
   window.addEventListener('pagehide', stop);
-  window.XiyinWorkshop = {permitted, room, caption, controls, card, detail, stop, playing:() => !!performanceJob,
+  window.XiyinWorkshop = {permitted, room, caption, controls, card, detail, notebook, stop, verified, revokeDraft,
+    playing:() => !!performanceJob,
     // Keep the same validation and spoiler-free drawings on the book, desk and shelf.
     miniature(item) {
       if (!item?.number || item.artifact?.type !== item.kind || !valid(item.artifact)) return;

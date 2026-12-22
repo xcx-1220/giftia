@@ -116,6 +116,10 @@ FLOOR = re.compile(
     WAIT_FOR_MORE.pattern
     + r"|^(?:我想说的|我想讲的|就是|接着|后来|然后|是这样的|事情是这样|主要是|我[还在想]*想说)[，,。… ]*$"
 )
+OTHER_FLOOR = re.compile(
+    r"已经|我说过|刚才[说讲]|当时|你分|[他她]说|朋友说|同学说|打算不|不打算|别分|不分|不用分|不想分|"
+    r"不让|[“「『]|要是|如果|假如|不用等我|不要等|不等|说不定|没有说|没说要分|别听|忘掉|收回|撤回"
+)
 DONE = re.compile(
     r"(?<!没)(?:说完了|讲完了|发完了)|你说吧|换你|轮到你|到你了|可以说了|都说完|只有这些|就这些|说说看|你来猜|不用等|别等我|不要等|等不及|给点建议|给[个我]办法"
 )
@@ -197,7 +201,7 @@ def adjacent(recent, now, state, owner):
 
     if len(recent) < 2 or not owner:
         return []
-    available = _pairs(state, 3)
+    available = _pairs(state, 5)
     pairs = []
     end = now
     later_id = None
@@ -350,6 +354,7 @@ def plan(text, user, decision, beat, reading, recent, now, state, owner, *, neur
     if (
         not asks_question(line)
         and FLOOR.search(line)
+        and not OTHER_FLOOR.search(line)
         and not re.search(
             r"[他她]说|不想|不让|不用|不要|不[能让]|已经|[早都]就|刚[刚才]?说完|等我[说讲]完了", line
         )
@@ -399,6 +404,7 @@ def plan(text, user, decision, beat, reading, recent, now, state, owner, *, neur
         # 上一句已明确表示分几条讲，先把话留给他。已揭晓、明确转向或收尾就释放。
         if (
             WAIT_FOR_MORE.search(prev)
+            and not OTHER_FLOOR.search(prev)
             and not DONE.search(prev)
             and not asks_question(reply)
             and not REPAIR.search(prev)
@@ -414,7 +420,8 @@ def plan(text, user, decision, beat, reading, recent, now, state, owner, *, neur
                 or re.search(r"总之|最后|完了|这就|别等|说完|没事了", line)
             ):
                 return Shift("hold", "context", ids)
-        if len(pairs) > 1 and FLOOR.search(pairs[1][0]) and not (DONE.search(prev) or NEW_TOPIC.search(prev)):
+        if (len(pairs) > 1 and FLOOR.search(pairs[1][0]) and not OTHER_FLOOR.search(pairs[1][0])
+                and not (DONE.search(prev) or NEW_TOPIC.search(prev))):
             if REVEAL.search(line) or re.search(r"结果|竟然|居然|给我|拿去|原来|搞错|当成", line):
                 return Shift("turn", "context", pairs[1][2] + ids)
         if question_restraint(text, recent):
@@ -437,7 +444,7 @@ def plan(text, user, decision, beat, reading, recent, now, state, owner, *, neur
             and len(line) <= 52
         )
     elif kind == "hold":
-        accept = not TASK.search(prev) and not DEPART.search(line) and not SETTLED.search(line)
+        accept = not (TASK.search(prev) or DEPART.search(line) or SETTLED.search(line) or OTHER_FLOOR.search(prev))
     elif kind == "settle":
         accept = SETTLED.search(line) and not user.affects
     elif kind == "relief":

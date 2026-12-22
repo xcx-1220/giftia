@@ -12,7 +12,7 @@ import sys
 
 from study import DEV, Voice, Unclear, encode, measure, read_wav, np, summary
 from voice_phrasing import phrases, pause_ms, spoken_mood
-from voice_engine import CANDIDATE, FIFTH, SIXTH, SEVENTH, EIGHTH, short_name
+from voice_engine import CANDIDATE, FIFTH, SIXTH, SEVENTH, EIGHTH, NINTH, short_name
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from giftia.presence import Presence
 
@@ -46,13 +46,17 @@ def first_and_last(audio):
     return [round(float(20*np.log10(max(.0001, np.sqrt(np.mean(x*x))) / stats["rms"])), 3) for x in pieces]
 
 
-def render_line(engine, base, mood, line, fifth, *, sixth=False, seventh=False, eighth=False,
-                count_spoken=False, record_attempt=None):
+def render_line(engine, base, mood, line, fifth, *, sixth=False, seventh=False, eighth=False, ninth=False,
+                count_spoken=False, record_attempt=None, parts=None, use_bank=True):
     start = monotonic()
-    chunks = phrases(line, linked=True, fifth=fifth, sixth=sixth, seventh=seventh, eighth=eighth, expression=mood,
+    chunks = phrases(line, linked=True, fifth=fifth, sixth=sixth, seventh=seventh, eighth=eighth, ninth=ninth, expression=mood,
                      pilot=seventh and not engine.calibrated_openings)
+    if parts is not None:
+        if ("".join(parts) != "".join(chunks) or not parts or any(not 0 < len(p) <= 26 for p in parts)):
+            raise ValueError("A controlled split cannot change a word or exceed the decoder budget")
+        chunks = list(parts)
     profile = Presence(mood, "still", "normal").public()
-    profile.update(linked=True, fifth=fifth, sixth=sixth, seventh=seventh, eighth=eighth)
+    profile.update(linked=True, fifth=fifth, sixth=sixth, seventh=seventh, eighth=eighth, ninth=ninth)
     segments, sounds, attempts, takes = [], [], [], []
     row = dict(mood=mood, line=line, parts=chunks, reads=attempts, takes=takes, segments=segments, ok=False,
                playbackRate=round(1+(profile["rate"]-1)*.63, 4))
@@ -85,14 +89,14 @@ def render_line(engine, base, mood, line, fifth, *, sixth=False, seventh=False, 
             more = index+1 < len(chunks)
             style = spoken_mood(chunks, index, mood) if eighth else mood
             profile["expression"] = style
-            clip = short_name(text, fifth=fifth, sixth=sixth, seventh=seventh, eighth=eighth, expression=style)
-            fixed = bool(clip and (base / "short" / clip).is_file())
+            clip = short_name(text, fifth=fifth, sixth=sixth, seventh=seventh, eighth=eighth, ninth=ninth, expression=style)
+            fixed = bool(use_bank and clip and (base / "short" / clip).is_file())
             attempts.append([])
             takes.append([])
             if fixed:
                 sound = read_wav(base / "short" / clip)
             else:
-                sound = engine.say(text, style, linked=True, fifth=fifth, sixth=sixth, seventh=seventh, eighth=eighth,
+                sound = engine.say(text, style, linked=True, fifth=fifth, sixth=sixth, seventh=seventh, eighth=eighth, ninth=ninth,
                                    more=more, continuation=bool(index))
             elapsed = monotonic()-begun
             if not index:
@@ -123,8 +127,8 @@ def render_line(engine, base, mood, line, fifth, *, sixth=False, seventh=False, 
 
 
 def render(root, directory, version, script, *, pair=("r4", "r5"), preserve_attempts=False):
-    fifth = version in ("r5", "r6", "r7", "r8")
-    base = root / {"r4": CANDIDATE, "r5": FIFTH, "r6": SIXTH, "r7": SEVENTH, "r8": EIGHTH}[version]
+    fifth = version in ("r5", "r6", "r7", "r8", "r9")
+    base = root / {"r4": CANDIDATE, "r5": FIFTH, "r6": SIXTH, "r7": SEVENTH, "r8": EIGHTH, "r9": NINTH}[version]
     folder = directory / ("combined" if version == pair[1] else "baseline")
     folder.mkdir(exist_ok=False, parents=True)
     with (base / "model/q.data").open("rb") as f:
@@ -137,8 +141,9 @@ def render(root, directory, version, script, *, pair=("r4", "r5"), preserve_atte
         raw = []
         def keep(part, take, check, wave):
             raw.append((f"{index:02}-{part}-{take}-{check}.wav", wave))
-        row, audio = render_line(engine, base, mood, text, fifth, sixth=version in ("r6", "r7", "r8"),
-                                 seventh=version in ("r7", "r8"), eighth=version == "r8", count_spoken="r7" in pair,
+        row, audio = render_line(engine, base, mood, text, fifth, sixth=version in ("r6", "r7", "r8", "r9"),
+                                 seventh=version in ("r7", "r8", "r9"), eighth=version in ("r8", "r9"),
+                                 ninth=version == "r9", count_spoken="r7" in pair or "r9" in pair,
                                  record_attempt=keep if preserve_attempts else None)
         # Archive the synthetic readback inputs outside the measured interval. Never used by the service.
         for file, wave in raw:

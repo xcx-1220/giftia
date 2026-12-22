@@ -226,6 +226,63 @@
             <clipPath id="page-space">
               <path d="M393 780 Q651 785 726 870 Q779 804 1067 778 V561 H393Z"/>
             </clipPath>
+            <!-- A short arc at the spine uncovers only this narrow strip of
+                 hand-drawn cloth, light and hair. The elbows stay on the desk. -->
+            <mask id="rest-seam" maskUnits="userSpaceOnUse" x="344" y="718" width="778" height="239">
+              <path fill="white" filter="url(#soft-hairline)" d="M357 778Q376 745 431 747
+                C538 747 653 769 724 836Q816 765 1064 746L1112 784 1092 873 740 950 388 879Z"/>
+            </mask>
+            <mask id="rest-wisp" maskUnits="userSpaceOnUse" x="340" y="704" width="244" height="168">
+              <path fill="white" filter="url(#soft-hairline)" d="M345 704H502L478 856H345Z"/>
+            </mask>
+            <linearGradient id="rest-cloth" gradientUnits="userSpaceOnUse" x1="495" x2="1110">
+              <stop stop-color="#e8b296"/><stop offset=".035" stop-color="#ffc298"/>
+              <stop offset=".058" stop-color="#ffdec5"/><stop offset=".11" stop-color="#e0b6a8"/>
+              <stop offset=".19" stop-color="#d7afa3"/><stop offset=".26" stop-color="#b38d86"/>
+              <stop offset=".29" stop-color="#d9b3a7"/><stop offset=".51" stop-color="#e6bfb1"/>
+              <stop offset=".74" stop-color="#e3beaf"/><stop offset=".87" stop-color="#c39990"/>
+              <stop offset=".95" stop-color="#c89f94"/><stop offset="1" stop-color="#dbb1a6"/>
+            </linearGradient>
+            <linearGradient id="rest-hair" x1="0" x2=".82" y2=".44">
+              <stop stop-color="#a17575"/><stop offset=".35" stop-color="#f7cdc0"/>
+              <stop offset=".57" stop-color="#bd999a"/><stop offset=".72" stop-color="#e8c4bc"/>
+              <stop offset="1" stop-color="#9f767c"/>
+            </linearGradient>
+            <linearGradient id="rest-pages" x1="0" x2=".95" y2=".12">
+              <stop stop-color="#cd9d89"/><stop offset=".11" stop-color="#ffdcbc"/>
+              <stop offset=".29" stop-color="#d99f88"/><stop offset=".45" stop-color="#f7c3a5"/>
+              <stop offset=".515" stop-color="#c1968a"/><stop offset=".73" stop-color="#dab39d"/>
+              <stop offset=".86" stop-color="#edc6af"/><stop offset="1" stop-color="#ffe3bb"/>
+            </linearGradient>
+            <filter id="cloth-shadow" filterUnits="userSpaceOnUse" x="349" y="723" width="793" height="244">
+              <feGaussianBlur stdDeviation="9"/>
+            </filter>
+            <linearGradient id="finger-skin" gradientUnits="userSpaceOnUse" x1="0" y1="-16" x2="0" y2="14">
+              <stop stop-color="#fff3ce"/><stop offset=".12" stop-color="#ffd4b5"/>
+              <stop offset=".32" stop-color="#eda689"/><stop offset=".7" stop-color="#eaad95"/>
+              <stop offset="1" stop-color="#ba7961"/>
+            </linearGradient>
+            <radialGradient id="finger-pad" gradientUnits="userSpaceOnUse" r="32" cx="0" cy="0">
+              <stop stop-color="#d79281"/><stop offset=".61" stop-color="#f5c0a5"/>
+              <stop offset="1" stop-color="#ffa788" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="root-fade" gradientUnits="userSpaceOnUse" x1="0" y1="880" x2="0" y2="899">
+              <stop stop-color="white"/><stop offset=".67" stop-color="white" stop-opacity=".33"/>
+              <stop offset="1" stop-color="white" stop-opacity="0"/>
+            </linearGradient>
+            <mask id="index-root" maskUnits="userSpaceOnUse" x="330" y="713" width="196" height="196">
+              <path fill="url(#root-fade)" d="M330 713H527V909H330Z"/>
+              <path fill="white" filter="url(#soft-hairline)" d="M404 849H510V903H404Z"/>
+            </mask>
+            <linearGradient id="finger-nail" x1=".1" x2=".76" y1="0" y2=".87">
+              <stop stop-color="#ffe1c6"/><stop offset=".61" stop-color="#df9489"/><stop offset="1" stop-color="#be7973"/>
+            </linearGradient>
+            <clipPath id="slot-edge"><path id="slot-gap"/></clipPath>
+            <clipPath id="pinch-clean">
+              <path d="M399 859L443 857L477 868Q492 876 487 888Q484 898 465 897L435 893L407 897Q403 872 399 859Z"/>
+            </clipPath>
+            <clipPath id="behind-binding"><path id="board-back"/></clipPath>
+            <clipPath id="board-hem"><path id="book-foot"/></clipPath>
             <linearGradient id="paper-front" x2=".5" y2="1">
               <stop stop-color="#f2caac"/><stop offset=".34" stop-color="#ffe2c6"/>
               <stop offset=".74" stop-color="#e6b79f"/><stop offset="1" stop-color="#af7566"/>
@@ -329,9 +386,47 @@
             <path id="flyaway-west" stroke-width="1.4"/>
             <path id="flyaway-east" stroke-width="1.65"/>
           </g>
-          <!-- A loose leaf and four desk objects share a fixed point on the book's top edge.
-               Only the advertised object can appear. The portrait and its hands stay intact. -->
           <path class="loose-page" d="M1064 771Q781 798 728 870Q790 808 1069 777Z" fill="#ffebda" stroke="#ffd7b1"/>
+          <g class="articulated">
+            <g id="rest-book" opacity="0">
+              <g clip-path="url(#behind-binding)" mask="url(#rest-seam)">
+                <path d="M344 718H1120V957H344Z" fill="url(#rest-cloth)"/>
+                <g mask="url(#rest-wisp)"><use href="#window-painting" transform="translate(-48 99)"/></g>
+                <path d="M346 824Q376 809 399 805T491 738M379 816Q402 789 431 786T508 729M367 843Q414 827 465 757"
+                  stroke="#ffcaa6" fill="none" stroke-width="1.1"/>
+                <!-- Continue the two sleeve seams behind the page block. Keep
+                     folds and reflected window light out at the shoulders. -->
+                <path fill="#8d6563" opacity=".16" filter="url(#soft-edges)" d="M510 832Q574 779 599 721Q585 788 628 845Q585 794 510 832
+                  M625 717Q657 769 677 877L653 806Z M675 749Q682 848 710 877Q680 864 675 749
+                  M969 732Q949 796 988 849L1011 832Z M1098 694Q1065 785 1020 857Q1048 768 1098 694"/>
+                <path fill="#774c51" opacity=".48" d="M643 734Q661 771 658 827Q653 766 643 734
+                  M1088 698Q1071 746 1021 846Q1056 758 1088 698"/>
+                <path fill="#fff1da" opacity=".36" filter="url(#soft-edges)" d="M505 817Q517 782 568 713Q511 821 536 844Z
+                  M601 714Q608 748 652 808Q613 797 601 714 M1098 737Q1089 770 1046 838L1113 774Z"/>
+                <path fill="none" stroke="#ffe5be" stroke-width="1.6" d="M457 848Q504 739 560 707M427 812Q504 794 552 717M443 830Q479 804 486 773"/>
+                <path fill="none" stroke="#b47065" stroke-width="1" d="M468 849Q513 739 564 709"/>
+                <path fill="#fffbe4" d="M487 846Q495 788 548 728Q521 755 487 846"/>
+                <path fill="url(#rest-hair)" opacity=".85" d="M983 719Q965 774 1039 830Q996 786 1014 728Q1002 745 1003 787Z"/>
+                <path fill="none" stroke="#986b74" stroke-width="1.35" opacity=".67" d="M984 708Q969 797 1056 838M1011 727Q1000 801 1068 851M964 723Q958 790 1021 846"/>
+                <path fill="none" stroke="#ffe0c6" stroke-width="1.1" d="M991 714Q984 797 1044 837M1018 746Q991 794 1037 817"/>
+                <g class="outfit-dyes"><path class="blouse-dye" d="M429 865Q516 753 540 706H1120V957H408Z"/></g>
+                <path id="board-shade" fill="none" stroke="#60393e" stroke-width="28" filter="url(#cloth-shadow)" opacity=".23"/>
+              </g>
+              <path id="book-heel" fill="#1d1320" opacity=".64" filter="url(#soft-edges)"/>
+              <g clip-path="url(#board-hem)"><use href="#window-painting" transform="translate(0 28)"/>
+                <path d="M463 1090H1019V1160H463Z" fill="#101322" opacity=".19"/></g>
+              <path id="book-piping" fill="none" stroke="#51403a" stroke-width="1.8"/>
+              <path id="page-block" fill="url(#rest-pages)" stroke="#965e53" stroke-width="1.1"/>
+              <path id="page-lines" stroke="#fbe1c2" stroke-width="1.35" fill="none"/>
+              <path id="page-threads" stroke="#905f56" stroke-width="1.1" fill="none" opacity=".48"/>
+              <path id="page-light" stroke="#fff3d3" stroke-width="2.3" fill="none"/>
+              <path id="board-edge" fill="none" stroke="#273848" stroke-width="7" stroke-linecap="round"/>
+              <path id="board-light" stroke="#ffdbad" stroke-width="2.8" opacity=".96" fill="none"/>
+              <path id="hinge-shadow" fill="#1e3341" stroke="#3b4653" stroke-width="1.5"/>
+              <path id="hinge-line" stroke="#c58d66" stroke-width="1.6" fill="none"/>
+            </g>
+          </g>
+          <!-- Keep each authorised desk object attached to the moving page. -->
           <g id="book-object" class="book-object" transform="translate(575 795) rotate(10)">
             <g class="pressed-leaf">
               <path d="M3 4Q-1 30-23 52C-50 82-33 119-7 138C20 105 43 74 5 40Q-2 34 3 4Z" fill="#142431" opacity=".48"/>
@@ -394,6 +489,20 @@
                 <g clip-path="url(#right-base)"><use href="#window-painting" clip-path="url(#right-full)"/></g>
                 <g id="right-joint" clip-path="url(#right-tip)"><use href="#window-painting" clip-path="url(#right-full)"/></g>
               </g>
+            </g>
+            <g id="page-finger" opacity="0">
+              <g clip-path="url(#pinch-clean)"><use href="#window-painting" transform="translate(-22 43)"/></g>
+              <path id="slot-back" fill="url(#paper-front)" stroke="#ffe8c7" stroke-width="1.45"/>
+              <g id="finger-joints" clip-path="url(#slot-edge)" mask="url(#index-root)">
+                <path id="finger-shadow" fill="#231b23" opacity=".42" filter="url(#soft-edges)"/>
+                <path id="finger-outline" fill="url(#finger-skin)" stroke="#a26558" stroke-width="1.2"/>
+                <path id="finger-colour" fill="url(#finger-pad)"/>
+                <path id="finger-folds" stroke="#994d44" stroke-width="1.3" opacity=".49" fill="none"/>
+                <path id="finger-light" fill="none" stroke="#fff3cf" stroke-width="2.5" stroke-linecap="round"/>
+                <path id="finger-glow" fill="none" stroke="#ffcf9c" stroke-width="1.4" stroke-linecap="round"/>
+                <path id="finger-tip" fill="url(#finger-nail)" stroke="#b77970" stroke-width="1.1"/>
+              </g>
+              <path id="slot-front" fill="url(#rest-pages)" stroke="#ffdfbd" stroke-width="1.8"/>
             </g>
           </g>
           <g class="tea-steam" stroke="#fff4dd" stroke-linecap="round" fill="none" filter="url(#soft-edges)">

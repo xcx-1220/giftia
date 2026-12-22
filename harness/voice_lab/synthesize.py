@@ -14,6 +14,7 @@ FIFTH = SCRIPT.with_name("intonation.txt")
 SIXTH = SCRIPT.with_name("breath.txt")
 SEVENTH = SCRIPT.with_name("focus.txt")
 EIGHTH = SCRIPT.with_name("exchange.txt")
+NINTH = SCRIPT.with_name("intake.txt")
 SPEED = {"bright": 1.17, "shy": 1.11, "curious": 1.15, "tender": 1.1, "thoughtful": 1.08,
          "firm": 1.13, "calm": 1.12, "quiet": 1.06}
 SOFTER = {"bright": 1.14, "shy": 1.05, "curious": 1.12, "tender": 1.05, "thoughtful": 1.05,
@@ -24,7 +25,8 @@ def options(parser, *, first=SCRIPT):
     """One mutually exclusive script selector shared by all four training steps."""
     bank = parser.add_mutually_exclusive_group()
     parser.set_defaults(script=first)
-    for name, path in (("fourth", FOURTH), ("fifth", FIFTH), ("sixth", SIXTH), ("seventh", SEVENTH), ("eighth", EIGHTH)):
+    for name, path in (("fourth", FOURTH), ("fifth", FIFTH), ("sixth", SIXTH),
+                       ("seventh", SEVENTH), ("eighth", EIGHTH), ("ninth", NINTH)):
         if path != first:
             bank.add_argument("--" + name, dest="script", action="store_const", const=path, help=path.name)
 
@@ -36,7 +38,7 @@ def annotated(script=SCRIPT):
             group = text[1:-1]
         elif text:
             focus = None
-            if script in (SEVENTH, EIGHTH):
+            if script in (SEVENTH, EIGHTH, NINTH):
                 match = re.fullmatch(r"([^<>]*)<([\u3400-\u9fff]+)>([^<>]*)", text)
                 if not match:
                     raise ValueError("Expected one focus mark per line: " + text)
@@ -61,7 +63,7 @@ def key(text):
 
 def partition(script, i):
     """Every block of six contains separate stories. R4 onward reserve an additional sealed row."""
-    if script in (FOURTH, FIFTH, SIXTH, SEVENTH, EIGHTH) and i % 6 == 4:
+    if script in (FOURTH, FIFTH, SIXTH, SEVENTH, EIGHTH, NINTH) and i % 6 == 4:
         return "check"
     return "dev" if i % 6 == 5 else "train"
 
@@ -94,7 +96,7 @@ def make(source, output, script=SCRIPT):
         dest = output / (key(text) + ".npy")
         if dest.is_file():
             continue
-        audio = engine.generate(text, sid=0, speed=(SOFTER if script in (SIXTH, SEVENTH, EIGHTH) else SPEED)[group])
+        audio = engine.generate(text, sid=0, speed=(SOFTER if script in (SIXTH, SEVENTH, EIGHTH, NINTH) else SPEED)[group])
         if audio.sample_rate != 24000:
             raise ValueError("Expected 24 kHz")
         np.save(dest, np.asarray(audio.samples, dtype=np.float32), allow_pickle=False)

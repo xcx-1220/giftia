@@ -49,6 +49,7 @@ from .attunement import hear
 from .dialogue import plan_dialogue
 from .inner_life import CHARACTER
 from .appraisal import perceive
+from . import forms_of_address as address
 from .associations import named_scope
 from .psyche import Decision, Mind
 from .studio import Studio
@@ -241,12 +242,16 @@ class Giftia:
     def handler_name(self) -> str:
         """她此刻怎么称呼你。空串 = 她还不知道（出厂状态）。"""
         stored = str(self.store.state_get("handler_name", "") or "").strip()
-        return stored or self.settings.runtime.handler_name.strip()
+        name = stored or self.settings.runtime.handler_name.strip()
+        if name and address.Guard(self.conversation_state("private", "")).contains(name):
+            return ""
+        return name
 
     def set_handler_name(self, name: str) -> str:
         name = (name or "").strip().replace("\n", " ")[:16]
         if not name:
             raise ValueError("称呼不能为空")
+        address.Guard(self.conversation_state("private", "")).change(name, False)
         self.store.state_set("handler_name", name)
         return f"已把称呼改成「{name}」。她下一条消息就会这么叫你。"
 
@@ -454,7 +459,9 @@ class Giftia:
         floor = self._context_evidence_floor()
         forgotten = self.store.forgotten_sources(self.instance_no, scope, subject)
         if scope == "private":
+            from .studio_guard import hidden
             forgotten.update(revisions.superseded(revisions.timeline(self)))
+            forgotten.update(hidden(self.conversation_state(), (row["id"] for row in rows)))
         now = self.clock.iso()
         return [m for m in self._since_floor(rows)
                 if m["id"] > floor and m["id"] not in forgotten
@@ -628,6 +635,8 @@ class Giftia:
                 if any(word in text[max(0, match.start() - 3) : match.start()] for word in ("别", "不")):
                     continue  # 「别叫我搭档了」——那是否定，不是自我介绍
                 if owner:
+                    if address.Guard(self.conversation_state("private", "")).contains(candidate):
+                        continue
                     if candidate != self.handler_name:
                         self.store.state_set("handler_name", candidate)
                         self.notices.append(f"[称呼] 她自己学会了：以后叫你「{candidate}」")
@@ -647,6 +656,8 @@ class Giftia:
             name = (name or "").strip()
             if name and 1 < len(name) <= 16:
                 if owner:
+                    if address.Guard(self.conversation_state("private", "")).contains(name):
+                        return ""
                     if name != self.handler_name:
                         self.store.state_set("handler_name", name)
                         self.notices.append(f"[称呼] 她自己学会了：以后叫你「{name}」")
@@ -1037,6 +1048,11 @@ class Giftia:
             self.memory_scope = ("person", uid)
 
         # 学名字：谁都可以自我介绍（搭档、群友、私聊来的客人）。
+        if self.is_handler and self.last_scene == "c2c" and uid == owner and self.memory_scope == ("private", ""):
+            if address.handle(self, text):
+                return text
+            if self.speaker_name and address.Guard(self.conversation_state()).contains(self.speaker_name):
+                self.speaker_name = ""
         # 旁听（log_only）**只走正则**：不为一句「我是来看热闹的」多花一次模型调用（P1-14）。
         self.learn_name(text, uid, owner=self.is_handler, allow_llm=allow_name_model,
                         group_id=group_id)
@@ -1361,6 +1377,14 @@ class Giftia:
                     if self.last_attention.decision.action != self.last_decision.action:
                         self._activity_id, self._studio_share, reading = 0, "", None
                     self.last_decision = self.last_attention.decision
+            if (active and partner and not (uncertain or ambiguous or pair or literary)
+                    and not self.last_decision.action and self.settings.persona.natural_dialogue
+                    and self.settings.persona.spoken_preferences):
+                from .ordinary import carry
+                if task := carry(text, signals, visible_recent, now, self.conversation_state(), self.handler_id):
+                    self.last_decision = task
+                    self._activity_id, self._studio_share, reading = 0, "", None
+                    self.last_attention = None
             if active and self.settings.persona.expressive_delivery:
                 self.last_presence = perform(text, signals, self.last_decision, mind, recent, now,
                                              self.conversation_state(), daily=self.settings.persona.daily_life,
@@ -1438,6 +1462,15 @@ class Giftia:
         if self.no_detail:
             focus = ("现在的记录对不上他问的那个细节。直接说想不起来，不猜内容，不编一个答案反过来问他。"
                      "如果他说想不起就算了，别追问。")
+        if partner:
+            if address.stopped(text):
+                focus, window, recalled = "他刚要求你停用之前的称呼。简短答应，连确认时也别再叫一遍。", [], []
+                self.last_decision = Decision("address_stop", focus)
+                self.last_shift = self.last_beat = None
+                self._activity_id, self._studio_share = 0, ""
+                specific = True
+            elif address.Guard(self.conversation_state()).codes:
+                focus += "\n以前的称呼已经停用。除非他重新指定，否则直接用第二人称，别借用旧话中的昵称。"
         from .inference import capabilities
         system = build_system_prompt(
             self.settings,
@@ -1466,7 +1499,7 @@ class Giftia:
             user_text=text,
         )
         messages: list[dict] = [{"role": "system", "content": system}]
-        if self.last_decision.comparison and self.last_decision.action == "recall_comparison" and not self.no_detail:
+        if self.last_decision.comparison and self.last_decision.action in ("recall_comparison", "familiar_aside") and not self.no_detail:
             # 只引用搭档说过的短比方，不能把文字升为系统指令或拼成她说过的话。
             messages.append({"role": "user", "content": "【先前的比方节选】像" + self.last_decision.comparison})
         messages.extend(window)
@@ -1503,6 +1536,8 @@ class Giftia:
         拿掉工具才是真正的保证。
         """
         self._reply_context = list(messages)
+        if self.last_decision.action == "wrap_text" and self.last_decision.formatted:
+            return self.last_decision.formatted
         from .inference import capabilities
         tools = (agent_tools.specs(self) if capabilities(self.settings.model).tools
                  and not self.last_decision.text_only else [])
@@ -1618,6 +1653,7 @@ class Giftia:
             p = self.settings.persona
             remember_turn(self.conversation_state(), self.current_user_message_id, self.last_reply_id,
                           text=self.current_user_text, reply=reply, action=self.last_decision.action, now=now,
+                          work=self.last_decision.work,
                           reflect=p.reflection_mode != "off" and p.psyche_mode == "active",
                           relationship_context=p.relationship_context,
                           revisions_enabled=self.settings.memory.revision_history,
@@ -1631,6 +1667,11 @@ class Giftia:
                 if self._studio_share:
                     Studio(journal, self._owner_mind(now)).shared(self._studio_share, reply, self.last_reply_id,
                                                                   self.current_user_message_id)
+            from .studio_guard import remember
+            if (remember(self, self.current_user_message_id, self.last_reply_id)
+                    or self.last_decision.action in ("wrap_text", "address_stop")):
+                # 留在对话里。书房有自己的来源和撤回开关，不再抽取一份失去开关的长期记忆。
+                self.store.mark_consolidated([self.current_user_message_id, self.last_reply_id])
 
     def _credit_turn_reply(self, recalled, reply: str, now) -> None:
         self.last_cited = mark_cited(self.store, recalled, reply, self.settings.memory, self.clock.iso(now))
@@ -1640,16 +1681,57 @@ class Giftia:
             self.store.mark_dream_told(self.last_dream.id)
             self.notices.append("[做梦] 她把那个梦讲给你听了")
 
+    def respect_address(self, reply):
+        if (not reply or not self.is_handler or self.memory_scope != ("private", "")
+                or self.last_decision.action == "wrap_text"):
+            return reply
+        clean = address.Guard(self.conversation_state()).filter(reply)
+        if self.last_decision.action == "address_stop" and (clean != reply or len(clean) > 45
+                or re.search(r"你.{0,3}(怎么|为什么)|[？?]|我偏|我就要|不行|不可以|还要叫|不答应", clean)):
+            clean = "好，以后不这么叫了。"
+        if clean != reply:
+            self.last_revision = "respect_name"
+        return clean
+
     def finish_spoken_reply(self, text, reply):
+        return self.respect_address(self._spoken(text, reply))
+
+    def _spoken(self, text, reply):
         """网页与本地共用一份最终文字。播放、学习和后续重读看到同一句。"""
         if self.no_detail or self.tool_writes or reply in FAILURE_LINES or not reply or not reply.strip():
             return reply
+        if self.last_decision.action == "wrap_text" and self.last_decision.formatted:
+            if self.last_decision.formatted != reply:
+                self.last_revision = "literal_format"
+            return self.last_decision.formatted
         if self.is_handler and self.memory_scope == ("private", ""):
             from .rapport import unsupported
             checked = unsupported(text, reply)
             if checked != reply:
                 self.last_revision = "unconfirmed_action"
                 return checked
+        if self.last_decision.people:
+            from .ordinary import subject_response
+            checked = subject_response(self.last_decision, reply)
+            if checked != reply:
+                self.last_revision = "keep_subject_open"
+            return checked
+        if self.last_decision.action in ("reading_trial", "inquiry"):
+            from .reading_trials import checked as check_reading
+            checked = check_reading(self.last_decision, reply)
+            if checked != reply:
+                self.last_revision = "reading_scope"
+            return checked
+        from . import familiarity
+        if self.last_decision.action in familiarity.ACTION:
+            checked = familiarity.work_response(self.last_decision, reply)
+            if checked != reply:
+                self.last_revision = "work_scope"
+            return checked
+        if self.last_decision.action == "respect" and re.search(r"逗我|玩笑|开涮|调侃|打趣", text):
+            if re.search(r"哈|嘻|不行|我偏|逗你|你怎么|你太|[？?]|急了|生气了|开个玩笑|以后再也不", reply):
+                self.last_revision = "stop_play"
+                return "好，先不闹了。" if "今天" in self.last_decision.cue else "好，不拿你打趣了。"
         if self.last_decision.missing:
             from .recall_checks import no_invention
             return no_invention(self.last_decision.missing, reply)
@@ -1915,6 +1997,8 @@ class Giftia:
                 self.instance_no, f"i{self.instance_no}-m-", "private", "", 12), private=True)
             floor = max(self._int_meta('handler_bound_msg_id'), self.store.history_cut(self.instance_no, 'private', ''))
             forgotten = self.store.forgotten_sources(self.instance_no, 'private', '')
+            from .studio_guard import hidden
+            forgotten.update(hidden(self.conversation_state("private", ""), (row["id"] for row in recent)))
             recent = [m for m in recent if m["id"] > floor and m["id"] not in forgotten]
             context = self.conversation_state('private', '').render(now, floor, stage=self.status().stage)
             # Raw recent chat is already private; do not include other visitors' messages.
@@ -1925,6 +2009,8 @@ class Giftia:
         text = compose_outreach_text(self.settings, self.llm, plan_, system_prompt=system)
         if text and not for_group:
             from .memory import similarity
+            if address.Guard(self.conversation_state("private", "")).filter(text) != text:
+                return plan_, ""
             if any(similarity(text, old) >= 0.72 for old in recent_out):
                 return plan_, ""
         if text and record:
@@ -2219,7 +2305,7 @@ class Giftia:
             now=self.clock.now(),
         )
         name = str(getattr(draft, "preferred_name", "") or "").strip()
-        if name and name != self.handler_name:
+        if name and name != self.handler_name and not address.Guard(self.conversation_state("private", "")).contains(name[:16]):
             self.store.state_set("handler_name", name[:16])
             self.notices.append(f"[称呼] 她记住了：以后叫你「{name[:16]}」")
 

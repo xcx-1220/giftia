@@ -120,9 +120,23 @@ DIRECTED = frozenset(
         "lingering",
         "hear_comparison",
         "recall_comparison",
+        "wrap_text",
+        "check_subject",
+        "open_subject",
+        "address_stop",
+        "heard_piece",
+        "different_picks",
+        "offer_sketch",
+        "audition_later",
+        "familiar_aside",
+        "just_now",
+        "take_joke",
+        "room_to_talk",
+        "reading_trial",
+        "inquiry",
     )
 )
-LOGS = ("reception", "wonder", "echo", "together", "simile")
+LOGS = ("reception", "wonder", "echo", "together", "simile", "audience")
 
 
 def traits(reply):
@@ -248,6 +262,7 @@ class Later:
     offers: list[together.Exchange] = field(default_factory=list)
     customs: dict[str, together.Custom] = field(default_factory=dict)
     comparisons: list = field(default_factory=list)
+    audience: list = field(default_factory=list)
 
     def rebuild(self, state, now):
         self.customs = together.rebuild(self.offers, state, now)
@@ -313,7 +328,7 @@ class Later:
         return self.decisions.get(key, (0, False, ()))[2]
 
 
-def record(state, pair, text, reply, action, *, enabled, skip):
+def record(state, pair, text, reply, action, *, enabled, skip, work=None):
     """只在成对交付后登记。停止与收回在暂停学习时也有用。"""
     from .questions import glimpse, local_effect, retire
 
@@ -325,9 +340,11 @@ def record(state, pair, text, reply, action, *, enabled, skip):
         forget_anchors(state, "reception")
         forget_anchors(state, "together")
         forget_anchors(state, "simile")
+        forget_anchors(state, "audience")
         return
     if together.drop_comparison(state, text):
         return
+    from . import familiarity
     if withdraw(text):
         agreement = together.last_agreement(state)
         # 撤销的是最近一次明确评价，不是碰巧最后一条出示作品的消息。
@@ -348,14 +365,24 @@ def record(state, pair, text, reply, action, *, enabled, skip):
                 feedback = p
                 break
         remarks = anchors(state, "simile")
-        newest = max((feedback or (), agreement or (), max(remarks, default=())))
+        review = familiarity.last_feedback(state, anchors(state, "audience"))
+        newest = max((feedback or (), agreement or (), max(remarks, default=()), review or ()))
         if newest:
-            for purpose in ("reception", "together", "simile"):
+            for purpose in ("reception", "together", "simile", "audience"):
                 if newest in anchors(state, purpose):
                     forget_anchors(state, purpose, pairs={newest})
         return
+    if action in ("reading_trial", "inquiry", "address_stop"):
+        # 阅读与探索的依据由书房单独管理，不能在撤回后化成另一条习惯或联想。
+        return
     if action == "hear_comparison" and enabled and not skip and together.comparison(text):
         pin(state, "simile", *pair)
+        if work and work.target:
+            pin(state, "audience", *pair, artifact=work.target)
+        return
+    if action in familiarity.ACTION:
+        if enabled and not skip and familiarity.delivered(action,work,text,reply):
+            pin(state, "audience", *pair, artifact=work.target if work else "")
         return
     together.record(state, pair, text, reply, enabled=enabled, skip=skip)
     if (
@@ -416,7 +443,9 @@ def collect(later, state, key, a, b, at, end, text, reply):
         state.instance, a["id"], b["id"]
     ):
         return
-    if key.purpose == "simile":
+    if key.purpose == "audience":
+        later.audience.append((key,at,text,reply))
+    elif key.purpose == "simile":
         if line := together.comparison(text):
             later.comparisons.append((key.pair, at, line))
     elif key.purpose == "together":

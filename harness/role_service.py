@@ -160,6 +160,10 @@ class RoleService:
         cutoff = "harness_history_cut:" + json.dumps([row["instance"], reply["scope"], reply["subject_id"]])
         if original["recalled"] or reply["recalled"] or reply["id"] <= int(self.store.state_get(cutoff, 0)):
             raise Conflict("The saved response is no longer visible")
+        if reply["scope"] == "private":
+            from giftia.forms_of_address import Guard
+            if Guard(self.hub.conversation_state("private", "")).filter(reply["content"]) != reply["content"]:
+                raise Conflict("The saved form of address is no longer in use")
         return {"reply": reply["content"], "session": row["session"], "instance": row["instance"], "replayed": True}
 
     def prepare(self, principal, text, request_id, binding):
@@ -292,6 +296,10 @@ class RoleService:
         # Fresh attempt IDs are never accepted from the HTTP caller or resumed from JSONL.
         turn.session = "isla-" + sha256(turn.binding.encode()).hexdigest()[:20] + "-" + uuid4().hex
         turn.claimed = False
+        # 单轮纯排版不出网。仍走原有身份、撤回、幂等与交付前的证据核验。
+        d = self.hub.last_decision
+        if not turn.document and not options.get("blocks") and d.action == "wrap_text" and d.formatted:
+            return d.formatted
         try:
             model = self.hub.settings.model
             if capabilities(model).wire == "messages":
@@ -322,6 +330,7 @@ class RoleService:
             reply = MEMORY_MARKER.sub("", reply).strip()
             if not reply:
                 raise GenerationFailed("Harness returned tags without a reply")
+        reply = hub.respect_address(reply)
         hub._record_turn_reply(reply, turn.now)
         hub._credit_turn_reply(turn.recalled, reply, turn.now)
         expired = hub.is_handler and hub.lifespan.is_expired()

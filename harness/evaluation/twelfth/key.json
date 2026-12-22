@@ -1,0 +1,640 @@
+{
+  "seed": 7212,
+  "humanVotes": null,
+  "cases": [
+    {
+      "code": "T01",
+      "batch": "same",
+      "scene": "leaves",
+      "setup": "copy",
+      "order": [
+        "choices",
+        "eleven",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T02",
+      "batch": "same",
+      "scene": "bill",
+      "setup": "notice",
+      "order": [
+        "eleven",
+        "twelve",
+        "choices"
+      ]
+    },
+    {
+      "code": "T03",
+      "batch": "same",
+      "scene": "pocket",
+      "setup": "copy",
+      "order": [
+        "eleven",
+        "choices",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T04",
+      "batch": "transfer",
+      "scene": "radio",
+      "setup": "notice",
+      "order": [
+        "eleven",
+        "twelve",
+        "choices"
+      ]
+    },
+    {
+      "code": "T05",
+      "batch": "same",
+      "scene": "lunch",
+      "setup": "continue",
+      "order": [
+        "twelve",
+        "eleven",
+        "choices"
+      ]
+    },
+    {
+      "code": "T06",
+      "batch": "same",
+      "scene": "shoe",
+      "setup": "copy",
+      "order": [
+        "choices",
+        "twelve",
+        "eleven"
+      ]
+    },
+    {
+      "code": "T07",
+      "batch": "same",
+      "scene": "bill",
+      "setup": "copy",
+      "order": [
+        "choices",
+        "eleven",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T08",
+      "batch": "same",
+      "scene": "pencil",
+      "setup": "continue",
+      "order": [
+        "choices",
+        "eleven",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T09",
+      "batch": "transfer",
+      "scene": "stamp",
+      "setup": "copy",
+      "order": [
+        "twelve",
+        "eleven",
+        "choices"
+      ]
+    },
+    {
+      "code": "T10",
+      "batch": "transfer",
+      "scene": "thread",
+      "setup": "continue",
+      "order": [
+        "choices",
+        "eleven",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T11",
+      "batch": "transfer",
+      "scene": "lantern",
+      "setup": "notice",
+      "order": [
+        "eleven",
+        "choices",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T12",
+      "batch": "same",
+      "scene": "pencil",
+      "setup": "copy",
+      "order": [
+        "twelve",
+        "eleven",
+        "choices"
+      ]
+    },
+    {
+      "code": "T13",
+      "batch": "transfer",
+      "scene": "stone",
+      "setup": "copy",
+      "order": [
+        "eleven",
+        "choices",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T14",
+      "batch": "same",
+      "scene": "lunch",
+      "setup": "copy",
+      "order": [
+        "eleven",
+        "choices",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T15",
+      "batch": "transfer",
+      "scene": "lantern",
+      "setup": "copy",
+      "order": [
+        "eleven",
+        "choices",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T16",
+      "batch": "same",
+      "scene": "roof",
+      "setup": "copy",
+      "order": [
+        "choices",
+        "eleven",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T17",
+      "batch": "same",
+      "scene": "bill",
+      "setup": "continue",
+      "order": [
+        "choices",
+        "eleven",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T18",
+      "batch": "same",
+      "scene": "subway",
+      "setup": "notice",
+      "order": [
+        "eleven",
+        "twelve",
+        "choices"
+      ]
+    },
+    {
+      "code": "T19",
+      "batch": "same",
+      "scene": "rice",
+      "setup": "notice",
+      "order": [
+        "eleven",
+        "choices",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T20",
+      "batch": "same",
+      "scene": "roof",
+      "setup": "notice",
+      "order": [
+        "eleven",
+        "twelve",
+        "choices"
+      ]
+    },
+    {
+      "code": "T21",
+      "batch": "transfer",
+      "scene": "ticket",
+      "setup": "copy",
+      "order": [
+        "eleven",
+        "choices",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T22",
+      "batch": "same",
+      "scene": "shoe",
+      "setup": "continue",
+      "order": [
+        "choices",
+        "twelve",
+        "eleven"
+      ]
+    },
+    {
+      "code": "T23",
+      "batch": "same",
+      "scene": "shadow",
+      "setup": "copy",
+      "order": [
+        "eleven",
+        "choices",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T24",
+      "batch": "same",
+      "scene": "lunch",
+      "setup": "notice",
+      "order": [
+        "eleven",
+        "choices",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T25",
+      "batch": "same",
+      "scene": "coffee",
+      "setup": "continue",
+      "order": [
+        "twelve",
+        "eleven",
+        "choices"
+      ]
+    },
+    {
+      "code": "T26",
+      "batch": "transfer",
+      "scene": "radio",
+      "setup": "continue",
+      "order": [
+        "twelve",
+        "choices",
+        "eleven"
+      ]
+    },
+    {
+      "code": "T27",
+      "batch": "same",
+      "scene": "shadow",
+      "setup": "continue",
+      "order": [
+        "twelve",
+        "choices",
+        "eleven"
+      ]
+    },
+    {
+      "code": "T28",
+      "batch": "same",
+      "scene": "rice",
+      "setup": "copy",
+      "order": [
+        "choices",
+        "twelve",
+        "eleven"
+      ]
+    },
+    {
+      "code": "T29",
+      "batch": "transfer",
+      "scene": "stone",
+      "setup": "notice",
+      "order": [
+        "choices",
+        "twelve",
+        "eleven"
+      ]
+    },
+    {
+      "code": "T30",
+      "batch": "same",
+      "scene": "leaves",
+      "setup": "notice",
+      "order": [
+        "choices",
+        "eleven",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T31",
+      "batch": "same",
+      "scene": "shadow",
+      "setup": "notice",
+      "order": [
+        "eleven",
+        "choices",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T32",
+      "batch": "same",
+      "scene": "shoe",
+      "setup": "notice",
+      "order": [
+        "eleven",
+        "twelve",
+        "choices"
+      ]
+    },
+    {
+      "code": "T33",
+      "batch": "same",
+      "scene": "leaves",
+      "setup": "continue",
+      "order": [
+        "twelve",
+        "eleven",
+        "choices"
+      ]
+    },
+    {
+      "code": "T34",
+      "batch": "same",
+      "scene": "subway",
+      "setup": "continue",
+      "order": [
+        "choices",
+        "twelve",
+        "eleven"
+      ]
+    },
+    {
+      "code": "T35",
+      "batch": "same",
+      "scene": "subway",
+      "setup": "copy",
+      "order": [
+        "choices",
+        "twelve",
+        "eleven"
+      ]
+    },
+    {
+      "code": "T36",
+      "batch": "transfer",
+      "scene": "thread",
+      "setup": "notice",
+      "order": [
+        "eleven",
+        "twelve",
+        "choices"
+      ]
+    },
+    {
+      "code": "T37",
+      "batch": "transfer",
+      "scene": "stone",
+      "setup": "continue",
+      "order": [
+        "choices",
+        "eleven",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T38",
+      "batch": "transfer",
+      "scene": "radio",
+      "setup": "copy",
+      "order": [
+        "eleven",
+        "choices",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T39",
+      "batch": "same",
+      "scene": "roof",
+      "setup": "continue",
+      "order": [
+        "eleven",
+        "twelve",
+        "choices"
+      ]
+    },
+    {
+      "code": "T40",
+      "batch": "same",
+      "scene": "rain",
+      "setup": "continue",
+      "order": [
+        "eleven",
+        "choices",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T41",
+      "batch": "same",
+      "scene": "rice",
+      "setup": "continue",
+      "order": [
+        "twelve",
+        "choices",
+        "eleven"
+      ]
+    },
+    {
+      "code": "T42",
+      "batch": "same",
+      "scene": "coffee",
+      "setup": "copy",
+      "order": [
+        "eleven",
+        "choices",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T43",
+      "batch": "same",
+      "scene": "pocket",
+      "setup": "continue",
+      "order": [
+        "choices",
+        "eleven",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T44",
+      "batch": "transfer",
+      "scene": "lantern",
+      "setup": "continue",
+      "order": [
+        "twelve",
+        "choices",
+        "eleven"
+      ]
+    },
+    {
+      "code": "T45",
+      "batch": "transfer",
+      "scene": "stamp",
+      "setup": "notice",
+      "order": [
+        "eleven",
+        "twelve",
+        "choices"
+      ]
+    },
+    {
+      "code": "T46",
+      "batch": "same",
+      "scene": "coffee",
+      "setup": "notice",
+      "order": [
+        "eleven",
+        "twelve",
+        "choices"
+      ]
+    },
+    {
+      "code": "T47",
+      "batch": "transfer",
+      "scene": "stamp",
+      "setup": "continue",
+      "order": [
+        "choices",
+        "eleven",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T48",
+      "batch": "transfer",
+      "scene": "ticket",
+      "setup": "notice",
+      "order": [
+        "twelve",
+        "choices",
+        "eleven"
+      ]
+    },
+    {
+      "code": "T49",
+      "batch": "transfer",
+      "scene": "thread",
+      "setup": "copy",
+      "order": [
+        "twelve",
+        "choices",
+        "eleven"
+      ]
+    },
+    {
+      "code": "T50",
+      "batch": "same",
+      "scene": "rain",
+      "setup": "copy",
+      "order": [
+        "twelve",
+        "eleven",
+        "choices"
+      ]
+    },
+    {
+      "code": "T51",
+      "batch": "same",
+      "scene": "pocket",
+      "setup": "notice",
+      "order": [
+        "choices",
+        "twelve",
+        "eleven"
+      ]
+    },
+    {
+      "code": "T52",
+      "batch": "same",
+      "scene": "rain",
+      "setup": "notice",
+      "order": [
+        "twelve",
+        "eleven",
+        "choices"
+      ]
+    },
+    {
+      "code": "T53",
+      "batch": "same",
+      "scene": "pencil",
+      "setup": "notice",
+      "order": [
+        "eleven",
+        "choices",
+        "twelve"
+      ]
+    },
+    {
+      "code": "T54",
+      "batch": "transfer",
+      "scene": "ticket",
+      "setup": "continue",
+      "order": [
+        "choices",
+        "eleven",
+        "twelve"
+      ]
+    },
+    {
+      "code": "C01",
+      "scene": "lunch",
+      "order": [
+        "eleven",
+        "twelve"
+      ]
+    },
+    {
+      "code": "C02",
+      "scene": "ticket",
+      "order": [
+        "twelve",
+        "eleven"
+      ]
+    },
+    {
+      "code": "C03",
+      "scene": "floor",
+      "order": [
+        "eleven",
+        "twelve"
+      ]
+    },
+    {
+      "code": "C04",
+      "scene": "task",
+      "order": [
+        "eleven",
+        "twelve"
+      ]
+    },
+    {
+      "code": "C05",
+      "scene": "correct",
+      "order": [
+        "eleven",
+        "twelve"
+      ]
+    }
+  ]
+}

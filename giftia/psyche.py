@@ -3,6 +3,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .familiarity import Link
 
 from .appraisal import Expression, Signals, TOPICS
 from .inner_life import UNEASY
@@ -70,6 +74,11 @@ class Decision:
     order: tuple[str, int] | None = None  # 本次已选中的交流顺序，不解析模型转述或提示词。
     comparison: str = ""  # 仅当轮使用的短比喻。保持用户角色，禁止混入系统提示。
     rework: str = ""  # 能够核对的改动，用于分清先后与因果。
+    reading_fact: str = ""  # 当轮可披露的阅读事实，不含未读原文或剧情。
+    formatted: str = ""  # 只保留这一轮已经明确指定的格式结果。
+    work: Link | None = None  # 当前可核验的稿次，不能按作品名跨稿继承。
+    studio_proofs: tuple[str, ...] = ()  # 支持这次回答的书房步骤，撤回后不再重用。
+    people: tuple[str, ...] = ()  # 只在当轮区分并列的两个当事人，不记猜测。
 
     @property
     def text_only(self):
@@ -107,6 +116,7 @@ class Mind:
     reading_links: bool = True
     relationship_context: bool = True
     joke_boundary: tuple[int, ...] = ()
+    pause_play: datetime | None = None
     story: Story = field(default_factory=Story)
     growth: Growth = field(default_factory=Growth)
     support: Support = field(default_factory=Support)
@@ -128,6 +138,9 @@ class Mind:
         return {key: round(value, 3) for key, value in values.items() if value >= .12}
 
     def advance(self, now):
+        if self.pause_play and now.date() > self.pause_play.date():
+            self.joke_boundary = ()
+            self.pause_play = None
         for wish in self.wishes.values():
             if not wish.active:
                 continue
@@ -348,8 +361,13 @@ class Mind:
         if self.relationship_context:
             if "玩笑边界" in u.tags:
                 self.joke_boundary = event.sources
+                self.pause_play = None
+            elif "这次收住" in u.tags and (not self.joke_boundary or self.pause_play):
+                self.joke_boundary = event.sources
+                self.pause_play = event.at
             elif "允许玩笑" in u.tags:
                 self.joke_boundary = ()
+                self.pause_play = None
             if "放下" in u.tags:
                 self.pending_repair = None
                 self.emotions.pop("愧疚", None)

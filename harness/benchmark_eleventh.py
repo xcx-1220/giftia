@@ -99,16 +99,18 @@ def worker(root):
         )
 
 
-def compare(first, out):
+def compare(first, out, *, twelfth=False):
     current = Path(__file__).resolve().parents[1]
     if (
         current == first
-        or (first / "giftia/together.py").exists()
+        or (first / "giftia/together.py").exists() != twelfth
+        or (first / "giftia/ordinary.py").exists()
         or not (first / "harness/psyche_replay.py").is_file()
     ):
-        raise ValueError("需要独立的第十阶段源代码目录")
+        raise ValueError("需要独立的上一阶段源代码目录")
     runs = []
-    for tag, root in (("tenth", first), ("eleventh", current), ("eleventh", current), ("tenth", first)):
+    before,after=("eleventh","twelfth") if twelfth else ("tenth","eleventh")
+    for tag, root in ((before, first), (after, current), (after, current), (before, first)):
         env = dict(
             os.environ,
             PYTHONPATH=os.pathsep.join([str(root), str(root / "harness")]),
@@ -122,7 +124,7 @@ def compare(first, out):
         runs.append(record)
         print(record, flush=True)
     data = dict(
-        old="58d80e52a1a0",
+        old="b196b6253b48" if twelfth else "58d80e52a1a0",
         platform=platform.system(),
         python=platform.python_version(),
         externalCalls=0,
@@ -137,11 +139,14 @@ if __name__ == "__main__":
     p = ArgumentParser(description=__doc__)
     p.add_argument("--worker", type=Path)
     p.add_argument("--base", type=Path)
-    p.add_argument("--out", type=Path, default=Path(__file__).parent / "evaluation/eleventh/local.json")
+    p.add_argument("--out", type=Path)
+    p.add_argument("--twelfth", action="store_true", help="用第十一阶段作为基线")
     args = p.parse_args()
     if args.worker:
         print(json.dumps(worker(args.worker.resolve())))
     elif args.base:
-        compare(args.base.resolve(), args.out)
+        name="twelfth" if args.twelfth else "eleventh"
+        compare(args.base.resolve(), args.out or Path(__file__).parent / "evaluation" / name / "local.json",
+                twelfth=args.twelfth)
     else:
-        p.error("请传入 --base 第十阶段源代码目录")
+        p.error("请传入 --base 上一阶段源代码目录")

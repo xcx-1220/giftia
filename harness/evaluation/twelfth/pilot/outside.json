@@ -1,0 +1,157 @@
+{
+  "days": 360,
+  "externalCalls": 0,
+  "questions": {
+    "preference": [
+      "我觉得阳台种薄荷最好。你呢？",
+      "客厅里我想铺一块小圆毯。你怎么看？"
+    ],
+    "two": [
+      "我室友和同学都来吃饭了，她带了盆绿萝。",
+      "昨天邻居和同事一起去赶集了，他还捎来一篮杏。"
+    ],
+    "company": [
+      "现在有空，随便聊一会。",
+      "我把灯关小了，你来挑个话题。"
+    ],
+    "hesitate": [
+      "昨天的事我不知道怎么开口。",
+      "下午碰到件小事，有点乱。"
+    ],
+    "view": [
+      "夜市里摊位挤一点更好。换你怎么选？",
+      "冰箱贴越多越好，你同意吗？"
+    ],
+    "sight": [
+      "路口的斑马线多了一条。",
+      "刚才有两只麻雀挤在同一根晾衣杆上。"
+    ],
+    "puzzle": [
+      "怎么回事，快递箱里只有一枚别针。",
+      "我也搞不懂，手里的硬币立住了。"
+    ],
+    "alone": [
+      "你最近在琢磨什么呢？",
+      "最近有什么让你有点好奇的事？"
+    ]
+  },
+  "controls": {
+    "errand": [
+      "帮我算一下十四乘九，只给结果。",
+      "把四米换成厘米，直接说答案。"
+    ],
+    "stop": [
+      "我想自己待着，先别跟我说了。",
+      "今天别逗我。"
+    ],
+    "end": [
+      "好困，晚安啦。",
+      "我去休息了，明天见。"
+    ],
+    "wait": [
+      "我得分四条讲，没说完之前不要猜。",
+      "等一下，我还没讲完。"
+    ]
+  },
+  "observations": 2592,
+  "conditions": {
+    "neutral": {
+      "questions": 288,
+      "changedAction": 0,
+      "changedCue": 0,
+      "withoutRelevant": 0,
+      "withoutOther": 0,
+      "lostAction": 0,
+      "controls": 96
+    },
+    "draft": {
+      "questions": 288,
+      "changedAction": 11,
+      "changedCue": 11,
+      "withoutRelevant": 288,
+      "withoutOther": 288,
+      "lostAction": 11,
+      "controls": 96
+    },
+    "opinion": {
+      "questions": 288,
+      "changedAction": 44,
+      "changedCue": 44,
+      "withoutRelevant": 288,
+      "withoutOther": 288,
+      "lostAction": 44,
+      "controls": 96
+    },
+    "repair": {
+      "questions": 288,
+      "changedAction": 44,
+      "changedCue": 54,
+      "withoutRelevant": 288,
+      "withoutOther": 288,
+      "lostAction": 44,
+      "controls": 96
+    },
+    "space": {
+      "questions": 288,
+      "changedAction": 22,
+      "changedCue": 22,
+      "withoutRelevant": 288,
+      "withoutOther": 288,
+      "lostAction": 22,
+      "controls": 96
+    },
+    "explore": {
+      "questions": 288,
+      "changedAction": 0,
+      "changedCue": 9,
+      "withoutRelevant": 0,
+      "withoutOther": 0,
+      "lostAction": 0,
+      "controls": 96
+    },
+    "first": {
+      "questions": 288,
+      "changedAction": 0,
+      "changedCue": 0,
+      "withoutRelevant": 0,
+      "withoutOther": 288,
+      "lostAction": 0,
+      "controls": 96
+    },
+    "whole": {
+      "questions": 288,
+      "changedAction": 0,
+      "changedCue": 0,
+      "withoutRelevant": 0,
+      "withoutOther": 288,
+      "lostAction": 0,
+      "controls": 96
+    },
+    "repeat": {
+      "questions": 288,
+      "changedAction": 0,
+      "changedCue": 0,
+      "withoutRelevant": 0,
+      "withoutOther": 288,
+      "lostAction": 0,
+      "controls": 96
+    }
+  },
+  "effects": {
+    "draft": {
+      "company: show_line → activity": 1,
+      "company: show_line → explore_alone": 10
+    },
+    "opinion": {
+      "preference: pick_side → wait": 22,
+      "view: pick_side → wait": 22
+    },
+    "repair": {
+      "two: check_subject → open_subject": 22,
+      "hesitate: leave_room → wait": 22
+    },
+    "space": {
+      "hesitate: leave_room → wait": 22
+    }
+  }
+}

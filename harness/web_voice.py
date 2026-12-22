@@ -11,7 +11,7 @@ import sys
 from threading import BoundedSemaphore, Lock, Timer
 from time import monotonic
 
-from voice_engine import (IDLE_SECONDS, PACK, PREVIEW, VERSION, CANDIDATE, FIFTH, SIXTH, SEVENTH, EIGHTH, MODELS, Unclear,
+from voice_engine import (IDLE_SECONDS, PACK, PREVIEW, VERSION, CANDIDATE, FIFTH, SIXTH, SEVENTH, EIGHTH, NINTH, MODELS, Unclear,
                           VoiceInterrupted, short_name)
 from voice_phrasing import phrases, pause_ms as pause_ms, spoken_mood
 from voice_capture import MIN_BYTES, MAX_BYTES
@@ -101,20 +101,41 @@ def transcribe(pcm):
         INPUT_SLOT.release()
 
 
+# Each new reader inherits all capabilities of its predecessor. The public protocol keeps
+# its original selectors, while the worker receives only capabilities from this table.
+RELEASES = (("r4", CANDIDATE, "linked"), ("r5", FIFTH, "fifth"), ("r6", SIXTH, "sixth"),
+            ("r7", SEVENTH, "seventh"), ("r8", EIGHTH, "eighth"), ("r9", NINTH, "ninth"))
+FOLDERS = {code: folder for code, folder, _ in RELEASES}
+STOPPABLE = tuple(code for code, _, _ in RELEASES[2:])
+
+
+def features(voice):
+    flags = {}
+    for code, _, key in RELEASES:
+        flags[key] = True
+        if code == voice:
+            return flags
+    return {}
+
+
+def selection(flags):
+    return next((code for code, _, key in reversed(RELEASES) if flags.get(key)), "r3")
+
+
 def version(requested):
     # Older callers pass a boolean. Never interpret a header value as a filesystem path.
     if requested is False or requested in ("1", "r3"):
         return "r3"
     if requested is True or requested == "r4":
         return "r4"
-    if requested in ("r5", "r6", "r7", "r8"):
+    if isinstance(requested, str) and requested in FOLDERS:
         return requested
     raise ValueError("未知声线。")
 
 
 def package(linked):
-    return {"r3": ROOT, "r4": ROOT.with_name(CANDIDATE), "r5": ROOT.with_name(FIFTH),
-            "r6": ROOT.with_name(SIXTH), "r7": ROOT.with_name(SEVENTH), "r8": ROOT.with_name(EIGHTH)}[version(linked)]
+    code = version(linked)
+    return ROOT if code == "r3" else ROOT.with_name(FOLDERS[code])
 
 
 def available(linked=False):
@@ -130,7 +151,7 @@ def available(linked=False):
 
 def playback_key(view, token, voice="r6"):
     if (not isinstance(view, str) or not view or not isinstance(token, str)
-            or not re.fullmatch("[0-9a-f]{32}", token) or voice not in ("r6", "r7", "r8")):
+            or not re.fullmatch("[0-9a-f]{32}", token) or voice not in STOPPABLE):
         raise ValueError("无效的朗读标记。")
     # R6 的两元键保持兼容。同一视图切换声线时，旧的迟到停止请求不应取消新声线。
     return (view, token) if voice == "r6" else (view, token, voice)
@@ -139,7 +160,7 @@ def playback_key(view, token, voice="r6"):
 def interrupt(history, value, *, view):
     if not history.owner:
         raise PermissionError()
-    if not isinstance(value, dict) or set(value) != {"voice", "stop"} or value["voice"] not in ("r6", "r7", "r8"):
+    if not isinstance(value, dict) or set(value) != {"voice", "stop"} or value["voice"] not in STOPPABLE:
         raise ValueError("无效的停止请求。")
     READER.stop(playback_key(view, value["stop"], value["voice"]))
 
@@ -150,26 +171,14 @@ def authorized(history, value, *, view=None):
     if not isinstance(value, dict):
         raise ValueError("无效的朗读请求。")
     voice = value.get("voice")
-    eighth = voice == "r8"
-    seventh = eighth or voice == "r7"
-    sixth = seventh or voice == "r6"
-    fifth = sixth or voice == "r5"
-    linked = fifth or voice == "r4"
-    if linked:
+    options = features(voice)
+    if options:
         value = {k: v for k, v in value.items() if k != "voice"}
     if value == {"preview": True} and value["preview"] is True:
-        flags = {"linked": True, "expression": "shy", "preview": True} if linked else None
-        if fifth:
-            flags["fifth"] = True
-        if sixth:
-            flags["sixth"] = True
-        if seventh:
-            flags["seventh"] = True
-        if eighth:
-            flags["eighth"] = True
+        flags = dict(options, expression="shy", preview=True) if options else None
         return PREVIEW, flags, False
     playback = None
-    if sixth and "playback" in value:
+    if voice in STOPPABLE and "playback" in value:
         playback = playback_key(view, value.pop("playback"), voice)
     if (set(value) != {"id", "part"} or not isinstance(value["id"], str)
             or not 0 < len(value["id"]) <= 180 or type(value["part"]) is not int or value["part"] < 0):
@@ -178,29 +187,22 @@ def authorized(history, value, *, view=None):
     if playback:
         READER.check(playback)
     row = history.ordinary([key]).get(key)
-    if not row:
+    # 每次取分句和合成后复核都要看当前边界，旧回复里的称呼也可能已经停用。
+    if not row or (hasattr(history, "can_voice") and not history.can_voice(row["reply"], row.get("messageId"))):
         return None
     presence = row.get("presence") or {}
-    parts = phrases(row["reply"], linked=linked, fifth=fifth, sixth=sixth, seventh=seventh, eighth=eighth,
-                    expression=presence.get("expression"))
+    parts = phrases(row["reply"], **options, expression=presence.get("expression"))
     if value["part"] >= len(parts):
         return None
     # Only display parameters are stored in history. A stale value must not select another reader or a preview.
     profile = {k: v for k, v in presence.items()
                if k in ("expression", "gesture", "pitch", "rate", "pauseMs")}
     more = value["part"] + 1 < len(parts)
-    if linked:
-        profile.update(linked=True, more=more, continuation=value["part"] > 0)
-    if fifth:
-        profile["fifth"] = True
-    if sixth:
-        profile["sixth"] = True
-        if playback:
-            profile["playback"] = playback
-    if seventh:
-        profile["seventh"] = True
-    if eighth:
-        profile["eighth"] = True
+    if options:
+        profile.update(options, more=more, continuation=value["part"] > 0)
+    if playback:
+        profile["playback"] = playback
+    if options.get("eighth"):
         profile["expression"] = spoken_mood(parts, value["part"], profile.get("expression", "calm"))
     return parts[value["part"]], profile, more
 
@@ -280,7 +282,7 @@ class Reader:
         self.voice = version(linked)
         folder = package(linked)
         env = {"PATH": os.defpath, "LANG": "C.UTF-8", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
-        if self.voice in ("r6", "r7", "r8"):
+        if self.voice in STOPPABLE:
             env["MALLOC_ARENA_MAX"] = "1"
             if os.environ.get("GIFTIA_VOICE_SERIAL") == "1":
                 env["GIFTIA_VOICE_SERIAL"] = "1"
@@ -300,11 +302,8 @@ class Reader:
         if self.idle:
             self.idle.cancel()
             self.idle = None
-        eighth = request.get("eighth")
-        seventh = eighth or request.get("seventh")
-        sixth = seventh or request.get("sixth")
-        selected = ("r8" if eighth else "r7" if seventh else "r6" if sixth else "r5" if request.get("fifth")
-                    else version(bool(request.get("linked"))))
+        selected = selection(request)
+        sixth = selected in STOPPABLE
         if self.process is None or self.process.poll() is not None or selected != self.voice:
             self.close()
             self.start(selected)
@@ -366,14 +365,11 @@ def prepare(linked=False):
 
 def synthesize(text, profile):
     flags = profile or {}
-    eighth = bool(flags.get("eighth"))
-    seventh = eighth or bool(flags.get("seventh"))
-    sixth = seventh or bool(flags.get("sixth"))
+    selected = selection(flags)
+    options = features(selected)
+    sixth = selected in STOPPABLE
     playback = flags.get("playback") if sixth else None
     READER.check(playback)
-    fifth = sixth or bool(flags.get("fifth"))
-    linked = fifth or bool(flags.get("linked"))
-    selected = "r8" if eighth else "r7" if seventh else "r6" if sixth else "r5" if fifth else linked
     folder = package(selected)
     if not available(selected):
         raise OSError("No voice package")
@@ -382,10 +378,10 @@ def synthesize(text, profile):
             prepare(selected)
         return (folder / "preview.wav").read_bytes()
     if profile is not None:
-        clip = short_name(text, fifth=fifth, sixth=sixth, seventh=seventh, eighth=eighth,
+        clip = short_name(text, **{k: v for k, v in options.items() if k != "linked"},
                           expression=flags.get("expression"))
         if clip and (folder / "short" / clip).is_file():
-            if fifth and flags.get("more"):
+            if options.get("fifth") and flags.get("more"):
                 prepare(selected)
             data = (folder / "short" / clip).read_bytes()
             READER.check(playback)
@@ -393,14 +389,8 @@ def synthesize(text, profile):
     if not SLOT.acquire(blocking=False) and not READER.take_after_stop(playback):
         raise VoiceBusy()
     try:
-        job = {"text": text, "expression": flags.get("expression", "calm"), "linked": linked, "fifth": fifth,
-               "more": bool(flags.get("more")), "continuation": bool(flags.get("continuation"))}
-        if eighth:
-            return READER.read(dict(job, sixth=True, seventh=True, eighth=True), playback=playback)
-        if seventh:
-            return READER.read(dict(job, sixth=True, seventh=True), playback=playback)
-        if sixth:
-            return READER.read(dict(job, sixth=True), playback=playback)
-        return READER.read(job)
+        job = dict(options, text=text, expression=flags.get("expression", "calm"),
+                   more=bool(flags.get("more")), continuation=bool(flags.get("continuation")))
+        return READER.read(job, playback=playback) if sixth else READER.read(job)
     finally:
         SLOT.release()

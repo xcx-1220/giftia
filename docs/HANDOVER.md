@@ -1,8 +1,8 @@
 # 停更期间怎样照看汐音
 
-[首页](../README.md) · [使用图解](AT_THE_WINDOW.md) · [这轮改了什么](PHASE_11_RESULTS.md) · [实验与失败样本](../harness/evaluation/eleventh/README.md) · [部署沿革](archive/README.md)
+[首页](../README.md) · [使用图解](AT_THE_WINDOW.md) · [这轮改了什么](PHASE_12_RESULTS.md) · [实验与失败样本](../harness/evaluation/twelfth/README.md) · [部署沿革](archive/README.md)
 
-第十一阶段后暂停大规模开发。正常使用时，打开 [giftia.icu](https://giftia.icu/) 或原来的汐音 Android 1.0.2 即可。沿用账号、模型、朗读偏好和书房。没有需要手动执行的存档升级，也不需要把聊天记录交给维护者。
+第十二阶段后暂停大规模开发。正常使用时，打开 [giftia.icu](https://giftia.icu/) 或原来的汐音 Android 1.0.2 即可。沿用账号、模型、朗读偏好和书房。没有需要手动执行的存档升级，也不需要把聊天记录交给维护者。
 
 ## 搭档可以先处理的事
 
@@ -19,7 +19,7 @@
 
 ## 维护者先核对哪一套程序
 
-**2026-12-21 23:27:20（北京时间）启用[第十一阶段正式程序](archive/records/2026-12-21-eleventh.md) `b196b6253b48`。** 发布目录为 `/opt/giftia-harness/r3-b196b6253b48`。恢复点 `/opt/giftia/data/releases/harness-r3-2a3pn5zw` 留有[第十阶段](archive/records/2026-12-21-tenth.md) `58d80e52a1a0` 的原文件和切换时的四份数据库副本。需要回到第十阶段时，按本次上线记录里的命令恢复程序，保留最新数据。后续若又有部署，先查[最新记录](archive/README.md)。
+运行版本按[最新上线记录](archive/README.md)核对。第十二阶段以前的程序为 `b196b6253b48`，对应[第十一阶段](archive/records/2026-12-21-eleventh.md)。运行程序与后来补录文档的提交号可以不同。
 
 | 位置 | 用途 |
 | --- | --- |
@@ -45,7 +45,7 @@ curl --fail --silent --show-error --max-time 12 https://giftia.icu/api/health
 curl --fail --silent --show-error --max-time 12 https://giftia.icu/sw.js | grep '^const CACHE'
 ```
 
-- 正式网页缓存名为 `ella-shell-harness-v21`。旧客户端可能需要联网后关掉站点窗口再重开。先查 `sw.js`、`desk.js`、`desk.css` 是否与程序版本一致，别先让人清浏览器存储。旧版独有的本机记录可能随清理丢失。
+- 正式网页缓存名为 `ella-shell-harness-v22`。旧客户端可能需要联网后关掉站点窗口再重开。先查 `sw.js`、`desk.js`、`desk.css` 是否与程序版本一致，别先让人清浏览器存储。旧版独有的本机记录可能随清理丢失。
 - 站外不可用时，可在主机用 `curl -fsS -H 'Host: giftia.icu' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8111/api/health` 区分源站和外部连接问题。未登录请求 `/api/web/room` 与 `/api/web/studio` 应返回 401。
 - 健康接口正常只说明服务响应了。若网页打开但没有回复，分开看队列、上游模型、网络与会话。检查任务只需要统计 `web.db` 中 `jobs` 表状态为 `queued`、`running`、`committing` 的数量。不要复制正文或在真实搭档账号下发探测消息。
 - 桌面能用而手机不能用时，先确认系统浏览器、站点关联、缓存与权限。通知已交给中转与手机真的显示是两个结果。签名与包名见 [Android 维护说明](../android/README.md)。
@@ -66,31 +66,31 @@ $env:PYTHONPATH = (Get-Location).Path
 1. 先用 [switch_model.py](../harness/switch_model.py) 的 `--describe` 检查目标地址、模型、协议、工具、写作和输入上限。直连聊天协议 `chat` 没有 Harness 工具。本机服务限制为允许的回环地址，不交给它云端密钥。接入兼容服务时先确认私人历史的使用范围，再提供该目标对应的 `history_route`。切换服务或模型后再查书房逐篇授权。
 2. 确认要变更生产时才在相应发布目录内运行切换程序。通过受保护的标准输入提供配置和密钥。工具会向目标发一条合成预检，可能计费。它会等任务结束、保存个人覆盖与环境、验证有效配置并重启，异常时恢复。命令行、聊天与仓库中不填写凭证。恢复模型仅使用该次切换形成且含 `model-after.json` 的目录，配合 `--restore`。之后的配置有改动会拒绝覆盖。
 3. 如需单独诊断中文接话，在 `persona.local.toml` **根层**设置 `spoken_preferences = false`，放在第一个节名之前。先在隔离实例核对，再安排空闲重启。恢复时删除这条个人覆盖或改为 `true`。已有的任务、原话、撤回、角色和第九阶段的基础接话逻辑仍生效。
-4. 晚汐使用 `r8`，和潮声、涟漪、汐语、轻澜、浅夏并存。网页能力字段为 `voiceEighth`，本机选择值为 `xiyin-zh-r8`。可在设备端切换。服务器若需诊断解码开销，可在进程环境设 `GIFTIA_VOICE_SERIAL=1`，停用并行解码。`GIFTIA_SPEECH_INPUT=0` 关闭语音输入。模型文件、构建来源、同文试听和命令见[声音专项](VOICE_R8.md)。声音和中文接话训练都使用单独准备的样本。
+4. 第九版「轻汀」使用 `r9`，能力字段 `voiceNinth`，本机选项 `xiyin-zh-r9`。潮声仍是默认。关闭朗读、安静陪伴、旧声线均保留。设 `GIFTIA_SPEECH_INPUT=0` 可关闭收音。见[声音专项](VOICE_R9.md)。
 
 ## 程序更新、回退和数据恢复
 
 **先区分恢复程序、恢复模型配置和恢复数据库。** 回退网页或对话服务要保留最新消息、作品、口令和撤销记录。旧数据库只用于单独的故障恢复，先保护故障时刻仍可读取的资料。
 
 1. 发布前从[正式部署记录目录](archive/records/)核对最后一次程序提交与发布包。一轮可能有后续文档提交，分支最新提交不一定是发布的程序。按该次记录确认恢复目录、`commit` 和 `files.json`。有过之后的更新时，先确认没有跨越多次版本或认证变更。
-2. 使用[本轮打包器](../harness/package_eleventh.py)时，需完整 Git 历史、该提交所在的远端跟踪分支、Python 3.11 以上和 Node.js。程序取自已提交的固定文件清单，声音增量按[晚汐构建步骤](VOICE_R8.md)产生，二者分别校验。示例假定在项目根目录，已检出对应版本，`$programCommit` 是发布记录中的完整提交号，`$voiceDelta` 指向本机 `r8.delta`，`$outputFolder` 是一个尚不存在的目录。
+2. 使用[本轮打包器](../harness/package_twelfth.py)时，需完整 Git 历史、该提交所在的远端跟踪分支、Python 3.11 以上和 Node.js。程序取自已提交的固定文件清单，声音增量按[轻汀构建步骤](VOICE_R9.md)产生，二者分别校验。示例假定在项目根目录，已检出对应版本，`$programCommit` 是发布记录中的完整提交号，`$voiceDelta` 指向本机 `r9.delta`，`$outputFolder` 是一个尚不存在的目录。
 
 ```powershell
-python harness/package_eleventh.py --check-base
-python harness/package_eleventh.py $outputFolder --commit $programCommit --eighth $voiceDelta
+python harness/package_twelfth.py --check-base
+python harness/package_twelfth.py $outputFolder --commit $programCommit --ninth $voiceDelta
 ```
 
-3. 在正式主机的独立目录核对传输后的摘要与 `release.json`，对照 `baseline.sha256` 检查源站的旧程序。本轮校验 109 份既有程序，其中 `giftia/lifespan.py` 新纳入清单，按当前源站 LF 换行校验。`installed.sha256` 核对 119 个正式程序文件。先解包到新的候选目录，检查依赖、服务账号的声音合成、旧配置与队列。第八版声音从浅夏增量安装到独立目录，保留所有旧版。不要将候选目录整体覆盖到运行目录。
+3. 在正式主机的独立目录核对传输后的摘要与 `release.json`，对照 `baseline.sha256` 检查源站的旧程序。本轮校验 119 份既有程序。`installed.sha256` 核对 126 个正式程序文件。先解包到新的候选目录，检查依赖、服务账号的声音合成、旧配置与队列。第九版声音从晚汐增量安装到独立目录，保留所有旧版。不要将候选目录整体覆盖到运行目录。
 4. 由相应候选版本的 [r3_deploy.py](../harness/r3_deploy.py) 执行切换。它会拿发布锁，等在途任务结束，记录各旧文件或原来不存在的路径，停服务后复查队列，再备份四份数据库。此次不传 `--refresh-defaults`。遇到异常先确认服务是否已自动恢复。发布工具自己不会替你确认提交和包来自同一份仓库，需要先核对摘要。
-5. 只想回到第十阶段，按照本轮记录里的具体命令对对应目录执行 `--rollback`。恢复程序后核对公开页面版本、两条保护接口、登录状态、外部连接和定时备份。恢复程序不会回滚数据库。不要在旧程序上换搭档或改写新功能的数据。旧版只看到部分材料及原稿，无法表达新版本的完整授权历史。
+5. 回退程序不回滚数据库。第十一版不会执行新称呼和旧语音限制。发布工具检测到受保护的记录且目标程序不兼容时，会在第一次写入前拒绝回退。此时保留新版权限模块和全部现有数据库，优先切回旧声线、关闭相应功能或在隔离副本修复后重新发布。不要用旧版脚本绕过检查，也不要删掉状态或直接覆盖存档。
 
 ### 特别留意一次回退中的多次操作
 
-旧程序会保留授权的最终状态。在同一次回退中撤销又重新授权**同一个模型和服务**，两次记录可能看起来完全相同。回到第十一版后，请复核这些篇目的写作授权、书签、交流和合稿。对无法核实的记录，按[书房说明](SHARED_LIFE.md)单独处理。升级前后都要尊重已经撤销的内容。
+旧程序会保留授权的最终状态。在同一次回退中撤销又重新授权**同一个模型和服务**，两次记录可能看起来完全相同。回到第十二版后，请复核这些篇目的写作授权、书签、交流和合稿。对无法核实的记录，按[书房说明](SHARED_LIFE.md)单独处理。升级前后都要尊重已经撤销的内容。
 
 ### 保留日常资料
 
-第十版不理解兴趣轨迹、纪念角和第三稿。它只能展示能核对的部分。旧版删除材料或暂停活动后，重新升级也要尊重它的决定。先核对[跨版本演练](../harness/evaluation/eleventh/studio.json)和[旧稿与纪念](INTERESTS.md)，不要在旧程序中手工改写新字段。
+第十版不理解兴趣轨迹、纪念角和第三稿。它只能展示能核对的部分。旧版删除材料或暂停活动后，重新升级也要尊重它的决定。先核对[跨版本演练](../harness/evaluation/twelfth/studio.json)和[旧稿与纪念](INTERESTS.md)，不要在旧程序中手工改写新字段。
 
 ### 保护数据
 
@@ -101,6 +101,6 @@ python harness/package_eleventh.py $outputFolder --commit $programCommit --eight
 
 ## 再次开始开发时
 
-1. [第十一阶段的对照和重放说明](../harness/evaluation/eleventh/README.md)提供不消耗上游请求的检查。先选关联场景。重点看撤销、换人和失败未交付时是否还能说起那件事。
+1. [第十二阶段的对照和重放说明](../harness/evaluation/twelfth/README.md)提供不消耗上游请求的检查。先选关联场景。重点看撤销、换人和失败未交付时是否还能说起那件事。
 2. 修改人物时分开记录本地动作、能送给模型的依据、模型原话和最后交付的内容。修改书房先在第十版留一份合成存档，重放一次旧写、新写、回退、再升级。修改网页时一起核对资产清单、缓存、断网重连、游客和旧窗口。
 3. 发布时补上相应目录的记录，用本次实际程序与恢复目录更新[文档首页](README.md)。请保留旧版失败样本和未经测试的范围，方便判断后来解决了什么。

@@ -1,0 +1,99 @@
+{
+  "old": "b196b6253b48",
+  "platform": "Windows",
+  "python": "3.14.3",
+  "externalCalls": 0,
+  "synthetic": true,
+  "queries": [
+    "下雨啦，窗缝里冒了一棵草。",
+    "雾里那首新曲子怎么听？",
+    "我还没说完。",
+    "其实，我不太想参加。",
+    "周日早上八点带画笔来，写一份通知。",
+    "你最近对自己有什么新发现？",
+    "想听你说说你自己的看法。",
+    "有点困，今天就到这儿。"
+  ],
+  "runs": [
+    {
+      "stage": "eleventh",
+      "firstMs": 568.42,
+      "prepareMs": {
+        "n": 96,
+        "median": 16.507,
+        "p95": 28.549,
+        "max": 33.573
+      },
+      "deliveryMs": {
+        "n": 32,
+        "median": 21.367,
+        "p95": 31.07,
+        "max": 31.481
+      },
+      "peakWorkingSetBytes": 121909248,
+      "endResidentBytes": 121561088,
+      "dataBytes": 184320,
+      "rounds": 65
+    },
+    {
+      "stage": "twelfth",
+      "firstMs": 571.37,
+      "prepareMs": {
+        "n": 96,
+        "median": 18.046,
+        "p95": 30.28,
+        "max": 34.584
+      },
+      "deliveryMs": {
+        "n": 32,
+        "median": 21.304,
+        "p95": 28.027,
+        "max": 33.529
+      },
+      "peakWorkingSetBytes": 122294272,
+      "endResidentBytes": 122290176,
+      "dataBytes": 184320,
+      "rounds": 65
+    },
+    {
+      "stage": "twelfth",
+      "firstMs": 625.01,
+      "prepareMs": {
+        "n": 96,
+        "median": 14.556,
+        "p95": 22.619,
+        "max": 30.26
+      },
+      "deliveryMs": {
+        "n": 32,
+        "median": 19.132,
+        "p95": 26.012,
+        "max": 26.546
+      },
+      "peakWorkingSetBytes": 122175488,
+      "endResidentBytes": 122175488,
+      "dataBytes": 184320,
+      "rounds": 65
+    },
+    {
+      "stage": "eleventh",
+      "firstMs": 598.88,
+      "prepareMs": {
+        "n": 96,
+        "median": 13.13,
+        "p95": 22.173,
+        "max": 28.265
+      },
+      "deliveryMs": {
+        "n": 32,
+        "median": 20.27,
+        "p95": 24.899,
+        "max": 25.53
+      },
+      "peakWorkingSetBytes": 121163776,
+      "endResidentBytes": 121163776,
+      "dataBytes": 184320,
+      "rounds": 65
+    }
+  ]
+}

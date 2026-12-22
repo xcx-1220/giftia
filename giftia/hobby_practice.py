@@ -31,6 +31,26 @@ from .workshop import project_step
 RETRIEVAL_WINDOW = 64
 
 
+def allowance(h, energy, *, spare):
+    """日常练习、合稿和由书房便笺引出的试稿共用一份精力与日程。只做核对，不预支。"""
+    if (not h.available or energy < 43 or h.data.get("tried", "") >= h.today or not h.s.journal.data["start"]):
+        return None
+    try:
+        recent = [(day, spent) for day, spent in h.data.get("budget", [])
+                  if (h.now.date() - date.fromisoformat(day)).days < 7]
+        if any(type(cost) is not int or not 1 <= cost <= 3 for _, cost in recent):
+            return None
+    except (TypeError, ValueError):
+        return None
+    # 普通内置作品也要有自己的时间。搭档反馈与接力由书房提前处理。
+    if len(recent) >= WEEKLY_VISITS or any(
+        (h.now.date() - date.fromisoformat(day)).days < (2 if spare else 6) for day, _ in recent
+    ):
+        return None
+    remaining = min(WEEKLY_COST - sum(c for _, c in recent), 3 if energy >= 58 else 1)
+    return (recent, remaining) if remaining > 0 else None
+
+
 def track_key(day, kind):
     # 只在实验摘要中作无身份的行号。实际引用仍使用绑定期内的随机 ID 和步骤校验。
     return fingerprint("hobby", day, kind)
@@ -321,30 +341,9 @@ class Practice:
 
     def advance(self, *, spare, joint_only=False):
         h, data = self.h, self.data
-        if (
-            not h.available
-            or self.energy < 43
-            or data.get("tried", "") >= self.today
-            or not self.s.journal.data["start"]
-        ):
+        if not (budget := allowance(h, self.energy, spare=spare)):
             return False
-        budget = data.get("budget", [])
-        try:
-            recent = [
-                (day, spent) for day, spent in budget if (self.now.date() - date.fromisoformat(day)).days < 7
-            ]
-            if any(type(cost) is not int or not 1 <= cost <= 3 for _, cost in recent):
-                return False
-        except (TypeError, ValueError):
-            return False
-        # 书架上的普通内置作品也要有自己的时间，忙时至少隔六天。搭档反馈与接力由书房提前处理。
-        if len(recent) >= WEEKLY_VISITS or any(
-            (self.now.date() - date.fromisoformat(day)).days < (2 if spare else 6) for day, _ in recent
-        ):
-            return False
-        self.remaining = min(WEEKLY_COST - sum(c for _, c in recent), 3 if self.energy >= 58 else 1)
-        if self.remaining < 1:
-            return False
+        recent, self.remaining = budget
         self.seed = data.get("seed") or uuid4().hex
         if not joint_only:
             self.ideas()

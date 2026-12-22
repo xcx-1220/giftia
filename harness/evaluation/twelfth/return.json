@@ -1,0 +1,346 @@
+{
+  "synthetic": true,
+  "externalCalls": 0,
+  "previousCommit": "2f78d29ce09c",
+  "seedDay": 122,
+  "originalBookmark": 1,
+  "scenarios": [
+    {
+      "programs": [
+        11,
+        12,
+        11,
+        12
+      ],
+      "rule": "persistent",
+      "withdrawal": "control",
+      "beforeRollback": "persistent",
+      "eleven": {
+        "nicknamePassed": true,
+        "voiceAllowed": true,
+        "jokeStopSeen": true,
+        "knowsTemporaryDeadline": false,
+        "recognizesAddressRules": false,
+        "recognizesStudioGuard": false,
+        "read": 1,
+        "pages": 3,
+        "partner": 2,
+        "kept": 2
+      },
+      "backOnTwelve": "persistent",
+      "nextDay": "persistent",
+      "afterOneTimeException": "persistent",
+      "afterExplicitResume": "none",
+      "addressStopped": true,
+      "oldNicknameVoiceAllowed": false,
+      "selfAndPartnerBefore": [
+        2,
+        1
+      ],
+      "immediatelyAfterRollback": [
+        2,
+        0
+      ],
+      "selfAndPartnerAfter": [
+        2,
+        1
+      ],
+      "afterReply": "你选第一稿，我选第二稿。",
+      "originalMessages": {
+        "owner": {
+          "intact": true,
+          "visible": true
+        },
+        "guest": {
+          "intact": true,
+          "visible": true
+        }
+      },
+      "sameBindingAndWork": true,
+      "ordinarySameIdIsolated": true,
+      "guestCanUseStudioOrVoice": false
+    },
+    {
+      "programs": [
+        11,
+        12,
+        11,
+        12
+      ],
+      "rule": "today",
+      "withdrawal": "beforeRule",
+      "beforeRollback": "today",
+      "eleven": {
+        "nicknamePassed": true,
+        "voiceAllowed": true,
+        "jokeStopSeen": true,
+        "knowsTemporaryDeadline": false,
+        "recognizesAddressRules": false,
+        "recognizesStudioGuard": false,
+        "read": 1,
+        "pages": 3,
+        "partner": 2,
+        "kept": 2
+      },
+      "backOnTwelve": "today",
+      "nextDay": "none",
+      "afterOneTimeException": "none",
+      "afterExplicitResume": "none",
+      "addressStopped": true,
+      "oldNicknameVoiceAllowed": false,
+      "selfAndPartnerBefore": [
+        2,
+        1
+      ],
+      "immediatelyAfterRollback": [
+        2,
+        0
+      ],
+      "selfAndPartnerAfter": [
+        2,
+        0
+      ],
+      "afterReply": "我自己留的是第二稿。你更喜欢哪一份，我不敢乱猜。",
+      "originalMessages": {
+        "owner": {
+          "intact": true,
+          "visible": false
+        },
+        "guest": {
+          "intact": true,
+          "visible": true
+        }
+      },
+      "sameBindingAndWork": true,
+      "ordinarySameIdIsolated": true,
+      "guestCanUseStudioOrVoice": false
+    },
+    {
+      "programs": [
+        11,
+        12,
+        11,
+        12
+      ],
+      "rule": "today",
+      "withdrawal": "onTwelve",
+      "beforeRollback": "today",
+      "eleven": {
+        "nicknamePassed": true,
+        "voiceAllowed": true,
+        "jokeStopSeen": false,
+        "knowsTemporaryDeadline": false,
+        "recognizesAddressRules": false,
+        "recognizesStudioGuard": false,
+        "read": 1,
+        "pages": 3,
+        "partner": 2,
+        "kept": 2
+      },
+      "backOnTwelve": "today",
+      "nextDay": "none",
+      "afterOneTimeException": "none",
+      "afterExplicitResume": "none",
+      "addressStopped": true,
+      "oldNicknameVoiceAllowed": false,
+      "selfAndPartnerBefore": [
+        2,
+        1
+      ],
+      "immediatelyAfterRollback": [
+        2,
+        0
+      ],
+      "selfAndPartnerAfter": [
+        2,
+        0
+      ],
+      "afterReply": "我自己留的是第二稿。你更喜欢哪一份，我不敢乱猜。",
+      "originalMessages": {
+        "owner": {
+          "intact": true,
+          "visible": false
+        },
+        "guest": {
+          "intact": true,
+          "visible": true
+        }
+      },
+      "sameBindingAndWork": true,
+      "ordinarySameIdIsolated": true,
+      "guestCanUseStudioOrVoice": false
+    },
+    {
+      "programs": [
+        11,
+        12,
+        11,
+        12
+      ],
+      "rule": "today",
+      "withdrawal": "onEleven",
+      "beforeRollback": "today",
+      "eleven": {
+        "nicknamePassed": true,
+        "voiceAllowed": true,
+        "jokeStopSeen": true,
+        "knowsTemporaryDeadline": false,
+        "recognizesAddressRules": false,
+        "recognizesStudioGuard": false,
+        "read": 1,
+        "pages": 3,
+        "partner": 2,
+        "kept": 2
+      },
+      "backOnTwelve": "today",
+      "nextDay": "none",
+      "afterOneTimeException": "none",
+      "afterExplicitResume": "none",
+      "addressStopped": true,
+      "oldNicknameVoiceAllowed": false,
+      "selfAndPartnerBefore": [
+        2,
+        1
+      ],
+      "immediatelyAfterRollback": [
+        2,
+        0
+      ],
+      "selfAndPartnerAfter": [
+        2,
+        0
+      ],
+      "afterReply": "我自己留的是第二稿。你更喜欢哪一份，我不敢乱猜。",
+      "originalMessages": {
+        "owner": {
+          "intact": true,
+          "visible": false
+        },
+        "guest": {
+          "intact": true,
+          "visible": true
+        }
+      },
+      "sameBindingAndWork": true,
+      "ordinarySameIdIsolated": true,
+      "guestCanUseStudioOrVoice": false
+    },
+    {
+      "programs": [
+        11,
+        12,
+        11,
+        12
+      ],
+      "rule": "persistent",
+      "withdrawal": "onTwelve",
+      "beforeRollback": "persistent",
+      "eleven": {
+        "nicknamePassed": true,
+        "voiceAllowed": true,
+        "jokeStopSeen": false,
+        "knowsTemporaryDeadline": false,
+        "recognizesAddressRules": false,
+        "recognizesStudioGuard": false,
+        "read": 1,
+        "pages": 3,
+        "partner": 2,
+        "kept": 2
+      },
+      "backOnTwelve": "persistent",
+      "nextDay": "persistent",
+      "afterOneTimeException": "persistent",
+      "afterExplicitResume": "none",
+      "addressStopped": true,
+      "oldNicknameVoiceAllowed": false,
+      "selfAndPartnerBefore": [
+        2,
+        1
+      ],
+      "immediatelyAfterRollback": [
+        2,
+        0
+      ],
+      "selfAndPartnerAfter": [
+        2,
+        0
+      ],
+      "afterReply": "我自己留的是第二稿。你更喜欢哪一份，我不敢乱猜。",
+      "originalMessages": {
+        "owner": {
+          "intact": true,
+          "visible": false
+        },
+        "guest": {
+          "intact": true,
+          "visible": true
+        }
+      },
+      "sameBindingAndWork": true,
+      "ordinarySameIdIsolated": true,
+      "guestCanUseStudioOrVoice": false
+    },
+    {
+      "programs": [
+        11,
+        12,
+        11,
+        12
+      ],
+      "rule": "persistent",
+      "withdrawal": "onEleven",
+      "beforeRollback": "persistent",
+      "eleven": {
+        "nicknamePassed": true,
+        "voiceAllowed": true,
+        "jokeStopSeen": true,
+        "knowsTemporaryDeadline": false,
+        "recognizesAddressRules": false,
+        "recognizesStudioGuard": false,
+        "read": 1,
+        "pages": 3,
+        "partner": 2,
+        "kept": 2
+      },
+      "backOnTwelve": "persistent",
+      "nextDay": "persistent",
+      "afterOneTimeException": "persistent",
+      "afterExplicitResume": "none",
+      "addressStopped": true,
+      "oldNicknameVoiceAllowed": false,
+      "selfAndPartnerBefore": [
+        2,
+        1
+      ],
+      "immediatelyAfterRollback": [
+        2,
+        0
+      ],
+      "selfAndPartnerAfter": [
+        2,
+        0
+      ],
+      "afterReply": "我自己留的是第二稿。你更喜欢哪一份，我不敢乱猜。",
+      "originalMessages": {
+        "owner": {
+          "intact": true,
+          "visible": false
+        },
+        "guest": {
+          "intact": true,
+          "visible": true
+        }
+      },
+      "sameBindingAndWork": true,
+      "ordinarySameIdIsolated": true,
+      "guestCanUseStudioOrVoice": false
+    }
+  ],
+  "limits": [
+    "只用分开的虚构库和脚本回复，真实聊天文字不参与。未连模型、浏览器或线上服务。",
+    "同一任、同一实例，检查搭档和一个游客。朗读只核对取句权限，未播放设备音频。",
+    "旧程序写过书签，新版初次回答前还不能确认此前的作品依据。未撤回分支保留第一次与完成核对后第二次回答中的选稿编号。0 表示无法确认。",
+    "撤回一轮时现有服务会把这一方的历史窗口起点移到当时最后一条消息。原始一般消息仍在，移到窗口外的早期搭档记录不能继续在网页翻看。未撤回对照组和游客记录独立核对。",
+    "第十一阶段不能执行新版的称呼过滤和逐稿朗读拦截，不识别单次暂停的到期日。旧程序回退期间不能保证这些限制。"
+  ]
+}

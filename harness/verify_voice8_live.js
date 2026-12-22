@@ -3,19 +3,20 @@
 'use strict';
 
 const {inBrowser} = require('./verify_eighth_browser');
-const [version,bridge] = process.argv.slice(2);
-if (!/^r[78]$/.test(version) || !/^http:\/\/127\.0\.0\.1:\d{1,5}\/[a-f0-9]{32}\/$/.test(bridge)) {
+const [version,bridge,mode='conversation'] = process.argv.slice(2);
+if (!['conversation','interruptions'].includes(mode) || !/^r[789]$/.test(version) || !/^http:\/\/127\.0\.0\.1:\d{1,5}\/[a-f0-9]{32}\/$/.test(bridge)) {
   throw Error('Expected a local synthetic voice fixture');
 }
 const browser = async page => {
   const origin = '__ORIGIN__', fixture = '__BRIDGE__', voice = '__VERSION__';
+  const cutting = '__MODE__' === 'interruptions';
   const c = await page.context().browser().newContext({
     viewport:{width:390,height:844},deviceScaleFactor:1,serviceWorkers:'block',
   });
   await c.grantPermissions([],{origin});
   const p = await c.newPage(), errors = [], clocks = [];
   const state = {role:'搭档',conversation:'synthetic-voice-rehearsal',items:[],historyRevision:'first',
-    voiceEnabled:true,voiceSeventh:true,voiceEighth:true,speechInput:false};
+    voiceEnabled:true,voiceSeventh:true,voiceEighth:true,voiceNinth:voice==='r9',speechInput:false};
   p.setDefaultTimeout(18000);
   p.on('pageerror',e=>errors.push(e.message));
   await c.addInitScript(()=>{
@@ -45,19 +46,26 @@ const browser = async page => {
       const raw=new Float32Array(meter.fftSize);
       probe.sink ||= ctx.createMediaStreamDestination();
       ctx.createMediaElementSource(a).connect(meter).connect(probe.sink);
+      const cut=()=>document.getElementById('end-speech').click();
       const pulse=setInterval(()=>{
         meter.getFloatTimeDomainData(raw);
         if(raw.some(x=>Math.abs(x)>probe.threshold)) {
           const now=performance.now();
+          if(!row.firstSignalMs && row.cut==='opening')setTimeout(cut,45);
           row.firstSignalMs??=now;
           row.lastSignalMs=now;
+          const segment=row.segments.at(-1);
+          if(segment) {
+            segment.first??=now;
+            segment.last=now;
+          }
         }
       },5);
       const pause=a.pause.bind(a);
       a.pause=()=>{
         const running=!a.paused;
         pause();
-        if(running && a.paused)row.pauseMs=performance.now();
+        if((running || row.stopClickMs) && a.paused)row.pauseMs??=performance.now();
         setTimeout(()=>clearInterval(pulse),180);
       };
       a.addEventListener('playing',()=>{
@@ -65,9 +73,15 @@ const browser = async page => {
         row.played++;
         row.volume=a.volume;
         row.rate=a.playbackRate;
-        if (row.turn===7 && row.played===1) setTimeout(()=>document.getElementById('end-speech').click(),520);
+        row.segments.push({start:performance.now(),seconds:a.duration});
+        if(row.played===1 && row.cut==='fixed')setTimeout(cut,520);
+        if(row.played===1 && row.cut==='middle')setTimeout(cut,Math.round(500*a.duration/a.playbackRate));
       });
-      a.addEventListener('ended',()=>{row.endedMs=performance.now();});
+      a.addEventListener('ended',()=>{
+        row.endedMs=performance.now();
+        row.segments.at(-1).end=row.endedMs;
+        if(row.played===1 && row.cut==='join')setTimeout(cut,8);
+      });
       return a;
     };
   });
@@ -107,22 +121,25 @@ const browser = async page => {
     await p.locator('#voice-choice').selectOption('xiyin-zh-'+voice);
     await p.getByRole('button',{name:'关闭声音与表情设置',exact:true}).click();
     await mark();
-    for(let i=0;i<9;i++) {
+    const cuts=cutting?['opening',null,'middle',null,'join',null]:[null,null,null,null,null,null,'fixed',null,null];
+    for(let i=0;i<cuts.length;i++) {
       const response=await request('next',{index:i});
       if(!response.ok())throw Error('Input replay failed at '+i);
       const item=await response.json();
       state.items.push(item);
       state.historyRevision='r'+i;
-      await p.evaluate(async i=>{
-        probe.rows.push({turn:i+1,played:0});
+      await p.evaluate(async ({i,cut})=>{
+        const row = {turn:i+1,played:0,cut,segments:[]};
+        probe.rows.push(row);
         await refresh();
-      },i);
+        row.textReadyMs=performance.now();
+      },{i,cut:cuts[i]});
       await p.locator('.read-reply[data-read="'+item.id+'"]').click();
-      await p.waitForFunction(()=>probe.rows.at(-1).played || !activeSpeech);
-      await p.waitForFunction(()=>!activeSpeech);
-      if(i===6)await p.waitForTimeout(205);
+      await p.waitForFunction(()=>probe.rows.at(-1).played || !activeSpeech,null,{timeout:30000});
+      await p.waitForFunction(()=>!activeSpeech,null,{timeout:90000});
+      if(cuts[i])await p.waitForTimeout(330);
       const row=await p.evaluate(()=>probe.rows.at(-1));
-      if(!row.played || !row.firstSignalMs || (i===6?!row.pauseMs:!row.endedMs)) {
+      if(!row.played || !row.firstSignalMs || (cuts[i]?!row.pauseMs:!row.endedMs)) {
         throw Error('Missing digital signal or unfinished read '+JSON.stringify(row));
       }
     }
@@ -136,5 +153,5 @@ const browser = async page => {
   }finally{await c.close();}
 };
 
-const driver=browser.toString().replace('__BRIDGE__',bridge).replace('__VERSION__',version);
-inBrowser(driver,'voice11-'+version).catch(e=>{console.error(e.stdout || e.message);process.exitCode=1;});
+const driver=browser.toString().replace('__BRIDGE__',bridge).replace('__VERSION__',version).replace('__MODE__',mode);
+inBrowser(driver,'voice12-'+version+'-'+mode).catch(e=>{console.error(e.stdout || e.message);process.exitCode=1;});

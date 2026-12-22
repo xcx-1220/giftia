@@ -357,7 +357,8 @@ def cue(h, text):
         fact += "起初的想法是这样。" + first["note"]
         if last is not first:
             fact += detail(p, last)
-    return Decision("project", fact + "只挑一点聊，分清打算和已经做过的事。", h.source_ids(p))
+    return Decision("project", fact + "只挑一点聊，分清打算和已经做过的事。", h.source_ids(p),
+                    studio_proofs=(last["seal"],))
 
 
 def named_comparison(studio, mind, text, now):
@@ -417,6 +418,7 @@ def named_comparison(studio, mind, text, now):
             f"确实有第{n}稿。这是他现在打的比方。可以顺着说一句自己的感觉，"
             "不把玩笑听成要求，不宣称已改稿、试听或有意模仿。",
             h.source_ids(work),
+            studio_proofs=(editions[n]["seal"],),
         )
     valid = []
     for ids, at, (title, which, image) in mind.later.comparisons:
@@ -450,4 +452,5 @@ def named_comparison(studio, mind, text, now):
         tuple(dict.fromkeys((*ids, *h.source_ids(work)))),
         comparison=image,
         rework=change,
+        studio_proofs=(editions[which]["seal"],) + ((work["steps"][-1]["seal"],) if change else ()),
     )

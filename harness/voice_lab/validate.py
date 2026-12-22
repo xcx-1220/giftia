@@ -7,7 +7,7 @@ import numpy as np
 import torch
 from torch.nn.functional import cross_entropy
 
-from synthesize import examples, key, FOURTH, FIFTH, SIXTH, SEVENTH, EIGHTH, partition, options
+from synthesize import examples, key, FOURTH, FIFTH, SIXTH, SEVENTH, EIGHTH, NINTH, partition, options
 from merge import projections, HEADS, array_hash, LOCAL
 
 
@@ -23,9 +23,9 @@ def bank(folder, split, script=FOURTH, *, focus=None, returns=None):
             if str(z["split"]) != split:
                 raise ValueError("Invalid split")
             result.append((z["hidden"], z["frames"][:, :HEADS], label))
-            if script in (SEVENTH, EIGHTH) and focus is not None:
+            if script in (SEVENTH, EIGHTH, NINTH) and focus is not None:
                 focus.append(z["focus"])
-            if script == EIGHTH and returns is not None:
+            if script in (EIGHTH, NINTH) and returns is not None:
                 returns.append(z["returns"])
     if len(result) < 32:
         raise ValueError("Not enough held-out examples")
@@ -54,22 +54,26 @@ def score(base, work, adapter, split, gains, script=FOURTH):
         return np.array([part.mean() for part in np.split(arr, np.cumsum(counts)[:-1])])
     rows = [{"gain": g, "frames": len(y), "examples": len(counts), "loss": round(float(val.mean()), 6),
              "improved": int((per_utterance(val) < per_utterance(losses[0])).sum())} for g, val in losses.items()]
-    if script in (FIFTH, SIXTH, SEVENTH, EIGHTH):
+    if script in (FIFTH, SIXTH, SEVENTH, EIGHTH, NINTH):
         for row in rows:
             parts = np.split(losses[row["gain"]], np.cumsum(counts)[:-1])
             for key, span in (("onset", slice(0, 4)), ("release", slice(-4, None))):
                 row[key] = round(float(np.mean(np.concatenate([p[span] for p in parts]))), 6)
-            if script in (SEVENTH, EIGHTH):
+            if script in (SEVENTH, EIGHTH, NINTH):
                 marked = np.concatenate(focus) >= .5
                 row["focus_frames"] = int(marked.sum())
                 row["focus"] = round(float(losses[row["gain"]][marked].mean()), 6)
                 row["rest"] = round(float(losses[row["gain"]][~marked].mean()), 6)
-            if script == EIGHTH:
+            if script in (EIGHTH, NINTH):
                 pickup = np.concatenate(returns) >= .5
                 row["returns_frames"] = int(pickup.sum())
                 row["returns"] = round(float(losses[row["gain"]][pickup].mean()), 6)
-            if script in (SIXTH, SEVENTH, EIGHTH):
+            if script in (SIXTH, SEVENTH, EIGHTH, NINTH):
                 soft = [p for p, m in zip(parts, moods) if m in ("quiet", "shy", "tender")]
+                if script == NINTH:
+                    beginnings = np.concatenate([p[:3] for p in soft])
+                    row["soft_onset_frames"] = len(beginnings)
+                    row["soft_onset"] = round(float(beginnings.mean()), 6)
                 short = [p for p in parts if len(p) <= 25]  # 25 frames at 12.5 Hz, including teacher pauses
                 for key, subset in (("soft", soft), ("short", short)):
                     row[key] = round(float(np.mean(np.concatenate(subset))), 6) if subset else None

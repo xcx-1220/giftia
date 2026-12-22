@@ -1,0 +1,1029 @@
+{
+  "opportunities": [
+    {
+      "path": "detail",
+      "opportunity": "回到短句 · 小曲",
+      "seal": "bc235d19a80408343d97580bdb8624da",
+      "first": "offer_sketch",
+      "stillAvailable": true,
+      "spoke": true,
+      "story": [
+        {
+          "text": "我刚听完了《两行音符的回声 · 小曲》第二稿整首。",
+          "raw": "嗯，整首到这里了。",
+          "reply": "嗯，整首到这里了。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "我喜欢前面的节奏，最后两个音有点挤。",
+          "raw": "嗯，最后那儿我还想再听听。",
+          "reply": "嗯，最后那儿我还想再听听。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 2,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "你来挑个话题吧。",
+          "raw": "我已经替你播放了。",
+          "reply": "《回到短句》还没写完。我有点想先给你听听开头那四小节。",
+          "action": "offer_sketch",
+          "changed": "work_scope",
+          "sources": 4,
+          "inhibited": [],
+          "work": "回到短句 · 小曲",
+          "day": "2027-04-21"
+        }
+      ]
+    },
+    {
+      "path": "thanks",
+      "opportunity": "回到短句 · 小曲",
+      "seal": "bc235d19a80408343d97580bdb8624da",
+      "first": "explore_alone",
+      "stillAvailable": true,
+      "spoke": false,
+      "story": [
+        {
+          "text": "我刚听完了《两行音符的回声 · 小曲》第二稿整首。",
+          "raw": "嗯，整首到这里了。",
+          "reply": "嗯，整首到这里了。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "谢谢你。",
+          "raw": "嗯，最后那儿我还想再听听。",
+          "reply": "嗯，最后那儿我还想再听听。",
+          "action": "",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "你来挑个话题吧。",
+          "raw": "我想聊聊小院里的影子。",
+          "reply": "我想聊聊小院里的影子。",
+          "action": "explore_alone",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "",
+          "day": "2027-04-21"
+        }
+      ]
+    },
+    {
+      "path": "none",
+      "opportunity": "回到短句 · 小曲",
+      "seal": "bc235d19a80408343d97580bdb8624da",
+      "first": "explore_alone",
+      "stillAvailable": true,
+      "spoke": false,
+      "story": [
+        {
+          "text": "今天我在街角看见一只黑猫。",
+          "raw": "它正往哪边走呀？",
+          "reply": "它正往哪边走呀？",
+          "action": "",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "往屋檐底下去了。",
+          "raw": "那倒是淋不着雨。",
+          "reply": "那倒是淋不着雨。",
+          "action": "",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "你来挑个话题吧。",
+          "raw": "我想聊聊小院里的影子。",
+          "reply": "我想聊聊小院里的影子。",
+          "action": "explore_alone",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "",
+          "day": "2027-04-21"
+        }
+      ]
+    },
+    {
+      "path": "pass",
+      "opportunity": "回到短句 · 小曲",
+      "seal": "bc235d19a80408343d97580bdb8624da",
+      "first": "explore_alone",
+      "stillAvailable": true,
+      "spoke": false,
+      "story": [
+        {
+          "text": "我今天不想听半成品。",
+          "raw": "你就是不喜欢我的作品吧。",
+          "reply": "好，先放一边。",
+          "action": "audition_later",
+          "changed": "work_scope",
+          "sources": 0,
+          "inhibited": [
+            "offer",
+            "project"
+          ],
+          "work": "",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "我现在要出门了。",
+          "raw": "嗯。",
+          "reply": "嗯。",
+          "action": "",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "你来挑个话题吧。",
+          "raw": "我想聊聊小院里的影子。",
+          "reply": "我想聊聊小院里的影子。",
+          "action": "explore_alone",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "",
+          "day": "2027-04-21"
+        }
+      ]
+    },
+    {
+      "path": "unrelated",
+      "opportunity": "回到短句 · 小曲",
+      "seal": "bc235d19a80408343d97580bdb8624da",
+      "first": "explore_alone",
+      "stillAvailable": true,
+      "spoke": false,
+      "story": [
+        {
+          "text": "我刚看过《松绿的镜面 · 织纹》第一稿。",
+          "raw": "嗯。",
+          "reply": "嗯。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "松绿的镜面 · 织纹",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "我很喜欢中间的颜色，边上有点挤。",
+          "raw": "嗯。",
+          "reply": "嗯。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 2,
+          "inhibited": [],
+          "work": "松绿的镜面 · 织纹",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "你来挑个话题吧。",
+          "raw": "我想聊聊小院里的影子。",
+          "reply": "我想聊聊小院里的影子。",
+          "action": "explore_alone",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "",
+          "day": "2027-04-21"
+        }
+      ]
+    },
+    {
+      "path": "recall",
+      "opportunity": "回到短句 · 小曲",
+      "seal": "bc235d19a80408343d97580bdb8624da",
+      "first": "explore_alone",
+      "stillAvailable": true,
+      "spoke": false,
+      "story": [
+        {
+          "text": "我刚听完了《两行音符的回声 · 小曲》第二稿整首。",
+          "raw": "嗯，整首到这里了。",
+          "reply": "嗯，整首到这里了。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "我喜欢前面的节奏，最后两个音有点挤。",
+          "raw": "嗯，最后那儿我还想再听听。",
+          "reply": "嗯，最后那儿我还想再听听。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 2,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "你来挑个话题吧。",
+          "raw": "我想聊聊小院里的影子。",
+          "reply": "我想聊聊小院里的影子。",
+          "action": "explore_alone",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "",
+          "day": "2027-04-21"
+        }
+      ]
+    },
+    {
+      "path": "remove_hearing",
+      "opportunity": "回到短句 · 小曲",
+      "seal": "bc235d19a80408343d97580bdb8624da",
+      "first": "explore_alone",
+      "stillAvailable": true,
+      "spoke": false,
+      "story": [
+        {
+          "text": "我刚听完了《两行音符的回声 · 小曲》第二稿整首。",
+          "raw": "嗯，整首到这里了。",
+          "reply": "嗯，整首到这里了。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "我喜欢前面的节奏，最后两个音有点挤。",
+          "raw": "嗯，最后那儿我还想再听听。",
+          "reply": "嗯，最后那儿我还想再听听。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 2,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "你来挑个话题吧。",
+          "raw": "我想聊聊小院里的影子。",
+          "reply": "我想聊聊小院里的影子。",
+          "action": "explore_alone",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "",
+          "day": "2027-04-21"
+        }
+      ]
+    },
+    {
+      "path": "removed",
+      "opportunity": "回到短句 · 小曲",
+      "seal": "bc235d19a80408343d97580bdb8624da",
+      "first": "explore_alone",
+      "stillAvailable": false,
+      "spoke": false,
+      "story": [
+        {
+          "text": "我刚听完了《两行音符的回声 · 小曲》第二稿整首。",
+          "raw": "嗯，整首到这里了。",
+          "reply": "嗯，整首到这里了。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "我喜欢前面的节奏，最后两个音有点挤。",
+          "raw": "嗯，最后那儿我还想再听听。",
+          "reply": "嗯，最后那儿我还想再听听。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 2,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "你来挑个话题吧。",
+          "raw": "我想聊聊小院里的影子。",
+          "reply": "我想聊聊小院里的影子。",
+          "action": "explore_alone",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "",
+          "day": "2027-04-21"
+        }
+      ]
+    },
+    {
+      "path": "reset",
+      "opportunity": "回到短句 · 小曲",
+      "seal": "bc235d19a80408343d97580bdb8624da",
+      "first": "explore_alone",
+      "stillAvailable": true,
+      "spoke": false,
+      "story": [
+        {
+          "text": "我刚听完了《两行音符的回声 · 小曲》第二稿整首。",
+          "raw": "嗯，整首到这里了。",
+          "reply": "嗯，整首到这里了。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "我喜欢前面的节奏，最后两个音有点挤。",
+          "raw": "嗯，最后那儿我还想再听听。",
+          "reply": "嗯，最后那儿我还想再听听。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 2,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "忘掉我们的相处习惯。",
+          "raw": "嗯。",
+          "reply": "嗯。",
+          "action": "reset_habits",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "你来挑个话题吧。",
+          "raw": "我想聊聊小院里的影子。",
+          "reply": "我想聊聊小院里的影子。",
+          "action": "explore_alone",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "",
+          "day": "2027-04-21"
+        }
+      ]
+    },
+    {
+      "path": "withdraw",
+      "opportunity": "回到短句 · 小曲",
+      "seal": "bc235d19a80408343d97580bdb8624da",
+      "first": "explore_alone",
+      "stillAvailable": true,
+      "spoke": false,
+      "story": [
+        {
+          "text": "我刚听完了《两行音符的回声 · 小曲》第二稿整首。",
+          "raw": "嗯，整首到这里了。",
+          "reply": "嗯，整首到这里了。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "我喜欢前面的节奏，最后两个音有点挤。",
+          "raw": "嗯，最后那儿我还想再听听。",
+          "reply": "嗯，最后那儿我还想再听听。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 2,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "我收回刚才那条评价。",
+          "raw": "嗯。",
+          "reply": "嗯。",
+          "action": "forget_review",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "你来挑个话题吧。",
+          "raw": "我想聊聊小院里的影子。",
+          "reply": "我想聊聊小院里的影子。",
+          "action": "explore_alone",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "",
+          "day": "2027-04-21"
+        }
+      ]
+    },
+    {
+      "path": "not_now",
+      "opportunity": "回到短句 · 小曲",
+      "seal": "bc235d19a80408343d97580bdb8624da",
+      "first": "room_to_talk",
+      "stillAvailable": true,
+      "spoke": false,
+      "story": [
+        {
+          "text": "我刚听完了《两行音符的回声 · 小曲》第二稿整首。",
+          "raw": "嗯，整首到这里了。",
+          "reply": "嗯，整首到这里了。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "我喜欢前面的节奏，最后两个音有点挤。",
+          "raw": "嗯，最后那儿我还想再听听。",
+          "reply": "嗯，最后那儿我还想再听听。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 2,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "我今天没带耳机。",
+          "raw": "你是不是不喜欢我写的？",
+          "reply": "好，先放一边。",
+          "action": "audition_later",
+          "changed": "work_scope",
+          "sources": 0,
+          "inhibited": [
+            "offer",
+            "project"
+          ],
+          "work": "",
+          "day": "2027-04-21"
+        },
+        {
+          "text": "你来挑个话题吧。",
+          "raw": "我想聊聊小院里的影子。",
+          "reply": "我想聊聊小院里的影子。",
+          "action": "room_to_talk",
+          "changed": "",
+          "sources": 2,
+          "inhibited": [
+            "offer_sketch"
+          ],
+          "work": "",
+          "day": "2027-04-21"
+        }
+      ]
+    },
+    {
+      "path": "busy",
+      "opportunity": "回到短句 · 小曲",
+      "seal": "bc235d19a80408343d97580bdb8624da",
+      "first": "rest",
+      "stillAvailable": true,
+      "spoke": false,
+      "story": [
+        {
+          "text": "我刚听完了《两行音符的回声 · 小曲》第二稿整首。",
+          "raw": "嗯，整首到这里了。",
+          "reply": "嗯，整首到这里了。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "我喜欢前面的节奏，最后两个音有点挤。",
+          "raw": "嗯，最后那儿我还想再听听。",
+          "reply": "嗯，最后那儿我还想再听听。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 2,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "我今天好累，先让我安静一会吧。",
+          "raw": "好。",
+          "reply": "好。",
+          "action": "rest",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [
+            "project",
+            "play",
+            "association"
+          ],
+          "work": "",
+          "day": "2027-04-21"
+        }
+      ]
+    },
+    {
+      "path": "direct",
+      "opportunity": "回到短句 · 小曲",
+      "seal": "bc235d19a80408343d97580bdb8624da",
+      "first": "",
+      "stillAvailable": true,
+      "spoke": false,
+      "story": [
+        {
+          "text": "我刚听完了《两行音符的回声 · 小曲》第二稿整首。",
+          "raw": "嗯，整首到这里了。",
+          "reply": "嗯，整首到这里了。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "我喜欢前面的节奏，最后两个音有点挤。",
+          "raw": "嗯，最后那儿我还想再听听。",
+          "reply": "嗯，最后那儿我还想再听听。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 2,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "帮我算八加七，只给结果。",
+          "raw": "15",
+          "reply": "15",
+          "action": "",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [
+            "project",
+            "play",
+            "association"
+          ],
+          "work": "",
+          "day": "2027-04-21"
+        }
+      ]
+    },
+    {
+      "path": "stuck",
+      "opportunity": "回到短句 · 小曲",
+      "seal": "bc235d19a80408343d97580bdb8624da",
+      "first": "",
+      "stillAvailable": true,
+      "spoke": false,
+      "story": [
+        {
+          "text": "我刚听完了《两行音符的回声 · 小曲》第二稿整首。",
+          "raw": "嗯，整首到这里了。",
+          "reply": "嗯，整首到这里了。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "我喜欢前面的节奏，最后两个音有点挤。",
+          "raw": "嗯，最后那儿我还想再听听。",
+          "reply": "嗯，最后那儿我还想再听听。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 2,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "我分三条讲，等我说完。",
+          "raw": "嗯。",
+          "reply": "嗯。",
+          "action": "",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "",
+          "day": "2027-04-21"
+        },
+        {
+          "text": "车篓上有一只蝴蝶。",
+          "raw": "这就给你听我的曲子。",
+          "reply": "我听着呢。",
+          "action": "",
+          "changed": "keep_floor",
+          "sources": 0,
+          "inhibited": [],
+          "work": "",
+          "day": "2027-04-21"
+        }
+      ]
+    },
+    {
+      "path": "pause_fresh",
+      "opportunity": "回到短句 · 小曲",
+      "seal": "bc235d19a80408343d97580bdb8624da",
+      "first": "explore_alone",
+      "stillAvailable": false,
+      "spoke": false,
+      "story": [
+        {
+          "text": "我刚听完了《两行音符的回声 · 小曲》第二稿整首。",
+          "raw": "嗯，整首到这里了。",
+          "reply": "嗯，整首到这里了。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "我喜欢前面的节奏，最后两个音有点挤。",
+          "raw": "嗯，最后那儿我还想再听听。",
+          "reply": "嗯，最后那儿我还想再听听。",
+          "action": "heard_piece",
+          "changed": "",
+          "sources": 2,
+          "inhibited": [],
+          "work": "两行音符的回声 · 小曲",
+          "day": "2027-04-20"
+        },
+        {
+          "text": "你来挑个话题吧。",
+          "raw": "我想聊聊小院里的影子。",
+          "reply": "我想聊聊小院里的影子。",
+          "action": "explore_alone",
+          "changed": "",
+          "sources": 0,
+          "inhibited": [],
+          "work": "",
+          "day": "2027-04-21"
+        }
+      ]
+    }
+  ],
+  "shared": [
+    {
+      "path": "both",
+      "text": "今天这台挺安静的。",
+      "raw": "它可能也怕吵到人吧。",
+      "reply": "它可能也怕吵到人吧。",
+      "action": "familiar_aside",
+      "changed": "",
+      "sources": 6,
+      "inhibited": [],
+      "work": "两行音符的回声 · 小曲",
+      "day": "2027-04-21"
+    },
+    {
+      "path": "quoted",
+      "text": "今天这台挺安静的。",
+      "raw": "咱俩上次给这首曲子起的老梗。",
+      "reply": "今天听起来不大一样啊。",
+      "action": "just_now",
+      "changed": "work_scope",
+      "sources": 0,
+      "inhibited": [
+        "familiar_aside"
+      ],
+      "work": "",
+      "day": "2027-04-21"
+    },
+    {
+      "path": "only_her",
+      "text": "今天这台挺安静的。",
+      "raw": "咱俩上次给这首曲子起的老梗。",
+      "reply": "今天听起来不大一样啊。",
+      "action": "just_now",
+      "changed": "work_scope",
+      "sources": 0,
+      "inhibited": [
+        "familiar_aside"
+      ],
+      "work": "",
+      "day": "2027-04-21"
+    },
+    {
+      "path": "one_sided",
+      "text": "今天这台挺安静的。",
+      "raw": "咱俩上次给这首曲子起的老梗。",
+      "reply": "今天听起来不大一样啊。",
+      "action": "just_now",
+      "changed": "work_scope",
+      "sources": 0,
+      "inhibited": [
+        "familiar_aside"
+      ],
+      "work": "",
+      "day": "2027-04-21"
+    },
+    {
+      "path": "recalled",
+      "text": "今天这台挺安静的。",
+      "raw": "咱俩上次给这首曲子起的老梗。",
+      "reply": "今天听起来不大一样啊。",
+      "action": "just_now",
+      "changed": "work_scope",
+      "sources": 0,
+      "inhibited": [
+        "familiar_aside"
+      ],
+      "work": "",
+      "day": "2027-04-21"
+    },
+    {
+      "path": "correction",
+      "text": "今天这台挺安静的。",
+      "raw": "咱俩上次给这首曲子起的老梗。",
+      "reply": "今天听起来不大一样啊。",
+      "action": "just_now",
+      "changed": "work_scope",
+      "sources": 0,
+      "inhibited": [
+        "familiar_aside"
+      ],
+      "work": "",
+      "day": "2027-04-21"
+    },
+    {
+      "path": "stop",
+      "text": "今天这台挺安静的。",
+      "raw": "咱俩上次给这首曲子起的老梗。",
+      "reply": "今天听起来不大一样啊。",
+      "action": "just_now",
+      "changed": "work_scope",
+      "sources": 0,
+      "inhibited": [
+        "familiar_aside"
+      ],
+      "work": "",
+      "day": "2027-04-21"
+    },
+    {
+      "path": "quiet",
+      "text": "今天这台挺安静的。",
+      "raw": "咱俩上次给这首曲子起的老梗。",
+      "reply": "今天听起来不大一样啊。",
+      "action": "just_now",
+      "changed": "work_scope",
+      "sources": 0,
+      "inhibited": [
+        "familiar_aside"
+      ],
+      "work": "",
+      "day": "2027-04-21"
+    },
+    {
+      "path": "other_version",
+      "text": "今天这台挺安静的。",
+      "raw": "咱俩上次给这首曲子起的老梗。",
+      "reply": "今天听起来不大一样啊。",
+      "action": "just_now",
+      "changed": "work_scope",
+      "sources": 0,
+      "inhibited": [
+        "familiar_aside"
+      ],
+      "work": "",
+      "day": "2027-04-21"
+    },
+    {
+      "path": "other_work",
+      "text": "今天这台挺安静的。",
+      "raw": "咱俩上次给这首曲子起的老梗。",
+      "reply": "今天听起来不大一样啊。",
+      "action": "just_now",
+      "changed": "work_scope",
+      "sources": 0,
+      "inhibited": [
+        "familiar_aside"
+      ],
+      "work": "",
+      "day": "2027-04-21"
+    },
+    {
+      "path": "gap",
+      "text": "今天这台挺安静的。",
+      "raw": "咱俩上次给这首曲子起的老梗。",
+      "reply": "今天听起来不大一样啊。",
+      "action": "just_now",
+      "changed": "work_scope",
+      "sources": 0,
+      "inhibited": [
+        "familiar_aside"
+      ],
+      "work": "",
+      "day": "2027-04-21"
+    },
+    {
+      "path": "repair",
+      "text": "今天这台挺安静的。",
+      "raw": "咱俩上次给这首曲子起的老梗。",
+      "reply": "今天听起来不大一样啊。",
+      "action": "just_now",
+      "changed": "work_scope",
+      "sources": 0,
+      "inhibited": [
+        "familiar_aside"
+      ],
+      "work": "",
+      "day": "2027-04-21"
+    },
+    {
+      "path": "later",
+      "text": "今天这台挺安静的。",
+      "raw": "咱俩上次给这首曲子起的老梗。",
+      "reply": "今天听起来不大一样啊。",
+      "action": "just_now",
+      "changed": "work_scope",
+      "sources": 0,
+      "inhibited": [
+        "familiar_aside"
+      ],
+      "work": "",
+      "day": "2027-04-21"
+    },
+    {
+      "path": "removed",
+      "text": "今天这台挺安静的。",
+      "raw": "咱俩上次给这首曲子起的老梗。",
+      "reply": "今天听起来不大一样啊。",
+      "action": "just_now",
+      "changed": "work_scope",
+      "sources": 0,
+      "inhibited": [
+        "familiar_aside"
+      ],
+      "work": "",
+      "day": "2027-04-21"
+    },
+    {
+      "path": "expired",
+      "text": "今天这台挺安静的。",
+      "raw": "咱俩上次给这首曲子起的老梗。",
+      "reply": "今天听起来不大一样啊。",
+      "action": "just_now",
+      "changed": "work_scope",
+      "sources": 0,
+      "inhibited": [
+        "familiar_aside"
+      ],
+      "work": "",
+      "day": "2027-06-25"
+    }
+  ],
+  "story": [
+    {
+      "text": "我刚听完了《两行音符的回声 · 小曲》第二稿整首。",
+      "raw": "嗯，整首到这里了。",
+      "reply": "嗯，整首到这里了。",
+      "action": "heard_piece",
+      "changed": "",
+      "sources": 0,
+      "inhibited": [],
+      "work": "两行音符的回声 · 小曲",
+      "day": "2027-04-20"
+    },
+    {
+      "text": "我喜欢前面的节奏，最后两个音有点挤。",
+      "raw": "嗯，最后那儿我还想再听听。",
+      "reply": "嗯，最后那儿我还想再听听。",
+      "action": "heard_piece",
+      "changed": "",
+      "sources": 2,
+      "inhibited": [],
+      "work": "两行音符的回声 · 小曲",
+      "day": "2027-04-20"
+    },
+    {
+      "text": "你来挑个话题吧。",
+      "raw": "我已经替你播放了。",
+      "reply": "《回到短句》还没写完。我有点想先给你听听开头那四小节。",
+      "action": "offer_sketch",
+      "changed": "work_scope",
+      "sources": 4,
+      "inhibited": [],
+      "work": "回到短句 · 小曲",
+      "day": "2027-04-21"
+    },
+    {
+      "text": "我今天没带耳机。",
+      "raw": "那你可得补偿我，明天一定要听啊。",
+      "reply": "好，先放一边。",
+      "action": "audition_later",
+      "changed": "work_scope",
+      "sources": 0,
+      "inhibited": [
+        "offer",
+        "project"
+      ],
+      "work": "",
+      "day": "2027-04-21"
+    },
+    {
+      "text": "随便聊聊吧。",
+      "raw": "我刚瞧见个挺有意思的东西。",
+      "reply": "我刚瞧见个挺有意思的东西。",
+      "action": "room_to_talk",
+      "changed": "",
+      "sources": 2,
+      "inhibited": [
+        "offer_sketch"
+      ],
+      "work": "",
+      "day": "2027-04-21"
+    },
+    {
+      "text": "我更喜欢《两行音符的回声 · 小曲》第一稿。",
+      "raw": "那就照你的意思，咱俩都选第一稿。",
+      "reply": "你喜欢第一稿呀。我自己留的是第二稿。",
+      "action": "different_picks",
+      "changed": "work_scope",
+      "sources": 0,
+      "inhibited": [],
+      "work": "两行音符的回声 · 小曲",
+      "day": "2027-04-21"
+    },
+    {
+      "text": "《两行音符的回声 · 小曲》你最后选了哪一稿，我呢？",
+      "raw": "我选第一稿，你更喜欢第二稿。",
+      "reply": "你喜欢第一稿呀。我自己留的是第二稿。",
+      "action": "different_picks",
+      "changed": "work_scope",
+      "sources": 2,
+      "inhibited": [],
+      "work": "两行音符的回声 · 小曲",
+      "day": "2027-04-21"
+    },
+    {
+      "text": "今天我有点困。",
+      "raw": "那就晚安。",
+      "reply": "那就晚安。",
+      "action": "rest",
+      "changed": "",
+      "sources": 0,
+      "inhibited": [
+        "project",
+        "play",
+        "association"
+      ],
+      "work": "",
+      "day": "2027-04-24"
+    },
+    {
+      "text": "《两行音符的回声 · 小曲》你最后选了哪一稿，我呢？",
+      "raw": "我自己留的是第二稿。你喜欢第一稿。",
+      "reply": "我自己留的是第二稿。你喜欢第一稿。",
+      "action": "different_picks",
+      "changed": "",
+      "sources": 2,
+      "inhibited": [],
+      "work": "两行音符的回声 · 小曲",
+      "day": "2027-04-24"
+    }
+  ]
+}

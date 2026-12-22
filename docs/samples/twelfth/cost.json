@@ -1,0 +1,290 @@
+{
+  "date": "2026-12-22",
+  "baseline": "2f78d29",
+  "environment": "Windows, isolated Edge ABBA runs on loopback, same fictional room and two short replies, one fresh context per run",
+  "method": "Runtime.getHeapUsage in bytes at chat and after active scene. Text bytes and gzip bytes use LF endings and exclude artwork. Frame intervals sampled by independent requestAnimationFrame timestamps.",
+  "sizes": {
+    "before": {
+      "bytes": 402471,
+      "gzipBytes": 123077
+    },
+    "after": {
+      "bytes": 441715,
+      "gzipBytes": 134563
+    }
+  },
+  "checks": [
+    "before 390 two calls, matching book, fully static",
+    "after 390 two calls, matching book, fully static",
+    "after 390 two calls, matching book, fully static",
+    "before 390 two calls, matching book, fully static",
+    "before 1366 two calls, matching book, fully static",
+    "after 1366 two calls, matching book, fully static",
+    "after 1366 two calls, matching book, fully static",
+    "before 1366 two calls, matching book, fully static"
+  ],
+  "runs": [
+    {
+      "version": "before",
+      "width": 390,
+      "height": 844,
+      "readyMs": 73.3,
+      "openToRigMs": 20,
+      "spanMs": 5116.1,
+      "callbacks": 272,
+      "callbackTotalMs": 37.7,
+      "callbackP95Ms": 0.4,
+      "intervalP95Ms": 16.8,
+      "intervals": 288,
+      "gapsOver50Ms": 3,
+      "artNodes": 335,
+      "pose": "previous",
+      "closedHeap": {
+        "used": 2759144,
+        "allocated": 4517888
+      },
+      "openHeap": {
+        "used": 4030136,
+        "allocated": 6615040
+      },
+      "still": {
+        "callbacks": 0,
+        "animations": 0
+      }
+    },
+    {
+      "version": "after",
+      "width": 390,
+      "height": 844,
+      "readyMs": 58.7,
+      "openToRigMs": 15.6,
+      "spanMs": 5115.9,
+      "callbacks": 290,
+      "callbackTotalMs": 53.6,
+      "callbackP95Ms": 0.6,
+      "intervalP95Ms": 16.8,
+      "intervals": 307,
+      "gapsOver50Ms": 0,
+      "artNodes": 443,
+      "pose": "supported",
+      "closedHeap": {
+        "used": 2782212,
+        "allocated": 4255744
+      },
+      "openHeap": {
+        "used": 3892352,
+        "allocated": 7139328
+      },
+      "still": {
+        "callbacks": 0,
+        "animations": 0
+      }
+    },
+    {
+      "version": "after",
+      "width": 390,
+      "height": 844,
+      "readyMs": 61.4,
+      "openToRigMs": 15.2,
+      "spanMs": 5116,
+      "callbacks": 289,
+      "callbackTotalMs": 50.1,
+      "callbackP95Ms": 0.5,
+      "intervalP95Ms": 16.8,
+      "intervals": 307,
+      "gapsOver50Ms": 0,
+      "artNodes": 443,
+      "pose": "supported",
+      "closedHeap": {
+        "used": 2782212,
+        "allocated": 4780032
+      },
+      "openHeap": {
+        "used": 3766836,
+        "allocated": 7139328
+      },
+      "still": {
+        "callbacks": 0,
+        "animations": 0
+      }
+    },
+    {
+      "version": "before",
+      "width": 390,
+      "height": 844,
+      "readyMs": 65.1,
+      "openToRigMs": 16.4,
+      "spanMs": 5116,
+      "callbacks": 290,
+      "callbackTotalMs": 41.6,
+      "callbackP95Ms": 0.4,
+      "intervalP95Ms": 16.8,
+      "intervals": 307,
+      "gapsOver50Ms": 0,
+      "artNodes": 335,
+      "pose": "previous",
+      "closedHeap": {
+        "used": 2759876,
+        "allocated": 4255744
+      },
+      "openHeap": {
+        "used": 3892944,
+        "allocated": 6877184
+      },
+      "still": {
+        "callbacks": 0,
+        "animations": 0
+      }
+    },
+    {
+      "version": "before",
+      "width": 1366,
+      "height": 850,
+      "readyMs": 109.6,
+      "openToRigMs": 65.2,
+      "spanMs": 5116.1,
+      "callbacks": 253,
+      "callbackTotalMs": 37.2,
+      "callbackP95Ms": 0.4,
+      "intervalP95Ms": 16.8,
+      "intervals": 273,
+      "gapsOver50Ms": 5,
+      "artNodes": 335,
+      "pose": "previous",
+      "closedHeap": {
+        "used": 2724872,
+        "allocated": 3993600
+      },
+      "openHeap": {
+        "used": 3467204,
+        "allocated": 5566464
+      },
+      "still": {
+        "callbacks": 0,
+        "animations": 0
+      }
+    },
+    {
+      "version": "after",
+      "width": 1366,
+      "height": 850,
+      "readyMs": 80.1,
+      "openToRigMs": 19.1,
+      "spanMs": 5115.9,
+      "callbacks": 290,
+      "callbackTotalMs": 52.8,
+      "callbackP95Ms": 0.5,
+      "intervalP95Ms": 16.8,
+      "intervals": 307,
+      "gapsOver50Ms": 0,
+      "artNodes": 443,
+      "pose": "supported",
+      "closedHeap": {
+        "used": 2747928,
+        "allocated": 4255744
+      },
+      "openHeap": {
+        "used": 3607088,
+        "allocated": 6877184
+      },
+      "still": {
+        "callbacks": 0,
+        "animations": 0
+      }
+    },
+    {
+      "version": "after",
+      "width": 1366,
+      "height": 850,
+      "readyMs": 75.7,
+      "openToRigMs": 19.4,
+      "spanMs": 5116,
+      "callbacks": 290,
+      "callbackTotalMs": 50.6,
+      "callbackP95Ms": 0.5,
+      "intervalP95Ms": 16.8,
+      "intervals": 307,
+      "gapsOver50Ms": 0,
+      "artNodes": 443,
+      "pose": "supported",
+      "closedHeap": {
+        "used": 2747968,
+        "allocated": 4255744
+      },
+      "openHeap": {
+        "used": 3600232,
+        "allocated": 6877184
+      },
+      "still": {
+        "callbacks": 0,
+        "animations": 0
+      }
+    },
+    {
+      "version": "before",
+      "width": 1366,
+      "height": 850,
+      "readyMs": 84.8,
+      "openToRigMs": 22.8,
+      "spanMs": 5115.7,
+      "callbacks": 290,
+      "callbackTotalMs": 40.8,
+      "callbackP95Ms": 0.4,
+      "intervalP95Ms": 16.8,
+      "intervals": 306,
+      "gapsOver50Ms": 0,
+      "artNodes": 335,
+      "pose": "previous",
+      "closedHeap": {
+        "used": 2724816,
+        "allocated": 3993600
+      },
+      "openHeap": {
+        "used": 3820344,
+        "allocated": 6615040
+      },
+      "still": {
+        "callbacks": 0,
+        "animations": 0
+      }
+    }
+  ],
+  "legacyStudy": {
+    "list": [
+      {
+        "key": "flat",
+        "frames": 60,
+        "median": 16.7,
+        "p95": 16.8,
+        "over33": 0
+      },
+      {
+        "key": "solid",
+        "frames": 60,
+        "median": 16.7,
+        "p95": 16.8,
+        "over33": 0
+      },
+      {
+        "key": "solid",
+        "frames": 60,
+        "median": 16.7,
+        "p95": 16.8,
+        "over33": 0
+      },
+      {
+        "key": "flat",
+        "frames": 60,
+        "median": 16.7,
+        "p95": 16.8,
+        "over33": 0
+      }
+    ],
+    "work": {
+      "draws": 58,
+      "triangles": 44544
+    },
+    "setupMs": 13.6,
+    "ratio": 1
+  }
+}

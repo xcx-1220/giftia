@@ -9,6 +9,14 @@
   const n = x => Math.round(x*100)/100;
   const between = (low, high) => lerp(low, high, Math.random());
   const pulse = (t, peak) => ease(t / peak) * (1 - ease((t - peak) / (1 - peak)));
+  const radians = degrees => degrees * Math.PI / 180;
+  const xy = (x,y) => n(x)+','+n(y);
+
+  // Only the new paper, top board and sewn binding change projection. The old
+  // painting is never stretched. The foot of the spine stays at (730,1158).
+  const bookX = (x,drop) => x + (730-x)*.046*drop;
+  const bookY = (y,drop) => y + (1158-y)*.152*drop;
+  const onBook = (x,y,drop) => xy(bookX(x,drop),bookY(y,drop));
 
   // Work on a private copy of the current WAV. A quiet reply and a loud reply should
   // both articulate. A short-term relative level estimates jaw opening; changes of sign
@@ -185,12 +193,12 @@
     function posture(pose,sway,nod,tilt,rise) {
       // Press both elbows into the table. Shoulders, collar and its pin share one
       // transform, including the two alternate ribbon colours. The head rises less.
-      const lift = state.active ? n(rise + .15*(6.5-pose.dip) - .6*nod) : 0;
-      const shift = n(.22*pose.lean + .16*tilt);
+      const lift = state.active ? n(rise + .15*(6.5-pose.dip) - .6*nod - 4.4*leanIn) : 0;
+      const shift = n(.22*pose.lean + .16*tilt - 3.5*leanIn);
       const brace = 'translate('+shift+' '+n(-lift)+')';
       for (const id of ['collar-rig','ribbon-rig','clasp-rig']) move(id,brace);
       move('neck-rig','translate('+n(shift*.45)+' '+n(-rise*.64)+')');
-      const drive = pose.turn*.32 - .47*nod + .49*tilt - 1.25*sway;
+      const drive = pose.turn*.32 - .47*nod + .49*tilt - 1.25*sway - .55*leanIn;
       const west = follow('west',drive,17,.66);
       const east = follow('east',drive*.87,15,.72);
       const westTip = follow('westTip',west*.79,10,.48);
@@ -211,7 +219,8 @@
     }
     function head(pose, sway, nod, blink, tilt=0, rise=0, glance=0) {
       const {lean, dip, turn} = pose;
-      move('head-rig','translate('+n(lean)+' '+n(dip+nod*4.25)+') rotate('+n(turn-nod*.22+tilt*.68)+' 882 574)');
+      move('head-rig','translate('+n(lean-5.8*leanIn)+' '+n(dip+nod*4.25+9.6*leanIn)+
+        ') rotate('+n(turn-nod*.22+tilt*.68-.94*leanIn)+' 882 574)');
       opacity('red-cheeks', pose.cheek);
       const lag = n(posture(pose,sway,nod,tilt,rise)-tilt*3.6);
       // The hair ends trail the turn, then settle. No part of the face is stretched.
@@ -222,7 +231,7 @@
     }
     function hand(side, lift, curl, pressure) {
       const left = side === 'left';
-      opacity(side+'-hand', Math.max(lift,curl)/.16);
+      opacity(side+'-hand', left && index > .01 ? 0 : Math.max(lift,curl)/.16);
       opacity(side+'-brace',pressure/.32);
       move(side+'-brace','rotate('+n(pressure*(left?1.06:-.98))+(left?' 432 912)':' 1024 944)'));
       move(side+'-knuckle', 'rotate('+n(lift*(left?-3.65:3.35))+(left?' 398 878)':' 1069 914)'));
@@ -232,9 +241,94 @@
       opacity(side+'-pressure',.32-lift*.15);
     }
     function bookmark(angle) {
-      // Both paper samples are fastened at their top, clear of her knuckles.
-      move('book-object','translate(575 795) rotate('+n(10+angle)+')');
-      move('book-keepsake','translate(568 805) rotate('+n(12+angle)+')');
+      const hang = (x,y,tilt) => 'translate('+n(bookX(x,drop))+' '+n(bookY(y,drop))+') rotate('+n(tilt+angle-4.6*drop)+')';
+      move('book-object',hang(575,795,10));
+      move('book-keepsake',hang(568,805,12));
+    }
+
+    function lowerBoard(d) {
+      opacity('rest-book',d/.045);
+      if (!d) return;
+      const p = (x,y) => onBook(x,y,d);
+      const rim = z => 'M'+p(416-35*z,770+15*z)+
+        'C'+p(532-10*z,765+32*z)+' '+p(690-18*z,803+37*z)+' '+p(725,868+8*z)+
+        'C'+p(766+5*z,810+26*z)+' '+p(933,778+27*z)+' '+p(1064+24*z,769+21*z);
+      const top = rim(0);
+      const fore = 'M'+p(376,786)+'C'+p(495,792)+' '+p(640,833)+' '+p(701,866)+
+        'Q'+p(726,878)+' '+p(753,866)+'C'+p(823,837)+' '+p(1012,800)+' '+p(1092,792);
+      path('board-back',fore+'H1118V707H344V'+n(bookY(786,d))+'Z');
+      path('board-shade',top);
+      path('page-block',top+'L'+p(1093,792)+'C'+p(1012,800)+' '+p(823,837)+' '+p(753,866)+
+        'Q'+p(726,878)+' '+p(701,866)+'C'+p(640,833)+' '+p(495,792)+' '+p(376,786)+'Z');
+      path('page-lines',rim(.19)+rim(.48)+rim(.82));
+      path('page-threads',rim(.28)+rim(.54)+rim(.94));
+      path('page-light',top);
+      path('board-edge',fore);
+      path('board-light',fore);
+      path('hinge-shadow','M'+p(700,865)+'Q'+p(726,875)+' '+p(753,865)+
+        'Q'+p(758,872)+' '+p(753,880)+'Q'+p(726,888)+' '+p(700,879)+'Q'+p(696,872)+' '+p(700,865)+'Z');
+      path('hinge-line','M'+p(704,872)+'Q'+p(726,880)+' '+p(749,872));
+      // The covers settle onto the surface on either side of the fixed
+      // spine. Darken the small contact shadow, well clear of both wrists.
+      const l = 'M478 1095L'+xy(482,1102+18*d)+'Q'+xy(482,1107+18*d)+' '+
+        xy(489,1108+18*d)+'Q'+xy(601,1129+11*d)+' 706,1152';
+      const r = 'M757,1156Q'+xy(887,1132+10*d)+' '+xy(1001,1122+14*d)+'Q'+
+        xy(1007,1122+14*d)+' '+xy(1008,1117+14*d)+'L1011 1108';
+      path('book-foot',l+'Q599 1123 478 1095Z'+r+'Q863 1132 756 1151Z');
+      path('book-piping',l+r);
+      path('book-heel',l+'Q553 1145 483 1129Z'+r+'L1007 1141Q845 1148 754 1161Z');
+      opacity('book-heel',d*.72);
+    }
+
+    // The index finger reaches around the outside corner. Solve the two
+    // terminal joints against a slot that travels with the page block. As
+    // the book lowers, the joints curl and the tip goes behind the near leaf.
+    function slipFinger(t,d) {
+      opacity('page-finger',t/.12);
+      if (!t) return;
+      const root = [394-4*t,879-(6-4*d)*t];
+      const end = (p,angle,length) => [p[0]+length*Math.cos(angle),p[1]+length*Math.sin(angle)];
+      const a = lerp(radians(-4),radians(-107+3*d),t);
+      const p1 = end(root,a,lerp(43,46,t));
+      const tx = 398+28*d, ty = bookY(782,d);
+      const dx = tx-p1[0], dy = ty-p1[1];
+      const distance = Math.max(7,Math.min(53,Math.hypot(dx,dy)));
+      const angle = Math.atan2(dy,dx)-Math.acos((distance**2+30**2-23**2)/(60*distance));
+      const bend = Math.acos((distance**2-30**2-23**2)/(2*30*23));
+      const b = lerp(radians(11),angle,ease(t));
+      const c = lerp(radians(16),angle+bend,ease(t));
+      const p2 = end(p1,b,lerp(24,30,t));
+      const tip = end(p2,c,lerp(14,23,t));
+      const at = (origin,theta) => (along,side) => {
+        const [x,y] = end(origin,theta,along);
+        return xy(x+side*Math.sin(theta),y-side*Math.cos(theta))+' ';
+      };
+      const A = at(root,a), B = at(p1,(a+b)/2), C = at(p2,(b+c)/2), T = at(tip,c);
+      const outside = 'M'+A(-6,14)+'C'+A(6,15)+B(-10,14)+B(0,14)+
+        'C'+B(9,14)+C(-8,13)+C(0,13)+'Q'+C(6,13)+T(1,10);
+      const shape = outside+'C'+T(14,8)+T(14,-9)+T(0,-10)+
+        'Q'+T(-8,-11)+C(-2,-11)+'C'+C(-8,-11)+B(6,-12)+B(0,-12)+
+        'C'+B(-11,-12)+A(12,-16)+A(1,-15)+'Q'+A(-10,-16)+xy(393+11*t,892)+'Q387 906 372 892Q369 881 '+A(-6,14)+'Z';
+      put('finger-skin','gradientTransform','translate('+xy(...root)+') rotate('+n(a*180/Math.PI)+')');
+      put('finger-pad','gradientTransform','translate('+xy(...tip)+')');
+      path('finger-outline',shape);
+      path('finger-colour',shape);
+      path('finger-shadow',shape);
+      move('finger-shadow','translate('+xy(1+t*3,2+t*2)+')');
+      path('finger-light','M'+A(6,13)+'Q'+A(16,14)+B(-9,12)+'Q'+B(0,14)+B(6,12));
+      path('finger-glow','M'+B(-6,13)+'Q'+B(0,12)+B(7,13)+'Q'+C(-7,10)+C(1,12));
+      path('finger-folds','M'+B(-4,-7)+'Q'+B(-2,-4)+B(-3,-1)+'M'+C(-2,-9)+'Q'+C(-4,-6)+C(-4,-3));
+      path('finger-tip','M'+T(-11,7)+'Q'+T(7,10)+T(8,2)+'Q'+T(8,-7)+T(-10,-6)+
+        'Q'+T(-17,-1)+T(-11,7)+'Z');
+      const closing = ease((t-.81)/.175);
+      const sx = bookX(395,d), sy = bookY(781,d);
+      path('slot-gap','M320 700H540V'+n(sy)+'H'+n(sx+(1-closing)*150)+'V'+n(sy+21)+'H540V923H320Z');
+      opacity('slot-back',closing);
+      opacity('slot-front',closing);
+      const p = (x,y) => onBook(x,y,d)+' ';
+      path('slot-back','M'+p(401,777)+'Q'+p(408,756)+p(455,770)+'L'+p(487,772)+'Q'+p(426,769)+p(401,780)+'Z');
+      path('slot-front','M'+p(395,781)+'C'+p(451,777)+p(479,778)+p(529,789)+
+        'Q'+p(435,782)+p(394,787)+'Z');
     }
     function paper(progress) {
       const t = ease(progress);
@@ -278,9 +372,11 @@
     let transition, scan, action;
     let animation = 0, wakeup = 0;
     let nextBlink = 0, scanAt = 0, blinkAt = 0, shut = 0;
-    let savedPoint = null, nextPoint = 0, pressure = 0;
+    let savedPoint = null, returningTo = null, nextPoint = 0, pressure = 0;
     let dozing = false, drowseAt = Infinity;
     let flipAt = 0, gripAt = 0, markAt = 0, lastFrame = 0;
+    let fold = null, turnPending = false;
+    let index = 0, drop = 0, leanIn = 0, longVisit = false, lastAnswer = 0, spoken = 0;
     let speech, audioTicket = 0;
     let inhale, nextBreath = 0, rise = 0;
     const audioEvents = ['pause','playing','waiting','volumechange','seeking','ended','timeupdate'];
@@ -371,7 +467,9 @@
       const returning = studying();
       const back = returning && savedPoint;
       const rising = !returning && !!savedPoint && pose.y > 4;
-      if (back) { Object.assign(to,savedPoint); savedPoint = null; }
+      if (back) { returningTo = savedPoint; savedPoint = null; }
+      if (returning && returningTo) Object.assign(to,returningTo);
+      if (returning) { longVisit = false; spoken = 0; }
       const duration = state.feeling === 'quiet' ? 850 : returning || state.tired ? 730 :
         state.feeling === 'bright' ? 430 : state.feeling === 'tender' ? 665 : 510;
       transition = {from:{...pose}, to, duration, start:now, delay:rising ? 148 : back ? 109 : 65};
@@ -405,7 +503,10 @@
             key === 'brow' || key === 'smile' ? muscle : body;
           pose[key] = lerp(from[key],to[key],u);
         }
-        if (elapsed > duration+270) transition = null;
+        if (elapsed > duration+270) {
+          transition = null;
+          returningTo = null;
+        }
         return (to.dip-from.dip)/7.5 * Math.sin((elapsed/duration)*Math.PI*1.52) *
           pulse(elapsed/(duration+270), .57);
       }
@@ -451,6 +552,46 @@
       return depth;
     }
 
+    // A second delivered reply on this very sheet, a longer reply or a
+    // sustained rendition can give the book time to rest. No text, page
+    // number or interaction history is sent to the server or persisted.
+    function answer(long) {
+      if (!state.active || state.activity !== 'read' || !savedPoint) return false;
+      const now = performance.now();
+      if (long || (lastAnswer && now-lastAnswer < 18000)) longVisit = true;
+      lastAnswer = now;
+      wake();
+      return longVisit;
+    }
+    function binding(now,speaking) {
+      const holding = state.activity === 'read' && savedPoint;
+      if (holding && speaking && (spoken += stepTime) > 4.8) longVisit = true;
+      const oldIndex = index, oldDrop = drop;
+      // Pinch first, then lower. Returning to the same line reverses the
+      // sequence. A new call partway through starts at the current joints.
+      const reach = !flipAt && ((holding && now >= gripAt) || drop > .06);
+      index = clamp(follow('index',reach ? 1 : 0,14,.94));
+      const pitch = clamp(follow('pitch',holding && longVisit && index > .9 ? 1 : 0,6.7,.86));
+      drop = (1-Math.cos(radians(32)*pitch))/(1-Math.cos(radians(32)));
+      leanIn = follow('lean',ease((drop-.16)/.84),8.3,.9);
+      if (drop !== oldDrop) lowerBoard(drop);
+      if (drop !== oldDrop || index !== oldIndex) {
+        slipFinger(index,drop);
+        put('','data-book',drop > .98 ? 'supported' : drop > .003 ? 'tilting' :
+          index > .95 ? 'marked' : index > .01 ? 'reaching' : 'upright');
+        return true;
+      }
+      return false;
+    }
+    function turnFraction(now) {
+      if (!flipAt) return 1;
+      if (!fold) return clamp((now-flipAt)/1370);
+      const u = clamp((now-fold.start)/fold.span);
+      const t = lerp(fold.from,fold.to,ease(u));
+      if (u === 1) { fold = null; flipAt = 0; }
+      return t;
+    }
+
     function frame(now) {
       animation = 0;
       if (!state.active || document.hidden) return;
@@ -475,17 +616,20 @@
         } else nod = action.weight*pulse(t,.39);
         if (t >= 1) action = null;
       }
+      const speaking = articulate(now);
+      const movingBook = binding(now,speaking);
       // Let a half-finished nod or tilt settle even when another turn interrupts it.
       head(pose,sway,follow('nod',nod+sleep*.66,31,.86),shut,follow('tilt',tilt-sleep*.83,23,.74),breathe(now),
         follow('glance',glance,35,.92));
-      const speaking = articulate(now);
+      if (turnPending && studying() && !drop && !index) page();
       // Retain the near fingertip on the page through a brief conversation.
       // Interruption, turning the sheet and releasing it share this same joint.
       const hold = n(clamp(follow('hold',savedPoint ? .57 : 0,12,.87)));
-      if (flipAt || gripAt || pressure !== hold) {
+      if (flipAt || gripAt || pressure !== hold || movingBook) {
         pressure = hold;
-        const turn = flipAt ? clamp((now-flipAt)/1370) : 1;
-        if (flipAt) paper(turn);
+        const turning = Boolean(flipAt);
+        const turn = turnFraction(now);
+        if (turning) paper(turn);
         const grip = gripAt ? clamp((now-gripAt)/1040) : 1;
         // Her middle fingers stay braced while the nearer fingertip releases.
         // The distal joint follows its knuckle, then the other hand catches the sheet.
@@ -524,17 +668,22 @@
         pose = destination({look:'listen'});
         transition = scan = action = null;
         flipAt = gripAt = markAt = blinkAt = 0;
-        savedPoint = null;
+        savedPoint = returningTo = fold = null;
+        turnPending = longVisit = false;
+        index = drop = leanIn = lastAnswer = spoken = 0;
         nextPoint = pressure = 0;
         dozing = false;
         drowseAt = Infinity;
         put('', 'data-active', false);
         put('', 'data-dozing', false);
         put('', 'data-speaking', false);
+        put('', 'data-book', 'still');
         put('rough-notes','stroke-dashoffset',0);
         hand('left',0,0,0);
         hand('right',0,0,0);
         opacity('page-rig',0);
+        lowerBoard(0);
+        slipFinger(0,0);
         bookmark(0);
         lips(0,0,0);
         head(pose,0,0,0);
@@ -546,13 +695,24 @@
       if (!state.active) {
         nextBlink = now + between(2400,4900);
         put('', 'data-active', true);
+        put('', 'data-book', 'upright');
       }
       if (state.look !== next.look || state.feeling !== next.feeling) action = null;
       if (next.place !== state.place || next.activity !== state.activity) {
-        savedPoint = null;
-        nextPoint = 0;
-      } else if (state.place && studying() && !['read','write'].includes(next.look) && pose.y > 4) {
-        savedPoint = {x:pose.x,y:pose.y};
+        savedPoint = returningTo = fold = null;
+        turnPending = longVisit = false;
+        nextPoint = lastAnswer = spoken = flipAt = 0;
+        opacity('page-rig',0);
+      } else if (state.place && studying() && !['read','write'].includes(next.look)) {
+        savedPoint = returningTo || (pose.y > 4 ? {x:pose.x,y:pose.y} : null);
+        returningTo = null;
+        turnPending = false;
+        if (flipAt && !fold) {
+          // Settle a loose leaf to its nearest side before touching the
+          // corner. A second interruption never starts another page turn.
+          const from = turnFraction(now);
+          fold = {start:now,from,to:from < .5 ? 0 : 1,span:120 + Math.min(from,1-from)*480};
+        }
       }
       state = next;
       nextGaze(now);
@@ -575,6 +735,8 @@
     }
     function page() {
       if (!state.active || !studying() || flipAt) return;
+      turnPending = Boolean(drop || index);
+      if (turnPending) { wake(); return; }
       flipAt = performance.now()+240;
       wake();
     }
@@ -588,7 +750,7 @@
       nodes.clear();
       wake();
     }
-    return {set, gesture, speak, release, breath, mirror, page, write};
+    return {set, gesture, speak, release, breath, mirror, page, write, answer};
   }
   window.XiyinWindowMotion = {create};
 })();

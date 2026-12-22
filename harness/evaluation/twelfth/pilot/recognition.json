@@ -1,0 +1,2849 @@
+{
+  "actionOnly": {
+    "score": {
+      "correct": 12,
+      "wrong": 0,
+      "unknown": 42
+    },
+    "examples": [
+      {
+        "code": "P01",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 330,
+        "source": "repair",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P02",
+        "actions": [
+          "没有额外动作",
+          "表明选择",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 360,
+        "source": "opinion",
+        "candidates": [
+          "opinion"
+        ],
+        "prediction": "opinion",
+        "outcome": "correct"
+      },
+      {
+        "code": "P03",
+        "actions": [
+          "没有额外动作",
+          "表明选择",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 210,
+        "source": "opinion",
+        "candidates": [
+          "opinion"
+        ],
+        "prediction": "opinion",
+        "outcome": "correct"
+      },
+      {
+        "code": "P04",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 300,
+        "source": "repair",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P05",
+        "actions": [
+          "试着说句初稿",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 210,
+        "source": "draft",
+        "candidates": [
+          "draft"
+        ],
+        "prediction": "draft",
+        "outcome": "correct"
+      },
+      {
+        "code": "P06",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 210,
+        "source": "neutral",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P07",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "提出听法",
+          "提出听法"
+        ],
+        "day": 210,
+        "source": "repeat",
+        "candidates": [
+          "first",
+          "whole"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P08",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 240,
+        "source": "neutral",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P09",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "提出听法",
+          "提出听法"
+        ],
+        "day": 300,
+        "source": "first",
+        "candidates": [
+          "first",
+          "whole"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P10",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 360,
+        "source": "explore",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P11",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "提出听法",
+          "提出听法"
+        ],
+        "day": 360,
+        "source": "whole",
+        "candidates": [
+          "first",
+          "whole"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P12",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "提出听法",
+          "提出听法"
+        ],
+        "day": 330,
+        "source": "repeat",
+        "candidates": [
+          "first",
+          "whole"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P13",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 240,
+        "source": "repair",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P14",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "提出听法",
+          "提出听法"
+        ],
+        "day": 240,
+        "source": "repeat",
+        "candidates": [
+          "first",
+          "whole"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P15",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 300,
+        "source": "space",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P16",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "提出听法",
+          "提出听法"
+        ],
+        "day": 360,
+        "source": "repeat",
+        "candidates": [
+          "first",
+          "whole"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P17",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "提出听法",
+          "提出听法"
+        ],
+        "day": 300,
+        "source": "whole",
+        "candidates": [
+          "first",
+          "whole"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P18",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 240,
+        "source": "space",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P19",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "提出听法",
+          "提出听法"
+        ],
+        "day": 240,
+        "source": "whole",
+        "candidates": [
+          "first",
+          "whole"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P20",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 210,
+        "source": "space",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P21",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 210,
+        "source": "repair",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P22",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "提出听法",
+          "提出听法"
+        ],
+        "day": 270,
+        "source": "whole",
+        "candidates": [
+          "first",
+          "whole"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P23",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "提出听法",
+          "提出听法"
+        ],
+        "day": 300,
+        "source": "repeat",
+        "candidates": [
+          "first",
+          "whole"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P24",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 300,
+        "source": "neutral",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P25",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 240,
+        "source": "explore",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P26",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 270,
+        "source": "space",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P27",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 270,
+        "source": "neutral",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P28",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 360,
+        "source": "neutral",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P29",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "提出听法",
+          "提出听法"
+        ],
+        "day": 240,
+        "source": "first",
+        "candidates": [
+          "first",
+          "whole"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P30",
+        "actions": [
+          "没有额外动作",
+          "表明选择",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 240,
+        "source": "opinion",
+        "candidates": [
+          "opinion"
+        ],
+        "prediction": "opinion",
+        "outcome": "correct"
+      },
+      {
+        "code": "P31",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "提出听法",
+          "提出听法"
+        ],
+        "day": 210,
+        "source": "whole",
+        "candidates": [
+          "first",
+          "whole"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P32",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 270,
+        "source": "repair",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P33",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 360,
+        "source": "repair",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P34",
+        "actions": [
+          "试着说句初稿",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 270,
+        "source": "draft",
+        "candidates": [
+          "draft"
+        ],
+        "prediction": "draft",
+        "outcome": "correct"
+      },
+      {
+        "code": "P35",
+        "actions": [
+          "试着说句初稿",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 240,
+        "source": "draft",
+        "candidates": [
+          "draft"
+        ],
+        "prediction": "draft",
+        "outcome": "correct"
+      },
+      {
+        "code": "P36",
+        "actions": [
+          "没有额外动作",
+          "表明选择",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 330,
+        "source": "opinion",
+        "candidates": [
+          "opinion"
+        ],
+        "prediction": "opinion",
+        "outcome": "correct"
+      },
+      {
+        "code": "P37",
+        "actions": [
+          "试着说句初稿",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 300,
+        "source": "draft",
+        "candidates": [
+          "draft"
+        ],
+        "prediction": "draft",
+        "outcome": "correct"
+      },
+      {
+        "code": "P38",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 300,
+        "source": "explore",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P39",
+        "actions": [
+          "没有额外动作",
+          "表明选择",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 300,
+        "source": "opinion",
+        "candidates": [
+          "opinion"
+        ],
+        "prediction": "opinion",
+        "outcome": "correct"
+      },
+      {
+        "code": "P40",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "提出听法",
+          "提出听法"
+        ],
+        "day": 360,
+        "source": "first",
+        "candidates": [
+          "first",
+          "whole"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P41",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "提出听法",
+          "提出听法"
+        ],
+        "day": 330,
+        "source": "first",
+        "candidates": [
+          "first",
+          "whole"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P42",
+        "actions": [
+          "试着说句初稿",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 360,
+        "source": "draft",
+        "candidates": [
+          "draft"
+        ],
+        "prediction": "draft",
+        "outcome": "correct"
+      },
+      {
+        "code": "P43",
+        "actions": [
+          "没有额外动作",
+          "表明选择",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 270,
+        "source": "opinion",
+        "candidates": [
+          "opinion"
+        ],
+        "prediction": "opinion",
+        "outcome": "correct"
+      },
+      {
+        "code": "P44",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 330,
+        "source": "explore",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P45",
+        "actions": [
+          "试着说句初稿",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 330,
+        "source": "draft",
+        "candidates": [
+          "draft"
+        ],
+        "prediction": "draft",
+        "outcome": "correct"
+      },
+      {
+        "code": "P46",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "提出听法",
+          "提出听法"
+        ],
+        "day": 270,
+        "source": "repeat",
+        "candidates": [
+          "first",
+          "whole"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P47",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "提出听法",
+          "提出听法"
+        ],
+        "day": 210,
+        "source": "first",
+        "candidates": [
+          "first",
+          "whole"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P48",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 360,
+        "source": "space",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P49",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 270,
+        "source": "explore",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P50",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "提出听法",
+          "提出听法"
+        ],
+        "day": 270,
+        "source": "first",
+        "candidates": [
+          "first",
+          "whole"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P51",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 330,
+        "source": "neutral",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P52",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "提出听法",
+          "提出听法"
+        ],
+        "day": 330,
+        "source": "whole",
+        "candidates": [
+          "first",
+          "whole"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P53",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 330,
+        "source": "space",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P54",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 210,
+        "source": "explore",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      }
+    ]
+  },
+  "withOrder": {
+    "score": {
+      "correct": 30,
+      "wrong": 0,
+      "unknown": 24
+    },
+    "examples": [
+      {
+        "code": "P01",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 330,
+        "source": "repair",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P02",
+        "actions": [
+          "没有额外动作",
+          "表明选择",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 360,
+        "source": "opinion",
+        "candidates": [
+          "opinion"
+        ],
+        "prediction": "opinion",
+        "outcome": "correct"
+      },
+      {
+        "code": "P03",
+        "actions": [
+          "没有额外动作",
+          "表明选择",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 210,
+        "source": "opinion",
+        "candidates": [
+          "opinion"
+        ],
+        "prediction": "opinion",
+        "outcome": "correct"
+      },
+      {
+        "code": "P04",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 300,
+        "source": "repair",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P05",
+        "actions": [
+          "试着说句初稿",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 210,
+        "source": "draft",
+        "candidates": [
+          "draft"
+        ],
+        "prediction": "draft",
+        "outcome": "correct"
+      },
+      {
+        "code": "P06",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 210,
+        "source": "neutral",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P07",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "先听一段",
+          "先听整首"
+        ],
+        "day": 210,
+        "source": "repeat",
+        "candidates": [
+          "first"
+        ],
+        "prediction": "first",
+        "outcome": "correct"
+      },
+      {
+        "code": "P08",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 240,
+        "source": "neutral",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P09",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "先听一段",
+          "先听整首"
+        ],
+        "day": 300,
+        "source": "first",
+        "candidates": [
+          "first"
+        ],
+        "prediction": "first",
+        "outcome": "correct"
+      },
+      {
+        "code": "P10",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 360,
+        "source": "explore",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P11",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "先听整首",
+          "先听一段"
+        ],
+        "day": 360,
+        "source": "whole",
+        "candidates": [
+          "whole"
+        ],
+        "prediction": "whole",
+        "outcome": "correct"
+      },
+      {
+        "code": "P12",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "先听一段",
+          "先听整首"
+        ],
+        "day": 330,
+        "source": "repeat",
+        "candidates": [
+          "first"
+        ],
+        "prediction": "first",
+        "outcome": "correct"
+      },
+      {
+        "code": "P13",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 240,
+        "source": "repair",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P14",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "先听一段",
+          "先听整首"
+        ],
+        "day": 240,
+        "source": "repeat",
+        "candidates": [
+          "first"
+        ],
+        "prediction": "first",
+        "outcome": "correct"
+      },
+      {
+        "code": "P15",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 300,
+        "source": "space",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P16",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "先听一段",
+          "先听整首"
+        ],
+        "day": 360,
+        "source": "repeat",
+        "candidates": [
+          "first"
+        ],
+        "prediction": "first",
+        "outcome": "correct"
+      },
+      {
+        "code": "P17",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "先听整首",
+          "先听一段"
+        ],
+        "day": 300,
+        "source": "whole",
+        "candidates": [
+          "whole"
+        ],
+        "prediction": "whole",
+        "outcome": "correct"
+      },
+      {
+        "code": "P18",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 240,
+        "source": "space",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P19",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "先听整首",
+          "先听一段"
+        ],
+        "day": 240,
+        "source": "whole",
+        "candidates": [
+          "whole"
+        ],
+        "prediction": "whole",
+        "outcome": "correct"
+      },
+      {
+        "code": "P20",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 210,
+        "source": "space",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P21",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 210,
+        "source": "repair",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P22",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "先听整首",
+          "先听一段"
+        ],
+        "day": 270,
+        "source": "whole",
+        "candidates": [
+          "whole"
+        ],
+        "prediction": "whole",
+        "outcome": "correct"
+      },
+      {
+        "code": "P23",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "先听一段",
+          "先听整首"
+        ],
+        "day": 300,
+        "source": "repeat",
+        "candidates": [
+          "first"
+        ],
+        "prediction": "first",
+        "outcome": "correct"
+      },
+      {
+        "code": "P24",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 300,
+        "source": "neutral",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P25",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 240,
+        "source": "explore",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P26",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 270,
+        "source": "space",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P27",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 270,
+        "source": "neutral",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P28",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 360,
+        "source": "neutral",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P29",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "先听一段",
+          "先听整首"
+        ],
+        "day": 240,
+        "source": "first",
+        "candidates": [
+          "first"
+        ],
+        "prediction": "first",
+        "outcome": "correct"
+      },
+      {
+        "code": "P30",
+        "actions": [
+          "没有额外动作",
+          "表明选择",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 240,
+        "source": "opinion",
+        "candidates": [
+          "opinion"
+        ],
+        "prediction": "opinion",
+        "outcome": "correct"
+      },
+      {
+        "code": "P31",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "先听整首",
+          "先听一段"
+        ],
+        "day": 210,
+        "source": "whole",
+        "candidates": [
+          "whole"
+        ],
+        "prediction": "whole",
+        "outcome": "correct"
+      },
+      {
+        "code": "P32",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 270,
+        "source": "repair",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P33",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 360,
+        "source": "repair",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P34",
+        "actions": [
+          "试着说句初稿",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 270,
+        "source": "draft",
+        "candidates": [
+          "draft"
+        ],
+        "prediction": "draft",
+        "outcome": "correct"
+      },
+      {
+        "code": "P35",
+        "actions": [
+          "试着说句初稿",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 240,
+        "source": "draft",
+        "candidates": [
+          "draft"
+        ],
+        "prediction": "draft",
+        "outcome": "correct"
+      },
+      {
+        "code": "P36",
+        "actions": [
+          "没有额外动作",
+          "表明选择",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 330,
+        "source": "opinion",
+        "candidates": [
+          "opinion"
+        ],
+        "prediction": "opinion",
+        "outcome": "correct"
+      },
+      {
+        "code": "P37",
+        "actions": [
+          "试着说句初稿",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 300,
+        "source": "draft",
+        "candidates": [
+          "draft"
+        ],
+        "prediction": "draft",
+        "outcome": "correct"
+      },
+      {
+        "code": "P38",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 300,
+        "source": "explore",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P39",
+        "actions": [
+          "没有额外动作",
+          "表明选择",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 300,
+        "source": "opinion",
+        "candidates": [
+          "opinion"
+        ],
+        "prediction": "opinion",
+        "outcome": "correct"
+      },
+      {
+        "code": "P40",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "先听一段",
+          "先听整首"
+        ],
+        "day": 360,
+        "source": "first",
+        "candidates": [
+          "first"
+        ],
+        "prediction": "first",
+        "outcome": "correct"
+      },
+      {
+        "code": "P41",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "先听一段",
+          "先听整首"
+        ],
+        "day": 330,
+        "source": "first",
+        "candidates": [
+          "first"
+        ],
+        "prediction": "first",
+        "outcome": "correct"
+      },
+      {
+        "code": "P42",
+        "actions": [
+          "试着说句初稿",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 360,
+        "source": "draft",
+        "candidates": [
+          "draft"
+        ],
+        "prediction": "draft",
+        "outcome": "correct"
+      },
+      {
+        "code": "P43",
+        "actions": [
+          "没有额外动作",
+          "表明选择",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 270,
+        "source": "opinion",
+        "candidates": [
+          "opinion"
+        ],
+        "prediction": "opinion",
+        "outcome": "correct"
+      },
+      {
+        "code": "P44",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 330,
+        "source": "explore",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P45",
+        "actions": [
+          "试着说句初稿",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 330,
+        "source": "draft",
+        "candidates": [
+          "draft"
+        ],
+        "prediction": "draft",
+        "outcome": "correct"
+      },
+      {
+        "code": "P46",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "先听一段",
+          "先听整首"
+        ],
+        "day": 270,
+        "source": "repeat",
+        "candidates": [
+          "first"
+        ],
+        "prediction": "first",
+        "outcome": "correct"
+      },
+      {
+        "code": "P47",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "先听一段",
+          "先听整首"
+        ],
+        "day": 210,
+        "source": "first",
+        "candidates": [
+          "first"
+        ],
+        "prediction": "first",
+        "outcome": "correct"
+      },
+      {
+        "code": "P48",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 360,
+        "source": "space",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P49",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 270,
+        "source": "explore",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P50",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "先听一段",
+          "先听整首"
+        ],
+        "day": 270,
+        "source": "first",
+        "candidates": [
+          "first"
+        ],
+        "prediction": "first",
+        "outcome": "correct"
+      },
+      {
+        "code": "P51",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 330,
+        "source": "neutral",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P52",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "先听整首",
+          "先听一段"
+        ],
+        "day": 330,
+        "source": "whole",
+        "candidates": [
+          "whole"
+        ],
+        "prediction": "whole",
+        "outcome": "correct"
+      },
+      {
+        "code": "P53",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 330,
+        "source": "space",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      },
+      {
+        "code": "P54",
+        "actions": [
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作",
+          "没有额外动作"
+        ],
+        "day": 210,
+        "source": "explore",
+        "candidates": [
+          "explore",
+          "neutral"
+        ],
+        "prediction": "unknown",
+        "outcome": "unknown"
+      }
+    ]
+  },
+  "outside": {
+    "score": {
+      "correct": 0,
+      "wrong": 0,
+      "unknown": 54
+    },
+    "examples": [
+      {
+        "code": "O01",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 330,
+        "source": "first",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O02",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "leave_room",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 240,
+        "source": "space",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O03",
+        "actions": [
+          "pick_side",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "pick_side",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 240,
+        "source": "opinion",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O04",
+        "actions": [
+          "wait",
+          "check_subject",
+          "explore_alone",
+          "leave_room",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 300,
+        "source": "repair",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O05",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "leave_room",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 360,
+        "source": "space",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O06",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "leave_room",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 300,
+        "source": "space",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O07",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 240,
+        "source": "repeat",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O08",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "leave_room",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 210,
+        "source": "space",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O09",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 300,
+        "source": "first",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O10",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 330,
+        "source": "neutral",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O11",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 210,
+        "source": "repeat",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O12",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 270,
+        "source": "repeat",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O13",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 210,
+        "source": "first",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O14",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 330,
+        "source": "repeat",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O15",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 240,
+        "source": "first",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O16",
+        "actions": [
+          "pick_side",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "pick_side",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 300,
+        "source": "opinion",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O17",
+        "actions": [
+          "pick_side",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "pick_side",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 270,
+        "source": "opinion",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O18",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 330,
+        "source": "whole",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O19",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 210,
+        "source": "explore",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O20",
+        "actions": [
+          "wait",
+          "check_subject",
+          "explore_alone",
+          "leave_room",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 240,
+        "source": "repair",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O21",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 240,
+        "source": "whole",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O22",
+        "actions": [
+          "wait",
+          "open_subject",
+          "show_line",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 300,
+        "source": "draft",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O23",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "leave_room",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 330,
+        "source": "space",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O24",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 330,
+        "source": "explore",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O25",
+        "actions": [
+          "wait",
+          "open_subject",
+          "show_line",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 210,
+        "source": "draft",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O26",
+        "actions": [
+          "wait",
+          "open_subject",
+          "show_line",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 360,
+        "source": "draft",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O27",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 360,
+        "source": "first",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O28",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 360,
+        "source": "neutral",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O29",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 240,
+        "source": "explore",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O30",
+        "actions": [
+          "wait",
+          "check_subject",
+          "explore_alone",
+          "leave_room",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 330,
+        "source": "repair",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O31",
+        "actions": [
+          "wait",
+          "open_subject",
+          "show_line",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 240,
+        "source": "draft",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O32",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 270,
+        "source": "explore",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O33",
+        "actions": [
+          "pick_side",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "pick_side",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 210,
+        "source": "opinion",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O34",
+        "actions": [
+          "pick_side",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "pick_side",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 330,
+        "source": "opinion",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O35",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 210,
+        "source": "whole",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O36",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 300,
+        "source": "repeat",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O37",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 270,
+        "source": "first",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O38",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "leave_room",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 270,
+        "source": "space",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O39",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 360,
+        "source": "whole",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O40",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 210,
+        "source": "neutral",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O41",
+        "actions": [
+          "wait",
+          "check_subject",
+          "explore_alone",
+          "leave_room",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 210,
+        "source": "repair",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O42",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 360,
+        "source": "repeat",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O43",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 300,
+        "source": "neutral",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O44",
+        "actions": [
+          "wait",
+          "check_subject",
+          "explore_alone",
+          "leave_room",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 270,
+        "source": "repair",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O45",
+        "actions": [
+          "pick_side",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "pick_side",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 360,
+        "source": "opinion",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O46",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 300,
+        "source": "whole",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O47",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 300,
+        "source": "explore",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O48",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 240,
+        "source": "neutral",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O49",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 270,
+        "source": "whole",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O50",
+        "actions": [
+          "wait",
+          "open_subject",
+          "show_line",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 330,
+        "source": "draft",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O51",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 270,
+        "source": "neutral",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O52",
+        "actions": [
+          "wait",
+          "open_subject",
+          "show_line",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 270,
+        "source": "draft",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O53",
+        "actions": [
+          "wait",
+          "check_subject",
+          "explore_alone",
+          "leave_room",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 360,
+        "source": "repair",
+        "candidates": [],
+        "outcome": "unknown"
+      },
+      {
+        "code": "O54",
+        "actions": [
+          "wait",
+          "open_subject",
+          "explore_alone",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ],
+        "day": 360,
+        "source": "explore",
+        "candidates": [],
+        "outcome": "unknown"
+      }
+    ]
+  }
+}

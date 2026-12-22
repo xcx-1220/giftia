@@ -182,7 +182,9 @@ def spoken_mood(parts, index, mood):
     return mood
 
 
-def phrases(text, *, linked=False, fifth=False, sixth=False, seventh=False, eighth=False, expression=None, pilot=False):
+def phrases(text, *, linked=False, fifth=False, sixth=False, seventh=False, eighth=False, ninth=False,
+            expression=None, pilot=False):
+    eighth = eighth or ninth
     seventh = seventh or eighth
     text = clean(text, seventh=seventh)
     if not text:
@@ -196,13 +198,16 @@ def phrases(text, *, linked=False, fifth=False, sixth=False, seventh=False, eigh
         # 完整的短答可先播，逗号、引文、问号的语气不能拿陈述句录音替代。
         from voice_engine import short_name
         end = re.search("[。！？]", text[:12])
-        if end and short_name(text[:end.end()], fifth=True, sixth=sixth, seventh=seventh, eighth=eighth,
+        if end and short_name(text[:end.end()], fifth=True, sixth=sixth, seventh=seventh, eighth=eighth, ninth=ninth,
                               expression=expression):
             rest = text[end.end():]
-            paired = sixth and short_name(rest, sixth=True, seventh=seventh, eighth=eighth, expression=expression)
+            paired = sixth and short_name(rest, sixth=True, seventh=seventh, eighth=eighth, ninth=ninth, expression=expression)
             # 短应之后的一句若来不及合成，整句共用一次开口，减少答应之后突然停顿。
             enough = len(READABLE.findall(rest)) >= 5
             if eighth and len(text[:end.end()]) <= 4 and len(text) <= 17:
+                enough = False
+            if ninth and len(READABLE.findall(text[:end.end()])) <= 3:
+                # 「嗯」或「我想想」的时长常短于下一段的合成时间。保持同一口气，避免说完短答又空等。
                 enough = False
             if paired or enough:
                 early = end.end()
@@ -296,21 +301,22 @@ def pause_ms(text, profile):
     mark = text.rstrip(CLOSING)[-1:]
     base = 270 if mark in END else 295 if mark == "…" else 130 if mark in SOFT else 65
     adjust = min(65, max(-35, ((profile or {}).get("pauseMs", 180) - 180) * .42))
-    if profile and (profile.get("sixth") or profile.get("seventh") or profile.get("eighth")):
+    if profile and (profile.get("sixth") or profile.get("seventh") or (profile.get("eighth") or profile.get("ninth"))):
         mood = profile.get("expression")
         gap = 105 if mark in END else 215 if mark == "…" else 84 if mark in "；：" else 29 if mark in SOFT else 0
         if mark in END and mood in ("quiet", "shy", "tender", "thoughtful"):
             gap += 32
         if mark in "！？" and mood in ("bright", "curious"):
             gap -= 30
-        if profile.get("seventh") or profile.get("eighth"):
+        if profile.get("seventh") or (profile.get("eighth") or profile.get("ninth")):
             if mark in "，、":
                 gap = 17
             elif mark in END:
                 gap -= 18
             if text.rstrip(END + SOFT + CLOSING + "…").endswith(("我说错了", "等等", "我记错了", "不对", "等一下")):
                 gap = max(gap, 92)
-        if profile.get("eighth") and text.rstrip(END + SOFT + CLOSING + "…").endswith(CORRECTION):
+        if ((profile.get("eighth") or profile.get("ninth"))
+                and text.rstrip(END + SOFT + CLOSING + "…").endswith(CORRECTION)):
             gap = max(gap, 125)
         return max(0, round(gap + adjust * (.75 if mark in END + "…" else .35)))
     if profile and profile.get("fifth"):

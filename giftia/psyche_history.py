@@ -38,7 +38,7 @@ def _pairs(state, limit=LIMIT):
 
 
 def remember_turn(state, user_id: int, reply_id: int, *, text="", reply="", action="", reflect=False, archive=False,
-                  revisions_enabled=False, relationship_context=True, now=None):
+                  revisions_enabled=False, relationship_context=True, now=None, work=None):
     if state.scope != "private" or state.subject or not 0 < user_id < reply_id:
         return
     pairs = _pairs(state, STORY_LIMIT)
@@ -46,8 +46,11 @@ def remember_turn(state, user_id: int, reply_id: int, *, text="", reply="", acti
         return
     pairs.append((user_id, reply_id))
     state.store.state_set("psyche:v1:" + state.key, json.dumps(pairs[-STORY_LIMIT:]))
+    if action == "wrap_text":
+        # 留下对话次序，不从排版材料登记习惯或作品。
+        return
     enabled = archive and reflect and relationship_context and mode_for(state, "active") != "off"
-    encounters.record(state, (user_id, reply_id), text, reply, action, enabled=enabled,
+    encounters.record(state, (user_id, reply_id), text, reply, action, enabled=enabled, work=work,
                       skip=action in ("open_choice", "try_choice", "release_choice", "owner_revision")
                       or bool(alternatives(text)) or bool(revision(text))
                       or bool(now and perceive(text, now).blocked))
@@ -69,11 +72,47 @@ def remember_turn(state, user_id: int, reply_id: int, *, text="", reply="", acti
         own = expressed(reply)
         register(state, user_id, reply_id, text, reply, user, own, action, now,
                  enabled=reflect and relationship_context and mode_for(state, "active") != "off")
+        if relationship_context and not user.blocked:
+            for tag, purpose in PLAY_RULES.items():
+                if tag in user.tags:
+                    pin(state, purpose, user_id, reply_id)
+                    break
         if not user.blocked and (user.act in ("correct", "dismiss", "defer", "resume", "finish", "propose", "accept")
-                or {"允许玩笑", "玩笑边界", "放下"}.intersection(user.tags)
+                or {"允许玩笑", "玩笑边界", "这次收住", "放下"}.intersection(user.tags)
                 or "珍藏" in user.tags or "反证" in user.tags or "请别概括" in user.tags
                 or own.taste or own.abandoned or (user.topic and (own.topic or own.refuse))):
             pin(state, "episode", user_id, reply_id)
+
+
+PLAY_RULES = {"玩笑边界": "play_rule", "允许玩笑": "play_again", "这次收住": "play_today"}
+
+
+def restore_limits(state, owner, rules, floor, now, mind):
+    """撤回别的消息会截断整个对话窗口。窗口外只检查设置是否有效，不读取旧话。"""
+    earlier = {pair: flag for pair, flag in rules.items() if pair[1] <= floor}
+    if not earlier:
+        return
+    ids = [i for pair in earlier for i in pair]
+    marks = ",".join("?" for _ in ids)
+    rows = {i: (role, speaker, ts, session) for i, role, speaker, ts, session in state.store.conn.execute(
+        f"SELECT id,role,speaker_id,ts,session_id FROM messages WHERE id IN ({marks}) "
+        "AND instance_no=? AND recalled=0 AND scope='private' AND subject_id=''", (*ids, state.instance))}
+    for pair in sorted(earlier):
+        a,b=(rows.get(i) for i in pair)
+        if not (a and b and a[:2] == ("user",owner) and b[0]=="assistant" and a[3]==b[3]):
+            continue
+        try:
+            at, end = timestamp_in_view(a[2],now), timestamp_in_view(b[2],now)
+        except (ValueError,TypeError,OverflowError):
+            continue
+        if not at <= end <= now:
+            continue
+        tag=earlier[pair]
+        if tag=="这次收住":
+            if not mind.joke_boundary and at.date()==now.date():
+                mind.joke_boundary, mind.pause_play=pair,at
+        else:
+            mind.joke_boundary, mind.pause_play=(pair if tag=="玩笑边界" else ()),None
 
 
 class History:
@@ -101,6 +140,14 @@ class History:
         following = {prev[1]: nxt[0] for prev, nxt in zip(pairs, pairs[1:])} if learned else {}
         routine = set(pairs)
         episodes = anchors(state, "episode") if autobiography else {}
+        if autobiography and relationship_context:
+            rules={}
+            for tag,purpose in PLAY_RULES.items():
+                registered=anchors(state,purpose)
+                episodes.update(registered)
+                rules.update(dict.fromkeys(registered,tag))
+            if owner:
+                restore_limits(state,owner,rules,floor,now,mind)
         selections = {}
         if autobiography:
             selections = {**anchors(state, "choice"), **anchors(state, "assisted")}
@@ -116,6 +163,8 @@ class History:
         for offset in range(0, len(ids), 200):
             rows.extend(state.store.messages_by_ids(ids[offset:offset + 200]))
         forgotten = state.store.forgotten_sources(state.instance, "private", "")
+        from .studio_guard import hidden
+        forgotten.update(hidden(state, ids))
         valid = {m["id"]: m for m in since_binding(rows)
                  if m["id"] not in forgotten and not m["recalled"] and m["content"].strip()
                  and m["instance_no"] == state.instance and m["session_id"].startswith(f"i{state.instance}-m-")

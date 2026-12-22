@@ -19,7 +19,7 @@
   --art-size: clamp(76cqh, 154cqw, 100cqh);
   display: block; position: absolute; max-width: none; aspect-ratio: 1;
   height: var(--art-size); top: calc((100cqh - var(--art-size)) * .32);
-  right: min(0px, 50cqw - var(--art-size) * .39);
+  right: min(0px, 50cqw - var(--art-size) * .4);
   mask-image: linear-gradient(transparent, #000 8%, #000 88%, transparent);
 }
 @container (max-aspect-ratio: 2/5) {

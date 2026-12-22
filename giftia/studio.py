@@ -11,7 +11,7 @@ from uuid import uuid4
 from .growth import quiet_context
 from .formation import ABOUT, RETRACT, MODES, alternatives
 from .provenance import fingerprint, forget_anchors
-from . import reading_path, hobby_practice, interests, shared_reading, studio_archive
+from . import reading_path, reading_trials, hobby_practice, inquiries, interests, shared_reading, studio_archive, studio_guard
 from .hobbies import Hobbies, asks_hobby
 from .library import LIBRARY
 from .projects import Portfolio, asks_project
@@ -191,7 +191,9 @@ class Studio:
         self.links = bool(mind.reading_links and self._data.get("links", True))
         self.portfolio = Portfolio(self, withdrawn)
         self.reading = shared_reading.Reading(self)
+        self.trials = reading_trials.Trials(self)
         self.hobbies = Hobbies(self)
+        self.inquiries = inquiries.Inquiries(self)
         self.use_route("")
 
     def require_access(self):
@@ -266,11 +268,14 @@ class Studio:
             raise Stale
         self.portfolio.save()
         self.reading.maintain()
+        self.trials.maintain()
         self.hobbies.save()
+        self.inquiries.maintain()
         stored = dict(self._data, items=[for_storage(it) for it in self._items])
         self._snapshot = json.dumps(studio_archive.pack(self.key, stored), ensure_ascii=False, separators=(",", ":"))
         self.revision = uuid4().hex
         self.journal.store.state_set(self.key, self._snapshot, commit=False)
+        studio_guard.refresh(self)
         self.journal.store.meta_set("studio_revision", self.revision)
         self.use_route(self.route)
 
@@ -283,7 +288,8 @@ class Studio:
 
     def project_version(self):
         self.require_access()
-        return fingerprint(self.revision, self.portfolio.version(), self.hobbies.version(), self.reading.version())
+        return fingerprint(self.revision, self.portfolio.version(), self.hobbies.version(), self.reading.version(),
+                           list(self.trials._facts()), list(self.inquiries._facts()))
 
     def living_history(self):
         """内部只读事实。不含材料原文、书名、搭档输入和未公开的草稿。"""
@@ -318,6 +324,9 @@ class Studio:
 
     def project_opening(self):
         self.require_access()
+        if (not self.mind.busy and not self.mind.pending_repair and not self.mind.growth.unresolved(self.now)
+                and (discovery := self.trials._opening() or self.inquiries._cue())):
+            return discovery
         return self.portfolio.opening()
 
     def disposition(self):
@@ -375,6 +384,7 @@ class Studio:
         portfolio["projects"].extend(self.hobbies.view())
         portfolio["projects"].sort(key=lambda p: p["updated"], reverse=True)
         return {"version": self.version, "revision": self.revision, "items": items, "model": model, "outlook": outlook,
+                "inquiries": self.inquiries._views(),
                 "keepsakesEnabled": self.hobbies.corner.enabled, "keepsake": self.hobbies.corner.view(),
                 **({"archiveUnavailable": True} if self.unverified else {}),
                 **portfolio, "hobbiesEnabled": self.hobbies.enabled, "hobbiesPaused": self.hobbies.paused,
@@ -392,13 +402,14 @@ class Studio:
         self.require_access()
         state = rhythm(self.now, feelings=self.mind.feelings_at(self.now))
         data = {"version": self.version, "revision": self.revision, "phase": state.phase, "energy": state.energy,
-                "hour": self.now.hour, "bookmark": None, "draft": None, "shelf": [], "trail": None,
+                "hour": self.now.hour, "bookmark": None, "draft": None, "shelf": [], "trail": None, "inquiry": None,
                 "keepsakesEnabled": self.hobbies.corner.enabled, "keepsake": None}
         if not can_work(self.rules):
             data.update(self.portfolio.room(state, []))
             return data
         recent = {"bookmark": "", "draft": ""}
-        data.update(shelf=self.reading.shelf(), keepsake=self.hobbies.corner.view(), trail=interests.recent(self.hobbies))
+        data.update(shelf=self.reading.shelf(), keepsake=self.hobbies.corner.view(), trail=interests.recent(self.hobbies),
+                    inquiry=self.inquiries._desk())
         for item in self._items:
             if not self.reading.available(item):
                 continue
@@ -428,6 +439,7 @@ class Studio:
         if (self.unverified or not isinstance(payload, dict) or not self.current()
                 or self.version != payload.get("version")):
             raise Stale
+        self._prior_denied = studio_guard.before_change(self)
         action = payload.get("action")
         if action in ("keepsake", "keepsakes"):
             self.hobbies.corner.change(payload, Stale)
@@ -591,6 +603,10 @@ class Studio:
             self._data["last"] = self.today
             self.save()
             return True
+        if (not item or item["steps"] and not item["feedback"]) and self.inquiries._advance(spare=not item):
+            self._data["last"] = self.today
+            self.save()
+            return True
         first_reads = any(i["state"] == "active" and rows(i, "poem") and not rows(i, "again") for i in self._items)
         if (self.links and (not item or (not first_reads and not item["feedback"] and rows(item, "again")))
                 and reading_path.consider(self._items, self.now, gap=not item)):
@@ -627,6 +643,9 @@ class Studio:
         revisit = number and (feedback == "reread" or (number >= len(book) and
                               ((key == "explore" and not drafts and not rows(item, "again")) or
                                (len(drafts) in (1, 2) and item["steps"][-1]["kind"] == "poem" and not feedback))))
+        if not feedback and not drafts and self.trials._advance(item, number):
+            self._data["last"] = self.today
+            return True
         if number < len(book) or revisit:
             page = (notes[0]["page"] if revisit else number + 1)
             taste = self.mind.story.tastes.get("ending", [])
@@ -705,9 +724,13 @@ class Studio:
             return decision, ""
         if RETRACT.search(text) and self.mind.notebook.choices:
             return Decision("release_choice", "他在纠正选稿依据。这些取舍不再用来推断你的偏好。别复述内容，也不声称删除聊天。"), ""
-        if (not quiet_context(u) and not self.mind.pending_repair and not alternatives(text)
-                and decision.action in ("", "motive", "future", "uncertain", "activity", "daily",
-                                        "no_activity", "frank", "preference", "reflect")):
+        ordinary = ("", "motive", "future", "uncertain", "activity", "daily", "no_activity", "frank", "preference", "reflect")
+        ready = not quiet_context(u) and not self.mind.pending_repair and not alternatives(text)
+        if (ready and not self.mind.busy and not self.mind.growth.unresolved(self.now)
+                and decision.action in ordinary + ("reading", "mood", "light", "self_view")
+                and (discovery := self.trials._cue(text) or self.inquiries._cue(text))):
+            return discovery, ""
+        if ready and decision.action in ordinary:
             if local := self.hobbies.corner.cue(text) or interests.cue(self.hobbies, text):
                 return local, ""
             if reading := self.reading.cue(text):
@@ -754,16 +777,19 @@ class Studio:
                                 x[1]["checks"][-1]["at"] if x[1]["checks"] else x[1]["since"]))
                 linked = [self.find(c["id"]) for c in trail["checks"] if c.get("id")]
                 origin = tuple(dict.fromkeys(i for record in [it, *linked] for i in self.proof(record)))
+                evidence = tuple(studio_guard.item_proof(record) for record in [it, *linked])
                 where = "读到了能对照的段落。" if linked else "还没有读到足够的对照。"
                 return Decision("investigate", f"书房第{trail['page']}页留下一个关于{trail['lens']}的疑问。"
-                                + where + trail["next"] + "原文只能在书房翻看。不声称上网查过，不虚构情节。", origin), ""
+                                + where + trail["next"] + "原文只能在书房翻看。不声称上网查过，不虚构情节。", origin,
+                                studio_proofs=(*evidence, fingerprint("links", self.key))), ""
         ask = re.search(r"书房|手稿|草稿|剪贴诗|第[一二三四1234]稿|改了几次|上次写的|交给你的|你最近写|写得怎么样", text)
         choice = re.search(r"(?:你|自己).{0,12}(?:想怎么写|会怎么写|打算怎么写|先写什么|想写什么|想试试什么|想怎么开头|想先做什么)", text)
         if re.search(r"(?:你|最近).{0,9}(?:读完|看完|重读|读过).{0,12}(?:改主意|想法|结局|改变|喜欢|在意)|(?:书房|阅读).{0,8}(?:看法|变化|改变|偏好)", text):
             opinion, refs = self.outlook()
             if opinion:
                 ids = tuple(dict.fromkeys(i for it in refs for i in self.proof(it)))
-                return Decision("reading_view", "谈你自己的读法。" + opinion + "只说这几篇，依据留在书房，不编人物和书名。", ids), ""
+                return Decision("reading_view", "谈你自己的读法。" + opinion + "只说这几篇，依据留在书房，不编人物和书名。", ids,
+                                studio_proofs=tuple(studio_guard.item_proof(ref) for ref in refs)), ""
         if choice:
             leaning = self.mind.growth.inclination(self.now)
             if leaning:
@@ -793,14 +819,16 @@ class Studio:
             lead = "可以问他更喜欢哪一稿。" if len(drafts) > 1 else "还只是初稿。"
             cue = (f"书房里有你写的{form}，现在有{len(drafts)}稿。{detail}{lead}"
                    "可以邀他一起翻看书房里的手稿。正文只在书房展示，别编内容。")
-            return Decision("show_work", cue, ids), item["id"]
+            return Decision("show_work", cue, ids, studio_proofs=(studio_guard.draft_proof(item, last),)), item["id"]
         notes = rows(item, "read", "again")
         if notes:
             lens = LENSES[interest(item)]
             cue = (f"书房里的一篇材料实际读了{count_read(item)}页，共{len(pages(item['text']))}页。"
                    f"在意的是{lens.name}。{lens.first} 只说现在的疑问，不虚构读完或已写了稿子。")
-            return Decision("studio_read", cue, ids), ""
-        return Decision("studio_new", "接到书房里的一篇新材料，还没开始读。不要虚构进度。"), ""
+            return Decision("studio_read", cue, ids,
+                            studio_proofs=(shared_reading.page_stamp(self.key, item, notes[-1]),)), ""
+        return Decision("studio_new", "接到书房里的一篇新材料，还没开始读。不要虚构进度。",
+                        studio_proofs=(studio_guard.item_proof(item),)), ""
 
     def shared(self, key, reply, reply_id, user_id=None):
         if self.unverified or not self.current():

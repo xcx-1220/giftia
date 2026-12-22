@@ -53,8 +53,17 @@ class HistoryView:
 
     @property
     def revision(self):
-        return sha256(json.dumps([self.binding, self.floor, self.store.meta_get_int("memory_revision")])
-                      .encode()).hexdigest()[:24]
+        contents = [self.binding, self.floor, self.store.meta_get_int("memory_revision")]
+        if self.owner:
+            from giftia.studio_guard import revision
+            from giftia.forms_of_address import key
+            state = self.owner_state()
+            contents.extend((revision(state), state.store.state_get(key(state), "")))
+        return sha256(json.dumps(contents).encode()).hexdigest()[:24]
+
+    def owner_state(self):
+        return Conversation(self.store, self.instance, self.scope, self.subject,
+                            json.dumps([self.principal, *self.period]))
 
     def allowed(self, alias, *, receipt_input=False):
         # A forget operation cuts history at its own input before committing its reply.
@@ -71,6 +80,15 @@ class HistoryView:
     def messages(self, where, params):
         select = "SELECT m.id,m.role,m.content AS text,m.ts FROM messages m WHERE "
         return self.store._rows(select + self.allowed("m") + " AND " + where, (*self.bounds, *params))
+
+    def can_voice(self, reply, message_id=None):
+        """旧文字仍可查阅。停用的称呼和已撤回的书房内容不再从旧窗口出声。"""
+        if not self.owner:
+            return True
+        from giftia.forms_of_address import Guard
+        from giftia.studio_guard import hidden
+        state = self.owner_state()
+        return (not message_id or not hidden(state, [message_id])) and Guard(state).filter(reply) == reply
 
     def ordinary(self, requested):
         if not requested:

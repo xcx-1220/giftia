@@ -63,6 +63,10 @@ ELEVENTH_CORE = tuple(Path("giftia", name) for name in (
 ))
 ELEVENTH_EXISTING = (Path("giftia/lifespan.py"),)
 ELEVENTH_FILES = ELEVENTH_CORE + tuple(Path("harness/web", name) for name in ELEVENTH_ASSETS) + ELEVENTH_EXISTING
+TWELFTH_FILES = tuple(Path("giftia", name) for name in (
+    "ordinary.py", "ordinary_weights.json", "forms_of_address.py", "familiarity.py",
+    "reading_trials.py", "inquiries.py", "studio_guard.py",
+))
 FILES = tuple(
     Path("giftia", name + ".py")
     for name in ("inference", "formation", "provenance", "reading_path", "relating", "revisions",
@@ -74,7 +78,7 @@ FILES = tuple(
     Path("harness", name + ".py")
     for name in ("release_config", "role_gateway", "role_service", "serve_release", "voice_engine", "voice_capture", "web_gateway",
                  "web_history", "web_state", "web_voice")
-) + tuple(Path("harness/web", name) for name in ASSETS.values()) + IDENTITY_FILES + VOICE_FILES + COMPANION_FILES + GROWTH_FILES + EIGHTH_FILES + NINTH_CORE + TENTH_CORE + TENTH_EXISTING + ELEVENTH_CORE + ELEVENTH_EXISTING
+) + tuple(Path("harness/web", name) for name in ASSETS.values()) + IDENTITY_FILES + VOICE_FILES + COMPANION_FILES + GROWTH_FILES + EIGHTH_FILES + NINTH_CORE + TENTH_CORE + TENTH_EXISTING + ELEVENTH_CORE + ELEVENTH_EXISTING + TWELFTH_FILES
 SEVENTH_ASSETS = ("room.css", "room.js", "listening.js", "mic-worklet.js")
 SEVENTH_FILES = (tuple(Path("giftia", name + ".py") for name in
                        ("inference", "formation", "provenance", "reading_path", "relating", "revisions"))
@@ -202,6 +206,20 @@ def check_password_rollback(originals):
             raise RuntimeError("Rotate the partner credential with the recovery command before rolling back to older authentication")
 
 
+def check_visibility_rollback(originals):
+    """已停用的称呼或有权限限制的历史不能交由不认识这些限制的旧程序公开播报。"""
+    if (originals.get("giftia/studio_guard.py") and originals.get("giftia/forms_of_address.py")
+            and b"studio_guard" in (originals.get("harness/web_history.py") or b"")):
+        return
+    with closing(sqlite3.connect((DATA / "giftia.db").as_uri() + "?mode=ro", uri=True)) as db:
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='state'").fetchone():
+            return
+        if db.execute("""SELECT 1 FROM state WHERE value NOT IN ('', '[]') AND
+                (key GLOB 'address-off:v1:*' OR key GLOB 'studio-replies:v1:*'
+                 OR key GLOB 'anchor:v1:play_rule:*' OR key GLOB 'anchor:v1:play_today:*') LIMIT 1""").fetchone():
+            raise RuntimeError("Restore a compatible program that preserves private reply and address restrictions")
+
+
 def restore_code(folder):
     folder = folder.resolve(strict=True)
     manifest = folder / "files.json"
@@ -210,7 +228,8 @@ def restore_code(folder):
     marks = json.loads(manifest.read_text(encoding="utf-8"))
     required = {str(item) for item in FILES}
     with_defaults = required | {str(item) for item in DEFAULTS}
-    before_eleventh = required - {str(item) for item in ELEVENTH_FILES}
+    before_twelfth = required - {str(item) for item in TWELFTH_FILES}
+    before_eleventh = before_twelfth - {str(item) for item in ELEVENTH_FILES}
     before_tenth = before_eleventh - {str(item) for item in TENTH_FILES}
     before_ninth = before_tenth - {str(item) for item in NINTH_FILES}
     before_eighth = before_ninth - {str(item) for item in EIGHTH_FILES}
@@ -229,6 +248,7 @@ def restore_code(folder):
     legacy = phase_one - {"giftia/dialogue.py", "giftia/inner_life.py", "giftia/retrieval.py"}
     compatible = legacy - {"harness/serve_release.py"}
     if not isinstance(marks, dict) or set(marks) not in (required, with_defaults,
+                          before_twelfth, before_twelfth | {str(item) for item in DEFAULTS},
                           before_eleventh, before_eleventh | {str(item) for item in DEFAULTS},
                           before_tenth, before_tenth | {str(item) for item in DEFAULTS},
                           before_ninth, before_ninth | {str(item) for item in DEFAULTS},
@@ -260,6 +280,7 @@ def restore_code(folder):
             raise RuntimeError(f"Corrupt checkpoint entry {path}")
         originals[path] = data
     check_password_rollback(originals)
+    check_visibility_rollback(originals)
     for path, data in originals.items():
         if data is None:
             live_path(path).unlink(missing_ok=True)

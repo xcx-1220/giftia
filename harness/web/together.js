@@ -35,7 +35,112 @@
       item.read ? '汐音读到 ' + item.read : '',
       !enabled ? '共读暂停' : canTalk && together ? '聊到 ' + together : ''].filter(Boolean).join(' · ');
   }
-  function summary(item, act) {
+  // Looking ahead is a per-book choice. The three positions above it are
+  // always supplied by the server and never derived from this separate log.
+  function browsing(item, act, expand) {
+    const r = item.reading;
+    const ahead = r.browse === true;
+    const paused = r.browsePaused === true || !r.enabled || !r.canMark;
+    const toggle = r.canBrowse === true && (ahead || !paused);
+    const captions = {peek:'提前看了一眼',check:'回头查了一处',stay:'停在原页'};
+    const visits = !paused && Array.isArray(r.visits) ? r.visits.filter(row =>
+      row && Object.hasOwn(captions,row.kind) && (ahead || row.kind !== 'peek') &&
+      Number.isInteger(row.from) && row.from >= 1 && row.from <= item.read &&
+      Number.isInteger(row.page) && row.page >= 1 && row.page <= item.pages &&
+      (row.kind === 'peek' || row.page <= item.read)) : [];
+    if (!toggle && !visits.length) return;
+    const body = node('div','browse-body');
+    const status = paused ? '翻看已暂停' : ahead ? '允许提前翻看' : '按顺序读';
+    const panel = studyPanel('汐音自己读时 · ' + status,body,Boolean(expand));
+    panel.classList.add('browse-choice');
+    body.append(node('p','study-hint',paused ? '这篇保留了提前翻看的许可。暂停时也可以撤回。' : ahead ?
+      '她可以自己决定要不要先看后面几页。顺读进度、你的书签和上次聊到的地方都不变。' :
+      '只对这篇生效。允许后，她偶尔可以往后翻一翻。跳看的页不计入顺读或共读，也不会移动你的书签。'));
+    if (visits.length) {
+      const log = node('ol','browse-visits');
+      for (const visit of visits) {
+        const line = node('li');
+        const path = visit.from === visit.page ? label(visit.page) :
+          '从' + label(visit.from) + '到' + label(visit.page);
+        line.append(node('span','study-kicker',captions[visit.kind]),node('small','',date(visit.at)),
+          node('strong','',path));
+        if (visit.note) line.append(node('span','',visit.note));
+        log.append(line);
+      }
+      body.append(log);
+    }
+    if (toggle) {
+      const set = () => act('reading_browse',{allow:!ahead});
+      body.append(ahead ? confirmPanel('停止提前翻看',
+        '会一并清除这篇的翻看记录。已有的连续阅读进度、书签和共读交流保留。',
+        '确认关闭并清除记录',set) : button('允许她提前翻看',set,'quiet allow-browse'));
+    }
+    if (expand) focusAfterRender(body,'center');
+    return panel;
+  }
+
+  // A note is only as current as all of its sources. Re-resolve every page
+  // against the same /studio payload. Never show a stale /room excerpt or
+  // follow text provided in a title, question, note or miniature as markup.
+  function questionsFor(data) {
+    if (data.canRead === false || !Array.isArray(data.inquiries)) return [];
+    const active = id => data.items.find(book => book.id === id && readable(book) &&
+      book.reading.enabled && book.reading.canMark && !['pause','abandon','shelved'].includes(book.state));
+    return data.inquiries.filter(note => note?.id && note.at && note.question && active(note.id) &&
+      Array.isArray(note.refs) && note.refs.length && note.refs.every(ref =>
+        Number.isInteger(ref?.page) && ref.page >= 1 && ref.page <= active(ref.id)?.read));
+  }
+  function questions(target, data, id) {
+    const list = questionsFor(data).filter(note => !id || note.id === id);
+    if (!list.length) return;
+    const notes = node('div','inquiry-list');
+    for (const note of list) {
+      const link = button('', () => {
+        if (canOpen(notes,data)) renderStudio({inquiry:{id:note.id,at:note.at}});
+      },'question-link');
+      link.append(node('small','study-kicker',note.stage),node('strong','',note.question));
+      notes.append(link);
+    }
+    const title = '汐音的便笺' + (list.length > 1 ? ' · ' + list.length + ' 张' : '');
+    const panel = studyPanel(title,notes,Boolean(id) || list.length === 1);
+    panel.classList.add('inquiry-index');
+    target.append(panel);
+  }
+  function canOpen(box, data) {
+    return box.isConnected && studioData === data && reader.open && !studioBox.inert && isPartner &&
+      !document.hidden && navigator.onLine && !reader.hasAttribute('data-checking');
+  }
+  function inquiry(top, data, focus) {
+    const note = questionsFor(data).find(row => row.id === focus.id && row.at === focus.at);
+    if (!note) return false;
+    const go = destination => { if (canOpen(top,data)) renderStudio(destination); };
+    top.append(button('‹ 回到书房', () => go()),button('回到这篇', () => go(note.id)));
+    const card = node('article','inquiry-paper');
+    const title = node('h3','',note.question);
+    card.append(node('span','study-kicker',['汐音的便笺',note.stage,date(note.at)].filter(Boolean).join(' · ')),title);
+    if (note.note) card.append(node('p','inquiry-note',note.note));
+    const sample = note.artifact && window.XiyinWorkshop?.notebook?.(note.artifact);
+    if (sample) {
+      if (note.work) sample.append(studyPanel('看文字稿',node('p','inquiry-notation',note.work)));
+      card.append(sample);
+    } else if (note.work) card.append(node('p','inquiry-work',note.work));
+    const refs = node('div','inquiry-sources');
+    refs.append(node('h4','','翻过的几页'),node('p','study-hint','点书名查看原文，书签会留在原处。'));
+    for (const ref of note.refs) {
+      const source = data.items.find(book => book.id === ref.id);
+      const link = button('',() => go({bookId:source.id,page:ref.page,inquiry:focus}),'quiet inquiry-ref');
+      const unread = !source.reading.partner ? ' · 未放书签' :
+        ref.page > source.reading.partner ? ' · 在书签之后' : '';
+      link.append(node('strong','','《' + source.title + '》'),node('span','',label(ref.page) + unread + ' ›'));
+      refs.append(link);
+    }
+    card.append(refs);
+    studioBox.append(card);
+    focusAfterRender(title,'nearest');
+    return true;
+  }
+
+  function summary(item, act, expand) {
     if (!readable(item)) return;
     const r = item.reading;
     const panel = node('section','reading-pair');
@@ -72,6 +177,8 @@
       !r.canMark ? '可以翻原文。等这篇恢复阅读，再放书签或聊一聊。' :
       '翻页不会移动书签。两个人都读过的页，可以挑个角度聊聊。';
     panel.append(ledger,actions,node('p','study-hint',hint));
+    const choice = browsing(item,act,expand);
+    if (choice) panel.append(choice);
     if (r.enabled && r.canMark && r.partner) panel.append(confirmPanel('清空我的书签',
       '同时撤回这篇的全部共读交流和相关后续。汐音自己的阅读进度会保留。',
       '确认清空书签', () => act('reading_mark',{page:0})));
@@ -82,7 +189,7 @@
     const r = item.reading;
     const n = focus.page;
     if (!readable(item) || !Number.isInteger(n) || n < 1 || n > item.pages) return false;
-    const here = {bookId:item.id, page:n};
+    const here = {bookId:item.id, page:n, inquiry:focus.inquiry};
     const live = () => top.isConnected && reader.open && isPartner && !studioBox.inert &&
       !document.hidden && !reader.hasAttribute('data-checking');
     const go = page => {
@@ -92,7 +199,9 @@
       if (live()) loadStudio({id:item.id, action, page:n, ...args}, {...here,note:true});
     };
     top.classList.add('pair-nav');
-    top.append(button('‹ 回到这篇', () => renderStudio(item.id)));
+    top.append(focus.inquiry ? button('‹ 回到便笺', () => {
+      if (live()) renderStudio({inquiry:focus.inquiry});
+    }) : button('‹ 回到这篇', () => renderStudio(item.id)));
     const jump = node('select','pair-jump');
     jump.setAttribute('aria-label','跳到指定页');
     const discussed = new Map();
@@ -449,5 +558,5 @@
     else if (viewDuet) focusAfterRender(panel);
   }
 
-  window.XiyinTogether = {caption,summary,page,offer,duet,comparePieces};
+  window.XiyinTogether = {caption,summary,page,questions,inquiry,offer,duet,comparePieces};
 })();

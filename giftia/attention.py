@@ -1,7 +1,7 @@
 """本轮取舍。比较可以做的事与缓一缓的理由，只给对话模型一个方向。"""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import timedelta
 import re
 
@@ -15,7 +15,7 @@ from .growth import quiet_context
 from .identity import without_address
 from .psyche import Decision, evidence
 from .routine import rhythm
-from . import afterglow, encounters, questions, self_image, together
+from . import afterglow, encounters, familiarity, questions, self_image, together
 
 # These directions change the next move. They never label the partner or dictate a result.
 ANGLES = {
@@ -96,7 +96,8 @@ def choose(mind, text, u, now, base, *, recent=(), studio=None, reading=None, da
             add(d, 1., reason)
         ordered = sorted((o for o, _ in choices), key=lambda x: -x.value)
         return Attention(d, tuple(ordered), confidence, round(energy, 3), tuple(dict.fromkeys(inhibited)),
-                         project or d.action == "project", learned or (d.action == "project" and c.active))
+                         project or d.action in ("project", "reading_trial", "inquiry"),
+                         learned or (d.action == "project" and c.active))
 
     if u.blocked or CRITICAL.search(text) or SELF_CORRECTION.search(without_address(text).strip()):
         inhibited.extend(("project", "play", "association"))
@@ -106,13 +107,21 @@ def choose(mind, text, u, now, base, *, recent=(), studio=None, reading=None, da
     if reset_requested(text):
         return finish(Decision("reset_habits", "接受重新开始的要求。只清除新学的相处习惯，聊天记录、约定和选稿仍保留。"),
                       "reset", "explicit")
+    if (base.action in SOFT + REVIEW + ("rest", "explore_alone", "project", "show_work", "recall", "preference",
+                                      "clarify", "disclose", "noticed_detail", "consider", "adjust")
+            and (response := familiarity.reply_now(studio,mind,text,u,base,recent,now))):
+        if response.action == "just_now":
+            inhibited.append("familiar_aside")
+        if response.action == "audition_later":
+            inhibited.extend(("offer", "project"))
+        return finish(response, "work", "evidence" if response.sources else "situational", project=True, learned=True)
     if c.active and not u.pressure and not (DIRECT.search(text) or u.quiet or ALONE.search(text) or GOODBYE.search(text)):
         if response := mind.after.current(text, now):
             # The narrower immediate comfort detector already has verified sources for these two actions.
             if base.action not in ("received", "adjust") or response.action == "forget_review":
                 return finish(response, "feedback", "evidence", learned=True)
         if (base.action in SOFT + ("rest",) and not u.act and not u.hurt and not mind.pending_repair
-                and not STOP.search(text) and "玩笑边界" not in u.tags and not u.ask_feeling
+                and not STOP.search(text) and not {"玩笑边界","这次收住"}.intersection(u.tags) and not u.ask_feeling
                 and (pause := mind.after.next_time(text, now))):
             return finish(pause, "feedback", "tentative", learned=True)
     pending = [w for w in mind.wishes.values() if w.active and w.own]
@@ -122,18 +131,28 @@ def choose(mind, text, u, now, base, *, recent=(), studio=None, reading=None, da
         inhibited.extend(("offer", "project", "play", "association"))
         return finish(Decision("rest", "他现在想独处。轻轻应一声就停，不邀约，也别替他安排归期。"),
                       "boundary", "explicit")
-    if quiet_context(u) or STOP.search(text) or "玩笑边界" in u.tags or "理解错了" in u.tags:
+    if quiet_context(u) or STOP.search(text) or {"玩笑边界", "这次收住", "理解错了"}.intersection(u.tags):
         inhibited.extend(["offer"] if pending else [])
         inhibited.extend(["project", "play", "association"])
         if base.action in ("share", "motive", "activity", "project", "light", "daily", "future", "new_topic"):
             base = Decision("rest", "放下自己的话题，只顾他眼前说的事，别再追问。")
         return finish(base, "boundary", "explicit")
+    if base.action in SOFT and not reading:
+        from .ordinary import two_people
+        if answer := two_people(text,u,mind,recent):
+            return finish(answer,"clarification","tentative",learned=True)
     if ("《" in text and not mind.pending_repair and not (u.pressure or u.hurt or u.vulnerable
             or u.act or DIRECT.search(text) or CRITICAL.search(text))
             and base.action in SOFT + REVIEW + ("project", "show_work", "recall", "preference", "clarify", "disclose")):
         from .interests import named_comparison
         if remark := named_comparison(studio, mind, text, now):
-            return finish(remark, "work", "unknown" if remark.missing else "evidence", project=True, learned=True)
+            return finish(familiarity.bind_comparison(studio,remark,text,now), "work",
+                          "unknown" if remark.missing else "evidence", project=True, learned=True)
+    if base.action in SOFT + ("explore_alone","project") and not (reading and reading.kind!="glimpse"):
+        if idea := familiarity.chance(studio,mind,text,u,base,recent,now,energy,body and body.resting):
+            if idea.action == "room_to_talk":
+                inhibited.append("offer_sketch")
+            return finish(idea,"work","tentative",project=True,learned=True)
     if (c.active and base.action in SOFT + ("disclose",) and not mind.pending_repair
             and not (DIRECT.search(text) or PRACTICAL.search(text)) and (feeling := afterglow.mixed(mind, text, u, now))):
         return finish(feeling, "ambivalence", "evidence", learned=True)
@@ -309,12 +328,12 @@ def choose(mind, text, u, now, base, *, recent=(), studio=None, reading=None, da
         if not free and not opinion:
             selected = base
         elif selected.cue:
-            selected = Decision(selected.action, selected.cue + "还有一点犹豫也没关系，挑这一件就好。", selected.sources)
+            selected = replace(selected, cue=selected.cue + "还有一点犹豫也没关系，挑这一件就好。")
     if opinion and selected.action.startswith("angle_") and selected.action != "angle_candor":
-        selected = Decision(selected.action, "先给出你自己的选择和一个理由。" + selected.cue, selected.sources)
+        selected = replace(selected, cue="先给出你自己的选择和一个理由。" + selected.cue)
     # Revoking a losing option can change a close decision, so all contributing pairs count.
     sources = evidence(*(o.sources for o, _ in choices))
     if sources != selected.sources:
-        selected = Decision(selected.action, selected.cue, sources)
+        selected = replace(selected, sources=sources)
     return finish(selected, confidence="tentative" if competing else "supported",
                   project=any(o.reason == "project" for o, d in choices), learned=True)

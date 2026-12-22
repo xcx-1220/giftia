@@ -60,7 +60,7 @@ def reset_requested(text):
 
 def retire(state, text, user):
     """只收回点名的短语。未点名的“停用暗号”指整类，普通的拒绝不影响其他约定。"""
-    if (user.blocked or EXCLUDE.search(text) or _INDIRECT.search(text)
+    if (user.blocked or "这次收住" in user.tags or EXCLUDE.search(text) or _INDIRECT.search(text)
             or not (_DONT.search(text) or "玩笑边界" in user.tags)):
         return
     saved = anchors(state, "ritual")
@@ -109,7 +109,7 @@ class Sample:
 
 
 def extract(at, source, text, reply, user, own):
-    if (user.blocked or max(len(text), len(reply)) > 800 or EXCLUDE.search(text) or EXCLUDE.search(reply)
+    if (user.blocked or "这次收住" in user.tags or max(len(text), len(reply)) > 800 or EXCLUDE.search(text) or EXCLUDE.search(reply)
             or not reply.strip() or not text.strip()):
         return None
     from .afterwards import feedback, withdraw

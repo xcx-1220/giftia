@@ -1,8 +1,9 @@
-"""Prepare R7/R8 acoustic targets offline. Only accepts the teacher signal from the annotated script."""
+"""Prepare R7–R9 acoustic targets offline. Only accepts the teacher signal from the annotated script."""
 import codecs
 
 import numpy as np
 
+from voice_engine import opening_gain
 from voice_guard import CHARS, features, matches
 
 
@@ -111,3 +112,24 @@ def pickups(pcm, lift, mood):
     pcm = pcm.copy()
     pcm *= np.interp(np.arange(len(pcm)) / 480, frames + .5, 10 ** (-reduction / 20))
     return pcm, emphasis
+
+
+def intake(pcm, lift, mood):
+    """R9 keeps the early consonant, especially in a soft response to another speaker.
+
+    Compare only active 10 ms bins in the first 110 ms with a nearby vowel. Gate both
+    below the activity floor and at vowel level. A short, smooth gain never exceeds
+    2.5 dB and is not a change to pitch, timing or global loudness.
+    """
+    adjusted = pickups(pcm, lift, mood)
+    if adjusted is None:
+        return None
+    pcm, emphasis = adjusted
+    levels = np.sqrt(np.mean(pcm.reshape(-1, 480)**2, axis=1))
+    result = opening_gain(levels, mood, np)
+    if result is None:
+        return None
+    gains, curve = result
+    pcm *= np.interp(np.arange(len(pcm)) / 480, np.arange(len(levels)) + .5, gains)
+    pcm *= min(1., .96 / np.max(np.abs(pcm)))
+    return pcm, np.maximum(emphasis, curve)

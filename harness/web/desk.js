@@ -68,6 +68,20 @@
         nextLine(detail || '翻开看看'));
       paper.append(copy,mark || icon('coast'));
       panel.append(paper);
+      // Only a short, server-approved question belongs on the desk. Its
+      // sources and any work live in the freshly checked studio, never here.
+      const question = view.inquiry;
+      let slips = panel;
+      if (question?.id && question.at && question.question) {
+        slips = node('div','desk-notes');
+        const slip = button('',go('inquiry'),'inquiry-slip');
+        const ink = node('span');
+        ink.append(node('small','',question.stage || '汐音的便笺'),node('strong','',question.question));
+        slip.append(icon('book'),ink,icon('next'));
+        slip.setAttribute('aria-label','打开汐音的便笺，' + question.question);
+        slips.append(slip);
+        panel.append(slips);
+      }
       const trail = view.trail;
       if (trail) {
         const slip = button('',go('trail'),'trail-slip');
@@ -75,7 +89,7 @@
         ink.append(node('strong','',[trail.title,trail.stage].filter(Boolean).join(' · ')));
         if (trail.note) ink.append(node('span','',trail.note));
         slip.append(icon('project'),ink,icon('next'));
-        panel.append(slip);
+        slips.append(slip);
       }
     }
 

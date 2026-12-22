@@ -626,6 +626,9 @@ class Portfolio:
     def summary(self):
         """只算真实有过个人工作的日子，不按离线时长、暂停、手动操作或私人作品加分。"""
         days, topics = set(), set()
+        for day, topic, _ in (*self.s.trials._facts(), *self.s.inquiries._facts()):
+            days.add(day)
+            topics.add(topic)
         for project in self.public():
             if state(project) == "paused":
                 continue
@@ -687,10 +690,10 @@ class Portfolio:
                 own, fact = detail
                 title = title_for(form(p), self._topic(p)[0])
                 cue = f"书房里有我之前做的「{title}」。{fact}当时我还在想，{own}"
-                options.append((p["steps"][-1]["at"], cue, own, self.source_ids(p)))
-        options.extend((at, cue, question, self.s.hobbies.source_ids(p))
+                options.append((p["steps"][-1]["at"], cue, own, self.source_ids(p), p["steps"][-1]["seal"]))
+        options.extend((at, cue, question, self.s.hobbies.source_ids(p), p["steps"][-1]["seal"])
                        for at, cue, question, p in self.s.hobbies.openings())
-        options.extend(self.s.hobbies.duets.openings())
+        options.extend(self.s.hobbies.duets.openings(with_proof=True))
         if not options:
             return None
         # 候选不算说过。只在真实交付的回复里找相同问题，换题依据也要随本轮重新核对。
@@ -703,12 +706,12 @@ class Portfolio:
                 body = reply["content"][:600]
                 recent.append((source.pair, body, reading_path.words(body)))
         def rank(option):
-            stamp, _, _, ids = option
+            stamp, _, _, ids, _ = option
             at = parse_time(stamp, self.now)
             # 刚围绕真实互动取得进展的作品，多留两天开口的机会；同一个问题说过仍要让位。
             return at + timedelta(days=2 if ids and self.now-at < timedelta(days=3) else 0)
 
-        for _, cue, question, ids in sorted(options, key=rank, reverse=True):
+        for _, cue, question, ids, proof in sorted(options, key=rank, reverse=True):
             hints = {w for w in reading_path.words(question) if len(w) >= 3}
             repeated = next((pair for pair, line, words in recent
                              if question in line or len(hints & words) >= 3), None)
@@ -716,7 +719,7 @@ class Portfolio:
                 skipped.extend(repeated)
                 continue
             evidence = tuple(dict.fromkeys([*ids, *skipped]))
-            return Decision("explore_alone", cue, evidence)
+            return Decision("explore_alone", cue, evidence, studio_proofs=(proof,))
         return None
 
     def cue(self, text, user, decision):
@@ -766,7 +769,7 @@ class Portfolio:
         intended = "" if state(project) in TERMINAL else "接下来只是打算。" + plan(project)
         cue = (f"{lead}「{title}」。{happened}{intended}"
                "不编造原文、谜底或出处，不暗示查过网络或搭档已经看过。用一两句话自然回答。")
-        return Decision("project", cue, self.source_ids(project))
+        return Decision("project", cue, self.source_ids(project), studio_proofs=(latest["seal"],))
 
     def room(self, rhythm, book_actions):
         """桌面只显示近期做过的事与可打开的物件。当前没在活动时不把旧稿说成正在写。"""

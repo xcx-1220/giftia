@@ -466,10 +466,11 @@
         duet:key === 'project' && !ref.pinned && ['joint','gift'].includes(ref.variant) ? ref.variant : null};
     }
     if (key === 'book') aim = {bookId:ref.id, page:ref.myPage || 1, seal};
+    if (key === 'inquiry') aim = {inquiry:{id:ref.id,at:ref.at},seal};
     await loadStudio(null, aim);
     if (key === 'collection' && isPartner && studioData) house?.findCollection();
     if (!studioData || !reader.open || !ref || !isPartner) return;
-    if (seal !== studioData.version) {
+    if (seal !== studioData.version || (key === 'inquiry' && !studioBox.querySelector('.inquiry-paper'))) {
       refresh(true);
       readerStatus.textContent = '书房有新进展，已打开当前版本。';
       return;
@@ -511,12 +512,13 @@
     }, 720);
   }
   const expressionLook = feeling => feeling === 'shy' ? 'aside' : feeling === 'firm' ? 'steady' : 'listen';
-  function respond(profile) {
+  function respond(profile, longer) {
     if (panel.hidden) return;
     const feeling = profile?.expression;
     panel.dataset.emotion = Object.hasOwn(expressionNames, feeling) ? feeling : 'calm';
     const stay = {quiet:2280,firm:2690,bright:3060,tender:4000,shy:3380,thoughtful:3760,curious:3140};
-    look(expressionLook(feeling), stay[panel.dataset.emotion] || 3100);
+    const sustained = typeof longer === 'boolean' && portrait?.answer?.(longer);
+    look(expressionLook(feeling), sustained ? 6700 : stay[panel.dataset.emotion] || 3100);
     portrait?.gesture(profile?.gesture);
   }
   function sound(job) {
@@ -867,6 +869,7 @@
   let channel;
   function elsewhere() {
     if (!isPartner || !enabled) return;
+    window.XiyinWorkshop?.revokeDraft?.();
     recheck = true;
     invalidate();
     if (!document.hidden && navigator.onLine) poll();
@@ -879,6 +882,7 @@
     if (event.key === pulse && event.newValue === 'changed') elsewhere();
   });
   function changed() {
+    window.XiyinWorkshop?.revokeDraft?.();
     try {
       if (channel) { channel.postMessage('changed'); return; }
     } catch {}

@@ -173,6 +173,55 @@
 }
 #room-interior .trail-slip:hover, #room-interior .shelf-resume:hover { background-color: #f2f8fc0d; }
 
+/* A loose, dog-eared question beside the project. Keep both links reachable
+   on a short screen, without putting paper or text over her hands. */
+.desk-notes {
+  display: grid; width: min(94%,500px); gap: clamp(6px,2cqh,15px);
+  align-items: center; grid-template-columns: minmax(0,1fr);
+}
+#room-interior .desk-notes .trail-slip { width: 100%; padding-block: 4px; }
+#room-interior .inquiry-slip {
+  position: relative; display: flex; align-items: center; gap: clamp(8px,3cqw,16px);
+  padding: clamp(9px,2.5cqh,16px) 5%; text-align: start; color: #294257;
+  background: linear-gradient(225deg,transparent 11px,#d7b384 11.5px,#eee0c6 13px,#fff6dd 36px,#fff0d6);
+  border-radius: 4px 0 4px 3px; filter: drop-shadow(1px 5px 6px #09132161);
+}
+.inquiry-slip::before {
+  content: ""; position: absolute; inset: 0 0 auto auto; width: 16px; height: 16px;
+  background: linear-gradient(45deg,#f9dca3,#d5ad77 50%,transparent 51%);
+}
+.inquiry-slip .glyph { color: #336674; }
+.inquiry-slip > span { min-width: 0; flex: 1; }
+.inquiry-slip small { display: block; color: #78543a; font-size: 12px; letter-spacing: .1em; }
+.inquiry-slip strong {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  font: 600 clamp(15px,4.1cqw,20px)/1.5 var(--serif); overflow-wrap: anywhere;
+}
+#room-interior .inquiry-slip:hover { color: #0a6266; }
+@container (max-height: 395px) {
+  #at-desk:has(.desk-notes) { gap: clamp(24px,9cqh,36px); }
+  #at-desk:has(.desk-notes) .folio { height: min(45cqw,40cqh); --edge: 10px; }
+  #at-desk:has(.desk-notes) .folio-copy { gap: 0; }
+  #at-desk:has(.desk-notes) .folio-copy strong { font-size: 17px; }
+  #room-interior .inquiry-slip { padding-block: 7px; }
+  .desk-notes .trail-slip span span, .desk-notes:has(.trail-slip) .inquiry-slip strong { -webkit-line-clamp: 1; }
+}
+@container (max-width: 303px) {
+  #at-desk:has(.desk-notes) .folio { grid-template-columns: minmax(0,1fr) 30%; }
+  #at-desk:has(.desk-notes) .folio-copy strong { font-size: 15px; }
+}
+@container (max-height: 291px) {
+  .desk-notes:has(.trail-slip) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .desk-notes:has(.trail-slip) .glyph { display: none; }
+  .desk-notes:has(.trail-slip) strong { font-size: 14px; letter-spacing: 0; }
+  #room-interior .desk-notes .trail-slip { padding: 6px 8px; background-color: #11223782; }
+  .desk-notes .trail-slip span span { font-size: 12px; }
+  #at-desk:has(.desk-notes) .folio { height: max(90px,41cqh); }
+}
+@container (max-height: 190px) {
+  .inquiry-slip strong { -webkit-line-clamp: 1; }
+}
+
 /* Individually selectable spines, each mounted on the same timber ledge. */
 .book-ledge {
   position: relative; display: flex; align-items: end; justify-content: center; gap: 5%;

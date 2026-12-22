@@ -1,0 +1,382 @@
+{
+ "voice": "r9",
+ "source": "synthetic input, scripted response, loopback UI, unmonitored Web Audio stream",
+ "clockRttMs": 3.3000000044703484,
+ "signalThreshold": 0.004,
+ "microphoneCalls": 0,
+ "turns": [
+  {
+   "turn": 1,
+   "parts": [
+    {
+     "n": 0,
+     "text": "你要搬家了呀。",
+     "fixed": false,
+     "synthesisStartMs": 7625.77,
+     "readyMs": 8340.37,
+     "audioMs": 1280.0,
+     "pauseMs": 144
+    },
+    {
+     "n": 1,
+     "text": "我还想问问窗台上那盆薄荷，",
+     "fixed": false,
+     "synthesisStartMs": 8353.78,
+     "discardedMs": 8507.75
+    }
+   ],
+   "input": "今天有人要搬家，楼道里堆着纸箱。",
+   "reply": "你要搬家了呀。我还想问问窗台上那盆薄荷，换个地方还能不能长得这么好。",
+   "cut": "opening",
+   "inputStartMs": 2575.41,
+   "inputEndMs": 7130.83,
+   "lastInputSignalMs": 6741.78,
+   "asrDoneMs": 7394.31,
+   "asr": "今天有人要搬家楼道里堆着纸箱",
+   "confirmed": true,
+   "scriptSelectedMs": 7394.4,
+   "stop": {
+    "receivedMs": 8479.79,
+    "sentMs": 8479.84,
+    "active": true,
+    "refusedLateRead": true
+   },
+   "played": 1,
+   "segments": [
+    {
+     "start": 8349.07,
+     "seconds": 1.28,
+     "first": 8429.27,
+     "last": 8474.87
+    }
+   ],
+   "textReadyMs": 7403.27,
+   "readClickMs": 7453.37,
+   "playingMs": 8349.07,
+   "volume": 0.84,
+   "rate": 0.9559,
+   "firstSignalMs": 8429.27,
+   "lastSignalMs": 8474.87,
+   "stopClickMs": 8474.97,
+   "pauseMs": 8475.37
+  },
+  {
+   "turn": 2,
+   "parts": [
+    {
+     "n": 0,
+     "text": "是你室友要搬家。",
+     "fixed": false,
+     "synthesisStartMs": 11822.53,
+     "readyMs": 12631.93,
+     "audioMs": 2020.0,
+     "pauseMs": 87
+    },
+    {
+     "n": 1,
+     "text": "我刚才听成你了。",
+     "fixed": false,
+     "synthesisStartMs": 12641.6,
+     "readyMs": 13249.93,
+     "audioMs": 1495.0,
+     "pauseMs": 0
+    }
+   ],
+   "input": "等一下，我说的是我室友。",
+   "reply": "是你室友要搬家。我刚才听成你了。",
+   "inputStartMs": 8848.41,
+   "inputEndMs": 11579.49,
+   "lastInputSignalMs": 11187.6,
+   "asrDoneMs": 11771.69,
+   "asr": "等一下我说的是我室友",
+   "confirmed": true,
+   "scriptSelectedMs": 11771.72,
+   "played": 2,
+   "cut": null,
+   "segments": [
+    {
+     "start": 12638.77,
+     "seconds": 2.02,
+     "first": 12718.77,
+     "last": 14634.67,
+     "end": 14666.17
+    },
+    {
+     "start": 14755.37,
+     "seconds": 1.495,
+     "first": 14799.67,
+     "last": 16154.77,
+     "end": 16255.97
+    }
+   ],
+   "textReadyMs": 11779.57,
+   "readClickMs": 11818.17,
+   "playingMs": 12638.77,
+   "volume": 0.84,
+   "rate": 1,
+   "firstSignalMs": 12718.77,
+   "lastSignalMs": 16154.77,
+   "endedMs": 16255.97
+  },
+  {
+   "turn": 3,
+   "parts": [
+    {
+     "n": 0,
+     "text": "你要搬家了呀。",
+     "fixed": false,
+     "synthesisStartMs": 21154.85,
+     "readyMs": 21795.07,
+     "audioMs": 1280.0,
+     "pauseMs": 144
+    },
+    {
+     "n": 1,
+     "text": "我还想问问窗台上那盆薄荷，",
+     "fixed": false,
+     "synthesisStartMs": 21804.33,
+     "discardedMs": 22535.92
+    }
+   ],
+   "input": "今天有人要搬家，楼道里堆着纸箱。",
+   "reply": "你要搬家了呀。我还想问问窗台上那盆薄荷，换个地方还能不能长得这么好。",
+   "cut": "middle",
+   "inputStartMs": 16306.67,
+   "inputEndMs": 20862.07,
+   "lastInputSignalMs": 20473.04,
+   "asrDoneMs": 21112.07,
+   "asr": "今天有人要搬家楼道里堆着纸箱",
+   "confirmed": true,
+   "scriptSelectedMs": 21112.11,
+   "stop": {
+    "receivedMs": 22475.1,
+    "sentMs": 22475.16,
+    "active": true,
+    "refusedLateRead": true
+   },
+   "played": 1,
+   "segments": [
+    {
+     "start": 21800.97,
+     "seconds": 1.28,
+     "first": 21876.37,
+     "last": 22471.57
+    }
+   ],
+   "textReadyMs": 21118.37,
+   "readClickMs": 21149.97,
+   "playingMs": 21800.97,
+   "volume": 0.84,
+   "rate": 0.9559,
+   "firstSignalMs": 21876.37,
+   "lastSignalMs": 22471.57,
+   "stopClickMs": 22471.57,
+   "pauseMs": 22471.77
+  },
+  {
+   "turn": 4,
+   "parts": [
+    {
+     "n": 0,
+     "text": "是你室友要搬家。",
+     "fixed": false,
+     "synthesisStartMs": 25854.69,
+     "readyMs": 26650.52,
+     "audioMs": 2020.0,
+     "pauseMs": 87
+    },
+    {
+     "n": 1,
+     "text": "我刚才听成你了。",
+     "fixed": false,
+     "synthesisStartMs": 26659.83,
+     "readyMs": 27306.08,
+     "audioMs": 1495.0,
+     "pauseMs": 0
+    }
+   ],
+   "input": "等一下，我说的是我室友。",
+   "reply": "是你室友要搬家。我刚才听成你了。",
+   "inputStartMs": 22848.41,
+   "inputEndMs": 25580.32,
+   "lastInputSignalMs": 25187.6,
+   "asrDoneMs": 25816.52,
+   "asr": "等一下我说的是我室友",
+   "confirmed": true,
+   "scriptSelectedMs": 25816.55,
+   "played": 2,
+   "cut": null,
+   "segments": [
+    {
+     "start": 26657.17,
+     "seconds": 2.02,
+     "first": 26740.57,
+     "last": 28654.87,
+     "end": 28676.37
+    },
+    {
+     "start": 28766.07,
+     "seconds": 1.495,
+     "first": 28810.47,
+     "last": 30150.37,
+     "end": 30266.17
+    }
+   ],
+   "textReadyMs": 25822.47,
+   "readClickMs": 25849.57,
+   "playingMs": 26657.07,
+   "volume": 0.84,
+   "rate": 1,
+   "firstSignalMs": 26740.57,
+   "lastSignalMs": 30150.37,
+   "endedMs": 30266.17
+  },
+  {
+   "turn": 5,
+   "parts": [
+    {
+     "n": 0,
+     "text": "你要搬家了呀。",
+     "fixed": false,
+     "synthesisStartMs": 35189.76,
+     "readyMs": 35801.11,
+     "audioMs": 1280.0,
+     "pauseMs": 144
+    },
+    {
+     "n": 1,
+     "text": "我还想问问窗台上那盆薄荷，",
+     "fixed": false,
+     "synthesisStartMs": 35809.94,
+     "readyMs": 36910.43,
+     "audioMs": 3087.0,
+     "pauseMs": 29
+    }
+   ],
+   "input": "今天有人要搬家，楼道里堆着纸箱。",
+   "reply": "你要搬家了呀。我还想问问窗台上那盆薄荷，换个地方还能不能长得这么好。",
+   "cut": "join",
+   "inputStartMs": 30317.68,
+   "inputEndMs": 34873.0,
+   "lastInputSignalMs": 34484.06,
+   "asrDoneMs": 35144.14,
+   "asr": "今天有人要搬家楼道里堆着纸箱",
+   "confirmed": true,
+   "scriptSelectedMs": 35144.18,
+   "stop": {
+    "receivedMs": 37148.17,
+    "sentMs": 37148.2,
+    "active": false,
+    "refusedLateRead": true
+   },
+   "played": 1,
+   "segments": [
+    {
+     "start": 35806.97,
+     "seconds": 1.28,
+     "first": 35890.07,
+     "last": 37094.27,
+     "end": 37135.87
+    }
+   ],
+   "textReadyMs": 35150.77,
+   "readClickMs": 35183.47,
+   "playingMs": 35806.97,
+   "volume": 0.84,
+   "rate": 0.9559,
+   "firstSignalMs": 35890.07,
+   "lastSignalMs": 37094.27,
+   "endedMs": 37135.87,
+   "stopClickMs": 37144.07,
+   "pauseMs": 37144.27
+  },
+  {
+   "turn": 6,
+   "parts": [
+    {
+     "n": 0,
+     "text": "是你室友要搬家。",
+     "fixed": false,
+     "synthesisStartMs": 40519.31,
+     "readyMs": 41320.75,
+     "audioMs": 2020.0,
+     "pauseMs": 87
+    },
+    {
+     "n": 1,
+     "text": "我刚才听成你了。",
+     "fixed": false,
+     "synthesisStartMs": 41331.86,
+     "readyMs": 41978.71,
+     "audioMs": 1495.0,
+     "pauseMs": 0
+    }
+   ],
+   "input": "等一下，我说的是我室友。",
+   "reply": "是你室友要搬家。我刚才听成你了。",
+   "inputStartMs": 37524.78,
+   "inputEndMs": 40255.95,
+   "lastInputSignalMs": 39863.97,
+   "asrDoneMs": 40479.46,
+   "asr": "等一下我说的是我室友",
+   "confirmed": true,
+   "scriptSelectedMs": 40479.5,
+   "played": 2,
+   "cut": null,
+   "segments": [
+    {
+     "start": 41328.97,
+     "seconds": 2.02,
+     "first": 41400.47,
+     "last": 43325.37,
+     "end": 43345.47
+    },
+    {
+     "start": 43434.87,
+     "seconds": 1.495,
+     "first": 43475.97,
+     "last": 44830.37,
+     "end": 44935.87
+    }
+   ],
+   "textReadyMs": 40485.77,
+   "readClickMs": 40513.97,
+   "playingMs": 41328.97,
+   "volume": 0.84,
+   "rate": 1,
+   "firstSignalMs": 41400.47,
+   "lastSignalMs": 44830.37,
+   "endedMs": 44935.87
+  }
+ ],
+ "inputEndToFirstSignalMs": [
+  1298.44,
+  1139.28,
+  1014.3,
+  1160.25,
+  1017.07,
+  1144.52
+ ],
+ "medianInputEndToFirstSignalMs": 1141.9,
+ "medianPlayingToFirstSignalMs": 80.1,
+ "interruptions": [
+  {
+   "cut": "opening",
+   "stopToPausedMs": 0.4,
+   "lastSignalAfterStopMs": 0.0,
+   "stopToNextSignalMs": 4243.8
+  },
+  {
+   "cut": "middle",
+   "stopToPausedMs": 0.2,
+   "lastSignalAfterStopMs": 0.0,
+   "stopToNextSignalMs": 4269.0
+  },
+  {
+   "cut": "join",
+   "stopToPausedMs": 0.2,
+   "lastSignalAfterStopMs": 0.0,
+   "stopToNextSignalMs": 4256.4
+  }
+ ]
+}

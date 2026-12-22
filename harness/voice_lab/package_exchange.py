@@ -21,8 +21,21 @@ DIALOGUE = (
 NAMES = ("context", "ordinary", "playful", "apology", "interrupted", "reading")
 
 
-def load(folder, version, task, *, corrected=False):
-    variant = "baseline" if version == "r7" else "combined"
+def load(folder, version, task, *, corrected=False, ninth=False):
+    variant = "baseline" if version == ("r8" if ninth else "r7") else "combined"
+    if ninth and task in (0, 5):
+        from listening_ninth import CONTEXT as cues, scripts
+        from distribute_sixth import R9
+        group = "context" if task == 0 else "joins"
+        source = folder / group / variant
+        rows = json.loads((source / "audit.json").read_bytes())
+        prompts = [text for _, _, text in cues] if task == 0 else ["平静", "安静", "害羞", "轻声"]
+        expected = R9.START if version == "r8" else R9.TARGET
+        for i, (prompt, pair, row) in enumerate(zip(prompts, scripts(group), rows, strict=True)):
+            if not row["ok"] or (row["mood"], row["line"]) != pair or row["weights"] != expected:
+                raise ValueError("Unknown take or failed quality check")
+            yield prompt, row["line"], read_wav(source / f"{i:02d}.wav")
+        return
     if task == 0 or task == 1:
         group = "blind" if task == 0 else "ordinary"
         source = folder / group / variant
@@ -69,23 +82,39 @@ def join(turns, pause):
     return np.concatenate(sound), cues
 
 
-def build(folder, output, *, corrected=False, samples=None):
+def build(folder, output, *, corrected=False, samples=None, ninth=False):
     scenes = [
         ("同一句，我知道啦", "提醒、夸奖、无奈、开心、困意和一点小别扭。"),
         ("普通的几句话", "听听她平常的说法，有没有不必要的重音。"),
         *DIALOGUE,
         ("海边的修理铺", "听她一口气说完一节。注意换气和每段开头的音色。"),
     ]
+    versions = ("r8", "r9") if ninth else ("r7", "r8")
+    if ninth:
+        if corrected:
+            raise ValueError("The R8 replay flag is only for the historical R7/R8 packet")
+        scenes[0] = ("原来是这样啊", "猜错、听懂、被逗、小小失望、被看穿和释然。同一句话，放在六种前情里。")
+        scenes[5] = ("嗯。我想想。", "听听短答和解释是否连在一起。这里保留音频里的气口，去掉了合成时的等待。")
     flips = [False, True] * 3
-    Random(20261221).shuffle(flips)
+    Random(20261222 if ninth else 20261221).shuffle(flips)
     rows = []
     for task, (title, note) in enumerate(scenes):
         matched = []
-        for version in ("r7", "r8"):
-            signal, cues = join(load(folder, version, task, corrected=corrected), 620 if task < 2 else 780)
-            if version == "r8" and samples and task in (0, 2, 4):
+        takes = [list(load(folder, version, task, corrected=corrected, ninth=ninth)) for version in versions]
+        if ninth and task == 0:
+            # Equal level even across the six contexts, not just between the two versions.
+            level = min(.08, *(.89 * measure(wave)["rms"] / np.max(abs(wave))
+                                for group in takes for _, _, wave in group))
+            takes = [[(p, t, w * np.float32(level / measure(w)["rms"])) for p, t, w in group] for group in takes]
+        for version, take in zip(versions, takes, strict=True):
+            signal, cues = join(take, 620 if task < 2 else 780)
+            if not ninth and version == "r8" and samples and task in (0, 2, 4):
                 samples.mkdir(exist_ok=True, parents=True)
                 (samples / ("xiyin-wanxi-" + NAMES[task] + ".wav")).write_bytes(encode(signal, np))
+            if ninth and version == "r9" and samples and task in (0, 2, 4, 5):
+                samples.mkdir(exist_ok=True, parents=True)
+                name = "handoff" if task == 5 else NAMES[task]
+                (samples / ("xiyin-qingting-" + name + ".wav")).write_bytes(encode(signal, np))
             rms = measure(signal)["rms"]
             matched.append((signal, cues, rms))
         if [(c["prompt"], c["reply"]) for c in matched[0][1]] != [
@@ -109,6 +138,10 @@ def build(folder, output, *, corrected=False, samples=None):
             }
         )
     page = Path(__file__).with_name("exchange_offline.html").read_text("utf8")
+    if ninth:
+        page = page.replace("晚汐", "轻汀").replace("浅夏", "晚汐")
+        page = page.replace("第三组有一版的「练」第一次没通过校读，这里保留调整后完整重测的读法。",
+                            "第一组的六种说法也逐句配平。听到的前情来自文字提示，合成器只接收对应的语气。")
     payload = json.dumps(rows, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     output.parent.mkdir(exist_ok=True, parents=True)
     with output.open("x", encoding="utf8", newline="\n") as f:
@@ -124,4 +157,5 @@ if __name__ == "__main__":
         "--corrected", action="store_true", help="Use the replay after adjusting the R8 soft l onset."
     )
     parser.add_argument("--samples", type=Path)
+    parser.add_argument("--ninth", action="store_true")
     build(**vars(parser.parse_args()))

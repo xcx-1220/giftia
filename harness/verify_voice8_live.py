@@ -1,6 +1,6 @@
 """Pair synthetic input with actual ASR, approved script answers, local synthesis and Edge playback.
 
-This is a disposable loopback fixture. It only accepts the nine built-in synthetic turns in order.
+This is a disposable loopback fixture. It only accepts the built-in synthetic turns in order.
 No sign-in, user text, microphone, system playback or access to recorded sessions is involved.
 """
 
@@ -30,23 +30,41 @@ from giftia.presence import Presence
 VIEW = "synthetic-voice-rehearsal"
 
 
-def load_inputs(work):
+CUTS = ("opening", "middle", "join")
+DIALOGUE = ("thoughtful", "你要搬家了呀。我还想问问窗台上那盆薄荷，换个地方还能不能长得这么好。")
+CORRECTED = ("calm", "是你室友要搬家。我刚才听成你了。")
+
+
+def cues(interruptions):
+    if not interruptions:
+        return script()
+    source = Path(__file__).resolve().parent / "voice_sources" / "prompt_ninth.txt"
+    prompts = [s for s in source.read_text("utf8").splitlines() if s and not s.startswith("[")]
+    return [(p, *answer) for p, answer in zip(prompts, (DIALOGUE, CORRECTED), strict=True)] * len(CUTS)
+
+
+def load_inputs(work, interruptions=False):
     import numpy as np
     from scipy.signal import resample_poly
 
-    for prompt, mood, reply in script():
+    for prompt, mood, reply in cues(interruptions):
         path = work / "incoming" / (sha256(prompt.encode()).hexdigest()[:20] + ".npy")
         wave = np.load(path, allow_pickle=False)
         if wave.ndim != 1 or len(wave) > 360000 or not np.isfinite(wave).all():
             raise ValueError("Expected a short synthetic input")
         raw = np.clip(resample_poly(wave, 2, 3) * 32767, -32767, 32767).astype("<i2").tobytes()
-        yield prompt, mood, reply, raw
+        # A digital estimate of the last audible source sample, not a microphone event.
+        activity = np.flatnonzero(np.abs(np.frombuffer(raw, "<i2").astype(np.int32)) >= 132)
+        if not activity.size:
+            raise ValueError("Silent input")
+        yield prompt, mood, reply, raw, (int(activity[-1]) + 1) / 16
 
 
 class Trial:
-    def __init__(self, voice, work):
+    def __init__(self, voice, work, interruptions=False):
         self.voice = voice
-        self.inputs = list(load_inputs(work))
+        self.interruptions = interruptions
+        self.inputs = list(load_inputs(work, interruptions))
         self.rows = []
         self.started = perf_counter()
         self.current = None
@@ -63,8 +81,12 @@ class Trial:
         i = len(self.rows)
         if i >= len(self.inputs) or value != {"index": i}:
             raise ValueError("Unexpected trial step")
-        prompt, mood, reply, raw = self.inputs[i]
-        turn = {"turn": i + 1, "parts": []}
+        prompt, mood, reply, raw, active_ms = self.inputs[i]
+        turn = {"turn": i + 1, "parts": [], "input": prompt, "reply": reply}
+        if self.interruptions and i % 2 == 0:
+            turn["cut"] = CUTS[i // 2]
+        elif not self.interruptions and i == 6:
+            turn["cut"] = "fixed"
         self.rows.append(turn)
         if i == 0:
             service.prepare(self.voice)
@@ -72,6 +94,7 @@ class Trial:
         turn["inputStartMs"] = self.now()
         sleep(len(raw) / 32000)
         turn["inputEndMs"] = self.now()
+        turn["lastInputSignalMs"] = round(turn["inputStartMs"] + active_ms, 2)
         result = service.transcribe(raw)
         turn.update(asrDoneMs=self.now(), asr=result["text"])
         turn["confirmed"] = not result["uncertain"] and result["text"] == re.sub(r"\W+", "", prompt)
@@ -94,7 +117,7 @@ class Trial:
             raise ValueError("Unexpected voice")
         turn = self.rows[-1]
         if "stop" in value:
-            if turn["turn"] != 7 or "stop" in turn:
+            if not turn.get("cut") or "stop" in turn:
                 raise ValueError("Unexpected stop")
             started = self.now()
             key = service.playback_key(VIEW, value["stop"], self.voice)
@@ -102,7 +125,8 @@ class Trial:
             service.interrupt(self.passage, value, view=VIEW)
             stop = turn["stop"] = {"receivedMs": started, "sentMs": self.now(), "active": active}
             try:
-                service.READER.check(key)
+                service.authorized(self.passage, {"voice": self.voice, "id": self.current["id"], "part": 1,
+                                                  "playback": value["stop"]}, view=VIEW)
             except service.VoiceInterrupted:
                 stop["refusedLateRead"] = True
                 return 200, b"{}", {}
@@ -113,7 +137,11 @@ class Trial:
         if not original:
             raise ValueError("Unexpected part")
         text, profile, more = original
-        part = {"n": value["part"], "text": text, "synthesisStartMs": self.now()}
+        args = {key: profile[key] for key in ("fifth", "sixth", "seventh", "eighth", "ninth", "expression")
+                if key in profile}
+        name = service.short_name(text, **args)
+        fixed = bool(name and (service.package(self.voice) / "short" / name).is_file())
+        part = {"n": value["part"], "text": text, "fixed": fixed, "synthesisStartMs": self.now()}
         turn["parts"].append(part)
         try:
             data = service.synthesize(text, profile)
@@ -183,7 +211,7 @@ class Loopback(BaseHTTPRequestHandler):
 def combine(trial, events):
     offsets = events["clocks"]
     sync = min(offsets, key=lambda row: row["span"])
-    if sync["span"] > 60 or len(trial.rows) != 9 or events["permission"]:
+    if sync["span"] > 60 or len(trial.rows) != len(trial.inputs) or events["permission"]:
         raise ValueError("Clock synchronisation or fixture failure")
     readings, starts = [], []
     for turn, played in zip(trial.rows, events["rows"], strict=True):
@@ -192,19 +220,37 @@ def combine(trial, events):
         for key, value in played.items():
             if key == "turn":
                 continue
+            if key == "segments":
+                value = [{k: round(v + sync["shift"], 2) if k in ("start", "first", "last", "end") else v
+                          for k, v in segment.items()} for segment in value]
             if key.endswith("Ms"):
                 value = round(value + sync["shift"], 2)
             turn[key] = value
         expected = [p for p in turn["parts"] if "readyMs" in p]
-        if (len(expected) != turn["played"] and turn["turn"] != 7) or not expected:
+        if (len(expected) != turn["played"] and not turn.get("cut")) or not expected:
             raise ValueError("Missing a synthesized segment")
         if turn["firstSignalMs"] < expected[0]["readyMs"] - sync["span"]:
             raise ValueError("Signal detected out of sequence")
         readings.append(round(turn["firstSignalMs"] - turn["inputEndMs"], 2))
         starts.append(round(turn["firstSignalMs"] - turn["playingMs"], 2))
-    cut = trial.rows[6]
-    if not cut["stop"]["refusedLateRead"] or cut["played"] != 1:
-        raise ValueError("Bad interruption")
+    stops = []
+    for i, row in enumerate(trial.rows):
+        if not row.get("cut"):
+            continue
+        if not row["stop"]["refusedLateRead"] or row["played"] != 1:
+            raise ValueError("Bad interruption")
+        if row["cut"] == "join" and ("endedMs" not in row or row["stopClickMs"] < row["endedMs"]):
+            raise ValueError("Stop was not in a segment gap")
+        if row["cut"] != "join" and row["lastSignalMs"] < row["stopClickMs"] - 170:
+            raise ValueError("Stop was not during speech")
+        stops.append({
+            "cut": row["cut"],
+            "stopToPausedMs": round(row["pauseMs"] - row["stopClickMs"], 2),
+            "lastSignalAfterStopMs": round(max(0.0, row["lastSignalMs"] - row["stopClickMs"]), 2),
+            "stopToNextSignalMs": round(trial.rows[i+1]["firstSignalMs"] - row["stopClickMs"], 2),
+        })
+    if [s["cut"] for s in stops] != (list(CUTS) if trial.interruptions else ["fixed"]):
+        raise ValueError("Missed an interruption")
     return {
         "voice": trial.voice,
         "source": "synthetic input, scripted response, loopback UI, unmonitored Web Audio stream",
@@ -215,16 +261,15 @@ def combine(trial, events):
         "inputEndToFirstSignalMs": readings,
         "medianInputEndToFirstSignalMs": median(readings),
         "medianPlayingToFirstSignalMs": median(starts),
-        "stopToPausedMs": round(cut["pauseMs"] - cut["stopClickMs"], 2),
-        "lastSignalAfterStopMs": round(max(0.0, cut["lastSignalMs"] - cut["stopClickMs"]), 2),
-        "stopToNextSignalMs": round(trial.rows[7]["firstSignalMs"] - cut["stopClickMs"], 2),
+        "interruptions": stops,
+        **({} if trial.interruptions else {k: v for k, v in stops[0].items() if k != "cut"}),
     }
 
 
-def run(work, voice, output):
+def run(work, voice, output, interruptions=False):
     if output.exists() or not service.available(voice) or not service.input_available():
         raise ValueError("Use a new destination and installed voices")
-    trial = Trial(voice, work)
+    trial = Trial(voice, work, interruptions)
     driver = Path(__file__).with_name("verify_voice8_live.js")
     with ThreadingHTTPServer(("127.0.0.1", 0), Loopback) as server:
         server.trial = trial
@@ -233,8 +278,8 @@ def run(work, voice, output):
         worker.start()
         try:
             result = subprocess.run(
-                ["node", str(driver), voice, bridge],
-                timeout=172,
+                ["node", str(driver), voice, bridge, "interruptions" if interruptions else "conversation"],
+                timeout=470,  # All nine turns including playback. The service keeps its per-request deadline.
                 stdout=subprocess.PIPE,
                 encoding="utf8",
                 check=True,
@@ -255,6 +300,7 @@ def run(work, voice, output):
 if __name__ == "__main__":
     cli = ArgumentParser(description=__doc__)
     cli.add_argument("work", type=Path)
-    cli.add_argument("voice", choices=("r7", "r8"))
+    cli.add_argument("voice", choices=("r7", "r8", "r9"))
     cli.add_argument("output", type=Path)
+    cli.add_argument("--interruptions", action="store_true")
     run(**vars(cli.parse_args()))

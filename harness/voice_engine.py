@@ -17,6 +17,7 @@ FIFTH = "xiyin-nano-zh-ort-1.28.0-r5"
 SIXTH = "xiyin-nano-zh-ort-1.28.0-r6"
 SEVENTH = "xiyin-nano-zh-ort-1.28.0-r7"
 EIGHTH = "xiyin-nano-zh-ort-1.28.0-r8"
+NINTH = "xiyin-nano-zh-ort-1.28.0-r9"
 PREVIEW = "你回来了呀。我有件小事，想说给你听。"
 IDLE_SECONDS = 90
 MODELS = ("prefill.onnx", "decode_step.onnx", "local_fixed_sampled_frame.onnx", "q.data", "wave.onnx",
@@ -73,6 +74,23 @@ EXCHANGE = {
     "那我先停下": ("calm",),
 }
 
+# 第九版固定短答只用独立、校读过的整句。与后句连读时优先重新合成完整语流。
+INTAKE = {
+    **EXCHANGE,
+    "嗯": ("calm", "shy", "thoughtful", "bright", "quiet", "firm", "tender", "curious"),
+    "我想想": ("calm", "thoughtful", "quiet", "shy"),
+    "你说": ("calm", "thoughtful", "quiet", "tender", "curious"),
+    "先停一下": ("calm", "firm", "quiet"),
+    "好，你说": ("calm", "tender", "thoughtful", "quiet"),
+    "我听错了": ("thoughtful", "shy", "calm"),
+    "是我弄错了": ("thoughtful", "shy", "calm"),
+    "我先停下": ("calm", "quiet"),
+    "我不念了": ("quiet", "calm"),
+    "你先说": ("calm", "tender", "thoughtful", "quiet"),
+    "对不起": ("calm", "thoughtful", "tender", "shy"),
+    "晚安": ("calm", "quiet", "shy", "tender"),
+}
+
 # 「汐音」固定短答的前五帧，来源见 voice_sources/fifth_short.json。只在句首同名时
 # 引导第一个字，余下声音连同第二个字由模型逐帧生成，整个片段仍须校读。
 NAME_LEAD = (
@@ -84,14 +102,16 @@ NAME_LEAD = (
 )
 
 
-def short_name(text, *, fifth=False, sixth=False, seventh=False, eighth=False, expression=None):
+def short_name(text, *, fifth=False, sixth=False, seventh=False, eighth=False, ninth=False, expression=None):
     key = text.rstrip("。！")
+    eighth = eighth or ninth
     seventh = seventh or eighth
     sixth = sixth or seventh
-    if eighth and key in EXCHANGE:
+    contextual = INTAKE if ninth else EXCHANGE
+    if eighth and key in contextual:
         # 不把未知表情的含义强加给短语。其余表情交给同一版动态合成。
         mood = expression or "calm"
-        if mood not in EXCHANGE[key]:
+        if mood not in contextual[key]:
             return None
         return sha256(f"turn:{mood}:{key}".encode()).hexdigest()[:24] + ".wav"
     if sixth and key in CHEERFUL and expression in ("quiet", "tender", "shy"):
@@ -160,7 +180,7 @@ SOFTER = {
 
 
 def contour(x, rms, reference, expression, np, *, more, continuation, sixth=False, seventh=False,
-            eighth=False, text=""):
+            eighth=False, ninth=False, text=""):
     """对齐相邻句的有声音量，给字头和收尾留余地。输入和输出都是 48 kHz。"""
     active = rms[rms > max(.00085, reference * .085)]
     if not len(active):
@@ -212,6 +232,8 @@ def contour(x, rms, reference, expression, np, *, more, continuation, sixth=Fals
         x *= min(1.09, target / max(.001, float(np.sqrt(np.mean(active**2)))))
     if eighth:
         ease_pickups(x, rms, reference, expression, target, np)
+    if ninth:
+        restore_onsets(x, expression, np)
     peak = np.abs(x)
     over = peak > .70
     x[over] = np.sign(x[over]) * (.70 + .225 * np.tanh((peak[over] - .70) / .225))
@@ -240,6 +262,36 @@ def ease_pickups(x, rms, reference, expression, target, np):
         x[left:right] *= 1. - amount * np.hanning(23 * width)[:right-left]
 
 
+def opening_gain(levels, mood, np):
+    """在起音或换气后的前 110 毫秒里保护弱辅音。声学训练与推理共用同一增益曲线。"""
+    floor = max(.001, np.quantile(levels, .88) * .033)
+    active = np.flatnonzero(levels > floor)
+    if len(active) < 8:
+        return None
+    opening = np.zeros_like(levels)
+    for i in active[np.r_[0, np.flatnonzero(np.diff(active) >= 12) + 1]]:
+        window = levels[i:i+20]
+        peak = np.max(window)
+        if peak < 8 * floor:
+            continue
+        edges = window[:11]
+        weight = np.clip((edges / floor - 1) * .8, 0., 1.) * np.clip(1.2 - 2.2 * edges / peak, 0., 1.)
+        opening[i:i+len(edges)] = weight * np.hanning(23)[11:11+len(edges)]
+    kernel = np.hanning(7)
+    curve = np.convolve(opening, kernel / kernel.sum(), mode="same")
+    boost = 2.5 if mood in ("tender", "quiet", "shy") else 1.6
+    return 10 ** (boost * curve / 20), curve
+
+
+def restore_onsets(x, expression, np):
+    """只对已校准响度的音频补偿起音，保留原始音长、音高与字尾。"""
+    levels = np.sqrt(np.mean(x[:len(x)//480*480].reshape(-1, 480)**2, axis=1))
+    result = opening_gain(levels, expression, np)
+    if result is not None:
+        gains, _ = result
+        x *= np.interp(np.arange(len(x)) / 480, np.arange(len(levels)) + .5, gains)
+
+
 def isolated_sound(pcm, text, np):
     """很短的整句没有气口却多出一段声音，可能是校读器漏掉的尾音或咂嘴声。重试，不剪字。"""
     if not re.fullmatch(r"[一-鿿]{1,6}[。！？]?", text):
@@ -250,6 +302,42 @@ def isolated_sound(pcm, text, np):
     rms = np.sqrt(np.mean(blocks**2, axis=1))
     speech = np.flatnonzero(rms > max(.0009, float(np.quantile(rms, .9)) * .032))
     return bool(np.any(np.diff(speech) >= 20))
+
+
+def short_pause(pcm, text, np):
+    """只收短一个位于两整段语音之间的停顿。孤立的脉冲、短尾音仍交给原校读器拒绝。"""
+    if not re.fullmatch(r"[一-鿿]{4,6}[。！？]?", text):
+        return pcm
+    width = 480
+    blocks = pcm[:len(pcm)//width*width].reshape(-1, width)
+    if len(blocks) < 90:
+        return pcm
+    rms = np.sqrt(np.mean(blocks**2, axis=1))
+    speech = np.flatnonzero(rms > max(.0009, float(np.quantile(rms, .9)) * .032))
+    gaps = np.flatnonzero(np.diff(speech) >= 20)
+    if len(gaps) != 1:
+        return pcm
+    gap = gaps[0]
+    if gap + 1 < 32 or len(speech) - gap - 1 < 32 or speech[gap+1] - speech[gap] > 33:
+        return pcm
+    # 每侧保留 80 毫秒缓冲区。只裁安静的中部，送出的最终波形仍需通过完整校读。
+    a, b = (speech[gap] + 9) * width, (speech[gap+1] - 8) * width
+    result = np.concatenate((pcm[:a], pcm[b:]))
+    result[a-width:a] *= np.linspace(1., 0., width)
+    result[a:a+width] *= np.linspace(0., 1., width)
+    return result
+
+
+def short_openings(mood, readings):
+    """在独立短句上选出的前三次读法。第二个值是预置的静音帧数。"""
+    if mood == "quiet" and any(p.startswith("m") for p in readings):
+        # 轻鼻音前留两帧静音，避免字头听成「我」或整个漏掉。
+        return ((2807, 2), (1225, 0), (1729, 1))
+    if mood == "tender" and any(p.startswith("l") for p in readings):
+        return ((2807, 0), (1225, 0), (1729, 1))
+    if mood in ("quiet", "tender", "shy"):
+        return ((1225, 0), (2807, 0), (1729, 1))
+    return ((1729, 1), (2807, 0), (8521, 0))
 
 
 def soften_onset(pcm, readings, np):
@@ -330,8 +418,9 @@ def align_pauses(text, expression, gaps, count):
 
 
 def finish(pcm, expression, np, *, linked=False, more=False, continuation=False, fifth=False, sixth=False,
-           seventh=False, eighth=False, text=""):
+           seventh=False, eighth=False, ninth=False, text=""):
     """保留气口、压缩过长的静默、轻柔起落。保留原始音高。"""
+    eighth = eighth or ninth
     seventh = seventh or eighth
     sixth = sixth or seventh
     fifth = fifth or sixth
@@ -376,7 +465,7 @@ def finish(pcm, expression, np, *, linked=False, more=False, continuation=False,
         rms = np.sqrt((blocks * blocks).mean(axis=1) + 1e-10)
         if fifth:
             return contour(x, rms, reference, expression, np, more=more, continuation=continuation,
-                           sixth=sixth, seventh=seventh, eighth=eighth, text=text)
+                           sixth=sixth, seventh=seventh, eighth=eighth, ninth=ninth, text=text)
         active = rms[rms > max(.00085, reference * .065)]
         if not len(active):
             raise Unclear()
@@ -548,12 +637,13 @@ class Voice:
         return self.np.concatenate(blocks)
 
     def say(self, text, expression, *, linked=False, more=False, continuation=False, fifth=False, sixth=False,
-            seventh=False, eighth=False, cancel=None):
+            seventh=False, eighth=False, ninth=False, cancel=None):
         start = monotonic()
+        eighth = eighth or ninth
         seventh = seventh or eighth
         try:
             pcm = self._take(text, expression, linked=linked, more=more, continuation=continuation, fifth=fifth,
-                             sixth=sixth, seventh=seventh, eighth=eighth, cancel=cancel)
+                             sixth=sixth, seventh=seventh, eighth=eighth, ninth=ninth, cancel=cancel)
         except Unclear:
             # 只允许一次有界重分。原文未改，每半句和合并的最终波形都须再次通过完整校读。
             if not seventh or not 11 <= len(text) <= 26 or re.search("[A-Za-z]", text) or monotonic()-start > 8:
@@ -566,11 +656,11 @@ class Voice:
             cut = min(boundaries, key=lambda i: abs(2*i - len(text)) - 3 * (text[i-1] in "。！？"))
             a, b = text[:cut], text[cut:].strip()
             left = self._take(a, expression, more=True, continuation=continuation, seventh=True, cancel=cancel,
-                              single=True, eighth=eighth)
+                              single=True, eighth=eighth, ninth=ninth)
             check_stop(cancel)
             right = self._take(b, expression, more=more, continuation=True, seventh=True, cancel=cancel, single=True,
-                               eighth=eighth)
-            wait = pause_ms(a, {"seventh": True, "eighth": eighth, "expression": expression})
+                               eighth=eighth, ninth=ninth)
+            wait = pause_ms(a, {"seventh": True, "eighth": eighth, "ninth": ninth, "expression": expression})
             pcm = self.np.concatenate((left, self.np.zeros(wait * 48, self.np.float32), right))
             check_stop(cancel)
             if len(pcm) > 480000 or not self.check.accepts(text, self.np.pad(pcm, (0, 4800)),
@@ -580,7 +670,7 @@ class Voice:
         return self.downsample(pcm, 2, self.np)
 
     def _take(self, text, expression, *, linked=False, more=False, continuation=False, fifth=False, sixth=False,
-              seventh=False, eighth=False, cancel=None, single=False):
+              seventh=False, eighth=False, ninth=False, cancel=None, single=False):
         # 一整条回复各段沿用同一个主参考和采样设置。校对不通过时，另取同一音色的短参考。
         sixth = sixth or seventh
         fifth = fifth or sixth
@@ -637,17 +727,37 @@ class Voice:
         options = {"cancel": cancel} if cancel is not None else {}
         chunk = 8 if seventh else 12 if sixth else 18
         recovery = seventh and self.calibrated_openings and not mixed and not single
+        openings = ()
         if recovery:
             started = monotonic()
-            variants += ((primary[0], 5423) if mood == "firm" else ("steady", 1225),)
+            if ninth:
+                # 逐字解释名字、读序数和姓名叠字时用专门试过的采样顺序。
+                # 不改写名字或数目，也不增加重试次数，最终波形始终校对原文。
+                if spelling_break(text) != text:
+                    variants = ((primary[0], 8521), variants[1], (primary[0], 2807))
+                elif re.match(r"([一-鿿])\1", text):
+                    variants = ((primary[0], 2807), variants[1], (primary[0], 3107))
+                    lead = ()
+                elif re.search(r"第[一二两三四五六七八九十百千万零]", text):
+                    variants = (variants[0], (primary[0], 8521), variants[2])
+                elif "汐音" not in text and re.fullmatch(r"[一-鿿]{2,6}[。！？]?", text):
+                    openings = short_openings(mood, self.check.readings.get(text[0], ()))
+                    variants = tuple((primary[0], seed) for seed, _ in openings)
+            if openings and mood in ("quiet", "shy", "tender"):
+                variants += (("steady", 2807),)
+            else:
+                variants += ((primary[0], 5423) if mood == "firm" else ("steady", 1225),)
+            if ninth and continuation and len(text) >= 14 and mood in ("quiet", "shy", "tender"):
+                # 轻声长句连续两次校读不过，先试同一声音的稳定参考，避免慢机在第四次前耗尽预算。
+                variants = (*variants[:2], variants[3], variants[2])
         for attempt, (key, seed) in enumerate(variants[:1] if single else variants):
             try:
                 check_stop(cancel)
                 prompt = text
-                if recovery and attempt == 1:
+                if recovery and attempt == 1 and not openings:
                     prompt = spelling_break(text)
                     if prompt != text:
-                        seed = 1729
+                        seed = 3107 if ninth else 1729
                     elif eighth and len(text) < 26 and re.match(r"([一-鿿])\1", text):
                         # 叠字开头容易被听成单字。只在首次失败后给原文增加一点起音余量。
                         prompt, seed = "…" + text, 1729
@@ -661,9 +771,12 @@ class Voice:
                     # 仍读原字，换回同一音色的稳定短参考。跨句或送气辅音起头时留出起音余量。
                     aspirated = any(p.startswith(("p", "t", "k", "c", "q"))
                                     for p in self.check.readings.get(text[0], ()))
-                    if len(text) < 26 and (aspirated or continuation and re.search("[。！？].", text)):
+                    if not openings and len(text) < 26 and (aspirated or continuation and re.search("[。！？].", text)):
                         prompt = "…" + text
-                if attempt and len(lead) == 1:
+                if openings:
+                    pad = openings[attempt][1] if attempt < len(openings) else 0
+                    lead = self.np.asarray(NAME_LEAD[:1] * pad, dtype=self.np.int32) if pad else ()
+                elif attempt and len(lead) == 1:
                     lead = ()  # 重试恢复无预置静音的采样条件。
                 if sixth and self.overlap:
                     wave = self.overlap_decode(prompt, key, seed, lead, cancel, chunk=chunk)
@@ -677,12 +790,14 @@ class Voice:
                     check_stop(cancel)
                     pcm = finish(wave, expression, self.np, linked=linked, more=more,
                                  continuation=continuation, fifth=fifth, sixth=sixth, seventh=seventh,
-                                 eighth=eighth, text=marks)
+                                 eighth=eighth, ninth=ninth, text=marks)
                     if len(pcm) == previous:
                         break
                     previous = len(pcm)
                     if fifth and not mixed and len(lead) <= 1:
                         soften_onset(pcm, self.check.readings.get(text[0], ()), self.np)
+                    if ninth and not mixed:
+                        pcm = short_pause(pcm, punctuation, self.np)
                     # 中文校对器在句尾需要右侧上下文，补的静音不进播放、不计入混排时长。
                     scan = self.np.pad(pcm, (0, 4800)) if fifth and not mixed else pcm
                     checks = {"strict": True, "anchored": True} if fifth else {"strict": True} if linked else {}
@@ -771,7 +886,7 @@ def main():
         root = Path(sys.argv[1]).resolve(strict=True)
         # Windows 加载本机依赖时会检查文件描述符，先读管道可能阻塞动态库初始化。
         engine = load(root)
-        take = incoming() if root.name in (SIXTH, SEVENTH, EIGHTH) else ordinary
+        take = incoming() if root.name in (SIXTH, SEVENTH, EIGHTH, NINTH) else ordinary
         while True:
             if sys.platform == "linux":
                 signal.alarm(IDLE_SECONDS)
@@ -785,7 +900,8 @@ def main():
                 data = render(engine, request["text"], request["expression"], linked=bool(request.get("linked")),
                               more=bool(request.get("more")), continuation=bool(request.get("continuation")),
                               fifth=bool(request.get("fifth")), sixth=bool(request.get("sixth")),
-                              seventh=bool(request.get("seventh")), eighth=root.name == EIGHTH, cancel=cancel)
+                              seventh=bool(request.get("seventh")), eighth=root.name == EIGHTH,
+                              ninth=root.name == NINTH, cancel=cancel)
             except Unclear:
                 data = b"skip"
             except VoiceInterrupted:

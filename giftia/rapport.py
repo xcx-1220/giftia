@@ -11,6 +11,7 @@ from pathlib import Path
 
 from . import semantic
 from .attunement import CRITICAL, DELICATE, DIRECT, PRACTICAL
+from .ordinary import NOTICE
 
 LABELS = ("repair", "floor", "wry", "wink", "spark", "plain", "choose", "pass")
 PREVIOUS = tuple(
@@ -254,6 +255,7 @@ def prefer(scene, triple, option, original):
 
 # 这些短提示给当轮留出一个动作，不提供可以照抄的对白、搭档经历或情绪结论。
 CUES = {
+    **NOTICE,
     "repair": "他把话重新说清了。先信这一次。刚才听反了就坦白认一下，轻轻接住新意思。别说早就知道，也不用替他解释上一句。",
     "floor": "话到一半。像听人说话时点点头那样，只应一声，不猜下文。",
     "wry": "前面发生的事依然可惜。这句里那点自嘲可以一起接。对准倒霉的事，别笑他，别说他在逞强。",
@@ -316,6 +318,7 @@ def refine(
         CALLING,
         HERE,
         NEW_TOPIC,
+        OTHER_FLOOR,
         REVEAL,
         SENSITIVE,
         TASK,
@@ -348,6 +351,10 @@ def refine(
     from .phrasing import meaning, was_wrong
     fact = meaning(line)
     pairs = adjacent(recent, now, state, owner)
+    if not fact and not (PUSH.search(line) or WISHFUL.search(line)):
+        from .ordinary import notice
+        if move := notice(line, user, decision, beat, shift, pairs):
+            return move
     if not pairs:
         if fact:
             return Shift("sincere", tone="repair")
@@ -448,11 +455,12 @@ def refine(
             and not re.search(r"打完了|没事了|说完了|先走|就这样", line)
         ):
             refs = []
-            for start, answer, key in pairs:
+            for start, answer, key in pairs[:3]:
                 if (
                     len(answer) > 18
                     or ASK.search(answer)
                     or NEW_TOPIC.search(start)
+                    or OTHER_FLOOR.search(start)
                     or TASK.search(start)
                     or LITERAL.search(start)
                     or SENSITIVE.search(start)
@@ -489,6 +497,7 @@ def refine(
         return shift
     if (
         tag == "floor"
+        and not OTHER_FLOOR.search(prev)
         and SUSPEND.search(prev)
         and HALF.search(line)
         and not REVEAL.search(line)
@@ -616,6 +625,7 @@ def unsupported(text, reply):
 
 
 SCENE = {
+    "everyday": "plain",
     "call": "plain",
     "here": "plain",
     "hold": "floor",
@@ -714,12 +724,24 @@ def finish(hub, text, reply):
         if len(rows) == 2:
             left, own = (rows[i]["content"] for i in shift.sources[:2])
     triple = (left, own, text)
+    if shift.kind == "everyday" and shift.tone in NOTICE:
+        from .ordinary import grounded
+        body = grounded(triple, body, shift.tone)
+        if body != reply.strip():
+            reply = body
+            hub.last_revision = "on_screen"
 
     def select(line, reason):
         hub.last_revision = reason
         return line
 
     from . import phrasing
+    if shift.kind == "hold" and shift.tone == "serial":
+        # 只挡掉明显越过话头的输出。不要求每次都用相同的应声。
+        from .ordinary import BACKCHANNEL
+        if len(body) > 12 or not BACKCHANNEL.fullmatch(body) or re.search(r"继续|快说|快讲|说完了|[我你]猜", body):
+            return select("嗯。" if not own.startswith("嗯") else "我听着呢。", "keep_floor")
+        return reply
     if scene == "repair" and shift.kind in ("clarify", "sincere"):
         fact = phrasing.meaning(text)
         if fact and (candidate := phrasing.correction(
@@ -765,13 +787,15 @@ def finish(hub, text, reply):
         return select(
             "嗯。" if not own.startswith("嗯") else "我听着呢。", "keep_floor"
         )
+    # 句末应声不等于预知。前半句若有读心、听反或提前下结论，仍照常核对。
+    claim = re.sub(r"[，,。]我知道[了的。 ]*$", "", body)
     if (
         scene == "repair"
         and shift.kind in ("clarify", "sincere")
         and (
             LEADIN.search(body)
-            or FALSE_CONFIDENCE.search(body)
-            or MINDREAD.search(body)
+            or FALSE_CONFIDENCE.search(claim)
+            or MINDREAD.search(claim)
             or slipped_past(shift, text, body)
         )
         and not re.search(
@@ -817,6 +841,11 @@ def finish(hub, text, reply):
     ):
         return reply
     parts = SPLIT.split(body)
+    if shift.kind == "everyday" and shift.tone in NOTICE:
+        from .ordinary import keep_prefix
+        chosen = keep_prefix(triple, parts)
+        if chosen is not None:
+            return select(chosen, "enough") if chosen != body else reply
     if shortened := phrasing.trim(scene, triple, parts):
         return select(shortened, "leave_space")
     if not 2 <= len(parts) <= 4:

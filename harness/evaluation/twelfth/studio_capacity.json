@@ -1,0 +1,444 @@
+{
+  "synthetic": true,
+  "externalCalls": 0,
+  "previousCommit": "2f78d29ce09c",
+  "projectedReadMarks": true,
+  "order": [
+    [
+      "eleven",
+      "twelve"
+    ],
+    [
+      "twelve",
+      "eleven"
+    ]
+  ],
+  "empty": {
+    "eleven": {
+      "turns": 48,
+      "medianMs": 26.67,
+      "p95Ms": 32.09,
+      "firstMs": [
+        180.58,
+        166.03
+      ],
+      "laterMedianMs": 26.31,
+      "laterP95Ms": 30.66,
+      "laterMaxMs": 32.09,
+      "cpuMsPerTurn": 29.95,
+      "roomPythonPeak": 76030,
+      "runs": [
+        {
+          "encoder": "bge-small-zh-v1.5-q8-r1",
+          "encoderWarmupMs": 541.39,
+          "books": 0,
+          "pages": 0,
+          "chatMs": [
+            180.58,
+            29.18,
+            27.23,
+            20.81,
+            26.5,
+            28.62,
+            26.94,
+            26.84,
+            28.17,
+            24.23,
+            29.94,
+            32.09,
+            30.34,
+            27.88,
+            29.46,
+            23.23,
+            29.63,
+            31.29,
+            29.91,
+            29.25,
+            29.68,
+            23.28,
+            30.66,
+            28.56
+          ],
+          "cpuMsPerTurn": 32.55,
+          "roomPythonPeak": 76030,
+          "auth": {
+            "maxPerChat": 5,
+            "open": 1,
+            "view": 5,
+            "room": 7
+          },
+          "bytes": {
+            "stored": 0,
+            "compact": 446,
+            "room": 301
+          }
+        },
+        {
+          "encoder": "bge-small-zh-v1.5-q8-r1",
+          "encoderWarmupMs": 427.52,
+          "books": 0,
+          "pages": 0,
+          "chatMs": [
+            166.03,
+            24.74,
+            25.23,
+            19.78,
+            26.04,
+            25.16,
+            27.46,
+            27.66,
+            25.43,
+            19.59,
+            25.54,
+            24.94,
+            25.86,
+            26.12,
+            24.82,
+            20.48,
+            25.27,
+            25.39,
+            25.92,
+            25.88,
+            27.07,
+            20.03,
+            26.87,
+            26.07
+          ],
+          "cpuMsPerTurn": 27.34,
+          "roomPythonPeak": 76030,
+          "auth": {
+            "maxPerChat": 5,
+            "open": 1,
+            "view": 5,
+            "room": 7
+          },
+          "bytes": {
+            "stored": 0,
+            "compact": 446,
+            "room": 301
+          }
+        }
+      ]
+    },
+    "twelve": {
+      "turns": 48,
+      "medianMs": 22.91,
+      "p95Ms": 31.22,
+      "firstMs": [
+        192.09,
+        182.65
+      ],
+      "laterMedianMs": 22.76,
+      "laterP95Ms": 29.72,
+      "laterMaxMs": 31.22,
+      "cpuMsPerTurn": 29.3,
+      "roomPythonPeak": 79878,
+      "runs": [
+        {
+          "encoder": "bge-small-zh-v1.5-q8-r1",
+          "encoderWarmupMs": 456.54,
+          "books": 0,
+          "pages": 0,
+          "chatMs": [
+            192.09,
+            21.9,
+            23.31,
+            24.94,
+            29.36,
+            22.95,
+            20.9,
+            22.65,
+            21.82,
+            23.74,
+            28.82,
+            23.16,
+            23.66,
+            29.72,
+            22.87,
+            24.86,
+            30.79,
+            23.89,
+            24.16,
+            24.73,
+            22.53,
+            23.96,
+            31.22,
+            23.65
+          ],
+          "cpuMsPerTurn": 31.25,
+          "roomPythonPeak": 79878,
+          "auth": {
+            "maxPerChat": 5,
+            "open": 1,
+            "view": 5,
+            "room": 7
+          },
+          "bytes": {
+            "stored": 0,
+            "compact": 461,
+            "room": 316
+          }
+        },
+        {
+          "encoder": "bge-small-zh-v1.5-q8-r1",
+          "encoderWarmupMs": 438.83,
+          "books": 0,
+          "pages": 0,
+          "chatMs": [
+            182.65,
+            21.28,
+            21.57,
+            26.21,
+            26.99,
+            21.47,
+            19.14,
+            19.3,
+            20.32,
+            22.46,
+            25.34,
+            21.24,
+            19.7,
+            20.94,
+            20.34,
+            21.04,
+            26.88,
+            21.0,
+            20.26,
+            20.48,
+            20.42,
+            21.04,
+            26.66,
+            20.67
+          ],
+          "cpuMsPerTurn": 27.34,
+          "roomPythonPeak": 79878,
+          "auth": {
+            "maxPerChat": 5,
+            "open": 1,
+            "view": 5,
+            "room": 7
+          },
+          "bytes": {
+            "stored": 0,
+            "compact": 461,
+            "room": 316
+          }
+        }
+      ]
+    }
+  },
+  "full": {
+    "eleven": {
+      "turns": 48,
+      "medianMs": 52.8,
+      "p95Ms": 148.88,
+      "firstMs": [
+        199.15,
+        198.61
+      ],
+      "laterMedianMs": 52.49,
+      "laterP95Ms": 60.34,
+      "laterMaxMs": 148.88,
+      "cpuMsPerTurn": 56.31,
+      "roomPythonPeak": 8179575,
+      "runs": [
+        {
+          "encoder": "bge-small-zh-v1.5-q8-r1",
+          "encoderWarmupMs": 460.42,
+          "books": 12,
+          "pages": 756,
+          "chatMs": [
+            199.15,
+            52.21,
+            51.08,
+            46.01,
+            50.78,
+            54.7,
+            54.62,
+            57.18,
+            148.88,
+            48.68,
+            61.94,
+            52.77,
+            55.1,
+            56.53,
+            54.59,
+            48.83,
+            52.98,
+            54.94,
+            49.26,
+            49.96,
+            52.83,
+            45.49,
+            59.11,
+            60.34
+          ],
+          "cpuMsPerTurn": 56.64,
+          "roomPythonPeak": 8179575,
+          "auth": {
+            "maxPerChat": 5,
+            "open": 1,
+            "view": 5,
+            "room": 7
+          },
+          "bytes": {
+            "stored": 2092379,
+            "compact": 2054127,
+            "room": 934
+          }
+        },
+        {
+          "encoder": "bge-small-zh-v1.5-q8-r1",
+          "encoderWarmupMs": 448.26,
+          "books": 12,
+          "pages": 756,
+          "chatMs": [
+            198.61,
+            52.14,
+            56.48,
+            46.3,
+            50.65,
+            55.04,
+            51.24,
+            54.85,
+            54.09,
+            48.45,
+            57.04,
+            55.66,
+            53.2,
+            50.73,
+            50.49,
+            45.08,
+            50.42,
+            52.85,
+            47.95,
+            48.99,
+            50.45,
+            46.54,
+            51.2,
+            56.42
+          ],
+          "cpuMsPerTurn": 55.99,
+          "roomPythonPeak": 8179575,
+          "auth": {
+            "maxPerChat": 5,
+            "open": 1,
+            "view": 5,
+            "room": 7
+          },
+          "bytes": {
+            "stored": 2092379,
+            "compact": 2054127,
+            "room": 934
+          }
+        }
+      ]
+    },
+    "twelve": {
+      "turns": 48,
+      "medianMs": 46.91,
+      "p95Ms": 54.92,
+      "firstMs": [
+        204.25,
+        222.67
+      ],
+      "laterMedianMs": 46.87,
+      "laterP95Ms": 54.54,
+      "laterMaxMs": 54.92,
+      "cpuMsPerTurn": 50.45,
+      "roomPythonPeak": 8176303,
+      "runs": [
+        {
+          "encoder": "bge-small-zh-v1.5-q8-r1",
+          "encoderWarmupMs": 461.61,
+          "books": 12,
+          "pages": 756,
+          "chatMs": [
+            204.25,
+            44.34,
+            43.5,
+            46.9,
+            53.3,
+            47.32,
+            44.3,
+            46.03,
+            47.48,
+            52.59,
+            54.64,
+            48.5,
+            45.89,
+            44.38,
+            46.05,
+            49.09,
+            50.23,
+            43.83,
+            41.51,
+            42.82,
+            42.89,
+            48.14,
+            54.54,
+            49.43
+          ],
+          "cpuMsPerTurn": 49.48,
+          "roomPythonPeak": 8176303,
+          "auth": {
+            "maxPerChat": 5,
+            "open": 1,
+            "view": 5,
+            "room": 7
+          },
+          "bytes": {
+            "stored": 2092379,
+            "compact": 2054670,
+            "room": 949
+          }
+        },
+        {
+          "encoder": "bge-small-zh-v1.5-q8-r1",
+          "encoderWarmupMs": 441.73,
+          "books": 12,
+          "pages": 756,
+          "chatMs": [
+            222.67,
+            48.07,
+            44.09,
+            47.46,
+            50.6,
+            44.19,
+            42.25,
+            43.82,
+            42.45,
+            49.03,
+            49.03,
+            45.86,
+            46.47,
+            46.36,
+            44.86,
+            49.69,
+            54.92,
+            46.84,
+            45.54,
+            47.66,
+            45.41,
+            49.68,
+            53.13,
+            46.93
+          ],
+          "cpuMsPerTurn": 51.43,
+          "roomPythonPeak": 8176303,
+          "auth": {
+            "maxPerChat": 5,
+            "open": 1,
+            "view": 5,
+            "room": 7
+          },
+          "bytes": {
+            "stored": 2092379,
+            "compact": 2054670,
+            "room": 949
+          }
+        }
+      ]
+    }
+  }
+}

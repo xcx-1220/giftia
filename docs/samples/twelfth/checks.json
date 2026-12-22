@@ -1,0 +1,356 @@
+{
+  "date": "2026-12-22",
+  "environment": "Windows, Edge via Playwright CLI, loopback-only synthetic room, no service worker or device audio",
+  "total": 543,
+  "previous": {
+    "verify_eighth_browser.js": {
+      "status": "PASS",
+      "checks": 75,
+      "gapMs": 58
+    },
+    "verify_ninth_browser.js": {
+      "status": "PASS",
+      "checks": 71,
+      "handSamples": [
+        23,
+        16,
+        24
+      ],
+      "gapMs": 63,
+      "voiceJobs": 6
+    },
+    "verify_tenth_browser.js": {
+      "status": "PASS",
+      "checks": 96,
+      "movement": {
+        "head-rig": 10,
+        "neck-rig": 21,
+        "brow-rig": 7,
+        "ear-rig": 18,
+        "pupils": 3,
+        "collar-rig": 24,
+        "lock-west": 21,
+        "lock-west-tip": 20,
+        "lock-east": 22,
+        "lock-east-tip": 21,
+        "left-brace": 14,
+        "right-brace": 21,
+        "left-joint": 16,
+        "right-joint": 25,
+        "flyaway-east": 27,
+        "page-edge": 23
+      },
+      "timing": [
+        [
+          514,
+          "true"
+        ],
+        [
+          1553,
+          "false"
+        ]
+      ],
+      "gapMs": 183,
+      "edits": 18
+    },
+    "verify_tenth_privacy.js": {
+      "status": "PASS",
+      "checks": 29,
+      "contexts": 2,
+      "offlineScreenshot": "offline-390.png"
+    },
+    "verify_tenth_samples.js": {
+      "status": "PASS",
+      "checks": 63
+    },
+    "verify_eleventh_browser.js": {
+      "status": "PASS",
+      "checks": 101,
+      "eyeLeadMs": 179,
+      "voiceFile": "xiyin-wanxi.wav",
+      "audioMs": {
+        "events": [
+          "stop",
+          "paused",
+          "read",
+          "playing"
+        ],
+        "stopToPause": 0,
+        "nextReadToPlaying": 19,
+        "stopToNextPlaying": 85
+      },
+      "studioWrites": 7
+    }
+  },
+  "current": {
+    "verify_twelfth_browser.js": {
+      "status": "PASS",
+      "checks": [
+        "brief call moves gaze before the neck and fingertip, without lowering",
+        "returns to the saved point without a second turn",
+        "index stays between pages, the lower edge ends on the table, no page overlap",
+        "contact retained in spring",
+        "contact retained in night",
+        "contact retained in tide",
+        "phone chat controls remain usable",
+        "switch stops the live head, hand, book and weather",
+        "system reduced motion",
+        "low battery",
+        "data saving mode",
+        "a call during the turn settles the loose sheet first",
+        "reversing the lift keeps the page pocket connected and the board above the desk",
+        "withdrawn sheet releases the old mark and label",
+        "desk 390×844",
+        "desk 320×568",
+        "desk 844×390",
+        "desk 568×320",
+        "desk 1366×850",
+        "desk 683×425",
+        "desk 768×768",
+        "the room loads no studio, narration or reading progress",
+        "twofold mobile zoom leaves the return control within the viewport",
+        "question and draft resolve to every live source",
+        "motion sleeps behind the note",
+        "the note opens with keyboard access to its sources in forced colours",
+        "source opens the authorized page",
+        "opening sources, notes and drafts is read only",
+        "matching id alone cannot open a replacement question",
+        "out-of-bounds source drops its dependent note",
+        "a draft is plain text, including markup",
+        "independent peek and recheck chronology",
+        "closing advance reading asks before removing visits",
+        "two windows reject a late studio and clear the consent history",
+        "withdrawal remains available during a pause",
+        "only explicitly consented, versioned changes are sent",
+        "the peek does not change either bookmark or common progress",
+        "pausing discovery hides visits without blocking withdrawal",
+        "narrow original text fallback for weave",
+        "uses the exact four thread colours",
+        "the sticky header clears the weave focus after rotation",
+        "narrow original text fallback for melody",
+        "the whole note score is silent, with no numbered edition controls",
+        "the sticky header clears the melody focus after rotation",
+        "narrow original text fallback for nonogram",
+        "only the nonogram clues, no hidden solution",
+        "local keyboard-only puzzle trial",
+        "the sticky header clears the nonogram focus after rotation",
+        "viewing the craft samples creates no studio events",
+        "two objects 320×568",
+        "two objects 390×844",
+        "two objects 568×320",
+        "two objects 844×390",
+        "two objects 1366×850",
+        "revoked sources leave no old question on the desk",
+        "draft survives room navigation",
+        "failed illustration still has an accessible reading path",
+        "chat remains available without microphone access",
+        "guest view receives no prior private note, source or permission"
+      ],
+      "screens": [
+        "reading",
+        "marked",
+        "resumed",
+        "supported",
+        "supported-spring",
+        "supported-night",
+        "conversation-390",
+        "quiet-390",
+        "desk-390",
+        "desk-320",
+        "desk-844",
+        "desk-1366",
+        "question",
+        "visits",
+        "peek",
+        "note-weave",
+        "note-melody",
+        "note-nonogram",
+        "pair-320",
+        "pair-844"
+      ],
+      "short": {
+        "eye": 2631,
+        "head": 2829,
+        "hand": 2765,
+        "touching": true,
+        "clearance": null,
+        "overlap": 0
+      },
+      "long": {
+        "eye": 7914,
+        "head": 8080,
+        "hand": 8048,
+        "tilt": 8348,
+        "touching": true,
+        "clearance": 2,
+        "overlap": 0
+      },
+      "contact": {
+        "samples": 88,
+        "misses": 0,
+        "below": 0
+      },
+      "studioWrites": 4
+    },
+    "verify_twelfth_music.js": {
+      "status": "PASS",
+      "checks": [
+        "looking at the score does nothing",
+        "stopped opening offers nothing",
+        "a suspended audio clock cannot pass the end",
+        "a different edition cancels playback",
+        "no claim at the start, version 1",
+        "all real oscillators ended and context released, version 1",
+        "neither telemetry nor draft before the optional action, version 1",
+        "four bars append to the existing draft without sending",
+        "revision change retracts only the unedited suggestion",
+        "no claim at the start, version 2",
+        "all real oscillators ended and context released, version 2",
+        "neither telemetry nor draft before the optional action, version 2",
+        "whole second draft, exact title and version, no automatic send",
+        "a personal edit belongs to the partner",
+        "an untrusted programmatic click cannot create the offer",
+        "a single comparison bar cannot be described as an entire opening",
+        "withdrawal releases the audio and the old score"
+      ],
+      "posts": 0,
+      "graphs": 8
+    },
+    "verify_twelfth_playback.js": {
+      "status": "PASS",
+      "checks": [
+        "default and opt-in selection",
+        "a single player decodes the second part during the server gap",
+        "one gain adjustment, no pitch reset or microphone",
+        "ordinary breaths do not reannounce preparation to screen readers",
+        "mouth follows the live playhead after the known attack",
+        "one private token for both parts, no arbitrary speech or stop on natural completion",
+        "stopped before the first byte, late result cannot play",
+        "audible segment stops synchronously and releases the clip",
+        "old prefetch cannot replace replay of the same id",
+        "stopping in a breath leaves the next decoded part silent",
+        "a long wait is announced and can be cancelled",
+        "same id with corrected content loses the prior rendition and progress",
+        "unconfirmed pronunciation leaves a working composer",
+        "muting an unanswered turn prevents it from starting after opt-in returns",
+        "a genuinely new reply remains eligible when delivered alongside a revision",
+        "mic only opens after consent",
+        "explicit microphone consent prepares the chosen voice",
+        "uncertain assent waits in silence",
+        "spoken correction stops old sound, goes to review, and is never auto-sent",
+        "closing releases every generated input track",
+        "quiet companion cancels playback",
+        "service withdrawal stops without substituting another voice",
+        "the saved candidate returns without autoplay",
+        "a revision alone cancels the player, progress and late prefetch via the normal poll",
+        "the same text cannot restart a decoded segment after withdrawal during a pause",
+        "a real second-tab turn revoking an address invalidates an unchanged old reply on this page",
+        "mute in a second tab stops the current player",
+        "device mute survives a reload",
+        "offline and reconnect do not resume an old voice",
+        "speaker can be stopped when the portrait fails",
+        "switching roles drops the private queue and all old controls",
+        "the final stop is scoped to the original conversation"
+      ],
+      "metrics": {
+        "gapMs": 365,
+        "preparedMs": 3,
+        "stopToPausedMs": 0
+      },
+      "stops": 17
+    }
+  },
+  "geometryStudy": {
+    "status": "PASS",
+    "geometry": {
+      "frames": 241,
+      "handSamplesPerBone": 25,
+      "bookDesk": 0,
+      "fingerDesk": 16,
+      "fingerLeaf": 0,
+      "maxBoneError": 0,
+      "maxPadError": 0,
+      "fixedGripFirstCollision": 89.15,
+      "steps": [
+        {
+          "pitch": 22,
+          "regrip": 0,
+          "minFingerY": 259.67,
+          "lockedMinFingerY": 259.67,
+          "projectedSpineTop": [
+            730,
+            865.75
+          ],
+          "projectedWristShift": 0,
+          "wristTravel": 0,
+          "padTravel": 0
+        },
+        {
+          "pitch": 35,
+          "regrip": 0,
+          "minFingerY": 260.44,
+          "lockedMinFingerY": 260.44,
+          "projectedSpineTop": [
+            730,
+            910.71
+          ],
+          "projectedWristShift": 21.4,
+          "wristTravel": 89.52,
+          "padTravel": 105.92
+        },
+        {
+          "pitch": 58,
+          "regrip": 45.7,
+          "minFingerY": 211.56,
+          "lockedMinFingerY": 199.41,
+          "projectedSpineTop": [
+            730,
+            1018.5
+          ],
+          "projectedWristShift": 81.45,
+          "wristTravel": 222.47,
+          "padTravel": 284.21
+        },
+        {
+          "pitch": 90,
+          "regrip": 80,
+          "minFingerY": 16,
+          "lockedMinFingerY": -7,
+          "projectedSpineTop": [
+            730,
+            1198.86
+          ],
+          "projectedWristShift": 260.38,
+          "wristTravel": 381.79,
+          "padTravel": 495.21
+        }
+      ]
+    },
+    "steps": [
+      {
+        "degrees": 22,
+        "warning": false
+      },
+      {
+        "degrees": 35,
+        "warning": false
+      },
+      {
+        "degrees": 58,
+        "warning": false
+      },
+      {
+        "degrees": 90,
+        "warning": true
+      },
+      {
+        "degrees": 35,
+        "warning": false
+      },
+      {
+        "degrees": 22,
+        "warning": false
+      }
+    ]
+  }
+}

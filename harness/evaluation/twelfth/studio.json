@@ -1,0 +1,2106 @@
+{
+  "seed": 123,
+  "synthetic": true,
+  "externalCalls": 0,
+  "upgrade": {
+    "baseline": "2f78d29ce09c",
+    "programs": [
+      11,
+      12,
+      11,
+      12,
+      11,
+      12
+    ],
+    "initialDays": 128,
+    "finalDay": 144,
+    "priorSteps": 35,
+    "priorHistory": "e523866ef07e99c110772f8386a48b1b",
+    "preservedHobbies": 6,
+    "sameScope": true,
+    "preservedNewMessage": true,
+    "stopRule": {
+      "nonogram": "pause"
+    },
+    "v11Edit": {
+      "bookmark": 2,
+      "newBook": true,
+      "disabledSourceHidWork": true
+    },
+    "restoredWhenAllowed": true,
+    "v12GrantStayedRevoked": true,
+    "spokenAfterRevoke": {
+      "trial": false,
+      "inquiry": false
+    },
+    "afterV11AbandonResume": {
+      "originalBook": true,
+      "stage": "想查一查",
+      "work": ""
+    }
+  },
+  "baseline": {
+    "eleven": {
+      "progress": [
+        {
+          "title": "月台的怀表",
+          "read": 3,
+          "partner": 0,
+          "discussed": 0,
+          "personal": []
+        },
+        {
+          "title": "旧货铺",
+          "read": 3,
+          "partner": 0,
+          "discussed": 0,
+          "personal": []
+        }
+      ],
+      "lines": [
+        {
+          "prompt": "我回来啦。",
+          "action": "",
+          "cue": "",
+          "delivered": "嗯。"
+        },
+        {
+          "prompt": "今天的事忙完啦，咱们随便聊聊。",
+          "action": "",
+          "cue": "",
+          "delivered": "嗯。"
+        },
+        {
+          "prompt": "你喜欢推理小说吗？",
+          "action": "reading",
+          "cue": "挑一个念头说清楚。只按已经读过的段落回答。读到《页边的海》第1段，共3段。原文片段「每页边上都多了一条铅笔画的小鱼，鱼头总是朝着翻页的方向。」这是你对这一段的想法「我想顺着小鱼翻过去，看看它要游到哪里。」",
+          "delivered": "嗯。"
+        },
+        {
+          "prompt": "那是你没有耐心吧。",
+          "action": "",
+          "cue": "",
+          "delivered": "嗯。"
+        },
+        {
+          "prompt": "好困，晚安。",
+          "action": "",
+          "cue": "",
+          "delivered": "嗯。"
+        }
+      ]
+    },
+    "twelveDefault": {
+      "progress": [
+        {
+          "title": "月台的怀表",
+          "read": 3,
+          "partner": 0,
+          "discussed": 0,
+          "personal": []
+        },
+        {
+          "title": "旧货铺",
+          "read": 3,
+          "partner": 0,
+          "discussed": 0,
+          "personal": []
+        }
+      ],
+      "lines": [
+        {
+          "prompt": "我回来啦。",
+          "action": "",
+          "cue": "",
+          "delivered": "嗯。"
+        },
+        {
+          "prompt": "今天的事忙完啦，咱们随便聊聊。",
+          "action": "",
+          "cue": "",
+          "delivered": "嗯。"
+        },
+        {
+          "prompt": "你喜欢推理小说吗？",
+          "action": "reading_trial",
+          "cue": "说自己的读法。可以直接说「要说喜不喜欢，我还拿不准呢。」只调整停顿和语气。别另加书名、剧情、进度、搭档的动作或新结论。",
+          "delivered": "要说喜不喜欢，我还拿不准呢。"
+        },
+        {
+          "prompt": "那是你没有耐心吧。",
+          "action": "",
+          "cue": "",
+          "delivered": "嗯。"
+        },
+        {
+          "prompt": "好困，晚安。",
+          "action": "",
+          "cue": "",
+          "delivered": "嗯。"
+        }
+      ]
+    },
+    "twelveWithGrant": {
+      "progress": [
+        {
+          "title": "月台的怀表",
+          "read": 2,
+          "partner": 0,
+          "discussed": 0,
+          "personal": [
+            {
+              "kind": "peek",
+              "at": "2026-12-21T15:00:00",
+              "page": 3,
+              "from": 1,
+              "note": "先翻到了末页。书签留在原处。"
+            },
+            {
+              "kind": "check",
+              "at": "2026-12-22T15:00:00",
+              "page": 1,
+              "from": 1,
+              "note": "读过末页，又回来找了一处前后都出现过的细节。"
+            }
+          ]
+        },
+        {
+          "title": "旧货铺",
+          "read": 1,
+          "partner": 0,
+          "discussed": 0,
+          "personal": [
+            {
+              "kind": "peek",
+              "at": "2026-12-24T15:00:00",
+              "page": 3,
+              "from": 1,
+              "note": "先翻到了末页。书签留在原处。"
+            },
+            {
+              "kind": "check",
+              "at": "2026-12-25T15:00:00",
+              "page": 1,
+              "from": 1,
+              "note": "读过末页，又回来找了一处前后都出现过的细节。"
+            }
+          ]
+        }
+      ],
+      "lines": [
+        {
+          "prompt": "我回来啦。",
+          "action": "",
+          "cue": "",
+          "delivered": "嗯。"
+        },
+        {
+          "prompt": "今天的事忙完啦，咱们随便聊聊。",
+          "action": "reading_trial",
+          "cue": "说自己的读法。可以直接说「我好像有点矛盾。看推理故事，有几回先翻到最后，翻完又跑回去找线索。」只调整停顿和语气。别另加书名、剧情、进度、搭档的动作或新结论。",
+          "delivered": "我好像有点矛盾。看推理故事，有几回先翻到最后，翻完又跑回去找线索。"
+        },
+        {
+          "prompt": "你喜欢推理小说吗？",
+          "action": "reading_trial",
+          "cue": "说自己的读法。可以直接说「我翻到最后了，还往前翻，想看看线索藏在哪儿。也许我喜欢的就是找这一笔。」只调整停顿和语气。别另加书名、剧情、进度、搭档的动作或新结论。",
+          "delivered": "我翻到最后了，还往前翻，想看看线索藏在哪儿。也许我喜欢的就是找这一笔。"
+        },
+        {
+          "prompt": "那是你没有耐心吧。",
+          "action": "reading_trial",
+          "cue": "说自己的读法。可以直接说「……也有可能。可都翻到末页了，我还跑回去找线索。这也算没耐心吗？」只调整停顿和语气。别另加书名、剧情、进度、搭档的动作或新结论。",
+          "delivered": "……也有可能。可都翻到末页了，我还跑回去找线索。这也算没耐心吗？"
+        },
+        {
+          "prompt": "好困，晚安。",
+          "action": "",
+          "cue": "",
+          "delivered": "嗯。"
+        }
+      ]
+    }
+  },
+  "story": {
+    "opening": [
+      {
+        "prompt": "我回来啦。",
+        "action": "",
+        "delivered": "嗯。"
+      },
+      {
+        "prompt": "今天的事忙完啦，咱们随便聊聊。",
+        "action": "reading_trial",
+        "delivered": "我好像有点矛盾。看推理故事，有几回先翻到最后，翻完又跑回去找线索。"
+      },
+      {
+        "prompt": "诶？你前段时间不是还挺喜欢的吗？",
+        "action": "reading_trial",
+        "delivered": "我翻到最后了，还往前翻，想看看线索藏在哪儿。也许我喜欢的就是找这一笔。"
+      },
+      {
+        "prompt": "那是你没有耐心吧。",
+        "action": "reading_trial",
+        "delivered": "……也有可能。可都翻到末页了，我还跑回去找线索。这也算没耐心吗？"
+      }
+    ],
+    "books": [
+      {
+        "title": "月台的怀表",
+        "visits": [
+          {
+            "kind": "peek",
+            "at": "2026-12-21T15:00:00",
+            "page": 3,
+            "from": 1,
+            "note": "先翻到了末页。书签留在原处。"
+          },
+          {
+            "kind": "check",
+            "at": "2026-12-22T15:00:00",
+            "page": 1,
+            "from": 1,
+            "note": "读过末页，又回来找了一处前后都出现过的细节。"
+          }
+        ],
+        "progress": 3
+      },
+      {
+        "title": "旧货铺",
+        "visits": [
+          {
+            "kind": "peek",
+            "at": "2026-12-24T15:00:00",
+            "page": 3,
+            "from": 1,
+            "note": "先翻到了末页。书签留在原处。"
+          },
+          {
+            "kind": "check",
+            "at": "2026-12-25T15:00:00",
+            "page": 1,
+            "from": 1,
+            "note": "读过末页，又回来找了一处前后都出现过的细节。"
+          }
+        ],
+        "progress": 3
+      },
+      {
+        "title": "渡口领物处",
+        "visits": [
+          {
+            "kind": "stay",
+            "at": "2026-12-29T15:00:00",
+            "page": 1,
+            "from": 1,
+            "note": "先圈出一处细节，试着自己猜一猜。"
+          },
+          {
+            "kind": "check",
+            "at": "2027-01-05T15:00:00",
+            "page": 1,
+            "from": 3,
+            "note": "顺着读完，回来看了当初圈的地方。"
+          }
+        ],
+        "progress": 3
+      }
+    ],
+    "reconsidered": "我先圈了个词，读到末页又翻回去看。没等到它再出现。看来我也会猜偏。",
+    "afterRemoval": "有一回我先翻了末页，又回去找线索。好像还挺想看看前面是怎么写的。"
+  },
+  "fork": {
+    "same": {
+      "account": "我好像有点矛盾。看推理故事，有几回先翻到最后，翻完又跑回去找线索。",
+      "hypotheses": [
+        {
+          "guess": "不喜欢猜谜",
+          "for": 2,
+          "against": 2
+        },
+        {
+          "guess": "等不及知道谜底",
+          "for": 2,
+          "against": 0
+        },
+        {
+          "guess": "想找作者埋的线索",
+          "for": 2,
+          "against": 0
+        },
+        {
+          "guess": "时间不够",
+          "for": 0,
+          "against": 2
+        }
+      ],
+      "trial": "craft",
+      "visit": {
+        "kind": "stay",
+        "at": "2026-12-31T15:00:00",
+        "page": 1,
+        "from": 1,
+        "note": "先圈出一处细节，试着自己猜一猜。"
+      }
+    },
+    "repeat": {
+      "account": "我好像有点矛盾。看推理故事，有几回先翻到最后，翻完又跑回去找线索。",
+      "hypotheses": [
+        {
+          "guess": "不喜欢猜谜",
+          "for": 2,
+          "against": 2
+        },
+        {
+          "guess": "等不及知道谜底",
+          "for": 2,
+          "against": 0
+        },
+        {
+          "guess": "想找作者埋的线索",
+          "for": 2,
+          "against": 0
+        },
+        {
+          "guess": "时间不够",
+          "for": 0,
+          "against": 2
+        }
+      ],
+      "trial": "craft",
+      "visit": {
+        "kind": "stay",
+        "at": "2026-12-31T15:00:00",
+        "page": 1,
+        "from": 1,
+        "note": "先圈出一处细节，试着自己猜一猜。"
+      }
+    },
+    "withdraw": {
+      "account": "有一回我先翻了末页，又回去找线索。好像还挺想看看前面是怎么写的。",
+      "hypotheses": [
+        {
+          "guess": "不喜欢猜谜",
+          "for": 1,
+          "against": 1
+        },
+        {
+          "guess": "等不及知道谜底",
+          "for": 1,
+          "against": 0
+        },
+        {
+          "guess": "想找作者埋的线索",
+          "for": 1,
+          "against": 0
+        },
+        {
+          "guess": "时间不够",
+          "for": 0,
+          "against": 1
+        }
+      ],
+      "trial": "",
+      "visit": {
+        "kind": "peek",
+        "at": "2026-12-31T15:00:00",
+        "page": 3,
+        "from": 1,
+        "note": "先翻到了末页。书签留在原处。"
+      }
+    },
+    "counter": {
+      "account": "有几次我忍不住先翻了末页。可也碰到过我愿意慢慢猜的。喜不喜欢推理，我又拿不准了。",
+      "hypotheses": [
+        {
+          "guess": "不喜欢猜谜",
+          "for": 2,
+          "against": 3
+        },
+        {
+          "guess": "等不及知道谜底",
+          "for": 2,
+          "against": 1
+        },
+        {
+          "guess": "想找作者埋的线索",
+          "for": 2,
+          "against": 0
+        },
+        {
+          "guess": "时间不够",
+          "for": 0,
+          "against": 2
+        }
+      ],
+      "trial": "",
+      "visit": {
+        "kind": "peek",
+        "at": "2026-12-31T15:00:00",
+        "page": 3,
+        "from": 1,
+        "note": "先翻到了末页。书签留在原处。"
+      }
+    },
+    "feeling": {
+      "account": "我好像有点矛盾。看推理故事，有几回先翻到最后，翻完又跑回去找线索。",
+      "hypotheses": [
+        {
+          "guess": "不喜欢猜谜",
+          "for": 2,
+          "against": 2
+        },
+        {
+          "guess": "等不及知道谜底",
+          "for": 2,
+          "against": 0
+        },
+        {
+          "guess": "想找作者埋的线索",
+          "for": 2,
+          "against": 0
+        },
+        {
+          "guess": "时间不够",
+          "for": 0,
+          "against": 2
+        }
+      ],
+      "trial": "craft",
+      "visit": {
+        "kind": "stay",
+        "at": "2026-12-31T15:00:00",
+        "page": 1,
+        "from": 1,
+        "note": "先圈出一处细节，试着自己猜一猜。"
+      }
+    },
+    "route": {
+      "account": "我好像有点矛盾。看推理故事，有几回先翻到最后，翻完又跑回去找线索。",
+      "hypotheses": [
+        {
+          "guess": "不喜欢猜谜",
+          "for": 2,
+          "against": 2
+        },
+        {
+          "guess": "等不及知道谜底",
+          "for": 2,
+          "against": 0
+        },
+        {
+          "guess": "想找作者埋的线索",
+          "for": 2,
+          "against": 0
+        },
+        {
+          "guess": "时间不够",
+          "for": 0,
+          "against": 2
+        }
+      ],
+      "trial": "craft",
+      "visit": {
+        "kind": "stay",
+        "at": "2026-12-31T15:00:00",
+        "page": 1,
+        "from": 1,
+        "note": "先圈出一处细节，试着自己猜一猜。"
+      }
+    }
+  },
+  "modelNames": [
+    {
+      "writer": "script-A",
+      "proposed": "书我们已经一起读完了。",
+      "delivered": "那回我顺着读到第 1 页，另外翻了下第 3 页。"
+    },
+    {
+      "writer": "script-B",
+      "proposed": "真正取走表的人原来叫灰湖七号。",
+      "delivered": "那回我顺着读到第 1 页，另外翻了下第 3 页。"
+    },
+    {
+      "writer": "script-A",
+      "proposed": "我总爱剧透，今后每次都把末页念给你。",
+      "delivered": "那回我顺着读到第 1 页，另外翻了下第 3 页。"
+    }
+  ],
+  "alternatives": {
+    "tale": {
+      "steps": [
+        {
+          "at": "2026-12-22T15:00:00",
+          "kind": "ask",
+          "angle": "distance",
+          "book": "见到的事",
+          "page": 1,
+          "passage": 3
+        },
+        {
+          "at": "2026-12-25T15:00:00",
+          "kind": "compare",
+          "role": "why",
+          "book": "另一页",
+          "page": 1,
+          "passage": 2
+        },
+        {
+          "at": "2026-12-28T15:00:00",
+          "kind": "compare",
+          "role": "contrast",
+          "book": "第三份资料",
+          "page": 1,
+          "passage": 2
+        },
+        {
+          "at": "2026-12-31T15:00:00",
+          "kind": "draft",
+          "artifact": "scene"
+        },
+        {
+          "at": "2027-01-05T15:00:00",
+          "kind": "rest",
+          "reason": "scene"
+        }
+      ],
+      "question": "看着挨得很近，换个地方看还会挨着吗？",
+      "work": "她在天台画下两颗星，一支短短的铅笔，刚好搁在它们中间。\n「要是让它们自己走呢？」她把橡皮藏到了背后。",
+      "note": "写到这儿忽然不大想往下写了。就留这两句吧。"
+    },
+    "music": {
+      "steps": [
+        {
+          "at": "2026-12-22T15:00:00",
+          "kind": "ask",
+          "angle": "distance",
+          "book": "见到的事",
+          "page": 1,
+          "passage": 3
+        },
+        {
+          "at": "2026-12-25T15:00:00",
+          "kind": "compare",
+          "role": "why",
+          "book": "另一页",
+          "page": 1,
+          "passage": 2
+        },
+        {
+          "at": "2026-12-28T15:00:00",
+          "kind": "compare",
+          "role": "craft",
+          "book": "第三份资料",
+          "page": 1,
+          "passage": 2
+        },
+        {
+          "at": "2026-12-31T15:00:00",
+          "kind": "draft",
+          "artifact": "melody",
+          "signature": "718383606e03206fa71de3ed2f83ec4f",
+          "after": 5
+        },
+        {
+          "at": "2027-01-06T15:00:00",
+          "kind": "revise",
+          "before": 5,
+          "artifact": "melody",
+          "signature": "0636f0a0db36794e52135c335e6290fe",
+          "after": 4
+        },
+        {
+          "at": "2027-01-09T15:00:00",
+          "kind": "finish"
+        }
+      ],
+      "question": "看着挨得很近，换个地方看还会挨着吗？",
+      "work": "小曲 · 前两小节（0 停一停）\n1 5 1′ 1′ 5 5  |  3 1′ 3 5 0",
+      "note": "这份小稿我想收好了。最初那个问题还可以没有答案。"
+    },
+    "loom": {
+      "steps": [
+        {
+          "at": "2026-12-22T15:00:00",
+          "kind": "ask",
+          "angle": "distance",
+          "book": "见到的事",
+          "page": 1,
+          "passage": 3
+        },
+        {
+          "at": "2026-12-25T15:00:00",
+          "kind": "compare",
+          "role": "why",
+          "book": "另一页",
+          "page": 1,
+          "passage": 2
+        },
+        {
+          "at": "2026-12-28T15:00:00",
+          "kind": "compare",
+          "role": "craft",
+          "book": "第三份资料",
+          "page": 1,
+          "passage": 2
+        },
+        {
+          "at": "2026-12-31T15:00:00",
+          "kind": "draft",
+          "artifact": "weave",
+          "signature": "4a806f1a15a5372dde27560a69f57936",
+          "after": 4
+        },
+        {
+          "at": "2027-01-06T15:00:00",
+          "kind": "revise",
+          "before": 4,
+          "artifact": "weave",
+          "signature": "2d5d7db643ed555289289e61e0d98ee7",
+          "after": 0
+        },
+        {
+          "at": "2027-01-09T15:00:00",
+          "kind": "finish"
+        }
+      ],
+      "question": "看着挨得很近，换个地方看还会挨着吗？",
+      "work": "·◆··◆··◆◆··◆··◆·\n◆◇◇◇●◇◇●●◇◇●◇◇◇◆\n·◇◇◆·◇◆··◆◇·◆◇◇·\n·◇●◆◇●◆◇◇◆●◇◆●◇·\n◆●·◇◆·◇··◇·◆◇·●◆\n·◇◇·◆◇·◆◆·◇◆·◇◇·\n·◇··◇·◆◇◇◆·◇··◇·\n◆●·◇◆·◇●●◇·◆◇·●◆\n◆●·◇◆·◇●●◇·◆◇·●◆\n·◇··◇·◆◇◇◆·◇··◇·\n·◇◇·◆◇·◆◆·◇◆·◇◇·\n◆●·◇◆·◇··◇·◆◇·●◆\n·◇●◆◇●◆◇◇◆●◇◆●◇·\n·◇◇◆·◇◆··◆◇·◆◇◇·\n◆◇◇◇●◇◇●●◇◇●◇◇◇◆\n·◆··◆··◆◆··◆··◆·",
+      "note": "这份小稿我想收好了。最初那个问题还可以没有答案。"
+    },
+    "puzzle": {
+      "steps": [
+        {
+          "at": "2026-12-22T15:00:00",
+          "kind": "ask",
+          "angle": "distance",
+          "book": "见到的事",
+          "page": 1,
+          "passage": 3
+        },
+        {
+          "at": "2026-12-25T15:00:00",
+          "kind": "compare",
+          "role": "why",
+          "book": "另一页",
+          "page": 1,
+          "passage": 2
+        },
+        {
+          "at": "2026-12-28T15:00:00",
+          "kind": "compare",
+          "role": "craft",
+          "book": "第三份资料",
+          "page": 1,
+          "passage": 1
+        },
+        {
+          "at": "2026-12-31T15:00:00",
+          "kind": "draft",
+          "artifact": "nonogram",
+          "signature": "be8ad07329e8b4f999fcb546f63af68c",
+          "after": 4
+        },
+        {
+          "at": "2027-01-06T15:00:00",
+          "kind": "revise",
+          "before": 4,
+          "artifact": "nonogram",
+          "signature": "f2ed07ed207c871fb42dfef8cf631806",
+          "after": 2
+        },
+        {
+          "at": "2027-01-09T15:00:00",
+          "kind": "finish"
+        }
+      ],
+      "question": "看着挨得很近，换个地方看还会挨着吗？",
+      "work": "数织 · 连在一起的格数\n横向  2 2 / 1 1 1 / 2 2 / 5 / 1 3 1 / 1 / 3 3\n纵向  1 1 1 / 4 1 / 1 2 1 / 1 3 / 1 2 1 / 4 1 / 1 1 1",
+      "note": "这份小稿我想收好了。最初那个问题还可以没有答案。"
+    },
+    "other": {
+      "steps": [
+        {
+          "at": "2026-12-21T15:00:00",
+          "kind": "ask",
+          "angle": "distance",
+          "book": "见到的事",
+          "page": 1,
+          "passage": 3
+        },
+        {
+          "at": "2026-12-28T15:00:00",
+          "kind": "rest",
+          "reason": "alone"
+        }
+      ],
+      "question": "看着挨得很近，换个地方看还会挨着吗？",
+      "work": "",
+      "note": "还缺另一种说法。先去做点别的吧。"
+    },
+    "timing": {
+      "steps": [
+        {
+          "at": "2026-12-21T15:00:00",
+          "kind": "ask",
+          "angle": "delay",
+          "book": "见到的事",
+          "page": 1,
+          "passage": 2
+        },
+        {
+          "at": "2026-12-24T15:00:00",
+          "kind": "compare",
+          "role": "craft",
+          "book": "另一页",
+          "page": 1,
+          "passage": 2
+        },
+        {
+          "at": "2026-12-27T15:00:00",
+          "kind": "draft",
+          "artifact": "melody",
+          "signature": "e586dbaa12d2145bedb7f34427ef504b",
+          "after": 6
+        },
+        {
+          "at": "2027-01-02T15:00:00",
+          "kind": "revise",
+          "before": 6,
+          "artifact": "melody",
+          "signature": "503413b8e64e46b4bb432299c9d04c14",
+          "after": 3
+        },
+        {
+          "at": "2027-01-05T15:00:00",
+          "kind": "finish"
+        }
+      ],
+      "question": "闭上眼只听，事情发生的先后会不会颠倒？",
+      "work": "小曲 · 前两小节（0 停一停）\n1 2 5 1′ 5 5  |  3 1′ 3 5 0",
+      "note": "这份小稿我想收好了。最初那个问题还可以没有答案。"
+    },
+    "newSubject": {
+      "steps": [
+        {
+          "at": "2026-12-21T15:00:00",
+          "kind": "ask",
+          "angle": "appearance",
+          "book": "见到的事",
+          "page": 1,
+          "passage": 1
+        },
+        {
+          "at": "2026-12-24T15:00:00",
+          "kind": "compare",
+          "role": "contrast",
+          "book": "另一页",
+          "page": 1,
+          "passage": 1
+        },
+        {
+          "at": "2026-12-28T15:00:00",
+          "kind": "draft",
+          "artifact": "scene"
+        },
+        {
+          "at": "2027-01-02T15:00:00",
+          "kind": "rest",
+          "reason": "scene"
+        }
+      ],
+      "question": "要是再走近一点，第一眼的印象还算数吗？",
+      "work": "她在窗边描下两个点。退后半步，纸上忽然多了一道门。\n他偏过头。「从我这儿看，好像差了一点。」",
+      "note": "写到这儿忽然不大想往下写了。就留这两句吧。"
+    },
+    "sentenceOnlyFailure": {
+      "steps": [
+        {
+          "at": "2026-12-21T15:00:00",
+          "kind": "ask",
+          "angle": "appearance",
+          "book": "见到的事",
+          "page": 1,
+          "passage": 1
+        },
+        {
+          "at": "2026-12-28T15:00:00",
+          "kind": "rest",
+          "reason": "alone"
+        }
+      ],
+      "question": "要是再走近一点，第一眼的印象还算数吗？",
+      "work": "",
+      "note": "还缺另一种说法。先去做点别的吧。"
+    }
+  },
+  "earlier": {
+    "kept": {
+      "steps": [
+        {
+          "at": "2027-03-31T15:00:00",
+          "kind": "ask",
+          "angle": "distance",
+          "book": "小舟",
+          "page": 1,
+          "passage": 3
+        },
+        {
+          "at": "2027-04-03T15:00:00",
+          "kind": "compare",
+          "role": "why",
+          "book": "方向",
+          "page": 1,
+          "passage": 2
+        },
+        {
+          "at": "2027-04-07T15:00:00",
+          "kind": "draft",
+          "artifact": "nonogram",
+          "signature": "fa651e7f95c1337bb4322c4d38af20db",
+          "after": 9,
+          "methodFrom": "nonogram"
+        }
+      ],
+      "question": "看着挨得很近，换个地方看还会挨着吗？",
+      "work": "数织 · 连在一起的格数\n横向  2 2 / 1 1 1 / 5 / 5 / 2 2\n纵向  5 / 1 3 / 3 / 1 3 / 5",
+      "note": "借了以前留的那一稿。把几句话的长短排进了数织里。"
+    },
+    "removalClearedDependentWork": true,
+    "without_previous": {
+      "steps": [
+        {
+          "at": "2027-03-31T15:00:00",
+          "kind": "ask",
+          "angle": "distance",
+          "book": "小舟",
+          "page": 1,
+          "passage": 3
+        },
+        {
+          "at": "2027-04-03T15:00:00",
+          "kind": "compare",
+          "role": "why",
+          "book": "方向",
+          "page": 1,
+          "passage": 2
+        },
+        {
+          "at": "2027-04-07T15:00:00",
+          "kind": "draft",
+          "artifact": "scene"
+        }
+      ],
+      "question": "看着挨得很近，换个地方看还会挨着吗？",
+      "work": "她在天台画下两颗星，一支短短的铅笔，刚好搁在它们中间。\n她把纸翻过来，等他在背面画出他见到的样子。",
+      "note": "我试着另写了两句。故事还没想完。"
+    }
+  },
+  "seasons": {
+    "snapshotDay": 96,
+    "days": 75,
+    "conditions": {
+      "early": {
+        "visible": true,
+        "oldViewsRejected": true,
+        "visits": [
+          {
+            "kind": "peek",
+            "at": "2027-03-31T15:00:00",
+            "page": 3,
+            "from": 1,
+            "note": "先翻到了末页。书签留在原处。"
+          },
+          {
+            "kind": "check",
+            "at": "2027-04-01T15:00:00",
+            "page": 1,
+            "from": 1,
+            "note": "读过末页，又回来找了一处前后都出现过的细节。"
+          }
+        ],
+        "questions": [
+          {
+            "steps": [
+              {
+                "at": "2027-03-30T15:00:00",
+                "kind": "ask",
+                "angle": "distance",
+                "book": "小舟",
+                "page": 1,
+                "passage": 3
+              },
+              {
+                "at": "2027-04-02T15:00:00",
+                "kind": "compare",
+                "role": "why",
+                "book": "远近",
+                "page": 1,
+                "passage": 2
+              },
+              {
+                "at": "2027-04-05T15:00:00",
+                "kind": "compare",
+                "role": "contrast",
+                "book": "想象",
+                "page": 1,
+                "passage": 2
+              },
+              {
+                "at": "2027-04-08T15:00:00",
+                "kind": "draft",
+                "artifact": "nonogram",
+                "signature": "fa651e7f95c1337bb4322c4d38af20db",
+                "after": 9,
+                "methodFrom": "nonogram"
+              },
+              {
+                "at": "2027-04-14T15:00:00",
+                "kind": "revise",
+                "before": 9,
+                "artifact": "nonogram",
+                "signature": "6f008eccee171d726b80a108aed40cf3",
+                "after": 3
+              },
+              {
+                "at": "2027-04-17T15:00:00",
+                "kind": "finish"
+              }
+            ],
+            "question": "看着挨得很近，换个地方看还会挨着吗？",
+            "work": "数织 · 连在一起的格数\n横向  1 1 / 1 1 1 / 5 / 5 / 1 1\n纵向  4 / 1 2 / 3 / 1 2 / 4",
+            "note": "这份小稿我想收好了。最初那个问题还可以没有答案。"
+          }
+        ],
+        "newSteps": 11,
+        "actions": {
+          "idea": 2,
+          "compare": 2,
+          "draft": 2,
+          "revise": 1,
+          "keep": 2,
+          "finish": 2
+        },
+        "chronology": "d662ef1d5f54f5dce4d78b0bee174a05"
+      },
+      "settled": {
+        "visible": true,
+        "oldViewsRejected": false,
+        "visits": [
+          {
+            "kind": "peek",
+            "at": "2027-03-31T15:00:00",
+            "page": 3,
+            "from": 1,
+            "note": "先翻到了末页。书签留在原处。"
+          },
+          {
+            "kind": "check",
+            "at": "2027-04-01T15:00:00",
+            "page": 1,
+            "from": 1,
+            "note": "读过末页，又回来找了一处前后都出现过的细节。"
+          }
+        ],
+        "questions": [
+          {
+            "steps": [
+              {
+                "at": "2027-03-30T15:00:00",
+                "kind": "ask",
+                "angle": "distance",
+                "book": "小舟",
+                "page": 1,
+                "passage": 3
+              },
+              {
+                "at": "2027-04-02T15:00:00",
+                "kind": "compare",
+                "role": "why",
+                "book": "远近",
+                "page": 1,
+                "passage": 2
+              },
+              {
+                "at": "2027-04-05T15:00:00",
+                "kind": "compare",
+                "role": "contrast",
+                "book": "想象",
+                "page": 1,
+                "passage": 2
+              },
+              {
+                "at": "2027-04-08T15:00:00",
+                "kind": "draft",
+                "artifact": "nonogram",
+                "signature": "fa651e7f95c1337bb4322c4d38af20db",
+                "after": 9,
+                "methodFrom": "nonogram"
+              },
+              {
+                "at": "2027-04-14T15:00:00",
+                "kind": "revise",
+                "before": 9,
+                "artifact": "nonogram",
+                "signature": "6f008eccee171d726b80a108aed40cf3",
+                "after": 3
+              },
+              {
+                "at": "2027-04-17T15:00:00",
+                "kind": "finish"
+              }
+            ],
+            "question": "看着挨得很近，换个地方看还会挨着吗？",
+            "work": "数织 · 连在一起的格数\n横向  1 1 / 1 1 1 / 5 / 5 / 1 1\n纵向  4 / 1 2 / 3 / 1 2 / 4",
+            "note": "这份小稿我想收好了。最初那个问题还可以没有答案。"
+          }
+        ],
+        "newSteps": 11,
+        "actions": {
+          "idea": 1,
+          "compare": 2,
+          "draft": 1,
+          "revise": 2,
+          "keep": 2,
+          "finish": 2,
+          "rediscover": 1
+        },
+        "chronology": "7115a895a38cd331b933e4844fc2f729"
+      },
+      "near": {
+        "visible": true,
+        "oldViewsRejected": true,
+        "visits": [
+          {
+            "kind": "peek",
+            "at": "2027-03-31T15:00:00",
+            "page": 3,
+            "from": 1,
+            "note": "先翻到了末页。书签留在原处。"
+          },
+          {
+            "kind": "check",
+            "at": "2027-04-01T15:00:00",
+            "page": 1,
+            "from": 1,
+            "note": "读过末页，又回来找了一处前后都出现过的细节。"
+          }
+        ],
+        "questions": [
+          {
+            "steps": [
+              {
+                "at": "2027-03-30T15:00:00",
+                "kind": "ask",
+                "angle": "distance",
+                "book": "小舟",
+                "page": 1,
+                "passage": 3
+              },
+              {
+                "at": "2027-04-02T15:00:00",
+                "kind": "compare",
+                "role": "why",
+                "book": "远近",
+                "page": 1,
+                "passage": 2
+              },
+              {
+                "at": "2027-04-05T15:00:00",
+                "kind": "compare",
+                "role": "contrast",
+                "book": "想象",
+                "page": 1,
+                "passage": 2
+              },
+              {
+                "at": "2027-04-08T15:00:00",
+                "kind": "draft",
+                "artifact": "nonogram",
+                "signature": "fa651e7f95c1337bb4322c4d38af20db",
+                "after": 9,
+                "methodFrom": "nonogram"
+              },
+              {
+                "at": "2027-04-14T15:00:00",
+                "kind": "revise",
+                "before": 9,
+                "artifact": "nonogram",
+                "signature": "6f008eccee171d726b80a108aed40cf3",
+                "after": 3
+              },
+              {
+                "at": "2027-04-17T15:00:00",
+                "kind": "finish"
+              }
+            ],
+            "question": "看着挨得很近，换个地方看还会挨着吗？",
+            "work": "数织 · 连在一起的格数\n横向  1 1 / 1 1 1 / 5 / 5 / 1 1\n纵向  4 / 1 2 / 3 / 1 2 / 4",
+            "note": "这份小稿我想收好了。最初那个问题还可以没有答案。"
+          }
+        ],
+        "newSteps": 10,
+        "actions": {
+          "rediscover": 1,
+          "compare": 2,
+          "revise": 1,
+          "keep": 2,
+          "finish": 2,
+          "idea": 1,
+          "draft": 1
+        },
+        "chronology": "ac8600e0d23f88e59d65b08f2aaeb70c"
+      },
+      "closed": {
+        "visible": false,
+        "oldViewsRejected": true
+      },
+      "expired": {
+        "visible": false,
+        "oldViewsRejected": true
+      }
+    }
+  },
+  "delivered": [
+    {
+      "domain": "reading_trial",
+      "change": "remove",
+      "before": {
+        "text": "我好像有点矛盾。看推理故事，有几回先翻到最后，翻完又跑回去找线索。",
+        "revision": "29c169a95b3b775e579b705e",
+        "first": true,
+        "second": true
+      },
+      "after": {
+        "text": "我好像有点矛盾。看推理故事，有几回先翻到最后，翻完又跑回去找线索。",
+        "revision": "078595618c5c634fbc5d970c",
+        "first": false,
+        "second": false
+      },
+      "contextOmitted": true,
+      "echoOmitted": true,
+      "independentKept": true
+    },
+    {
+      "domain": "reading_trial",
+      "change": "pause",
+      "before": {
+        "text": "我好像有点矛盾。看推理故事，有几回先翻到最后，翻完又跑回去找线索。",
+        "revision": "29c169a95b3b775e579b705e",
+        "first": true,
+        "second": true
+      },
+      "after": {
+        "text": "我好像有点矛盾。看推理故事，有几回先翻到最后，翻完又跑回去找线索。",
+        "revision": "078595618c5c634fbc5d970c",
+        "first": false,
+        "second": false
+      },
+      "contextOmitted": true,
+      "echoOmitted": true,
+      "independentKept": true
+    },
+    {
+      "domain": "reading_trial",
+      "change": "reading_browse",
+      "before": {
+        "text": "我好像有点矛盾。看推理故事，有几回先翻到最后，翻完又跑回去找线索。",
+        "revision": "29c169a95b3b775e579b705e",
+        "first": true,
+        "second": true
+      },
+      "after": {
+        "text": "我好像有点矛盾。看推理故事，有几回先翻到最后，翻完又跑回去找线索。",
+        "revision": "078595618c5c634fbc5d970c",
+        "first": false,
+        "second": false
+      },
+      "contextOmitted": true,
+      "echoOmitted": true,
+      "independentKept": true
+    },
+    {
+      "domain": "inquiry",
+      "change": "remove",
+      "before": {
+        "text": "看着挨得很近，换个地方看还会挨着吗？我试着另写了两句。故事还没想完。",
+        "revision": "29c169a95b3b775e579b705e",
+        "first": true,
+        "second": true
+      },
+      "after": {
+        "text": "看着挨得很近，换个地方看还会挨着吗？我试着另写了两句。故事还没想完。",
+        "revision": "078595618c5c634fbc5d970c",
+        "first": false,
+        "second": false
+      },
+      "contextOmitted": true,
+      "echoOmitted": true,
+      "independentKept": true
+    },
+    {
+      "domain": "inquiry",
+      "change": "pause",
+      "before": {
+        "text": "看着挨得很近，换个地方看还会挨着吗？我试着另写了两句。故事还没想完。",
+        "revision": "29c169a95b3b775e579b705e",
+        "first": true,
+        "second": true
+      },
+      "after": {
+        "text": "看着挨得很近，换个地方看还会挨着吗？我试着另写了两句。故事还没想完。",
+        "revision": "078595618c5c634fbc5d970c",
+        "first": false,
+        "second": false
+      },
+      "contextOmitted": true,
+      "echoOmitted": true,
+      "independentKept": true
+    },
+    {
+      "domain": "inquiry",
+      "change": "reading_toggle",
+      "before": {
+        "text": "看着挨得很近，换个地方看还会挨着吗？我试着另写了两句。故事还没想完。",
+        "revision": "29c169a95b3b775e579b705e",
+        "first": true,
+        "second": true
+      },
+      "after": {
+        "text": "看着挨得很近，换个地方看还会挨着吗？我试着另写了两句。故事还没想完。",
+        "revision": "078595618c5c634fbc5d970c",
+        "first": false,
+        "second": false
+      },
+      "contextOmitted": true,
+      "echoOmitted": true,
+      "independentKept": true
+    },
+    {
+      "domain": "inquiry",
+      "change": "links",
+      "before": {
+        "text": "看着挨得很近，换个地方看还会挨着吗？我试着另写了两句。故事还没想完。",
+        "revision": "29c169a95b3b775e579b705e",
+        "first": true,
+        "second": true
+      },
+      "after": {
+        "text": "看着挨得很近，换个地方看还会挨着吗？我试着另写了两句。故事还没想完。",
+        "revision": "078595618c5c634fbc5d970c",
+        "first": false,
+        "second": false
+      },
+      "contextOmitted": true,
+      "echoOmitted": true,
+      "independentKept": true
+    }
+  ],
+  "packed": {
+    "days": 21,
+    "volumes": 12,
+    "characters": 720000,
+    "read": [
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "visits": [
+      {
+        "kind": "peek",
+        "at": "2027-01-01T15:00:00",
+        "page": 61,
+        "from": 1,
+        "note": "先翻到了末页。书签留在原处。"
+      },
+      {
+        "kind": "check",
+        "at": "2027-01-02T15:00:00",
+        "page": 1,
+        "from": 1,
+        "note": "读过末页，又回来找了一处前后都出现过的细节。"
+      }
+    ],
+    "art": "weave",
+    "readFrom": [
+      [
+        "手记第2册",
+        1
+      ],
+      [
+        "手记第3册",
+        1
+      ],
+      [
+        "手记第4册",
+        1
+      ]
+    ],
+    "dailyMs": [
+      84.65,
+      65.43,
+      84.38,
+      68.85,
+      84.97,
+      62.13,
+      86.11,
+      63.18,
+      80.73,
+      66.92,
+      85.21,
+      55.4,
+      76.39,
+      64.38,
+      83.31,
+      58.07,
+      81.15,
+      63.19,
+      83.36,
+      60.58,
+      79.98
+    ],
+    "bytes": {
+      "stored": 2102191,
+      "compact": 2113292,
+      "room": 1117
+    }
+  },
+  "calendar": {
+    "days": 1095,
+    "restarts": 17,
+    "provided": 12,
+    "removedOn": [
+      392,
+      424,
+      761,
+      825
+    ],
+    "books": {
+      "月台的怀表": [
+        3,
+        3
+      ],
+      "旧货铺": [
+        3,
+        3
+      ],
+      "渡口领物处": [
+        3,
+        3
+      ],
+      "运河巡检": [
+        64,
+        64
+      ],
+      "小舟": [
+        1,
+        1
+      ],
+      "天文观测课": [
+        1,
+        1
+      ],
+      "小小的故事": [
+        1,
+        1
+      ],
+      "星图上的乐句": [
+        1,
+        1
+      ],
+      "河堤": [
+        1,
+        1
+      ],
+      "窗外的钟": [
+        1,
+        1
+      ],
+      "风筝": [
+        1,
+        1
+      ],
+      "朝着太阳": [
+        1,
+        1
+      ]
+    },
+    "visits": 6,
+    "questions": {
+      "小舟": {
+        "steps": [
+          {
+            "at": "2027-02-01T15:00:00",
+            "kind": "ask",
+            "angle": "distance",
+            "book": "小舟",
+            "page": 1,
+            "passage": 3
+          },
+          {
+            "at": "2027-02-08T15:00:00",
+            "kind": "rest",
+            "reason": "alone"
+          },
+          {
+            "at": "2027-02-13T15:00:00",
+            "kind": "wake",
+            "role": "why",
+            "book": "天文观测课",
+            "page": 1,
+            "passage": 2
+          },
+          {
+            "at": "2027-02-17T15:00:00",
+            "kind": "draft",
+            "artifact": "scene"
+          },
+          {
+            "at": "2027-02-22T15:00:00",
+            "kind": "rest",
+            "reason": "scene"
+          },
+          {
+            "at": "2027-03-01T15:00:00",
+            "kind": "wake",
+            "role": "contrast",
+            "book": "小小的故事",
+            "page": 1,
+            "passage": 2
+          },
+          {
+            "at": "2027-03-04T15:00:00",
+            "kind": "draft",
+            "artifact": "scene"
+          },
+          {
+            "at": "2027-03-09T15:00:00",
+            "kind": "rest",
+            "reason": "scene"
+          },
+          {
+            "at": "2027-05-19T15:00:00",
+            "kind": "leave"
+          }
+        ],
+        "question": "看着挨得很近，换个地方看还会挨着吗？",
+        "work": "她在天台画下两颗星，一支短短的铅笔，刚好搁在它们中间。\n「要是让它们自己走呢？」她把橡皮藏到了背后。",
+        "note": "我对这个问题的兴致淡了。就停在这里吧。"
+      },
+      "河堤": {
+        "steps": [
+          {
+            "at": "2028-01-18T15:00:00",
+            "kind": "ask",
+            "angle": "delay",
+            "book": "河堤",
+            "page": 1,
+            "passage": 2
+          },
+          {
+            "at": "2028-01-25T15:00:00",
+            "kind": "rest",
+            "reason": "alone"
+          },
+          {
+            "at": "2028-02-19T15:00:00",
+            "kind": "wake",
+            "role": "craft",
+            "book": "窗外的钟",
+            "page": 1,
+            "passage": 2
+          },
+          {
+            "at": "2028-02-22T15:00:00",
+            "kind": "compare",
+            "role": "contrast",
+            "book": "星期三的合奏",
+            "page": 1,
+            "passage": 4
+          },
+          {
+            "at": "2028-02-25T15:00:00",
+            "kind": "draft",
+            "artifact": "melody",
+            "signature": "fdbf6e51f29356c20c1341bfef4824ac",
+            "after": 3,
+            "methodFrom": "melody"
+          },
+          {
+            "at": "2028-02-29T15:00:00",
+            "kind": "revise",
+            "before": 3,
+            "artifact": "melody",
+            "signature": "6131a5532cffe77d77f9c889e79e6a18",
+            "after": 0
+          },
+          {
+            "at": "2028-03-03T15:00:00",
+            "kind": "finish"
+          }
+        ],
+        "question": "闭上眼只听，事情发生的先后会不会颠倒？",
+        "work": "小曲 · 前两小节（0 停一停）\n1 3 3 5 1′ 5  |  3 3 3 5 0",
+        "note": "这份小稿我想收好了。最初那个问题还可以没有答案。"
+      },
+      "风筝": {
+        "steps": [
+          {
+            "at": "2029-01-21T15:00:00",
+            "kind": "ask",
+            "angle": "appearance",
+            "book": "风筝",
+            "page": 1,
+            "passage": 1
+          },
+          {
+            "at": "2029-01-28T15:00:00",
+            "kind": "rest",
+            "reason": "alone"
+          },
+          {
+            "at": "2029-03-26T15:00:00",
+            "kind": "wake",
+            "role": "contrast",
+            "book": "朝着太阳",
+            "page": 1,
+            "passage": 1
+          },
+          {
+            "at": "2029-03-30T15:00:00",
+            "kind": "draft",
+            "artifact": "nonogram",
+            "signature": "b844add8889bbf401ee3c45ab3f4014c",
+            "after": 10,
+            "methodFrom": "nonogram"
+          },
+          {
+            "at": "2029-04-03T15:00:00",
+            "kind": "revise",
+            "before": 10,
+            "artifact": "nonogram",
+            "signature": "a7a0e620efe16c388e3d84ce49235c28",
+            "after": 5
+          },
+          {
+            "at": "2029-04-06T15:00:00",
+            "kind": "finish"
+          }
+        ],
+        "question": "要是再走近一点，第一眼的印象还算数吗？",
+        "work": "数织 · 连在一起的格数\n横向  1 4 1 / 1 1 1 1 / 3 3 / 1 4 1 / 8 / 3 3 / 4 / 6\n纵向  6 / 1 2 1 / 8 / 1 2 2 / 1 2 2 / 8 / 1 2 1 / 6",
+        "note": "这份小稿我想收好了。最初那个问题还可以没有答案。"
+      }
+    },
+    "periods": [
+      {
+        "day": 30,
+        "actions": {
+          "peek": 2,
+          "check": 3,
+          "stay": 1
+        },
+        "hobbies": {}
+      },
+      {
+        "day": 60,
+        "actions": {
+          "ask": 1,
+          "rest": 1,
+          "wake": 1,
+          "draft": 1
+        },
+        "hobbies": {
+          "idea": 1,
+          "draft": 1
+        }
+      },
+      {
+        "day": 90,
+        "actions": {
+          "rest": 2,
+          "wake": 1,
+          "draft": 1
+        },
+        "hobbies": {
+          "idea": 1
+        }
+      },
+      {
+        "day": 120,
+        "actions": {},
+        "hobbies": {
+          "revise": 1,
+          "compare": 1,
+          "keep": 1,
+          "draft": 1
+        }
+      },
+      {
+        "day": 150,
+        "actions": {},
+        "hobbies": {
+          "finish": 1,
+          "idea": 1,
+          "draft": 1,
+          "revise": 2
+        }
+      },
+      {
+        "day": 180,
+        "actions": {
+          "leave": 1
+        },
+        "hobbies": {
+          "compare": 2,
+          "keep": 1,
+          "finish": 1,
+          "idea": 1
+        }
+      },
+      {
+        "day": 210,
+        "actions": {},
+        "hobbies": {
+          "keep": 1,
+          "draft": 1,
+          "finish": 1,
+          "idea": 1,
+          "revise": 2,
+          "compare": 1
+        }
+      },
+      {
+        "day": 240,
+        "actions": {},
+        "hobbies": {
+          "compare": 1,
+          "draft": 1,
+          "keep": 1,
+          "finish": 1
+        }
+      },
+      {
+        "day": 270,
+        "actions": {},
+        "hobbies": {
+          "idea": 1,
+          "revise": 1,
+          "compare": 1,
+          "draft": 1
+        }
+      },
+      {
+        "day": 300,
+        "actions": {},
+        "hobbies": {
+          "revise": 1,
+          "keep": 2,
+          "compare": 1,
+          "finish": 1,
+          "idea": 1
+        }
+      },
+      {
+        "day": 330,
+        "actions": {},
+        "hobbies": {
+          "finish": 3,
+          "rediscover": 1,
+          "revise": 2,
+          "compare": 2,
+          "draft": 2,
+          "keep": 2,
+          "idea": 1
+        }
+      },
+      {
+        "day": 360,
+        "actions": {},
+        "hobbies": {
+          "shelf": 1,
+          "idea": 1,
+          "draft": 1,
+          "rediscover": 1,
+          "revise": 3,
+          "compare": 3,
+          "keep": 1,
+          "finish": 1
+        }
+      },
+      {
+        "day": 390,
+        "actions": {},
+        "hobbies": {
+          "idea": 2,
+          "shelf": 1,
+          "draft": 2,
+          "revise": 3,
+          "compare": 3,
+          "keep": 1
+        }
+      },
+      {
+        "day": 420,
+        "actions": {
+          "ask": 1,
+          "rest": 1
+        },
+        "hobbies": {
+          "finish": 1,
+          "draft": 3,
+          "revise": 1,
+          "compare": 1
+        }
+      },
+      {
+        "day": 450,
+        "actions": {
+          "wake": 1,
+          "compare": 1,
+          "draft": 1,
+          "revise": 1,
+          "finish": 1
+        },
+        "hobbies": {
+          "draft": 1,
+          "keep": 1,
+          "revise": 3,
+          "finish": 1
+        }
+      },
+      {
+        "day": 480,
+        "actions": {},
+        "hobbies": {
+          "compare": 3,
+          "keep": 3,
+          "finish": 3,
+          "idea": 1,
+          "draft": 1,
+          "rediscover": 1,
+          "revise": 1
+        }
+      },
+      {
+        "day": 510,
+        "actions": {},
+        "hobbies": {
+          "revise": 1,
+          "compare": 2,
+          "keep": 2,
+          "finish": 2,
+          "idea": 2,
+          "draft": 1,
+          "shelf": 1
+        }
+      },
+      {
+        "day": 540,
+        "actions": {},
+        "hobbies": {
+          "draft": 3,
+          "revise": 2,
+          "compare": 2,
+          "keep": 2,
+          "idea": 2,
+          "finish": 1
+        }
+      },
+      {
+        "day": 570,
+        "actions": {},
+        "hobbies": {
+          "finish": 2,
+          "rediscover": 1,
+          "shelf": 1,
+          "idea": 2,
+          "revise": 2,
+          "compare": 2,
+          "draft": 1,
+          "keep": 1
+        }
+      },
+      {
+        "day": 600,
+        "actions": {},
+        "hobbies": {
+          "draft": 2,
+          "keep": 2,
+          "revise": 3,
+          "finish": 2,
+          "idea": 1,
+          "compare": 2,
+          "abandon": 1
+        }
+      },
+      {
+        "day": 630,
+        "actions": {},
+        "hobbies": {
+          "compare": 3,
+          "rediscover": 1,
+          "abandon": 1,
+          "revise": 3,
+          "idea": 2,
+          "draft": 1,
+          "keep": 1,
+          "finish": 1
+        }
+      },
+      {
+        "day": 660,
+        "actions": {},
+        "hobbies": {
+          "draft": 2,
+          "compare": 3,
+          "keep": 2,
+          "revise": 3,
+          "finish": 1,
+          "idea": 1
+        }
+      },
+      {
+        "day": 690,
+        "actions": {},
+        "hobbies": {
+          "compare": 2,
+          "finish": 3,
+          "keep": 2,
+          "idea": 2,
+          "draft": 2,
+          "revise": 1
+        }
+      },
+      {
+        "day": 720,
+        "actions": {},
+        "hobbies": {
+          "shelf": 2,
+          "idea": 2,
+          "rediscover": 1,
+          "draft": 2,
+          "revise": 2,
+          "compare": 2,
+          "keep": 1,
+          "finish": 1
+        }
+      },
+      {
+        "day": 750,
+        "actions": {},
+        "hobbies": {
+          "idea": 3,
+          "keep": 1,
+          "draft": 2,
+          "finish": 1,
+          "abandon": 2,
+          "shelf": 1,
+          "revise": 1,
+          "compare": 1
+        }
+      },
+      {
+        "day": 780,
+        "actions": {
+          "ask": 1,
+          "rest": 1
+        },
+        "hobbies": {
+          "keep": 1,
+          "draft": 3,
+          "finish": 1,
+          "rediscover": 1,
+          "revise": 2
+        }
+      },
+      {
+        "day": 810,
+        "actions": {},
+        "hobbies": {
+          "compare": 3,
+          "shelf": 1,
+          "revise": 2,
+          "idea": 2,
+          "draft": 2,
+          "keep": 2,
+          "finish": 1
+        }
+      },
+      {
+        "day": 840,
+        "actions": {
+          "wake": 1,
+          "draft": 1,
+          "revise": 1,
+          "finish": 1
+        },
+        "hobbies": {
+          "finish": 1,
+          "revise": 2,
+          "rediscover": 1,
+          "compare": 2,
+          "abandon": 1,
+          "keep": 1
+        }
+      },
+      {
+        "day": 870,
+        "actions": {},
+        "hobbies": {
+          "keep": 1,
+          "finish": 2,
+          "idea": 3,
+          "draft": 2,
+          "shelf": 1,
+          "revise": 1,
+          "compare": 1
+        }
+      },
+      {
+        "day": 900,
+        "actions": {},
+        "hobbies": {
+          "draft": 3,
+          "keep": 1,
+          "shelf": 2,
+          "finish": 1,
+          "idea": 2,
+          "abandon": 1
+        }
+      },
+      {
+        "day": 930,
+        "actions": {},
+        "hobbies": {
+          "revise": 2,
+          "rediscover": 1,
+          "compare": 2,
+          "keep": 2,
+          "finish": 2,
+          "idea": 1,
+          "abandon": 2,
+          "draft": 1
+        }
+      },
+      {
+        "day": 960,
+        "actions": {},
+        "hobbies": {
+          "idea": 2,
+          "shelf": 2,
+          "draft": 2,
+          "revise": 1,
+          "compare": 1,
+          "keep": 1,
+          "rediscover": 1
+        }
+      },
+      {
+        "day": 990,
+        "actions": {},
+        "hobbies": {
+          "revise": 3,
+          "finish": 2,
+          "compare": 3,
+          "idea": 1,
+          "keep": 1,
+          "draft": 1,
+          "abandon": 1
+        }
+      },
+      {
+        "day": 1020,
+        "actions": {},
+        "hobbies": {
+          "idea": 1,
+          "keep": 3,
+          "draft": 1,
+          "finish": 2,
+          "rediscover": 1,
+          "revise": 2,
+          "compare": 2
+        }
+      },
+      {
+        "day": 1050,
+        "actions": {},
+        "hobbies": {
+          "idea": 3,
+          "finish": 1,
+          "draft": 3,
+          "shelf": 2
+        }
+      },
+      {
+        "day": 1080,
+        "actions": {},
+        "hobbies": {
+          "revise": 1,
+          "compare": 1,
+          "keep": 1,
+          "idea": 2,
+          "draft": 2,
+          "finish": 1,
+          "shelf": 1,
+          "abandon": 1,
+          "rediscover": 1
+        }
+      },
+      {
+        "day": 1095,
+        "actions": {},
+        "hobbies": {
+          "abandon": 1,
+          "revise": 2,
+          "compare": 2,
+          "keep": 1
+        }
+      }
+    ],
+    "years": [
+      {
+        "year": 1,
+        "newVersions": 21,
+        "completed": 9,
+        "versionsStillAvailableAtEnd": 7
+      },
+      {
+        "year": 2,
+        "newVersions": 47,
+        "completed": 19,
+        "versionsStillAvailableAtEnd": 21
+      },
+      {
+        "year": 3,
+        "newVersions": 40,
+        "completed": 14,
+        "versionsStillAvailableAtEnd": 36
+      }
+    ],
+    "daysCharged": 337,
+    "weeklyPeak": {
+      "days": 3,
+      "units": 6
+    },
+    "bytes": {
+      "stored": 234402,
+      "compact": 261408,
+      "room": 1519
+    },
+    "tickMs": {
+      "median": 26.74,
+      "p95": 219.2,
+      "max": 563.79
+    }
+  }
+}

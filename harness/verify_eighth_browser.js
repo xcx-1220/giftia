@@ -42,7 +42,7 @@ async function run(phase, output, ...args) {
   const cli = ['playwright-cli', '-s='+phase+'-'+process.pid, ...args];
   const command = process.platform==='win32' ? ['cmd.exe','/d','/c',...cli] : cli;
   const result = await promisify(execFile)(command[0],command.slice(1),{
-    cwd:output,windowsHide:true,timeout:125000,encoding:'utf8'
+    cwd:output,windowsHide:true,timeout:phase.startsWith('voice12-') ? 420000 : 125000,encoding:'utf8'
   });
   return result.stdout.trim();
 }

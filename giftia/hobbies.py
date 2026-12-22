@@ -946,7 +946,7 @@ class Hobbies:
                 at = parse_time(choice["at"], self.now)
                 fact = f"{at.year} 年 {at.month} 月 {at.day} 日，" + fact
         cue = f"只谈你自己做的「{self.title(p)}」。{fact}不把搭档的收藏、置顶或共同试稿当成你的选择。"
-        return Decision("project", cue, self.source_ids(p))
+        return Decision("project", cue, self.source_ids(p), studio_proofs=((choice or p["steps"][-1])["seal"],))
 
     def cue(self, text, casual, explicit, previous):
         direct = asks_hobby(text)
@@ -1029,7 +1029,8 @@ class Hobbies:
             if piece := row.get("artifact"):
                 fact += f"第 {row['version']} 稿。" + crafts.describe(piece)
             return Decision(
-                "project", fact + row["note"] + "只说核实到的这一步，不补后来的事。", self.source_ids(p)
+                "project", fact + row["note"] + "只说核实到的这一步，不补后来的事。", self.source_ids(p),
+                studio_proofs=(row["seal"],)
             )
         reason = row["note"] if action in ("rediscover", "shelf", "abandon", "resume") else ""
         if re.search(r"灵感|怎么想|从哪|来历|为什么做", text):
@@ -1041,4 +1042,5 @@ class Hobbies:
             "project",
             body + "只选一处自然地说。不要声称听过、实物做过、已展示给他或他参与过。",
             self.source_ids(p),
+            studio_proofs=(row["seal"],),
         )

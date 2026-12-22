@@ -150,11 +150,13 @@ class Corner:
             p = max(invited, key=lambda item: item["steps"][-1]["at"])
             n = selected(p)
             fact = f"你自己愿意把「{self.h.title(p)}」的第 {n} 稿摆在纪念角。"
+            proof = fingerprint("offer", p["steps"][-1]["seal"])
             if (self.view() or {}).get("id") == p["id"]:
                 fact += "你们都选过这一稿，它现在已经在纪念角了。"
+                proof = self.h.data[KEY]["seal"]
             else:
                 fact += "这只是你的意愿，还没有摆上去。不催他操作。"
-            return Decision("project", fact, self.h.source_ids(p))
+            return Decision("project", fact, self.h.source_ids(p), studio_proofs=(proof,))
         if not (item := self.view()):
             return Decision(
                 "project", "现在没有可以展示的纪念角作品。别拿书桌上的稿子、合稿或礼物来代替。", missing="work"
@@ -173,4 +175,4 @@ class Corner:
             f"纪念角现在摆着「{item['title']}」的第 {number} 稿。{detail}"
             "你自己做的这一稿，两人都选了展示。别说成一起创作的，也不推测他的理由。"
         )
-        return Decision("project", fact, self.h.source_ids(p))
+        return Decision("project", fact, self.h.source_ids(p), studio_proofs=(self.h.data[KEY]["seal"],))

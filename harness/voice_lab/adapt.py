@@ -6,7 +6,7 @@ import shutil
 
 import numpy as np
 
-from synthesize import examples, key, SCRIPT, FOURTH, FIFTH, SIXTH, SEVENTH, EIGHTH, partition, options
+from synthesize import examples, key, SCRIPT, FOURTH, FIFTH, SIXTH, SEVENTH, EIGHTH, NINTH, partition, options
 from merge import HEADS, LOCAL, RANK, projections, merge, array_hash
 
 def split(work, script=SCRIPT, *, focus=None, returns=None):
@@ -20,13 +20,13 @@ def split(work, script=SCRIPT, *, focus=None, returns=None):
             continue
         with np.load(path, allow_pickle=False) as example:
             if ((part == "dev") != bool(example["validation"])
-                    or (script in (FOURTH, FIFTH, SIXTH, SEVENTH, EIGHTH) and str(example["split"]) != part)):
+                    or (script in (FOURTH, FIFTH, SIXTH, SEVENTH, EIGHTH, NINTH) and str(example["split"]) != part)):
                 raise ValueError("Invalid split")
             group = dev if i % 6 == 5 else train
             group.append((example["hidden"], example["frames"][:, :HEADS], label))
-            if script in (SEVENTH, EIGHTH) and part == "train" and focus is not None:
+            if script in (SEVENTH, EIGHTH, NINTH) and part == "train" and focus is not None:
                 focus.append(example["focus"])
-            if script == EIGHTH and part == "train" and returns is not None:
+            if script in (EIGHTH, NINTH) and part == "train" and returns is not None:
                 returns.append(example["returns"])
     print("pairs", len(train), len(dev), flush=True)
     if len(train) < 100 or len(dev) < 20:
@@ -74,6 +74,16 @@ def exchange_weights(counts, moods, focus, returns):
     return weights / weights.mean()
 
 
+def intake_weights(counts, moods, focus, returns):
+    """Emphasize the first 240 ms of soft replies, normalized across the complete corpus."""
+    weights = exchange_weights(counts, moods, focus, returns)
+    opening = np.concatenate([np.maximum(0., 1. - np.arange(count, dtype=np.float32) / 3.)
+                              * (.85 if mood in ("quiet", "shy", "tender") else .45)
+                              for count, mood in zip(counts, moods, strict=True)])
+    weights *= 1. + opening * (1. - .5 * np.concatenate(focus))
+    return weights / weights.mean()
+
+
 def train(base, work, destination, script=SCRIPT):
     import torch
     import torch.nn.functional as F
@@ -88,8 +98,9 @@ def train(base, work, destination, script=SCRIPT):
     if script == SEVENTH:
         emphasis = torch.from_numpy(emphasis_weights(counts, moods, focus))
         print("marked frames", int((np.concatenate(focus) >= .5).sum()), flush=True)
-    if script == EIGHTH:
-        emphasis = torch.from_numpy(exchange_weights(counts, moods, focus, returns))
+    if script in (EIGHTH, NINTH):
+        weigh = intake_weights if script == NINTH else exchange_weights
+        emphasis = torch.from_numpy(weigh(counts, moods, focus, returns))
         print("marked frames", int((np.concatenate(focus) >= .5).sum()),
               "return frames", int((np.concatenate(returns) >= .5).sum()), flush=True)
     print("training frames", len(y), "development frames", len(vy), flush=True)

@@ -31,6 +31,11 @@ ELEVENTH = {"giftia/" + name for name in (
     "phrasing.py", "phrasing_weights.json",
 )} | {"harness/web/desk.js", "harness/web/desk.css"}
 PROMOTED = {"giftia/lifespan.py"}
+TWELFTH = {"giftia/" + name for name in (
+    "ordinary.py", "ordinary_weights.json", "forms_of_address.py", "familiarity.py", "reading_trials.py", "inquiries.py",
+    "studio_guard.py",
+)}
+ELEVENTH_INVENTORY = "98a0d44100e095fa82aff2c760ad47babfeb3ddac4e6c03ca6f0213a288f3a59"
 TENTH_INVENTORY = "b3ce46a4dc79b2053aa08aa024ee5e54cbb3790c5010acace828e3bcd641343c"
 NINTH_INVENTORY = "047bcbbd2e184bb02657aec3238eb0c4de85b08c16d08ec55282877afbfa93aa"
 EXISTING = {"giftia/webgate.py", "harness/legacy_web.py"}
@@ -136,7 +141,7 @@ class Rollback8(unittest.TestCase):
     def seed(self, *, existing=()):
         for p in self.paths:
             self.write(self.package / p, payload(p, "eleven"))
-            if str(p) not in ELEVENTH or str(p) in existing:
+            if str(p) not in TWELFTH or str(p) in existing:
                 self.write(self.d.live_path(p), payload(p, "before"))
         self.unrelated = self.d.BASE / "giftia/local-only.py"
         self.write(self.unrelated, b"untouched")
@@ -166,6 +171,7 @@ class Rollback8(unittest.TestCase):
         self.assertEqual({str(p) for p in self.d.TENTH_FILES}, TENTH | EXISTING)
         self.assertEqual({str(p) for p in self.d.TENTH_EXISTING}, EXISTING)
         self.assertEqual({str(p) for p in self.d.ELEVENTH_FILES}, ELEVENTH | PROMOTED)
+        self.assertEqual({str(p) for p in self.d.TWELFTH_FILES}, TWELFTH)
         self.assertEqual({str(p) for p in self.d.ELEVENTH_EXISTING}, PROMOTED)
         self.assertEqual(set(self.d.ELEVENTH_ASSETS), {"desk.js", "desk.css"})
         self.assertEqual(set(self.d.TENTH_ASSETS), {"together.js", "together.css"})
@@ -181,14 +187,14 @@ class Rollback8(unittest.TestCase):
 
     def test_deploy_then_rollback_keeps_new_database_rows_and_old_files(self):
         d = self.d
-        existed = "giftia/together.py"
+        existed = "giftia/familiarity.py"
         known = self.seed(existing={existed})
         original = self.live()
         d.deploy(self.package, COMMIT, known)
         folder, = d.RELEASES.iterdir()
         marks = json.loads((folder / "files.json").read_bytes())
         self.assertEqual(set(marks), self.names | self.defaults)
-        self.assertEqual({key for key, value in marks.items() if value is None}, ELEVENTH - {existed})
+        self.assertEqual({key for key, value in marks.items() if value is None}, TWELFTH - {existed})
         self.assertEqual(marks[existed], sha256(payload(PurePosixPath(existed), "before")).hexdigest())
         self.assertEqual((folder / "commit").read_text().strip(), COMMIT)
         self.assertEqual(d.sqlite_backup.call_count, 4)
@@ -208,7 +214,7 @@ class Rollback8(unittest.TestCase):
                 with closing(sqlite3.connect(path)) as conn:
                     self.assertEqual(conn.execute("SELECT v FROM fixture ORDER BY rowid").fetchall(), expected)
 
-    def test_public_failure_restores_all_code_and_removes_all_ten_new_files(self):
+    def test_public_failure_restores_all_code_and_removes_all_new_files(self):
         d = self.d
         self.seed()
         original = self.live()
@@ -230,8 +236,8 @@ class Rollback8(unittest.TestCase):
         failed = []
 
         def fail_once(path, data):
-            if path.name == "self_image.py" and not failed:
-                self.assertTrue(d.live_path("giftia/afterglow.py").is_file())
+            if path.name == "reading_trials.py" and not failed:
+                self.assertTrue(d.live_path("giftia/ordinary.py").is_file())
                 failed.append(path)
                 raise OSError("simulated write failure")
             self.write(path, data)
@@ -264,7 +270,7 @@ class Rollback8(unittest.TestCase):
 
     def test_payload_verifies_json_and_toml_before_touching_the_service(self):
         d = self.d
-        weight, = [p for p in d.ELEVENTH_FILES if p.suffix == ".json"]
+        weight, = [p for p in d.TWELFTH_FILES if p.suffix == ".json"]
         persona = d.DEFAULTS[0]
         paths = (weight, persona)
         for p in paths:
@@ -311,7 +317,9 @@ class Rollback8(unittest.TestCase):
 
     def test_older_manifests_with_and_without_the_default_pair(self):
         d = self.d
-        pre_eleventh = self.names - ELEVENTH - PROMOTED
+        pre_twelfth = self.names - TWELFTH
+        self.assertEqual(sha256("\n".join(sorted(pre_twelfth)).encode()).hexdigest(), ELEVENTH_INVENTORY)
+        pre_eleventh = pre_twelfth - ELEVENTH - PROMOTED
         self.assertEqual(sha256("\n".join(sorted(pre_eleventh)).encode()).hexdigest(), TENTH_INVENTORY)
         pre_tenth = pre_eleventh - TENTH - EXISTING
         self.assertEqual(sha256("\n".join(sorted(pre_tenth)).encode()).hexdigest(), NINTH_INVENTORY)
@@ -321,20 +329,20 @@ class Rollback8(unittest.TestCase):
         self.assertEqual(sha256("\n".join(sorted(pre_eighth)).encode()).hexdigest(), PREVIOUS_INVENTORY)
         pre_art = pre_eighth - {"harness/web/" + name for name in d.WINDOW_ART}
         pre_seventh = pre_art - {str(p) for p in d.SEVENTH_FILES}
-        keep = d.live_path("giftia/self_image.py")
+        keep = d.live_path("giftia/familiarity.py")
         self.write(keep, b"outside old inventory")
-        for era, keys in (("tenth", pre_eleventh), ("ninth", pre_tenth), ("eighth", pre_ninth), ("seventh", pre_eighth), ("before art", pre_art), ("sixth", pre_seventh)):
+        for era, keys in (("eleventh",pre_twelfth),("tenth", pre_eleventh), ("ninth", pre_tenth), ("eighth", pre_ninth), ("seventh", pre_eighth), ("before art", pre_art), ("sixth", pre_seventh)):
             for defaults in (False, True):
                 with self.subTest(era=era, defaults=defaults):
                     wanted = keys | (self.defaults if defaults else set())
                     folder, _ = self.checkpoint(wanted)
                     for path in self.samples:
-                        if str(path) in ELEVENTH:
+                        if str(path) in TWELFTH:
                             continue
                         self.write(d.live_path(path), payload(path, "current"))
                     d.restore_code(folder)
                     for path in self.samples:
-                        if str(path) not in ELEVENTH:
+                        if str(path) not in TWELFTH:
                             expected = "saved" if str(path) in wanted else "current"
                             self.assertEqual(d.live_path(path).read_bytes(), payload(path, expected))
                     self.assertEqual(keep.read_bytes(), b"outside old inventory")
@@ -445,9 +453,19 @@ class Rollback8(unittest.TestCase):
         d.replace.assert_not_called()
         d.systemctl.assert_not_called()
 
+    def test_visibility_guard_checks_before_first_code_write(self):
+        folder,_ = self.checkpoint(self.names-TWELFTH)
+        with closing(sqlite3.connect(self.databases[0])) as db:
+            db.execute("CREATE TABLE state(key TEXT,value TEXT)")
+            db.execute("INSERT INTO state VALUES('studio-replies:v1:fixture','[1]')")
+            db.commit()
+        with self.assertRaisesRegex(RuntimeError, "private reply"):
+            self.d.restore_code(folder)
+        self.d.replace.assert_not_called()
+
     def test_password_guard_prevents_incompatible_auth_rollback(self):
         d = self.d
-        folder, marks = self.checkpoint(self.names - ELEVENTH - PROMOTED - TENTH - EXISTING - NINTH - EIGHTH)
+        folder, marks = self.checkpoint(self.names - TWELFTH - ELEVENTH - PROMOTED - TENTH - EXISTING - NINTH - EIGHTH)
         entry = "harness/release_config.py"
         legacy = b"# old auth implementation"
         (folder / "source" / entry).write_bytes(legacy)

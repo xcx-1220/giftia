@@ -38,7 +38,7 @@ _CORRECT = re.compile(r"没(?:有)?约好|没(?:有)?说好|没(?:有)?答应|�
 _DISMISS = re.compile(r"别再(?:提|说|问|聊|约|安排)|不要再(?:提|聊|问)|不想再(?:聊|提|看|玩)|以后别|取消(?:吧|约定|计划|了)|算了不|不再提|到此为止")
 _DECLINE = re.compile(r"^(?:还是)?(?:算了|不了|不要了?|不想|不太想|下次吧|改天吧|不玩了|不用了|没兴趣)$")
 _DEFER = re.compile(r"我(?:现在|这会儿|今天|还|先)?(?:很|正|在|有点|要|得)?忙(?!完|好了)|(?<!没)有事(?:$|[，。]|要忙|要走|要去)|没空|忙不过来|回头再|晚点再|下次再|改天再|先放放|今天不(?:想|行|能|方便|玩|看|挑)|先不|等会儿|我得去|不想做|不想动|想静静|想安静|先歇|让我休息")
-_BUSY = re.compile(r"好累|累了|真累|太累|很累|累死|有点累|很疲惫|困死|什么都不想|不想说话|只想休息|想睡觉")
+_BUSY = re.compile(r"好累|累了|真累|太累|很累|累死|有点累|很疲惫|困死|什么都不想|不想说话|只想休息|想睡觉|^(?:我|今天|现在|这会儿?|已经|忽然|有点儿?|好|真|挺|很){1,6}困[了啊呀呢啦 ]*$")
 _DONE = re.compile(r"选好(?:了|啦)|挑好(?:了|啦)|选完了|挑完了|看完了|读完了|聊完了|听完了|写完了|玩完了|说完了|一起完成了|已经完成")
 _RESUME = re.compile(r"还(?:挑|选|看|玩|聊|讲|说|写)不|接着|继续|现在有空|现在可以|现在来|开始吧|来吧|轮到你|接下来呢|哪一部|哪部好|选哪|挑哪|说来听听|现在说吧|你先来")
 _ACCEPT = re.compile(r"^(?:那就|那|嗯[，, ]*)?(?:好[啊呀哇的啦哦吧]?|可以[呀啊]?|行[呀啊]?|说好了|约好了|就这么定了?|我答应|我愿意|没问题|来吧|就它了|试试吧)(?:[，,。！!\s]|$)")
@@ -155,7 +155,8 @@ def perceive(text: str, now: datetime) -> Signals:
     tentative = bool(_MAYBE.search(line))
     definite = bool(_CONFIRMED.search(line) and not tentative and not _CORRECT.search(line)
                     and not raw.endswith(("吗", "吗？", "吗?", "？", "?")))
-    joint = bool(_JOINT.search(line) and not _NEGATIVE.search(line))
+    joint = bool(_JOINT.search(line) and not _NEGATIVE.search(line)
+                 and not re.search(r"(?:靠|挤|贴|凑|挨|并|撞|碰|混|堆|合|绑|放)(?:到|在|成)一起",line))
     quiet = bool(_BUSY.search(line) and not re.search(r"不累|不困|不疲惫", line))
     ask_plan = bool(re.search(r"还记得.{0,12}(?:约|说好|一起|打算)|约的什么|约了什么|约好.{0,4}(?:什么|几点|哪天|吗)|有什么约定|上次说好|答应过|还有什么.{0,8}没做|还有约定|约在几点", line))
     if _CORRECT.search(line):
@@ -164,12 +165,21 @@ def perceive(text: str, now: datetime) -> Signals:
         act = "dismiss"
     elif quiet or _DEFER.search(line):
         act = "defer"
-    elif _DONE.search(line) and not re.search(r"没|还未|还不|快要|就要|差点|吗|[？?]", raw):
+    elif (_DONE.search(line) and not re.search(r"没|还未|还不|快要|就要|差点|吗|[？?]", raw)
+          and not re.search(r"[听看]完了?《[^《》]+》(?:的)?(?:初稿|第[一二三123][稿版])",raw)):
         act = "finish"
     elif ask_plan:
         act = "recall"
     elif (joint and topic and (due or definite)) or (joint and topic and tentative):
         act = "propose"
+    elif not topic and (
+        (re.search(r"随便聊|随意聊|随口聊|闲聊|聊点别的|换个话题|另外聊|挑个话题|聊点什么|找你聊会",line)
+         and not re.search("继续|接着|刚才的|上次的|说好的|原来那个",line))
+        or re.fullmatch(r"(?:你|请问你?)?(?:现在|这会儿?)(?:有空|方便)(?:吗|么|不|没|嘛|啊|呀)?[？?。 ]*",raw)
+        and (raw.endswith(("吗","么","不","没","？","?")) or line.startswith("你"))
+    ):
+        # 现在能聊几句，不代表要恢复之前搁置的事。
+        act = ""
     elif _RESUME.search(line) and not _NEGATIVE.search(line):
         act = "resume"
     elif joint and (topic or due or definite):
@@ -190,14 +200,19 @@ def perceive(text: str, now: datetime) -> Signals:
         act = "correct"
         delta = {"今天": 0, "今晚": 0, "明天": 1, "明晚": 1, "后天": 2}[correction[1]]
         corrected_day = (now.date() + timedelta(days=delta)).isoformat()
-    if re.search(r"(?:我|现在|今天|暂时|先).{0,6}(?:安静|静一静|静静|别说话)|让我一个人待", line):
+    if re.search(r"(?:我|现在|今天|暂时|先).{0,6}(?:安静|静一静|静静|别说话)|让我一个人待", line) and not re.search(
+            r"(?:这台|那台|这里|屋里|外面|四周|周围|窗外|楼下|图书馆|房间|车厢|街上|走廊|曲子).{0,5}(?:挺|好|很|真|格外|特别|有点|真是)?安静",line):
         tags.append("只想安静")
-    if re.search(r"(?:不想|别|不要|不喜欢|不许).{0,12}(?:开玩笑|打趣|逗我|调侃|逗了|开涮)", line):
-        tags.append("玩笑边界")
+    reported_joke = re.search(r"如果|假如|要是|朋友|同学|同事|室友|别人|他[说讲]|她[说讲]|[「『“\x22]|转述|引用|台词|举例|翻译|复述",raw)
+    if not reported_joke and re.search(r"(?:不想|别|不要|不喜欢|不许).{0,12}(?:开(?:我的?)?玩笑|打趣|逗我|调侃|逗了|开涮)", line):
+        now_only = (re.search(r"这[次回]|今[天晚]|现在|这会|暂时|先[别不]|这一次|这阵", line)
+                    and not re.search(r"以后|今后|以后都|从今|再也|一直|永远|不喜欢|讨厌", line))
+        tags.append("这次收住" if now_only else "玩笑边界")
         if act == "dismiss" and not re.search(r"别提|不约|不看|取消|不聊|不要联系", line):
             act = ""
-    elif positive(r"(?:可以|喜欢|欢迎).{0,8}(?:开玩笑|打趣|逗我|调侃)", line):
-        tags.append("允许玩笑")
+    elif (not reported_joke and not re.search(r"[？?]|可不可以|可以吗|不可以|不欢迎|并不|别再|[么吗嘛]啊?[。！! ]*$", raw)
+          and positive(r"(?:可以|喜欢|欢迎).{0,8}(?:开玩笑|打趣|逗我|调侃)", line)):
+        tags.append("这次可以" if re.search(r"这[次回]|今[天晚]|这一次|这会儿?|暂时|仅限", line) else "允许玩笑")
     if re.search(r"(?:我|还是).{0,6}(?:不喜欢|不同意|不赞成|不认同).{0,6}(?:结尾|结局)", line):
         tags.append("谈结尾")
     if re.search(r"你.{0,12}(?:听错|弄错|理解错|说反|认错|记反|猜错|误解|记错)", line) and not ask_plan:

@@ -254,6 +254,7 @@ def next_trial(studio, now):
 
 
 def about(studio, text, now):
+    from .provenance import fingerprint
     from .psyche import Decision
 
     if len(text) > 68 or not ASK.search(text) or AVOID.search(text):
@@ -266,11 +267,20 @@ def about(studio, text, now):
     for term, kind in (("旋律|曲子|音乐|作曲", "melody"), ("织纹|编织", "weave"), ("数织|格子谜", "nonogram")):
         if re.search(term, text):
             picks = [p for p in picks if p.kind == kind]
+    if (hasattr(studio, "trials") and not re.search("写东西|创作|选稿|口味|爱好|兴趣|曲子|旋律|作曲|音乐|织纹|编织|格子|数织", text)
+            and (discovery := studio.trials._reflect(picks[0].checked if picks else None))):
+        return discovery
     if not picks:
         if re.search("新发现|发现自己|对自己|重新认识自己|读书.*变|选稿.*变", text):
             return Decision("self_view", "暂时还说不准。可以说眼下想到的事，不编过去的选择，也别下性格结论。")
         return
     strongest = picks[0]
+    proofs = tuple(a.token for a in (*strongest.support, *strongest.contrary))
+    if hasattr(studio, "key"):
+        proofs += (fingerprint("reflect", studio.key),)
+        if strongest.field == "reading":
+            proofs += (fingerprint("links", studio.key),)
     return Decision(
-        "self_view", strongest.cue() + "只挑这一件，说一个自己的小发现。不要报次数或解释机制。", strongest.evidence
+        "self_view", strongest.cue() + "只挑这一件，说一个自己的小发现。不要报次数或解释机制。", strongest.evidence,
+        studio_proofs=proofs,
     )

@@ -66,7 +66,7 @@ def read(item, voice, token, index):
     started = perf_counter()
     text, profile, more = before = service.authorized(item, request, view="rehearsal")
     clip = service.short_name(
-        text, **{k: v for k, v in profile.items() if k in ("fifth", "sixth", "seventh", "eighth", "expression")}
+        text, **{k: v for k, v in profile.items() if k in ("fifth", "sixth", "seventh", "eighth", "ninth", "expression")}
     )
     fixed = bool(clip and (service.package(voice) / "short" / clip).is_file())
     try:
@@ -88,6 +88,10 @@ def read(item, voice, token, index):
         "generationMs": round((ready - started) * 1000, 2),
         "pauseMs": service.pause_ms(text, profile) if more else 0,
     }
+    if voice == "r9" and pcm:
+        # Synthetic fixture only. Compare the same passage across a long rehearsal without
+        # collecting any playback information from the deployed service.
+        row["pcmSha256"] = sha256(pcm).hexdigest()
     return row, pcm
 
 
@@ -306,14 +310,44 @@ def mixed(voice, folder, seconds=1800):
         service.READER.close()
 
 
+def repeat_blocked(voice, source, folder):
+    """Retest only the synthetic lines stopped in a measured run, without editing its result."""
+    trace = json.loads(source.read_bytes())
+    if trace["voice"] != voice or trace["elapsedSeconds"] < 1800:
+        raise ValueError("Expected a completed mixed run")
+    pattern, attempts = list(cycle()), []
+    folder.mkdir(parents=True, exist_ok=False)
+    try:
+        for index, turn in enumerate(trace["rows"]):
+            if turn["ok"]:
+                continue
+            kind, (mood, line) = pattern[index % len(pattern)]
+            previous = turn["segments"][-1]
+            if previous["ok"] or (kind, mood) != (turn["kind"], turn["mood"]):
+                raise ValueError("Mismatch with synthetic script")
+            row, pcm = read(history(line, mood), voice, uuid4().hex, previous["part"] - 1)
+            if any(row[k] != previous[k] for k in ("part", "text", "style", "more")):
+                raise ValueError("Failed part changed")
+            row["turn"] = index + 1
+            if pcm:
+                write_audio(folder / f"{index+1}.wav", pcm)
+            attempts.append(row)
+            print(index + 1, row["ok"], row["generationMs"], flush=True)
+    finally:
+        service.READER.close()
+    (folder / "retested.json").write_text(json.dumps(attempts, ensure_ascii=False, indent=1), "utf8")
+
+
 if __name__ == "__main__":
     cli = ArgumentParser(description=__doc__)
     cli.add_argument("root", type=Path, help="Workspace with synthetic incoming prompts")
-    cli.add_argument("kind", choices=("dialogues", "mixed"))
-    cli.add_argument("voice", choices=("r7", "r8"))
+    cli.add_argument("kind", choices=("dialogues", "mixed", "retest"))
+    cli.add_argument("voice", choices=("r7", "r8", "r9"))
     args = cli.parse_args()
     selected = args.root / args.kind / args.voice
     if args.kind == "dialogues":
         dialogues(args.root, args.voice, selected)
+    elif args.kind == "retest":
+        repeat_blocked(args.voice, args.root / "mixed" / args.voice / "mixed.json", selected)
     else:
         mixed(args.voice, selected)

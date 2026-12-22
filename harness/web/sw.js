@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'ella-shell-harness-v21';
+const CACHE = 'ella-shell-harness-v22';
 const SHELL = new Set(['/', '/chat.css', '/chat.js', '/room.css', '/room.js', '/listening.js', '/mic-worklet.js',
   '/window-motion.js', '/workshop.js', '/workshop.css', '/together.js', '/together.css',
   '/desk.js', '/desk.css',

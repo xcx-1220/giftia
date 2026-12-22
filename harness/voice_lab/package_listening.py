@@ -55,11 +55,15 @@ def make_pair(blind, extra, logs, i, flip, line, mood, scenes=BANK):
                 candidate=1-flip, makeup=replacements)
 
 
-def build(blind, extra, output, seed=None, *, fifth=False, sixth=False, seventh=False, eighth=False):
+def build(blind, extra, output, seed=None, *, fifth=False, sixth=False, seventh=False, eighth=False, ninth=False):
     logs = {v: json.loads((blind/v/'audit.json').read_text(encoding='utf8')) for v in ('baseline', 'combined')}
     assert all(len(rows)==32 for rows in logs.values())
-    if fifth or sixth or seventh or eighth:
-        if eighth:
+    if fifth or sixth or seventh or eighth or ninth:
+        if ninth:
+            from listening_eighth import BANK as scenes, trials as scripts
+            from distribute_sixth import R9
+            START, TARGET = R9.START, R9.TARGET
+        elif eighth:
             from listening_eighth import BANK as scenes, trials as scripts
             from distribute_sixth import R8
             START, TARGET = R8.START, R8.TARGET
@@ -80,9 +84,9 @@ def build(blind, extra, output, seed=None, *, fifth=False, sixth=False, seventh=
         scenes, scripts = BANK, trials
     bank = scripts()
     if seed is None:
-        seed = 112409 if eighth else 102407 if seventh else 92389 if sixth else 82179 if fifth else 72049
+        seed = 120427 if ninth else 112409 if eighth else 102407 if seventh else 92389 if sixth else 82179 if fifth else 72049
     pairs = [make_pair(blind, extra, logs, i, flip, bank[i][1], bank[i][0], scenes) for i, flip in pair_order(seed)]
-    if eighth:
+    if eighth or ninth:
         from listening_eighth import CONTEXT
         for row in pairs:
             if row["line"] == "我知道啦。":
@@ -90,17 +94,17 @@ def build(blind, extra, output, seed=None, *, fifth=False, sixth=False, seventh=
     payload = json.dumps(pairs, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     code = sha256(payload.encode()).hexdigest()[:16]
     template = Path(__file__).with_name('listen_offline.html').read_text(encoding='utf8')
-    titles = (["第七版", "浅夏", "第八版", "晚汐"] if eighth else ["第六版", "轻澜", "第七版", "浅夏"] if seventh else
+    titles = (["第八版", "晚汐", "第九版", "轻汀"] if ninth else ["第七版", "浅夏", "第八版", "晚汐"] if eighth else ["第六版", "轻澜", "第七版", "浅夏"] if seventh else
               ["第五版", "汐语", "第六版", "轻澜"] if sixth else ["第四版", "涟漪", "第五版", "汐语"]
               if fifth else ["第三版", "潮声", "第四版", "涟漪"])
     count = sum(sum(p["makeup"]) for p in pairs)
     note = (f"有 {count} 条原始录音没通过自动校对，离线补录后保留在这里，揭晓时会逐一标出。" if count
             else "本组全部使用常规生成后通过自动校对的音频，没有另行补录。")
-    if sixth or seventh or eighth:
+    if sixth or seventh or eighth or ninth:
         note += "保留每次生成的语速和计划停顿。离线播放不包含网络、服务器等待和手机端的语速微调。"
-    if eighth:
+    if eighth or ninth:
         note += "六种语境里的「我知道啦」使用相同文字，可以比较她收尾时的分寸。"
-    phase = "11" if eighth else "10" if seventh else "09" if sixth else "08" if fifth else "07"
+    phase = "12" if ninth else "11" if eighth else "10" if seventh else "09" if sixth else "08" if fifth else "07"
     template = (template.replace("___PHASE___", phase).replace("___NOTE___", note)
                 .replace("___TITLES___", json.dumps(titles, ensure_ascii=False)))
     output.parent.mkdir(exist_ok=True, parents=True)
@@ -118,4 +122,5 @@ if __name__ == '__main__':
     release.add_argument("--sixth", action="store_true", help="Compare R5 and R6 with the independent R6 script")
     release.add_argument("--seventh", action="store_true", help="Compare R6 and R7 with the independent R7 script")
     release.add_argument("--eighth", action="store_true", help="Compare R7 and R8 using the R8 listening script")
+    release.add_argument("--ninth", action="store_true", help="Compare R8 and R9 on the same 32 scripts")
     build(**vars(cli.parse_args()))

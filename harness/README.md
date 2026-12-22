@@ -1,6 +1,6 @@
 # 汐音的对话服务
 
-[使用说明](../docs/AT_THE_WINDOW.md) · [线上维护](../docs/HANDOVER.md) · [第十一阶段验收](../docs/PHASE_11_RESULTS.md) · [实验记录与复现](evaluation/eleventh/README.md)
+[使用说明](../docs/AT_THE_WINDOW.md) · [线上维护](../docs/HANDOVER.md) · [第十二阶段验收](../docs/PHASE_12_RESULTS.md) · [实验记录与复现](evaluation/twelfth/README.md)
 
 正式站使用 DeepSeek Harness 连接语言模型。Harness 是运行对话、调用工具、衔接请求和回复的程序。汐音怎样看待一段经历、哪些事可以提起、哪份稿件属于谁，由 [Python 内核](../giftia/)和当前存档判断。换模型不需要换人物存档。
 
@@ -37,8 +37,8 @@ $modules = Get-ChildItem harness -Filter 'verify*.py' |
 python -m unittest -v @modules
 ```
 
-其他入口有[隔离书房与声音网关](verify_room.py)、[缓存升级](verify_r2_cache.py)、[恢复演练](verify_rollback8.py)、[长期对照](evaluation/eleventh/README.md)。演练账号和时钟都在临时目录。不要让演练程序连接正式数据库，也不要把口令、聊天、录音、签名、书房原文或个人配置提交到仓库。
+其他入口有[隔离书房与声音网关](verify_room.py)、[缓存升级](verify_r2_cache.py)、[恢复演练](verify_rollback8.py)、[长期对照](evaluation/twelfth/README.md)。演练账号和时钟都在临时目录。不要让演练程序连接正式数据库，也不要把口令、聊天、录音、签名、书房原文或个人配置提交到仓库。
 
 ## 发布
 
-[第十一阶段打包器](package_eleventh.py)从已推送的提交中读取固定清单，校验基线、服务程序和声音增量。[切换工具](r3_deploy.py)会操作正式主机的服务与恢复点。具体版本、目录和操作顺序以[交接说明](../docs/HANDOVER.md)为准。程序回退应保留之后的新消息、账号和撤销记录。
+[第十二阶段打包器](package_twelfth.py)从已推送的提交中读取固定清单，校验基线、服务程序和声音增量。[切换工具](r3_deploy.py)会操作正式主机的服务与恢复点。具体版本、目录和操作顺序以[交接说明](../docs/HANDOVER.md)为准。程序回退应保留之后的新消息、账号和撤销记录。

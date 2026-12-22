@@ -18,7 +18,8 @@ HARNESS = ("package.json", "package-lock.json", ".npmrc", "profile.patch.yml", "
            "cadence_dev.txt", "cadence_test.txt", "turns_train.txt", "turns_dev.txt", "turns_test.txt",
            "turns_transfer.txt", "endings_train.txt", "endings_test.txt",
            "rapport_train.txt", "rapport_dev.txt", "rapport_test.txt", "rapport_transfer.txt",
-           "phrasing_train.txt", "phrasing_dev.txt", "phrasing_test.txt", "phrasing_transfer.txt")
+           "phrasing_train.txt", "phrasing_dev.txt", "phrasing_test.txt", "phrasing_transfer.txt",
+           "ordinary_pairs.txt")
 
 
 def file_mode(info):
@@ -33,7 +34,7 @@ def pack(fixture, output):
     paths = [*(root / "giftia").glob("*.py"), root / "giftia/attunement_weights.json",
              root / "giftia/cadence_weights.json", root / "giftia/turn_weights.json",
              root / "giftia/ending_weights.json", root / "giftia/rapport_weights.json",
-             root / "giftia/phrasing_weights.json", *SOURCE.glob("*.py")]
+             root / "giftia/phrasing_weights.json", root / "giftia/ordinary_weights.json", *SOURCE.glob("*.py")]
     paths.extend(root / path for path in (*CONFIG, *PWA, "deploy/giftia-harness.service"))
     paths.extend(SOURCE / path for path in HARNESS)
     for directory in ("isla-bundle", "sample-tool-bundle", "chat-tool-bundle", "native-todo-bundle", "web"):

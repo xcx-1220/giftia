@@ -22,22 +22,28 @@ class Source:
     purpose: str
     pair: tuple[int, int]
     version: str
+    artifact: str = ""  # 可选的稿件摘要，既不保存题名，也不凭同名作品恢复依据。
 
     @classmethod
-    def build(cls, state, purpose, user, reply):
+    def build(cls, state, purpose, user, reply, artifact=""):
         pair = user["id"], reply["id"]
-        return cls(state.key, purpose, pair, fingerprint(state.key, purpose, stamp(user), stamp(reply)))
+        fields = (state.key, purpose, stamp(user), stamp(reply))
+        return cls(state.key, purpose, pair, fingerprint(*fields, artifact) if artifact else fingerprint(*fields), artifact)
 
     @property
     def token(self):
         return fingerprint(self.scope, self.purpose, self.pair, self.version)
 
     def matches(self, state, a, b):
-        return bool(a and b and self == Source.build(state, self.purpose, a, b))
+        return bool(a and b and self == Source.build(state, self.purpose, a, b, self.artifact))
+
+    def packed(self):
+        return [*self.pair, self.version, self.artifact] if self.artifact else [*self.pair, self.version]
 
 
 CAPACITY = {"choice": 72, "assisted": 32, "episode": 48, "change": 24, "habit": 144, "ritual": 24,
-            "reception": 192, "wonder": 40, "echo": 40, "together": 112, "simile": 24}
+            "reception": 192, "wonder": 40, "echo": 40, "together": 112, "simile": 24, "audience": 64,
+            "play_rule": 8, "play_again": 8, "play_today": 8}
 
 
 def anchors(state, purpose):
@@ -49,30 +55,32 @@ def anchors(state, purpose):
         return {}
     result = {}
     for row in packed[-CAPACITY[purpose]:] if isinstance(packed, list) else ():
-        if (isinstance(row, list) and len(row) == 3 and type(row[0]) is int and type(row[1]) is int
+        if (isinstance(row, list) and (len(row) == 3 or
+                (purpose == "audience" and len(row) == 4 and isinstance(row[3],str) and len(row[3]) == 32))
+                and type(row[0]) is int and type(row[1]) is int
                 and 0 < row[0] < row[1] <= 2**63 - 1 and isinstance(row[2], str) and len(row[2]) == 32):
             pair = row[0], row[1]
-            result[pair] = Source(state.key, purpose, pair, row[2])
+            result[pair] = Source(state.key, purpose, pair, *row[2:])
     return result
 
 
-def pin(state, purpose, *ids):
+def pin(state, purpose, *ids, artifact=""):
     if state.scope != "private" or state.subject or len(ids) != 2 or not 0 < ids[0] < ids[1]:
         return
     rows = {m["id"]: m for m in state.store.messages_by_ids(ids)}
     if len(rows) != 2:
         return
-    source = Source.build(state, purpose, *(rows[i] for i in ids))
+    source = Source.build(state, purpose, *(rows[i] for i in ids), artifact=artifact)
     log = anchors(state, purpose)
     log.setdefault(ids, source)
-    packed = [[*key, log[key].version] for key in sorted(log)[-CAPACITY[purpose]:]]
+    packed = [log[key].packed() for key in sorted(log)[-CAPACITY[purpose]:]]
     state.store.state_set("anchor:v1:" + purpose + ":" + state.key, json.dumps(packed, separators=(",", ":")))
 
 
 def forget_anchors(state, purpose, *, pairs=None):
     if purpose in CAPACITY and state.scope == "private" and not state.subject:
         remaining = [] if pairs is None else [
-            [*key, source.version] for key, source in anchors(state, purpose).items() if key not in pairs]
+            source.packed() for key, source in anchors(state, purpose).items() if key not in pairs]
         state.store.state_set("anchor:v1:" + purpose + ":" + state.key, json.dumps(remaining, separators=(",", ":")))
 
 
@@ -90,11 +98,18 @@ def turn_version(hub):
     scope = hub.conversation_state()
     attention = getattr(hub, "last_attention", None)
     checks = []
+    if scope.scope == "private" and not scope.subject:
+        from .forms_of_address import key
+        from .studio_guard import revision
+        checks.append(revision(scope))
+        checks.append(scope.store.state_get(key(scope), ""))
+        checks.extend(scope.store.state_get("anchor:v1:" + k + ":" + scope.key, "")
+                      for k in ("play_rule", "play_again", "play_today"))
     if attention and attention.uses_habits:
         checks.extend(scope.store.state_get(k + scope.key, "") for k in
                       ("formation:v1:", "anchor:v1:habit:", "anchor:v1:ritual:", "after:v1:",
                        "anchor:v1:reception:", "anchor:v1:wonder:", "anchor:v1:echo:", "anchor:v1:together:",
-                       "anchor:v1:simile:"))
+                       "anchor:v1:simile:", "anchor:v1:audience:"))
     if attention and attention.uses_projects:
         try:
             studio = hub.studio(hub.handler_id)

@@ -435,6 +435,10 @@ class Reading:
             "reading_toggle": {"allow"},
             "reading_forget": {"page"},
         }.get(action)
+        if action == "reading_browse" and set(payload) == {"action", "version", "id", "allow"}:
+            # 即使正在暂停，仍可撤销已给出的提前翻页权限。
+            self.s.trials.change(item, payload["allow"])
+            return
         if (
             not extra
             or set(payload) != {"action", "version", "id"} | extra
@@ -478,6 +482,7 @@ class Reading:
         notes = self.notes[item["id"]]
         return {
             "pages": list(self._book(item)),
+            **self.s.trials._view(item),
             "partner": self.bookmark(item),
             "together": talks[-1]["page"] if talks else 0,
             "enabled": item.get("readingV1", {}).get("enabled", True),
@@ -761,6 +766,8 @@ class Reading:
 
     def cue(self, text):
         """短篇库另有精读入口。这里只认手动选择过的材料或明确点名的书房条目。"""
+        from .studio_guard import bookmark_proof, item_proof
+
         titles = _TITLE.findall(text)
         # 题名里的「昨天」「第八页」或「暂停」都不属于这次提问的时间、页码或指令。
         text = _TITLE.sub("这篇", text)
@@ -811,7 +818,7 @@ class Reading:
                     note = self.notes[item["id"]][last["page"] - 1]
                     ids = tuple(dict.fromkeys((*self.message_ids(note), *last.get("pair", ()))))
                     fact = f"{last['at'][:10]}，一起聊过第 {last['page']} 页的{TALKED[last['topic']]}。"
-                    return Decision("project", fact + "只说这次进度，不编情节。", ids), ""
+                    return Decision("project", fact + "只说这次进度，不编情节。", ids, studio_proofs=(last["seal"],)), ""
             elif "你" in text and location:
                 eligible = [
                     row
@@ -821,9 +828,15 @@ class Reading:
                 if eligible:
                     last = eligible[-1]
                     fact = f"那段时间新读了 {len(eligible)} 页，{last['at'][:10]} 读到第 {last['page']} 页。"
-                    return Decision("project", fact + "只说自己的进度，不编内容。", self.message_ids(last)), ""
+                    return Decision("project", fact + "只说自己的进度，不编内容。", self.message_ids(last),
+                                    studio_proofs=(self.anchor(item, last["page"]),)), ""
             return Decision("project", "这段时间没有对得上的共读进度，不借用后来的页数。", missing="period"), ""
         if location or not page or re.search(r"结局|剧透|最后", text):
+            proofs = [self.anchor(item, own) if own else item_proof(item)]
+            if partner:
+                proofs.append(bookmark_proof(item, partner))
+            if joint:
+                proofs.append(joint["seal"])
             fact = (
                 f"书房这一篇一共 {count} 页。你自己读了 {own} 页。"
                 + (f"搭档自己标记读到第 {partner} 页。" if partner else "搭档没有登记书签，不知道他读到哪。")
@@ -837,6 +850,7 @@ class Reading:
                 "project",
                 fact + "只答问到的进度，没登记不等于没看。不要编书名、情节或结局。",
                 tuple(dict.fromkeys((*self.s.proof(item), *(joint or {}).get("pair", ())))),
+                studio_proofs=tuple(proofs),
             ), ""
         old = self.match(item, page)
         topic = (
@@ -861,7 +875,8 @@ class Reading:
             "只说读法，原句留在书房，不编情节书名或下一页。"
         )
         key = "" if old else Exchange(item["id"], page, topic, self.anchor(item, page))
-        return Decision("project", fact, self.message_ids(note)), key
+        proofs = (self.anchor(item, page), bookmark_proof(item, page)) + ((old["seal"],) if old else ())
+        return Decision("project", fact, self.message_ids(note), studio_proofs=proofs), key
 
     def delivered(self, exchange, reply, reply_id, user_id):
         """有问题且实际答到它，才算聊过。失败、泛泛应声和撤回不增加共同进度。"""

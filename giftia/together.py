@@ -463,6 +463,7 @@ def drop_comparison(state, text):
         return True
     rows = {m["id"]: m for m in state.store.messages_by_ids([i for pair in log for i in pair])}
     drop = set()
+    chosen = None
     for pair in reversed(log):
         a, b = (rows.get(i) for i in pair)
         if not log[pair].matches(state, a, b) or not (old := comparison(a["content"])):
@@ -470,11 +471,15 @@ def drop_comparison(state, text):
         if (not titles or old[0].split(" · ")[0] in [name.split(" · ")[0] for name in titles]) and (
             not edition or old[1] == edition
         ):
-            drop.add(pair)
             if not titles and not re.search("都|全部|所有", text):
-                break
+                # “那个”指的是同一稿的同一个比方。两天都提过时，删一轮还会从另一轮想起。
+                chosen = chosen or old
+                if old != chosen:
+                    continue
+            drop.add(pair)
     if drop:
         forget_anchors(state, "simile", pairs=drop)
+        forget_anchors(state, "audience", pairs=drop)
     return True
 
 

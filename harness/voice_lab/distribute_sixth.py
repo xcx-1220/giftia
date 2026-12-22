@@ -1,4 +1,4 @@
-"""Build or atomically install a verified R6, R7 or R8 sibling. Standard library only."""
+"""Build or atomically install a verified R6, R7, R8 or R9 sibling. Standard library only."""
 from __future__ import annotations
 
 from argparse import ArgumentParser
@@ -46,6 +46,7 @@ class Release:
     GAIN: float
     CLIPS: int
     PREFIX: bytes
+    MAX_UNPACKED: int = LIMIT
 
     def verify_model(self, folder):
         return verify_model(folder, self)
@@ -70,6 +71,16 @@ R8 = Release(R7.NEW, "xiyin-nano-zh-ort-1.28.0-r8", R7.TARGET,
              "5abc54d8bb9facb4933b11a0e6e6626e37a51d0520762b63940ec1e7b902d211",
              "3d4e1d5793aa440f932cca4c40d1fe584377f7dc719d027b006684b8f4475418",
              .8, 211, b"Xiyin-R8\x01")
+MODELS[R8.NEW] = R8.MODEL
+# R9's verified 244 audio files plus header and projections occupy 17,345,785 bytes.
+# Its input and the decompression limit for previous releases stay capped at 16 MB.
+R9 = Release(R8.NEW, "xiyin-nano-zh-ort-1.28.0-r9", R8.TARGET,
+             "8cdfe420150f30a1a34073c3b168c2925ef167c2226cdfbe3c1a078f87103e07",
+             "eeeb5b4c1ce74513eb41cb01eb30ad6a9318cd86a07b02cfdaf9e78f1fceefb1",
+             "f8ef359b8b49268a63caee23a9ff96478b060bea58c42ae7a6883a6b34fdd165",
+             "1a08066c6e9fd0b74b7bd2ed8cc5d5c657d259febd4544cf80941d3c106eeb8a",
+             "305ade6551b655d9e46cdbc5011d94799cd05aa5a4848a54deb79f98f873c780",
+             .65, 244, b"Xiyin-R9\x01", 17_345_786)
 
 
 def require(ok, subject="package"):
@@ -122,7 +133,7 @@ def build(root, package, release=R6):
     for name, path in sorted(audio_files(new, release).items()):
         delta.extend(HEADER.pack(name.encode("ascii"), path.stat().st_size))
         delta.extend(path.read_bytes())
-    require(len(delta) < LIMIT, "payload size")
+    require(len(delta) < release.MAX_UNPACKED, "payload size")
     with package.open("xb") as f:
         f.write(zlib.compress(delta, 8))
     print(signature(package), package.stat().st_size)
@@ -133,9 +144,9 @@ def read_delta(package, expected, release=R6):
     blob = package.read_bytes()
     require(sha256(blob).hexdigest() == expected, "digest")
     z = zlib.decompressobj()
-    data = z.decompress(blob, LIMIT)
+    data = z.decompress(blob, release.MAX_UNPACKED)
     require(z.eof and not z.unused_data and not z.unconsumed_tail and data.startswith(release.PREFIX), "compressed data")
-    require(len(release.PREFIX) + len(OFFSETS) * SLICE < len(data) < LIMIT, "contents")
+    require(len(release.PREFIX) + len(OFFSETS) * SLICE < len(data) < release.MAX_UNPACKED, "contents")
     return memoryview(data)[len(release.PREFIX):]
 
 
@@ -200,11 +211,12 @@ if __name__ == "__main__":
     versions = cli.add_mutually_exclusive_group()
     versions.add_argument("--seventh", action="store_true", help="R6 to R7, preserving the original R6 directory")
     versions.add_argument("--eighth", action="store_true", help="R7 to R8, preserving the original R7 directory")
+    versions.add_argument("--ninth", action="store_true", help="R8 to R9, preserving the original R8 directory")
     task = cli.add_mutually_exclusive_group(required=True)
     task.add_argument("--build", action="store_true")
     task.add_argument("--install", metavar="SHA256")
     args = cli.parse_args()
-    release = R8 if args.eighth else R7 if args.seventh else R6
+    release = R9 if args.ninth else R8 if args.eighth else R7 if args.seventh else R6
     if args.build:
         build(args.root, args.delta, release)
     else:
