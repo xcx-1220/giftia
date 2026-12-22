@@ -1,6 +1,6 @@
 # 汐音 · Giftia
 
-[和汐音聊天](https://giftia.icu/)　·　[安装到手机](android/README.md)　·　[窗边和房间](docs/AT_THE_WINDOW.md)　·　[文档目录](docs/README.md)　·　[运行与恢复](docs/HANDOVER.md)
+[和汐音聊天](https://giftia.icu/)　·　[安装到手机](android/README.md)　·　[窗边和房间](docs/AT_THE_WINDOW.md)　·　[文档目录](docs/README.md)　·　[运行与恢复](docs/HANDOVER.md)　·　[第十二阶段上线记录](docs/archive/records/2026-12-22-twelfth.md)
 
 汐音（Xiyin，xī yīn）喜欢小说和淡茶。她会在独处时读书、写几小节旋律，也会把昨天改过的地方又改回去。你可以和她一起挑一稿，也可以只发一句「我回来了」。
 
