@@ -1,6 +1,6 @@
 # 第十二阶段补验 · 日常聊天和长期相处
 
-2026 年 12 月 27 日（北京时间）　[原计划](PHASE_12.md) · [首轮验收](PHASE_12_RESULTS.md) · [独立生活与人格](PHASE_12_LIVES.md) · [人物与设备](PHASE_12_BODY.md) · [实验与重放](../harness/evaluation/twelfth/completion/README.md)
+2026 年 12 月 27 日（北京时间）　[上线记录](archive/records/2026-12-27-followup.md) · 　[原计划](PHASE_12.md) · [首轮验收](PHASE_12_RESULTS.md) · [独立生活与人格](PHASE_12_LIVES.md) · [人物与设备](PHASE_12_BODY.md) · [实验与重放](../harness/evaluation/twelfth/completion/README.md)
 
 这轮修复了几件相处中容易碰到的小事。你说「我觉得公交卡忘拿了」，汐音不该突然选边。你们已经暂停挑电影，后来问「纯棉和亚麻你选哪个」，也不该把电影计划标成进行中。她听到「我没报名」时，可以等你接着说，少猜一次原因。
 

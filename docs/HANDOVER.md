@@ -19,7 +19,7 @@
 
 ## 维护者先核对哪一套程序
 
-正式站运行第十二阶段 `00a9b62a074f`，见[上线记录](archive/records/2026-12-22-twelfth.md)。第十二阶段以前的程序为 `b196b6253b48`，对应[第十一阶段](archive/records/2026-12-21-eleventh.md)。运行程序与后来补录文档的提交号可以不同。
+正式站运行第十二阶段补验版 `e667698aa5a5`，见[最新上线记录](archive/records/2026-12-27-followup.md)。上一版 `00a9b62a074f` 见[第十二阶段首次上线](archive/records/2026-12-22-twelfth.md)。运行程序与后来补录文档的提交号可以不同。
 
 | 位置 | 用途 |
 | --- | --- |
@@ -73,14 +73,14 @@ $env:PYTHONPATH = (Get-Location).Path
 **先区分恢复程序、恢复模型配置和恢复数据库。** 回退网页或对话服务要保留最新消息、作品、口令和撤销记录。旧数据库只用于单独的故障恢复，先保护故障时刻仍可读取的资料。
 
 1. 发布前从[正式部署记录目录](archive/records/)核对最后一次程序提交与发布包。一轮可能有后续文档提交，分支最新提交不一定是发布的程序。按该次记录确认恢复目录、`commit` 和 `files.json`。有过之后的更新时，先确认没有跨越多次版本或认证变更。
-2. 使用[本轮打包器](../harness/package_twelfth.py)时，需完整 Git 历史、该提交所在的远端跟踪分支、Python 3.11 以上和 Node.js。程序取自已提交的固定文件清单，声音增量按[轻汀构建步骤](VOICE_R9.md)产生，二者分别校验。示例假定在项目根目录，已检出对应版本，`$programCommit` 是发布记录中的完整提交号，`$voiceDelta` 指向本机 `r9.delta`，`$outputFolder` 是一个尚不存在的目录。
+2. 使用[本轮打包器](../harness/package_twelfth.py)时，需完整 Git 历史、该提交所在的远端跟踪分支、Python 3.11 以上和 Node.js。补验版只允许变更发布记录中的七个运行文件。以下命令用于复现本次包，假定在根目录且已检出对应程序提交，`$programCommit` 为完整提交号，`$outputFolder` 指向未使用的路径。
 
 ```powershell
-python harness/package_twelfth.py --check-base
-python harness/package_twelfth.py $outputFolder --commit $programCommit --ninth $voiceDelta
+python harness/package_twelfth.py --followup --check-base
+python harness/package_twelfth.py $outputFolder --commit $programCommit --followup
 ```
 
-3. 在正式主机的独立目录核对传输后的摘要与 `release.json`，对照 `baseline.sha256` 检查源站的旧程序。本轮校验 119 份既有程序。`installed.sha256` 核对 126 个正式程序文件。先解包到新的候选目录，检查依赖、服务账号的声音合成、旧配置与队列。第九版声音从晚汐增量安装到独立目录，保留所有旧版。不要将候选目录整体覆盖到运行目录。
+3. 在正式主机独立目录核对传输摘要和 `release.json`。补验包从 12 月 22 日首次上线版本出发，`baseline.sha256` 校验当时的 126 个运行文件，`installed.sha256` 核对 126 个目标文件。验证候选目录、默认配置、队列和服务账号的本地模型。七版声线已安装，本次不重装。重建最初带语音的发布包需检出首版，使用原版打包器和[轻汀增量](VOICE_R9.md)。
 4. 由相应候选版本的 [r3_deploy.py](../harness/r3_deploy.py) 执行切换。它会拿发布锁，等在途任务结束，记录各旧文件或原来不存在的路径，停服务后复查队列，再备份四份数据库。此次不传 `--refresh-defaults`。遇到异常先确认服务是否已自动恢复。发布工具自己不会替你确认提交和包来自同一份仓库，需要先核对摘要。
 5. 回退程序不回滚数据库。第十一版不会执行新称呼和旧语音限制。发布工具检测到受保护的记录且目标程序不兼容时，会在第一次写入前拒绝回退。此时保留新版权限模块和全部现有数据库，优先切回旧声线、关闭相应功能或在隔离副本修复后重新发布。不要用旧版脚本绕过检查，也不要删掉状态或直接覆盖存档。
 
