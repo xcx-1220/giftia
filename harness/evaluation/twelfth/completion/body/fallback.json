@@ -1,0 +1,345 @@
+{
+  "status": "PASS",
+  "edge": "159.0.4402.78",
+  "checks": [
+    "20% unplugged interrupts a moving book",
+    "leaving low power still respects both other preferences",
+    "data saving alone keeps the room static",
+    "lifecycle freeze clears the mark and stops all portrait callbacks",
+    "resumed at the same bookmark with no writes",
+    "portrait requested missing assets",
+    "portrait text sent and reply visible",
+    "portrait stopped the live player and released the source",
+    "portrait current edition selected",
+    "portrait opening, playing and rotating do not advance the studio",
+    "portrait exactly one scoped withdrawal",
+    "portrait offline hides all old references",
+    "portrait reconnect waits for fresh authorization",
+    "portrait no automatic replay or restoration after reconnect",
+    "small landscape reserves the space for chat even without scene modules",
+    "modules requested missing assets",
+    "modules text sent and reply visible",
+    "modules stopped the live player and released the source",
+    "modules independent text path to the selected work",
+    "modules opening, playing and rotating do not advance the studio",
+    "modules exactly one scoped withdrawal",
+    "modules offline hides all old references",
+    "modules reconnect waits for fresh authorization",
+    "modules no automatic replay or restoration after reconnect"
+  ],
+  "runs": [
+    {
+      "mode": "live",
+      "width": 390,
+      "height": 844,
+      "simulatedVisibility": true,
+      "events": [
+        {
+          "hidden": true,
+          "frames": 290,
+          "book": "still",
+          "active": "false",
+          "hasLabel": false,
+          "playing": false
+        },
+        {
+          "hidden": false,
+          "frames": 290,
+          "book": "still",
+          "active": "false",
+          "hasLabel": false,
+          "playing": false
+        }
+      ],
+      "lifecycle": [],
+      "writes": 0,
+      "voices": 0
+    },
+    {
+      "mode": "portrait",
+      "width": 320,
+      "height": 568,
+      "missing": [
+        "/xiyin-window-8471cd39.webp"
+      ],
+      "writes": 1,
+      "voices": 1
+    },
+    {
+      "mode": "modules",
+      "width": 568,
+      "height": 320,
+      "missing": [
+        "/isla-0659c342.webp",
+        "/desk.css",
+        "/window-motion.js",
+        "/desk.js",
+        "/xiyin-window-8471cd39.webp"
+      ],
+      "writes": 1,
+      "voices": 1
+    }
+  ],
+  "touches": [
+    {
+      "mode": "portrait",
+      "key": "#message",
+      "scale": 2,
+      "width": 160,
+      "height": 284,
+      "visible": true,
+      "hit": true,
+      "center": [
+        80,
+        197
+      ],
+      "event": {
+        "trusted": true,
+        "actual": "message",
+        "x": 160,
+        "y": 481,
+        "expected": true
+      }
+    },
+    {
+      "mode": "portrait",
+      "key": "#send",
+      "scale": 2,
+      "width": 160,
+      "height": 284,
+      "visible": true,
+      "hit": true,
+      "center": [
+        101,
+        242
+      ],
+      "event": {
+        "trusted": true,
+        "actual": "send",
+        "x": 261,
+        "y": 526,
+        "expected": true
+      }
+    },
+    {
+      "mode": "portrait",
+      "key": "#end-speech",
+      "scale": 2,
+      "width": 160,
+      "height": 284,
+      "visible": true,
+      "hit": true,
+      "center": [
+        103,
+        142
+      ],
+      "event": {
+        "trusted": true,
+        "actual": "end-speech",
+        "x": 263,
+        "y": 421,
+        "expected": true
+      }
+    },
+    {
+      "mode": "portrait",
+      "key": "#room-visit",
+      "scale": 1,
+      "width": 320,
+      "height": 568,
+      "visible": true,
+      "hit": true,
+      "center": [
+        161,
+        92
+      ],
+      "event": {
+        "trusted": true,
+        "actual": "room-visit",
+        "x": 161,
+        "y": 92,
+        "expected": true
+      }
+    },
+    {
+      "mode": "portrait",
+      "key": ".frame-control",
+      "scale": 2,
+      "width": 284,
+      "height": 160,
+      "visible": true,
+      "hit": true,
+      "center": [
+        142,
+        80
+      ],
+      "event": {
+        "trusted": true,
+        "actual": "BUTTON",
+        "x": 220,
+        "y": 160,
+        "expected": true
+      }
+    },
+    {
+      "mode": "portrait",
+      "key": "#desk-back",
+      "scale": 1,
+      "width": 568,
+      "height": 320,
+      "visible": true,
+      "hit": true,
+      "center": [
+        71,
+        28
+      ],
+      "event": {
+        "trusted": true,
+        "actual": "desk-back",
+        "x": 71,
+        "y": 28,
+        "expected": true
+      }
+    },
+    {
+      "mode": "portrait",
+      "key": "#open-books",
+      "scale": 1,
+      "width": 568,
+      "height": 320,
+      "visible": true,
+      "hit": true,
+      "center": [
+        169,
+        288
+      ],
+      "event": {
+        "trusted": true,
+        "actual": "open-books",
+        "x": 169,
+        "y": 288,
+        "expected": true
+      }
+    },
+    {
+      "mode": "modules",
+      "key": "#message",
+      "scale": 2,
+      "width": 284,
+      "height": 160,
+      "visible": true,
+      "hit": true,
+      "center": [
+        142,
+        86
+      ],
+      "event": {
+        "trusted": true,
+        "actual": "message",
+        "x": 284,
+        "y": 246,
+        "expected": true
+      }
+    },
+    {
+      "mode": "modules",
+      "key": "#send",
+      "scale": 2,
+      "width": 284,
+      "height": 160,
+      "visible": true,
+      "hit": true,
+      "center": [
+        215,
+        128
+      ],
+      "event": {
+        "trusted": true,
+        "actual": "send",
+        "x": 499,
+        "y": 288,
+        "expected": true
+      }
+    },
+    {
+      "mode": "modules",
+      "key": "#end-speech",
+      "scale": 2,
+      "width": 284,
+      "height": 160,
+      "visible": true,
+      "hit": true,
+      "center": [
+        217,
+        80
+      ],
+      "event": {
+        "trusted": true,
+        "actual": "end-speech",
+        "x": 501,
+        "y": 192,
+        "expected": true
+      }
+    },
+    {
+      "mode": "modules",
+      "key": "#open-books",
+      "scale": 1,
+      "width": 568,
+      "height": 320,
+      "visible": true,
+      "hit": true,
+      "center": [
+        169,
+        288
+      ],
+      "event": {
+        "trusted": true,
+        "actual": "open-books",
+        "x": 169,
+        "y": 288,
+        "expected": true
+      }
+    },
+    {
+      "mode": "modules",
+      "key": ".unframe",
+      "scale": 2,
+      "width": 160,
+      "height": 284,
+      "visible": true,
+      "hit": true,
+      "center": [
+        80,
+        142
+      ],
+      "event": {
+        "trusted": true,
+        "actual": "BUTTON",
+        "x": 142,
+        "y": 323,
+        "expected": true
+      }
+    },
+    {
+      "mode": "modules",
+      "key": "#open-books",
+      "scale": 1,
+      "width": 320,
+      "height": 568,
+      "visible": true,
+      "hit": true,
+      "center": [
+        136,
+        526
+      ],
+      "event": {
+        "trusted": true,
+        "actual": "open-books",
+        "x": 136,
+        "y": 526,
+        "expected": true
+      }
+    }
+  ]
+}

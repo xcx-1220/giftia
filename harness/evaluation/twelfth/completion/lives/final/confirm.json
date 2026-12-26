@@ -1,0 +1,18 @@
+{
+  "protocol": "145ee5dc5afe486fc469a6b4cacb81aee82759990598b443341ee870f3d35749",
+  "seed": 123,
+  "externalCalls": 0,
+  "code": {
+    "ordinary": "1a8e4565a3c29f9a1a2d4f707045ace5463207f76b03681c96b3e27936ec4dc5",
+    "appraisal": "39df154806e0b8b27efdb18cf910c3dcd40bd4738a1a3eff90cc690fde003529",
+    "attention": "b6a4c1aaba0d2dee969ffaf3da7713fded9dd6929d23aacea6ad307d3523386a",
+    "encounters": "e5f5a65e1f6305a0142d402b6ff13236f5c5b655ed34ac561e451d05d12601a8",
+    "psyche_history": "3215b345e97d2e2157a248abf986422da195b2eb3f845ae4e7e600e16ccc043f",
+    "reading_trials": "7e1e5445dfecb18225ddcdee32c793b17f9c81f23ee37bb71f4847f6a5ccb635",
+    "hobby_practice": "353063525b26641e7164bb3ca5007066a204f484c960639d3a72e78a5041fb11"
+  },
+  "observations": 2808,
+  "changed": [],
+  "dialogues": 72,
+  "changedDialogues": []
+}

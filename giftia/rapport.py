@@ -695,8 +695,7 @@ def finish(hub, text, reply):
     """偏好只允许删掉独立的多余句。越权行动或确定的误读由更窄的事实检查处理。"""
     shift = hub.last_shift
     if (
-        not shift
-        or not isinstance(reply, str)
+        not isinstance(reply, str)
         or not reply.strip()
         or len(reply) > 230
         or not hub.is_handler
@@ -707,6 +706,19 @@ def finish(hub, text, reply):
         or GUARD.search(reply)
         or LITERAL.search(text)
     ):
+        return reply
+    # 普通叙事有时只带语气，没有专门指定接话动作。对明确越界的尾句仍做一次核对。
+    if (
+        not hub.last_decision.action and hub.settings.memory.neural_recall
+        and getattr(hub.last_beat, "kind", "") in ("notice", "plain", "play", "bright")
+        and (not shift or shift.kind in ("play", "lucky"))
+    ):
+        from .ordinary import excess
+        parts = SPLIT.split(reply.strip())
+        if len(parts) == 2 and excess(text, *parts):
+            hub.last_revision = "enough"
+            return parts[0]
+    if not shift:
         return reply
     if shift.kind == "outside" and not re.search(
         r"没有.{0,8}(?:一起|去过|出过|在场|陪你)|没(?:有)?和你去|不[能可].{0,8}(?:去|在场|陪你)|没法.{0,6}(?:去|在场|陪你)|现实.{0,4}没有",

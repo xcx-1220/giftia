@@ -136,6 +136,11 @@ def finish(text, reply, beat, shift):
         return reply
     cut = segments[-1].start()
     before, last = reply[:cut].rstrip(), reply[cut:].strip()
+    # “你”既能出现在催问里，也能出现在贴着刚才动作的具体问题里。
+    if kind in ("plain", "listen", "play", "turn") and asks_question(last) and re.search(
+        r"哪一?(?:只|条|双|块|张|根|把|扇|排|盏|棵|顶|颗|边|侧)", last
+    ):
+        return reply
     if (
         not before
         or not last

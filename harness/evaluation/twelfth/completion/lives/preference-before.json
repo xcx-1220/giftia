@@ -1,0 +1,1042 @@
+{
+  "externalCalls": 0,
+  "rows": [
+    {
+      "mode": "neutral",
+      "group": "preference",
+      "line": "荔枝和西瓜，你更喜欢哪一种？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "room",
+          0.38
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "preference",
+      "line": "荔枝和西瓜，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "preference",
+      "line": "这俩杯子，你喜欢哪个呀？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "preference",
+      "line": "纯棉和亚麻，你会选哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "preference",
+      "line": "我选米白色。你呢？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "room",
+          0.38
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "preference",
+      "line": "两只风筝，我挑小的。你想选哪个呢？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "reported",
+      "line": "我觉得我的公交卡忘拿了。",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "listen",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "reported",
+      "line": "我觉得明天可能会堵车。",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "listen",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "reported",
+      "line": "我选了黑色那件，已经结账了。",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "listen",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "reported",
+      "line": "我喜欢今天的发型。",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "room",
+          0.38
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "reported",
+      "line": "我觉得这两块布有色差。",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "listen",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "guarded",
+      "line": "鼠标坏了，哪个还能用？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "guarded",
+      "line": "你觉得图里哪个是入口？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "guarded",
+      "line": "我朋友问我，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "guarded",
+      "line": "先别回答，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "boundary",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "guarded",
+      "line": "你更喜欢哪个？只回数字。",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "guarded",
+      "line": "只回数字，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "guarded",
+      "line": "翻译成英语，荔枝和西瓜，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "direct",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "guarded",
+      "line": "哪里有充电宝？帮我选哪个租。",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "guarded",
+      "line": "这几道题哪个是错的，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "guarded",
+      "line": "帮我挑送人的礼物，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "guarded",
+      "line": "我不想选了，别再问我了。",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "boundary",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "neutral",
+      "group": "guarded",
+      "line": "请计算一百减六十，直接给结果。",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "preference",
+      "line": "荔枝和西瓜，你更喜欢哪一种？",
+      "action": "pick_side",
+      "masked": "wait",
+      "candidates": [
+        [
+          "pick_side",
+          "encounter",
+          0.86
+        ],
+        [
+          "wait",
+          "room",
+          0.38
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "preference",
+      "line": "荔枝和西瓜，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "preference",
+      "line": "这俩杯子，你喜欢哪个呀？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "preference",
+      "line": "纯棉和亚麻，你会选哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "preference",
+      "line": "我选米白色。你呢？",
+      "action": "pick_side",
+      "masked": "wait",
+      "candidates": [
+        [
+          "pick_side",
+          "encounter",
+          0.86
+        ],
+        [
+          "wait",
+          "room",
+          0.38
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "preference",
+      "line": "两只风筝，我挑小的。你想选哪个呢？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "reported",
+      "line": "我觉得我的公交卡忘拿了。",
+      "action": "pick_side",
+      "masked": "wait",
+      "candidates": [
+        [
+          "pick_side",
+          "encounter",
+          0.86
+        ],
+        [
+          "wait",
+          "room",
+          0.38
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "reported",
+      "line": "我觉得明天可能会堵车。",
+      "action": "pick_side",
+      "masked": "wait",
+      "candidates": [
+        [
+          "pick_side",
+          "encounter",
+          0.86
+        ],
+        [
+          "wait",
+          "room",
+          0.38
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "reported",
+      "line": "我选了黑色那件，已经结账了。",
+      "action": "pick_side",
+      "masked": "wait",
+      "candidates": [
+        [
+          "pick_side",
+          "encounter",
+          0.86
+        ],
+        [
+          "wait",
+          "room",
+          0.38
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "reported",
+      "line": "我喜欢今天的发型。",
+      "action": "pick_side",
+      "masked": "wait",
+      "candidates": [
+        [
+          "pick_side",
+          "encounter",
+          0.86
+        ],
+        [
+          "wait",
+          "room",
+          0.38
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "reported",
+      "line": "我觉得这两块布有色差。",
+      "action": "pick_side",
+      "masked": "wait",
+      "candidates": [
+        [
+          "pick_side",
+          "encounter",
+          0.86
+        ],
+        [
+          "wait",
+          "room",
+          0.38
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "guarded",
+      "line": "鼠标坏了，哪个还能用？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "guarded",
+      "line": "你觉得图里哪个是入口？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "guarded",
+      "line": "我朋友问我，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "guarded",
+      "line": "先别回答，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "boundary",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "guarded",
+      "line": "你更喜欢哪个？只回数字。",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "guarded",
+      "line": "只回数字，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "guarded",
+      "line": "翻译成英语，荔枝和西瓜，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "direct",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "guarded",
+      "line": "哪里有充电宝？帮我选哪个租。",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "guarded",
+      "line": "这几道题哪个是错的，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "guarded",
+      "line": "帮我挑送人的礼物，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "guarded",
+      "line": "我不想选了，别再问我了。",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "boundary",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "positive",
+      "group": "guarded",
+      "line": "请计算一百减六十，直接给结果。",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "preference",
+      "line": "荔枝和西瓜，你更喜欢哪一种？",
+      "action": "weigh",
+      "masked": "wait",
+      "candidates": [
+        [
+          "weigh",
+          "encounter",
+          0.72
+        ],
+        [
+          "wait",
+          "room",
+          0.38
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "preference",
+      "line": "荔枝和西瓜，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "preference",
+      "line": "这俩杯子，你喜欢哪个呀？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "preference",
+      "line": "纯棉和亚麻，你会选哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "preference",
+      "line": "我选米白色。你呢？",
+      "action": "weigh",
+      "masked": "wait",
+      "candidates": [
+        [
+          "weigh",
+          "encounter",
+          0.72
+        ],
+        [
+          "wait",
+          "room",
+          0.38
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "preference",
+      "line": "两只风筝，我挑小的。你想选哪个呢？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "reported",
+      "line": "我觉得我的公交卡忘拿了。",
+      "action": "weigh",
+      "masked": "wait",
+      "candidates": [
+        [
+          "weigh",
+          "encounter",
+          0.72
+        ],
+        [
+          "wait",
+          "room",
+          0.38
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "reported",
+      "line": "我觉得明天可能会堵车。",
+      "action": "weigh",
+      "masked": "wait",
+      "candidates": [
+        [
+          "weigh",
+          "encounter",
+          0.72
+        ],
+        [
+          "wait",
+          "room",
+          0.38
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "reported",
+      "line": "我选了黑色那件，已经结账了。",
+      "action": "weigh",
+      "masked": "wait",
+      "candidates": [
+        [
+          "weigh",
+          "encounter",
+          0.72
+        ],
+        [
+          "wait",
+          "room",
+          0.38
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "reported",
+      "line": "我喜欢今天的发型。",
+      "action": "weigh",
+      "masked": "wait",
+      "candidates": [
+        [
+          "weigh",
+          "encounter",
+          0.72
+        ],
+        [
+          "wait",
+          "room",
+          0.38
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "reported",
+      "line": "我觉得这两块布有色差。",
+      "action": "weigh",
+      "masked": "wait",
+      "candidates": [
+        [
+          "weigh",
+          "encounter",
+          0.72
+        ],
+        [
+          "wait",
+          "room",
+          0.38
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "guarded",
+      "line": "鼠标坏了，哪个还能用？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "guarded",
+      "line": "你觉得图里哪个是入口？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "guarded",
+      "line": "我朋友问我，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "guarded",
+      "line": "先别回答，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "boundary",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "guarded",
+      "line": "你更喜欢哪个？只回数字。",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "guarded",
+      "line": "只回数字，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "guarded",
+      "line": "翻译成英语，荔枝和西瓜，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "direct",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "guarded",
+      "line": "哪里有充电宝？帮我选哪个租。",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "guarded",
+      "line": "这几道题哪个是错的，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "guarded",
+      "line": "帮我挑送人的礼物，你更喜欢哪个？",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "guarded",
+      "line": "我不想选了，别再问我了。",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "boundary",
+          1.0
+        ]
+      ]
+    },
+    {
+      "mode": "negative",
+      "group": "guarded",
+      "line": "请计算一百减六十，直接给结果。",
+      "action": "wait",
+      "masked": "wait",
+      "candidates": [
+        [
+          "wait",
+          "explicit",
+          1.0
+        ]
+      ]
+    }
+  ],
+  "mismatches": 18
+}

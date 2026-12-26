@@ -1,5 +1,7 @@
 # 没什么特别的一天 · 实验入口
 
+首批记录保留原状。[补验目录](completion/README.md)提供两批新题、真实模型抽样与重放、人格新题、长测与设备复验。
+
 [完整报告](../../../docs/PHASE_12_RESULTS.md) · [匿名试读](blind.md) · [对照表](key.json) · [选择与分歧](company.json) · [三年书房](studio.json) · [容量](studio_capacity.json) · [版本往返](return.json) · [两版耗时](local.json)
 
 `same` 和 `transfer` 对应原题与迁移题。`eleven` 是上一版，`choices` 关闭新措辞筛选，`twelve` 走完整流程。`unseen` 另有 20 组原创故事，每组分别给出具体后文和多余尾句。`chat` 与 `followup` 为真实模型原始生成和当时送达的版本，`fixed` 为固定原上下文后的离线重放。`followup_preview` 只使用脚本。`pilot` 保存早期参数、迁移退步和第一次日常辨认失败。没有真人投票。

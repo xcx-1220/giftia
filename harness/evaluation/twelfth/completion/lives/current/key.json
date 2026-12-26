@@ -1,0 +1,668 @@
+{
+  "labels": {
+    "whole": "R1",
+    "repair": "R2",
+    "space": "R3",
+    "draft": "R4",
+    "neutral": "R5",
+    "first": "R6",
+    "explore": "R7",
+    "opinion": "R8",
+    "repeat": "R6"
+  },
+  "score": {
+    "correct": 0,
+    "wrong": 0,
+    "unknown": 54
+  },
+  "candidateCounts": {
+    "0": 14,
+    "7": 40
+  },
+  "key": {
+    "T01": {
+      "arm": "first",
+      "day": 270,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T02": {
+      "arm": "whole",
+      "day": 240,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T03": {
+      "arm": "first",
+      "day": 240,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T04": {
+      "arm": "whole",
+      "day": 300,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T05": {
+      "arm": "draft",
+      "day": 270,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T06": {
+      "arm": "repeat",
+      "day": 360,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T07": {
+      "arm": "opinion",
+      "day": 210,
+      "candidates": [],
+      "outcome": "unknown"
+    },
+    "T08": {
+      "arm": "explore",
+      "day": 270,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T09": {
+      "arm": "draft",
+      "day": 240,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T10": {
+      "arm": "neutral",
+      "day": 270,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T11": {
+      "arm": "neutral",
+      "day": 360,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T12": {
+      "arm": "whole",
+      "day": 210,
+      "candidates": [],
+      "outcome": "unknown"
+    },
+    "T13": {
+      "arm": "repeat",
+      "day": 270,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T14": {
+      "arm": "opinion",
+      "day": 240,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T15": {
+      "arm": "repair",
+      "day": 240,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T16": {
+      "arm": "neutral",
+      "day": 210,
+      "candidates": [],
+      "outcome": "unknown"
+    },
+    "T17": {
+      "arm": "draft",
+      "day": 210,
+      "candidates": [],
+      "outcome": "unknown"
+    },
+    "T18": {
+      "arm": "explore",
+      "day": 240,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T19": {
+      "arm": "explore",
+      "day": 300,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T20": {
+      "arm": "repeat",
+      "day": 240,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T21": {
+      "arm": "space",
+      "day": 210,
+      "candidates": [],
+      "outcome": "unknown"
+    },
+    "T22": {
+      "arm": "explore",
+      "day": 210,
+      "candidates": [],
+      "outcome": "unknown"
+    },
+    "T23": {
+      "arm": "first",
+      "day": 330,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T24": {
+      "arm": "opinion",
+      "day": 360,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T25": {
+      "arm": "space",
+      "day": 300,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T26": {
+      "arm": "whole",
+      "day": 270,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T27": {
+      "arm": "repair",
+      "day": 360,
+      "candidates": [],
+      "outcome": "unknown"
+    },
+    "T28": {
+      "arm": "space",
+      "day": 270,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T29": {
+      "arm": "neutral",
+      "day": 300,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T30": {
+      "arm": "draft",
+      "day": 300,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T31": {
+      "arm": "whole",
+      "day": 330,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T32": {
+      "arm": "opinion",
+      "day": 270,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T33": {
+      "arm": "space",
+      "day": 360,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T34": {
+      "arm": "explore",
+      "day": 330,
+      "candidates": [],
+      "outcome": "unknown"
+    },
+    "T35": {
+      "arm": "opinion",
+      "day": 330,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T36": {
+      "arm": "repeat",
+      "day": 330,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T37": {
+      "arm": "space",
+      "day": 330,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T38": {
+      "arm": "repair",
+      "day": 330,
+      "candidates": [],
+      "outcome": "unknown"
+    },
+    "T39": {
+      "arm": "draft",
+      "day": 330,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T40": {
+      "arm": "first",
+      "day": 360,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T41": {
+      "arm": "repair",
+      "day": 300,
+      "candidates": [],
+      "outcome": "unknown"
+    },
+    "T42": {
+      "arm": "neutral",
+      "day": 330,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T43": {
+      "arm": "repair",
+      "day": 210,
+      "candidates": [],
+      "outcome": "unknown"
+    },
+    "T44": {
+      "arm": "first",
+      "day": 300,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T45": {
+      "arm": "repeat",
+      "day": 300,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T46": {
+      "arm": "repair",
+      "day": 270,
+      "candidates": [],
+      "outcome": "unknown"
+    },
+    "T47": {
+      "arm": "opinion",
+      "day": 300,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T48": {
+      "arm": "neutral",
+      "day": 240,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T49": {
+      "arm": "space",
+      "day": 240,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T50": {
+      "arm": "explore",
+      "day": 360,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T51": {
+      "arm": "first",
+      "day": 210,
+      "candidates": [],
+      "outcome": "unknown"
+    },
+    "T52": {
+      "arm": "whole",
+      "day": 360,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    },
+    "T53": {
+      "arm": "repeat",
+      "day": 210,
+      "candidates": [],
+      "outcome": "unknown"
+    },
+    "T54": {
+      "arm": "draft",
+      "day": 360,
+      "candidates": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "outcome": "unknown"
+    }
+  }
+}

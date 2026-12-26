@@ -1,5 +1,7 @@
 # 第十二阶段验收 · 没什么特别的一天
 
+本文保留 12 月 22 日的首轮结果。后续修订与独立复验见[12 月 27 日补验报告](PHASE_12_FOLLOWUP.md)，包括未复现的日常辨认成绩。
+
 2026 年 12 月 22 日　[计划](PHASE_12.md) · [怎么用](AT_THE_WINDOW.md) · [试读](../harness/evaluation/twelfth/blind.md) · [实验记录与重放](../harness/evaluation/twelfth/README.md) · [维护](HANDOVER.md) · [正式站验收](archive/records/2026-12-22-twelfth.md)
 
 搭档这次选择按计划推进，没有提供私人反馈样本。开发顺序从普通聊天、两段完整经历走到跨版本与长期核对。训练、模拟和复现使用原创文字、合成语音、临时身份与虚构书房。两种聊天模型只收到其中的小样，正式会话不参与测试。

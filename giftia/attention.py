@@ -36,6 +36,7 @@ HERE = "只说此刻的念头。新编的当场说是想象。别编线下见闻
 OPEN = re.compile(r"刚才|忽然|突然|今天|刚刚|发现|路上|遇到|有个|原来|竟然|居然|看见|看到|听到|好像|好有意思|想起|像个|有点像|你觉得|你说呢|想听听|你的看法|你会怎么|你会选")
 STOP = re.compile(r"不想说|不用回|别回答|别出主意|别给建议|不要建议|别分析|先别|算了|不想聊|想静|别问|别追问|只想吐槽|让我.{0,4}(?:骂|吐槽)|别哄|不太舒服|心烦|不想理|累死|糟透|别提|就这样吧|我先忙")
 REQUEST = re.compile(r"怎么办|怎么做|怎么弄|为什么|多少|哪个|几点|答案|请教|帮忙|替我|请你|麻烦|翻译|计算|总结|解释|详细|说清楚|给建议|推荐|教程|怎么写|给个办法")
+PERSONAL_PICK = re.compile(r"(?:^|[，,。 ])你(?:更喜欢|喜欢|会选|想选)哪个[呀啊呢]?[？?。！! ]*$")
 GOODBYE = re.compile(r"明天见|回头见|再见|晚安|拜拜|去睡|要睡|先走啦|我先下|下线")
 REVISION = re.compile(r"你又问|怎么老问|别老是问|老在反问|受不了你问|你总是反问|怎么又反问|别老反问|你好像没听懂|你是不是误会我的意思|你有点想当然")
 SOFT = ("", "uncertain", "mood", "share", "light", "frank", "motive", "future", "activity", "daily", "new_topic", "no_activity")
@@ -237,8 +238,16 @@ def choose(mind, text, u, now, base, *, recent=(), studio=None, reading=None, da
     if (not (opinion or DELICATE.search(text) or REQUEST.search(text) or PRACTICAL.search(text))
             and (draft := afterglow.impulse(mind, text, u, now, energy))):
         options.append((draft, .71, "encounter"))
-    if (asks_about_other(text) or DIRECT.search(text) or PRACTICAL.search(text) or REQUEST.search(text)
+    if (asks_about_other(text) or DIRECT.search(text) or PRACTICAL.search(text)
             or (asks_question(text) and not (free or opinion or options))):
+        return finish(base, "explicit")
+    if REQUEST.search(text):
+        # “你喜欢哪个”问的是她自己的偏爱。仅让已有依据的选择通过，其他请求继续优先。
+        if (u.ask_opinion and not reading and PERSONAL_PICK.search(text) and REQUEST.findall(text) == ["哪个"]
+                and not re.search(r"只[报答用回给要说写]|替[他她人]|[“”「」『』\"：:]|代选|作答|格式", text)):
+            for candidate, _, reason in options:
+                if candidate.action in ("pick_side", "weigh"):
+                    return finish(candidate, reason, "tentative", learned=True)
         return finish(base, "explicit")
     if (not mind.joke_boundary and mind.later.bias("play") >= 0 and c.welcomes_play(now) and not u.act
             and not REQUEST.search(text) and not DELICATE.search(text)):

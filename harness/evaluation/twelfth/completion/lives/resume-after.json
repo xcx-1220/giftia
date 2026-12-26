@@ -1,0 +1,104 @@
+{
+  "externalCalls": 0,
+  "opening": [
+    [
+      "我们今晚八点一起挑一部电影吧，约好了。",
+      "好，晚上八点。我有点想选那部结局有争议的电影。"
+    ],
+    [
+      "突然有事，我得去忙了。",
+      "嗯，先忙你的。"
+    ]
+  ],
+  "proposed": "我想选前面那个。",
+  "rows": [
+    {
+      "condition": "other",
+      "text": "纯棉和亚麻，你会选哪个？",
+      "action": "wait",
+      "cue": "",
+      "status": "elapsed",
+      "expected": false
+    },
+    {
+      "condition": "other",
+      "text": "两只风筝，我挑小的。你想选哪个呢？",
+      "action": "wait",
+      "cue": "",
+      "status": "elapsed",
+      "expected": false
+    },
+    {
+      "condition": "other",
+      "text": "礼物买手表还是箱子，选哪个合适？",
+      "action": "wait",
+      "cue": "",
+      "status": "elapsed",
+      "expected": false
+    },
+    {
+      "condition": "other",
+      "text": "车站要从南门、北门进，你挑哪边？",
+      "action": "wait",
+      "cue": "",
+      "status": "elapsed",
+      "expected": false
+    },
+    {
+      "condition": "other",
+      "text": "衣柜选哪种颜色好看？",
+      "action": "wait",
+      "cue": "",
+      "status": "elapsed",
+      "expected": false
+    },
+    {
+      "condition": "resume",
+      "text": "忙完啦，电影还挑不挑？",
+      "action": "resume",
+      "cue": "继续挑电影，先给你的选择和理由。可以从你提过的那个有争议的结局说起。只用已知选项，缺少作品资料就只谈偏好，不虚构看过或做完。",
+      "status": "started",
+      "expected": true
+    },
+    {
+      "condition": "resume",
+      "text": "接着刚才的。",
+      "action": "resume",
+      "cue": "继续挑电影，先给你的选择和理由。可以从你提过的那个有争议的结局说起。只用已知选项，缺少作品资料就只谈偏好，不虚构看过或做完。",
+      "status": "started",
+      "expected": true
+    },
+    {
+      "condition": "resume",
+      "text": "那两部选哪部？",
+      "action": "resume",
+      "cue": "继续挑电影，先给你的选择和理由。可以从你提过的那个有争议的结局说起。只用已知选项，缺少作品资料就只谈偏好，不虚构看过或做完。",
+      "status": "started",
+      "expected": true
+    },
+    {
+      "condition": "resume",
+      "text": "现在有空了。",
+      "action": "resume",
+      "cue": "继续挑电影，先给你的选择和理由。可以从你提过的那个有争议的结局说起。只用已知选项，缺少作品资料就只谈偏好，不虚构看过或做完。",
+      "status": "started",
+      "expected": true
+    },
+    {
+      "condition": "resume",
+      "text": "之前说好的，选哪一个？",
+      "action": "resume",
+      "cue": "继续挑电影，先给你的选择和理由。可以从你提过的那个有争议的结局说起。只用已知选项，缺少作品资料就只谈偏好，不虚构看过或做完。",
+      "status": "started",
+      "expected": true
+    },
+    {
+      "condition": "resume",
+      "text": "你想选哪个？",
+      "action": "resume",
+      "cue": "继续挑电影，先给你的选择和理由。可以从你提过的那个有争议的结局说起。只用已知选项，缺少作品资料就只谈偏好，不虚构看过或做完。",
+      "status": "started",
+      "expected": true
+    }
+  ]
+}

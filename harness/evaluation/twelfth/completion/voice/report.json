@@ -1,0 +1,190 @@
+{
+  "earlier": {
+    "turns": 184,
+    "parts": 379,
+    "ok": 377,
+    "audioMs": 996513,
+    "joins": 193,
+    "waitsOver100ms": 64,
+    "waitMs": 269078.38,
+    "maxWaitMs": 18888.61,
+    "interrupts": 13,
+    "fixed": 51,
+    "fixedMedianMs": 7.68,
+    "dynamic": 326,
+    "dynamicMedianMs": 1909.01,
+    "blocked": [
+      [
+        108,
+        "dialog"
+      ],
+      [
+        131,
+        "story"
+      ]
+    ]
+  },
+  "incomplete": {
+    "durationSeconds": 659.23,
+    "cycleLength": 113,
+    "completeCycles": 0,
+    "turns": 93,
+    "parts": 192,
+    "ok": 192,
+    "audioMs": 502371,
+    "joins": 99,
+    "waitsOver100ms": 5,
+    "waitMs": 13943.86,
+    "maxWaitMs": 6206.37,
+    "interrupts": 7,
+    "fixed": 26,
+    "fixedMedianMs": 3.54,
+    "dynamic": 166,
+    "dynamicMedianMs": 1206.15,
+    "blocked": [],
+    "workerReplacements": 0,
+    "memory": {
+      "peakWorkingSetMiB": 669.6,
+      "workingSetMiB": 546.1,
+      "peakCommitMiB": 644.6
+    },
+    "kinds": {
+      "dialog": 26,
+      "short": 13,
+      "ordinary": 6,
+      "names": 25,
+      "interrupted": 7,
+      "resume": 7,
+      "story": 9
+    },
+    "lateReadRefused": 7,
+    "signalMs": {
+      "n": 7,
+      "median": 0.09,
+      "p90": 0.11,
+      "maximum": 0.11
+    },
+    "drainedMs": {
+      "n": 7,
+      "median": 40.27,
+      "p90": 87.76,
+      "maximum": 87.76
+    },
+    "dynamicMs": {
+      "n": 166,
+      "median": 1206.15,
+      "p90": 2475.03,
+      "maximum": 14635.78
+    },
+    "waitsMs": {
+      "n": 99,
+      "median": 0.0,
+      "p90": 0.0,
+      "maximum": 6206.37
+    },
+    "repeats": 0,
+    "changedSamples": 0,
+    "maxDurationDifferenceMs": null
+  },
+  "final": {
+    "durationSeconds": 1806.67,
+    "cycleLength": 113,
+    "completeCycles": 2,
+    "turns": 268,
+    "parts": 558,
+    "ok": 558,
+    "audioMs": 1474112,
+    "joins": 290,
+    "waitsOver100ms": 8,
+    "waitMs": 6024.95,
+    "maxWaitMs": 1912.7,
+    "interrupts": 19,
+    "fixed": 73,
+    "fixedMedianMs": 18.1,
+    "dynamic": 485,
+    "dynamicMedianMs": 1074.95,
+    "blocked": [],
+    "workerReplacements": 0,
+    "memory": {
+      "peakWorkingSetMiB": 688.8,
+      "workingSetMiB": 524.6,
+      "peakCommitMiB": 662.7
+    },
+    "kinds": {
+      "dialog": 75,
+      "short": 37,
+      "ordinary": 18,
+      "names": 74,
+      "interrupted": 19,
+      "resume": 19,
+      "story": 26
+    },
+    "lateReadRefused": 19,
+    "signalMs": {
+      "n": 19,
+      "median": 0.09,
+      "p90": 0.13,
+      "maximum": 0.16
+    },
+    "drainedMs": {
+      "n": 19,
+      "median": 54.88,
+      "p90": 113.03,
+      "maximum": 116.8
+    },
+    "dynamicMs": {
+      "n": 485,
+      "median": 1074.95,
+      "p90": 1771.4,
+      "maximum": 9555.75
+    },
+    "waitsMs": {
+      "n": 290,
+      "median": 0.0,
+      "p90": 0.0,
+      "maximum": 1912.7
+    },
+    "repeats": 227,
+    "changedSamples": 0,
+    "maxDurationDifferenceMs": 0
+  },
+  "retested": [
+    {
+      "turn": 108,
+      "text": "雨天回家的路上，还有什么想说给我听的吗？",
+      "failedMs": 21103.91,
+      "repeated": [
+        {
+          "turn": 108,
+          "ms": 3671.44
+        },
+        {
+          "turn": 221,
+          "ms": 3559.07
+        }
+      ]
+    },
+    {
+      "turn": 131,
+      "text": "盖子开得很顺，底下四个小脚也很稳。",
+      "failedMs": 21104.32,
+      "repeated": [
+        {
+          "turn": 18,
+          "ms": 5568.55
+        },
+        {
+          "turn": 131,
+          "ms": 4565.57
+        },
+        {
+          "turn": 244,
+          "ms": 4584.1
+        }
+      ]
+    }
+  ],
+  "realSpeakerMs": null,
+  "bluetoothMs": null,
+  "humanVotes": null
+}

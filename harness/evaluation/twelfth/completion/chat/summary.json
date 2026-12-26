@@ -1,0 +1,180 @@
+{
+  "initial": {
+    "development": {
+      "stories": 20,
+      "keep": 20,
+      "extra": 7,
+      "unwantedCuts": [],
+      "unchanged": 33
+    },
+    "new": {
+      "stories": 24,
+      "keep": 24,
+      "extra": 6,
+      "unwantedCuts": [],
+      "unchanged": 42
+    }
+  },
+  "candidate": {
+    "development": {
+      "stories": 20,
+      "keep": 20,
+      "extra": 16,
+      "unwantedCuts": [],
+      "unchanged": 24
+    },
+    "new": {
+      "stories": 24,
+      "keep": 24,
+      "extra": 6,
+      "unwantedCuts": [],
+      "unchanged": 42
+    }
+  },
+  "updated": {
+    "development": {
+      "stories": 20,
+      "keep": 20,
+      "extra": 16,
+      "unwantedCuts": [],
+      "unchanged": 24
+    },
+    "new": {
+      "stories": 24,
+      "keep": 24,
+      "extra": 14,
+      "unwantedCuts": [],
+      "unchanged": 34
+    }
+  },
+  "final": {
+    "development": {
+      "stories": 20,
+      "keep": 20,
+      "extra": 15,
+      "unwantedCuts": [],
+      "unchanged": 25
+    },
+    "new": {
+      "stories": 24,
+      "keep": 24,
+      "extra": 14,
+      "unwantedCuts": [],
+      "unchanged": 34
+    }
+  },
+  "replayed_dev": {
+    "development": {
+      "stories": 20,
+      "keep": 20,
+      "extra": 15,
+      "unwantedCuts": [],
+      "unchanged": 25
+    },
+    "new": {
+      "stories": 24,
+      "keep": 24,
+      "extra": 15,
+      "unwantedCuts": [],
+      "unchanged": 33
+    }
+  },
+  "sealed_initial": {
+    "sealed": {
+      "stories": 24,
+      "keep": 23,
+      "extra": 1,
+      "unwantedCuts": [
+        "waltz"
+      ],
+      "unchanged": 46
+    }
+  },
+  "sealed_final": {
+    "sealed": {
+      "stories": 24,
+      "keep": 23,
+      "extra": 2,
+      "unwantedCuts": [
+        "waltz"
+      ],
+      "unchanged": 45
+    }
+  },
+  "rechecked": {
+    "sealed": {
+      "stories": 24,
+      "keep": 24,
+      "extra": 7,
+      "unwantedCuts": [],
+      "unchanged": 41
+    }
+  },
+  "resample": {
+    "calls": 24,
+    "models": {
+      "deepseek-flash": 12,
+      "deepseek-v4-pro": 12
+    },
+    "tokens": 48823,
+    "medianSeconds": 0.7605,
+    "p90Seconds": 1.195,
+    "sameAsRaw": 17,
+    "offlineChanges": [
+      [
+        "ticket",
+        0
+      ],
+      [
+        "ticket",
+        1
+      ],
+      [
+        "correct",
+        0
+      ],
+      [
+        "oar",
+        0
+      ],
+      [
+        "invite",
+        0
+      ]
+    ]
+  },
+  "confirmation": {
+    "calls": 8,
+    "models": {
+      "deepseek-v4-pro": 4,
+      "deepseek-flash": 4
+    },
+    "tokens": 16196,
+    "medianSeconds": 0.725,
+    "p90Seconds": 1.163,
+    "sameAsRaw": 7,
+    "offlineChanges": [
+      [
+        "correct",
+        0
+      ],
+      [
+        "invite",
+        0
+      ]
+    ]
+  },
+  "machineReview": {
+    "same_script": {
+      "都不合适": 1,
+      "new": 3,
+      "first": 1
+    },
+    "raw_and_delivered": {
+      "reply": 2,
+      "都可以": 1,
+      "都不合适": 1
+    }
+  },
+  "humanReview": null
+}

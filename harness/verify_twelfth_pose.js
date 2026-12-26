@@ -85,8 +85,7 @@ function gripStudy(){
   }
   return {pose,measure,sweep,W,H,R,sum};
 }
-const geometry=gripStudy().sweep();
-if(process.argv.includes('--geometry'))console.log(JSON.stringify({status:'PASS',geometry}));
+module.exports={gripStudy};
 
 // This is an orthographic WebGL depth test. Each view uses exactly the same
 // vertices. The second camera makes out-of-plane movement visible.
@@ -296,7 +295,12 @@ const browser=async page=>{
     return {status:'PASS',geometry:__GEOMETRY__,steps};
   }finally{await c.close();}
 };
-if(!process.argv.includes('--geometry')){
+if(require.main===module){
+  const geometry=gripStudy().sweep();
+  if(process.argv.includes('--geometry')){
+    console.log(JSON.stringify({status:'PASS',geometry}));
+    return;
+  }
   const fs=require('node:fs'),path=require('node:path');
   const folder=path.resolve(__dirname,'../output/playwright/twelfth-pose');
   fs.mkdirSync(folder,{recursive:true});

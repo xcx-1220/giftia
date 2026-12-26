@@ -1,0 +1,12 @@
+{
+  "protocol": "145ee5dc5afe486fc469a6b4cacb81aee82759990598b443341ee870f3d35749",
+  "seed": 123,
+  "externalCalls": 0,
+  "code": {
+    "ordinary": "144fe52206153629b31a1288d60c140f5ba12accb6cef406405b7bce6d379b30",
+    "encounters": "948843edbb671ce4608b3932ad8e536ba692a65b490b4a66751617693d2c9927",
+    "psyche_history": "3215b345e97d2e2157a248abf986422da195b2eb3f845ae4e7e600e16ccc043f",
+    "reading_trials": "7e1e5445dfecb18225ddcdee32c793b17f9c81f23ee37bb71f4847f6a5ccb635",
+    "hobby_practice": "353063525b26641e7164bb3ca5007066a204f484c960639d3a72e78a5041fb11"
+  }
+}

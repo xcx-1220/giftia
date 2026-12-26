@@ -68,8 +68,31 @@ BACKCHANNEL = re.compile(
 ASIDE = re.compile(r"(?:[小新]发现|发现[件个]|见闻|小[事插]|有意思的事|跟你讲|给你看|给你讲|路上遇到|随口一说)")
 GLIMPSE = re.compile(
     r"今天|刚才|刚刚|今早|刚[从在到才]|中午|早上|早晨|[午早晚]饭|路上|楼[上下]|路过|在.{0,9}[里边上下旁口]|"
-    r"[里面边上旁下口前后]有[个一颗片双两几只点朵张件]|听[见到]|看[到见]|遇[见到]|碰见|发现|[像似][一两只个颗块朵]|"
+    r"[里面边上旁下口前后]有[个一颗片双两几只点朵张件把根架条顶盏幅串杯本盒瓶辆]|听[见到]|看[到见]|遇[见到]|碰见|发现|[像似][一两只个颗块朵]|"
     r"[冒掉跑滚落开飞跳滑长钻]出[来去]|[掉落跑移停夹挪放塞换留]到|把.{1,18}[了啦]|(?:着|出来了|起来了|上去|下来)[。！!~ ]*$"
+)
+# 简短的所见还可以只交代位置和变化，不一定有“看到”“今天”这样的开头。
+SCENE_DETAIL = re.compile(
+    r"(?:[里上下旁边]|门口|[一二三四五六七八九十]排)(?:面|边|头)?(?:还|也|竟然|居然|又|多|少|正好)?"
+    r"(?:有[人只张个一]|[挂摆停放立贴排坐堆站装趴蹲躺画开飘落晾长挤刻搭]了?|转来|摆着|只剩|.{1,5}在[做画织唱跳练])|"
+    r"(?:被|刚)[^，。？！]{1,7}(?:成了|比.{1,8}[大小长短高低])|"
+    r"(?:[削剥掏摘拣捡缝拿挖倒]出|多|少|只剩)了(?:一|两|[个只颗把串对块张])"
+)
+# 对方回答了前一句，常只说某物变成什么模样，不再重复时间和地点。
+# 仅和相邻的一问一答合用，单独的“了”不足以认定是在分享见闻。
+CONCRETE = re.compile(
+    r"(?:一|两|三|四|半|几|[这那])(?:把|道|只|条|片|双|块|包|张|排|束|瓶|盒|枝|勺|盏|颗|扇|杯|罐|顶|根|层|圈|截|串|朵|幅|头|架|口|角|枚|本|小)"
+    r"|[里外旁头边面前后上下][，。 ]|(?:像|好比|看着|闻着|摸着|听着|长得|写着|挂着|贴着|摆着|压着|夹着|盖着)"
+)
+RESULT = re.compile(r"了|着|正好|刚|居然|结果|才[看发知]|只剩|(?:进|出|跑|飞|掉|转|塞|折|打|贴|滚|移|钻|挤)[到进开反出过]|[得比].{1,10}[大小长短远高低]")
+HOME_AGAIN = re.compile(r"^我?(?:刚刚?|才)?从(?P<place>[^，。？！]{1,12})回来(?:了|啦)?[。！~～ ]*$")
+ASSUMED_ERRAND = re.compile(
+    r"(?:(?P<place>[\u3400-\u9fff]{1,12})[？?，, ]+)?(?:你|刚才|那|这趟|刚|是){0,4}"
+    r"去(?P<a>[\u3400-\u9fff]{1,9})还是去?(?P<b>[\u3400-\u9fff]{1,9}?)[呀啊吗呢么嘛？?。 ]+"
+)
+# 未参加不等于失去资格。只认第一人称陈述，已经说明原因或心情的句子走原来的路径。
+NONPARTICIPATION = re.compile(
+    r"(?:^|[。，,！ ])我(?:这次|最后|今天|那天|后来)?没(?:有)?(?:上台|参加|报名|上场|出场|参赛|登台|发言|演出)[。！ ]*$"
 )
 EXPLICIT_GOOD = re.compile(
     r"好[棒耶开心]|成功|终于|总算|居然[成做过]|没想到我能|实现|搞定|得奖|考上|中奖了|中奖啦|录取|太好[啦了]|开心|好消息"
@@ -83,12 +106,14 @@ NOT_SMALL = re.compile(
     r"别提|别猜|告诉我|听我|开玩笑|笑话|扮演|假设|假如|如果|建议|推荐|解释|写[段句]|上次|你上回|上回|找到了|找回|通过了"
 )
 NOTICE = {
-    "glance": "接他话里一个小细节，说你自己的第一反应，半句也好。你只收到文字，看不见他那边。"
-    "要是想象换成自己会怎么做，就让他听出是假想。说完就停，给他留着后半句。",
+    "glance": "抓住对方原话里的一点，说你自己的第一反应，半句也好。你只收到文字。没提到的模样和动作不能当成看见过。"
+    "想象的画面请用假想的口吻。说完就停，给他留着后半句。",
     "catch": "他补了一个细节，刚才你已经问过了。说出你自己感兴趣的那一小点就停。"
     "可以笑一下。别认定他一定有什么感受，也别再问了。",
     "breath": "前几句都在问他。轮到你说点自己的了，挑一点小小的偏心或者想象。只用陈述句，不向他索取细节。",
     "serial": "他说了要分几条讲。这一段还没结束，轻应一声就好。别猜，别追问，别复述，也别催他继续。",
+    "returning": "他刚回来。按他已经讲的事接一句就好。别猜他去那里的目的、现场的景象，或替他列几个可能的选项。",
+    "outcome": "他只说自己没做一件事。让他讲下文。只用一句陈述句，不补原因、不列选项、不提问。",
 }
 IMAGINE = re.compile(
     r"(^|[。！!…\n])我(?:来|这就|去|赶紧)?((?:帮你|替你|给你)(?:捡|拿|扶|擦|拍|递|接|端|拎|捧|搬|撑伞|系|倒)[^。？！!?]{0,14}[。！!])"
@@ -118,8 +143,48 @@ def grounded(triple, reply, tone):
         return reply
     if seen := SEEN.fullmatch(reply):
         return seen["guess"]
+    if tone == "outcome" and not re.search(r"因为|由于|所以|为什么|还是|不如|没机会|能不能", triple[-1] + triple[0]):
+        # 只说没有做，不能从中推出原因。能独立留下的反应照原样交付。
+        # 有的选择问句以句号结束。不能只靠问号辨认两种预设理由。
+        why = re.fullmatch(
+            r"(?:(?P<head>[^。？！?\n]{2,30}。)\s*)?(?:嗯+[，、 ]*)?(?:是|你是|那是|那你是|是不是)"
+            r"[^？。！?\n]{1,32}还是[^？。！?\n]{1,32}[？?。]", reply
+        )
+        if why:
+            head = why["head"]
+            if head and not re.search(r"肯定|一定|轮到|选上|没让|没能|可惜|遗憾|错过|机会|落选|被刷", head):
+                return head
+            return "嗯，我听着呢。"
+        if re.search(r"(?:是|是不是|难道)(?:中间|临时|突然)?出了?(?:什么|点)(?:事|岔子|问题|状况)了?[吗呀么？?。 ]+$", reply):
+            return "嗯，我听着呢。"
+    if tone == "returning" and (trip := HOME_AGAIN.fullmatch(triple[-1])) and (pair := ASSUMED_ERRAND.fullmatch(reply)):
+        if (not pair["place"] or pair["place"] in trip["place"]) and not any(
+            part in text for part in (pair["a"], pair["b"]) for text in triple
+        ):
+            return "回来啦。"
+    if tone == "outcome" and re.search(r"没(?:有)?(?:轮到你|选上你|被选上|让你|能上|机会)|你.{0,4}(?:落选|被刷)", reply):
+        if not re.search(r"因为|由于|选上|没能|没让|没机会|轮到|落选|被刷|取消|如果|要是", triple[-1] + triple[0]):
+            return "嗯，我听着呢。"
     if re.search(r"如果|要是|比如|换作我|换成我|我大概|可能会", reply + triple[-1]):
         return reply
+    if tone in ("glance", "catch", "breath"):
+        # 先描述了一串未提供的外观，再打比方，保留后者，明确这是联想。
+        picture = re.fullmatch(
+            r"(?P<detail>[^。？！?\n]{3,55})。[ \n]*(?:看着|看起来|瞧着|感觉)(?P<idea>像[^。？！?\n]{3,48}。)", reply
+        )
+        if picture:
+            textures = re.findall(r"发亮|褪色|发黄|泛白|毛边|光滑|粗糙|磨损|划痕|斑点|水渍|裂纹|卷边|生锈", picture["detail"])
+            if any(t not in triple[0] + triple[-1] for t in textures):
+                return "我想象了一下，" + picture["idea"]
+        # 上文已经追问过，这轮不再借“好奇”替对方假定目的。
+        if tone in ("catch", "breath") and asks_question(triple[1]) and len(reply.split("。")) == 3:
+            start, end, _ = reply.split("。")
+            if (len(start) >= 5 and not asks_question(start) and "你" not in start
+                    and re.match("我(?:有点|倒是|还)?好奇", end) and re.search("你(?:特意|专门|故意)", end)
+                    and not re.search("特意|专门|故意", triple[-1] + triple[0])):
+                return start + "。"
+        if reply.count("？") >= 2 and re.fullmatch(r"[^？。！]{1,7}？[^？。！]{4,26}？[^？。！]{3,24}[。？]", reply):
+            return "？".join(reply.split("？")[:2]) + "？"
     body = IMPLIED.sub(r"\1换成我，大概也会\2", reply)
     body = IMAGINE.sub(r"\1要是我在，也想\2", body)
     first, sep, rest = body.partition("。")
@@ -351,7 +416,16 @@ def notice(line, user, decision, beat, shift, pairs):
         return held
     from .rapport import HALF
 
-    if HALF.search(line) or kind in ("turn", "hold") or beat.kind in ("clarify", "opinion", "listen"):
+    if HALF.search(line) or kind in ("turn", "hold") or beat.kind in ("clarify", "opinion"):
+        return
+    if (
+        not kind and len(line) <= 40 and NONPARTICIPATION.search(line)
+        and not re.search(r"因为|所以|但是|不过|本来|说|难|怕|累|可惜|失望|总算|终于|[他她你]|没能|不想|幸好|开心|自愿", line)
+        and not (pairs and any(p.search(pairs[0][0]) for p in (TASK, SENSITIVE, DIRECT, CRITICAL, DELICATE)))
+    ):
+        ids = pairs[0][2] if pairs else ()
+        return Shift("everyday", "context" if ids else "explicit", tuple(ids), tone="outcome")
+    if beat.kind == "listen":
         return
     if (
         len(line) > 60
@@ -383,12 +457,15 @@ def notice(line, user, decision, beat, shift, pairs):
         and not re.search(r"到[了过]|出来了|回[了来]|过去了|冒出|第一次", line)
     ):
         return
-    if kind == "play" and not ASIDE.search(prev) and not GLIMPSE.search(line):
-        return
-    if not (ASIDE.search(prev) or GLIMPSE.search(line)):
+    detail = (
+        pairs and not kind and beat.kind in ("plain", "notice", "play")
+        and CONCRETE.search(line) and RESULT.search(line)
+        and not re.search(r"别|需要|应该|安排|能否|将要|将来|计划|准备|提醒|约好|答应|同意|小心|检查|危险", line)
+    )
+    if not (ASIDE.search(prev) or GLIMPSE.search(line) or SCENE_DETAIL.search(line) or detail):
         return
     ids = [*pairs[0][2]] if pairs else []
-    tone = "glance"
+    tone = "returning" if HOME_AGAIN.fullmatch(line) and not pairs else "glance"
     if pairs and asks_question(pairs[0][1]):
         tone = "catch"
         if len(pairs) > 1 and asks_question(pairs[1][1]) and not TASK.search(pairs[1][0]):
@@ -409,7 +486,7 @@ SAFEGUARD = re.compile(
     r"帮我|解释|答案|以下|费用|剂量|联系电话|有事|需要.{0,3}帮|救命|医生|没法|不能|做不到|问我|问你|[给猜提]个问题|再问"
 )
 GENERAL = re.compile(
-    r"你[还会也都能愿想要可]{0,5}(?:想不想|愿意|可以|告诉|觉得呢|怎么看|怎么想|有什么|感觉呢|呢[？?]|如何|认为|平时|通常)|"
+    r"你[还会也都能愿想要可]{0,5}(?:想不想|愿意|可以|告诉|觉得呢|怎么看|怎么想|有什么|感觉呢|呢[？?]|如何|认为)|"
     r"什么(?:感|心|看法|想法|体会|想说|意思|意[义味]|故[事]|打算|发现|体[验会])|"
     r"后来|然后(?:呢|怎么样|发生)|接着呢|后面呢|还有什么|分享|更多|再讲|多说|再说说|再聊|还有别的|怎么评价|意味着|怎么样呢|好不好|对你来说|这件事"
 )
@@ -421,7 +498,7 @@ CERTAIN = re.compile(
     r"一定|肯定|绝对|难怪|其实|真的很|特别|总[是在]|矫情|每次|每一|很有|始终|一直|充分|果然|完全|显然|的确"
 )
 PERSONAL = re.compile(
-    r"我(?:想|会|倒|不|猜|有|很|还|也|喜欢|怕|大概|可能|偏|自己|先|要|比较)|换成我|要是我|让我"
+    r"我(?:想|就想|能|可以|会|倒|不|猜|有|很|还|也|喜欢|怕|大概|可能|偏|自己|先|要|比较)|换成我|要是我|让我"
 )
 EXTEND = re.compile(
     r"它|那[个只朵一把块]|这[朵张两棵把根些]|哪[个里种儿两边]|[会能]不[会能]|还是|多[长少大远高久]|[再先去][把给找看]|那种|旁边"
@@ -429,6 +506,59 @@ EXTEND = re.compile(
 GAP = re.compile(
     r"^(?:然后|那|接着|再然后|还有|以后|之后|后来|后面|再后来|你)(?:呢|怎么样了?|还有呢)[？?。 ]*$"
 )
+EMPTY_PROMPT = re.compile(
+    r"(?:你(?:会|想|愿意)?怎么(?:解读|评价)(?:这件小事|这件事|这一幕)|"
+    r"这(?:件事|件小事|一幕)?(?:又|还)?给(?:了)?你(?:什么|怎样的|哪些)(?:启发|感想|感悟)|"
+    r"还有(?:没有|什么)?(?:别的|其他的?)?(?:故事|见闻|小事|趣事)(?:想|能|可以|愿意)?(?:和我|跟我)?(?:分享|说说|讲讲)(?:给我|一下)?)"
+    r"[呢呀吗嘛么啊 ]*[？?]"
+)
+# 有些结尾没有问号。区分“由小事推出人生道理”和落在眼前的具体提醒。
+LECTURE = re.compile(
+    r"(?:^|[，。])(?:凡事|人(?:生|都|总|就)|做人|生活(?:中|里|就是)|不管.{0,6}都|我们(?:每个|每一|都)|每个人|无论)"
+    r".{0,10}(?:应该|得|要|需要|应该懂得|道理|学会|值得)|"
+    r"(?:要|得|应该|记得|别忘了)(?:多|好好|更|多多)?(?:养成|学会|珍惜|懂得|感恩|培养|善待|珍视|坚持|反思|珍重|活在当下)|"
+    r"(?:以后|平时|下次).{0,6}(?:要|得|应该).{0,7}(?:认真|细心|耐心|注意细节|用心|珍惜|陪陪|规划|坚持)"
+)
+GENERALIZE = re.compile(
+    r"(?:这|足以|恰好|正好|由此)(?:也|就|正|恰恰|足以)?(?:说明|证明|体现|反映|表明|看出|可见)|"
+    r"(?:看来|看得出|没想到|原来|我猜|我想)?你(?:们|一定|大概|肯定|应该|一直|平时|很|真|确实|特别|可真|也|是|还){0,5}"
+    r"(?:很有|是个|特别|这么|重视|喜欢这种|享受|善于|擅长|在意|懂得|热爱|有天赋|珍惜)"
+)
+REFLECTION = re.compile(
+    r"(?:什么|哪些|怎样|如何|有何|多少).{0,5}(?:启发|经历|感[觉受悟想触慨]|心情|体会|收获|意义|道理|寓意|看法|想法)|"
+    r"(?:让你|你|这件事|从中).{0,8}(?:有何感|悟出|学到|体会到|想到什么|感受到什么|带给你什么)"
+)
+PRECAUTION = re.compile(
+    r"记得(?:先|把|别)|小心|当心|别忘|别碰|安全|烫|火源|过敏|伤|医生|留意|注意|求助|紧急|确认|药|地址|密码|关[水电火灯]|锁门"
+)
+SPECIFIC = re.compile(
+    r"(?:(?:你|它|这|那).{0,14})?(?:到了?|到家|出门|做完|用过|装好|买到|拿到|换好|还在|收到|听到)了[。，吧呢啊呀？? ]*$|"
+    r"(?:那|这)[个张块颗只条款份把本].{0,10}(?:图案|符号|标记|标签|字|标志|手势).{0,4}(?:含义|意思|意义)|"
+    r"(?:最喜欢的|习惯用的|自己做的|亲手做的)[吗吧呢呀啊？? ]*$"
+)
+# 只识别从一次见闻跳到的普遍训诫、对旁人的断言、以及让人替旁人猜心思的追问。
+# 不以出现“你”或一个问号作为删除理由。安全建议、承接关系和明确请求另有保护。
+OVERREACH = re.compile(
+    r"^(?:其实|所以|一般来说|有时候)?[^。？！?\n]{0,9}(?:最重要的(?:还)?是|就该|都应该|一定要|总应该|还是应该|一定得)"
+    r".{0,10}(?:心意|勇敢|勇于|走出|珍惜|规划|分担|分工|互相|懂得|学会|珍视|努力|坚持|善待).{0,12}[。！]$|"
+    r"^(?:看得出(?:来)?|看来|显然|原来|这(?:也|就)?说明)(?:你们?|[他她]|大家).{0,12}(?:特别|一定|很熟|真有|很有|非常|关系|感情|人缘|肯定|平时).{0,12}[。！]$|"
+    r"^(?:你觉得|你猜|你认为)(?:他|她|他们|她们)(?:为什[么麼]|怎么会|是不是).{1,25}[？?]$|"
+    r"^你(?:对此|对这次.{0,8})(?:满意|有什么看法|有何感想|感觉如何)[吗呢呀？?]*$|"
+    r"^你(?:平常|平时|通常)也(?:喜欢|会)(?:收集|留意|关注|观察|发现)(?:各种|这些|别的|类似的).{0,6}[吗呢呀？?]+$"
+)
+
+
+def excess(text, head, last):
+    if (
+        len(text) > 65 or len(last) > 38 or len(head) < 5 or not OVERREACH.fullmatch(last)
+        or asks_question(head) or asks_question(text) or SAFEGUARD.search(text + head + last)
+        or SPECIFIC.search(last) or PRECAUTION.search(last) or PERSONAL.search(last)
+        or any(p.search(text) for p in (DIRECT, TASK, SENSITIVE, CRITICAL, DECLARED_TASK, REPAIR, VENT, DELICATE, HUSH))
+        or re.search(r"你|我想|我该|好奇|问|请|需要|猜|总是|每次|平时|担心|原因|感情|生气|受伤|难过", text)
+        or re.search(r"别|不[能要]|注意|必须|紧急|迟到|得先|前提|千万|先说|比如|因为|办法|道理|所以说", head + last)
+    ):
+        return False
+    return bool(re.search(r"了|着|刚|一[个只张颗两把串]|[上下里边]有|正好|还没|今天|路过", text))
 FEAT = (
     "bias",
     "question",
@@ -444,6 +574,10 @@ FEAT = (
     "shares",
     "linked",
     "length",
+    "lecture",
+    "generalize",
+    "reflect",
+    "precaution",
 )
 
 
@@ -474,6 +608,10 @@ def features(triple, head, last):
         int(any(p in text for p in pairs)),
         int(any(p in head for p in pairs)),
         min(len(last), 25) / 25,
+        int(bool(LECTURE.search(last))),
+        int(bool(GENERALIZE.search(last))),
+        int(bool(REFLECTION.search(last))),
+        int(bool(PRECAUTION.search(last))),
     )
 
 
@@ -511,6 +649,8 @@ def keep_prefix(triple, parts):
         or asks_question(head)
         or re.search(r"(?:但|因为|不过|其实|所以|虽然|如果|要是|然而|比如|却|或者|[，、,])[。！？… ]*$", head)
         or FOLLOWS.search(last)
+        or PRECAUTION.search(last)
+        or SPECIFIC.search(last)
         or not re.search(r"[\u3400-\u9fff]{3}", head)
         or re.fullmatch(
             r"(嗯|好|啊|哦|噢|听到了|原来如此|这样啊|我知道|明白[了啦]?|确实|这样呀|[，。！？… ])+", head
@@ -519,9 +659,11 @@ def keep_prefix(triple, parts):
         return raw
     features_ = features(triple, head, last)
     weights, threshold = params
+    if excess(triple[-1], head, last):
+        return head
     # “你觉得它代表什么”没有接住眼前的事，反过来请对方替一句小见闻找意义。
     # 保留涉及具体对象、用途、辨认和做法的追问。
-    if re.fullmatch(
+    if EMPTY_PROMPT.fullmatch(last) or re.fullmatch(
         r"(?:那|所以)?你(?:觉得|认为|说)?(?:这件事|它|这|这个|这一幕|这对你)(?:的背后)?"
         r"(?:又|到底|究竟|会|是|能)?(?:代表|意味着|有什么寓意|说明|有什么意义|有什么深意)(?:了|着|的|什么|呢|吗|呀|啊|吧)*[？?]",
         last,
@@ -535,6 +677,7 @@ def keep_prefix(triple, parts):
         return head
     if not (
         GENERAL.search(last) or MIND.search(last) or GAP.search(last) or (CERTAIN.search(last) and "你" in last)
+        or LECTURE.search(last) or GENERALIZE.search(last) or REFLECTION.search(last)
     ) or PERSONAL.search(last):
         return raw
     return head if sum(a * b for a, b in zip(features_, weights)) >= threshold else raw

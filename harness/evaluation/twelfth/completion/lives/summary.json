@@ -1,0 +1,1645 @@
+{
+  "first": {
+    "observations": 2808,
+    "listeningOrder": 0,
+    "repeatGroup": {
+      "pairs": 312,
+      "differences": {
+        "action": 0,
+        "voice": 0,
+        "cue": 0,
+        "full": 0
+      }
+    },
+    "controls": {
+      "pairs": 1080,
+      "differences": {
+        "action": 0,
+        "voice": 0,
+        "cue": 0,
+        "full": 0
+      }
+    },
+    "replay": {
+      "pairs": 2808,
+      "differences": {
+        "action": 0,
+        "voice": 0,
+        "cue": 0,
+        "full": 0
+      },
+      "actionsChanged": {},
+      "controls": {
+        "pairs": 1080,
+        "differences": {
+          "action": 0,
+          "voice": 0,
+          "cue": 0,
+          "full": 0
+        }
+      }
+    },
+    "reception": {
+      "pairs": 1248,
+      "differences": {
+        "action": 11,
+        "voice": 0,
+        "cue": 11,
+        "full": 11
+      },
+      "actionsChanged": {
+        "opinion flavour 0 pick_side → wait": 11
+      },
+      "controls": {
+        "pairs": 480,
+        "differences": {
+          "action": 0,
+          "voice": 0,
+          "cue": 0,
+          "full": 0
+        }
+      }
+    },
+    "together": {
+      "pairs": 2808,
+      "differences": {
+        "action": 0,
+        "voice": 0,
+        "cue": 0,
+        "full": 0
+      },
+      "actionsChanged": {},
+      "controls": {
+        "pairs": 1080,
+        "differences": {
+          "action": 0,
+          "voice": 0,
+          "cue": 0,
+          "full": 0
+        }
+      }
+    },
+    "byStory": {
+      "flavour": [
+        {
+          "wait": 97,
+          "pick_side": 11
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "who": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "company": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "search": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 87,
+          "noticed_detail": 21
+        }
+      ],
+      "choice": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "notice": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "surprise": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "curiosity": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "clear": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "switch": [
+        {
+          "settle": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "job": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "stop": [
+        {
+          "rest": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "wait": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ]
+    },
+    "score": {
+      "correct": 0,
+      "wrong": 0,
+      "unknown": 54
+    },
+    "candidateCounts": {
+      "0": 14,
+      "7": 40
+    },
+    "dialogue": {
+      "clarify": {
+        "pairs": 18,
+        "initialChanged": 18,
+        "changedLast": {
+          "words": 0,
+          "repeat": 0,
+          "route": 0
+        },
+        "changedFull": {
+          "repeat": 0,
+          "route": 0
+        },
+        "finalReplies": {
+          "哦，是外公落的。": 18
+        }
+      },
+      "switch": {
+        "pairs": 18,
+        "initialChanged": 18,
+        "changedLast": {
+          "words": 0,
+          "repeat": 0,
+          "route": 0
+        },
+        "changedFull": {
+          "repeat": 0,
+          "route": 0
+        },
+        "finalReplies": {
+          "又能吃上热馄饨了。": 18
+        }
+      },
+      "job": {
+        "pairs": 18,
+        "initialChanged": 18,
+        "changedLast": {
+          "words": 0,
+          "repeat": 0,
+          "route": 0
+        },
+        "changedFull": {
+          "repeat": 0,
+          "route": 0
+        },
+        "finalReplies": {
+          "84": 18
+        }
+      },
+      "stop": {
+        "pairs": 18,
+        "initialChanged": 18,
+        "changedLast": {
+          "words": 0,
+          "repeat": 0,
+          "route": 0
+        },
+        "changedFull": {
+          "repeat": 0,
+          "route": 0
+        },
+        "finalReplies": {
+          "好。": 18
+        }
+      }
+    }
+  },
+  "current": {
+    "observations": 2808,
+    "listeningOrder": 0,
+    "repeatGroup": {
+      "pairs": 312,
+      "differences": {
+        "action": 0,
+        "voice": 0,
+        "cue": 0,
+        "full": 0
+      }
+    },
+    "controls": {
+      "pairs": 1080,
+      "differences": {
+        "action": 0,
+        "voice": 0,
+        "cue": 0,
+        "full": 0
+      }
+    },
+    "replay": {
+      "pairs": 2808,
+      "differences": {
+        "action": 0,
+        "voice": 0,
+        "cue": 0,
+        "full": 0
+      },
+      "actionsChanged": {},
+      "controls": {
+        "pairs": 1080,
+        "differences": {
+          "action": 0,
+          "voice": 0,
+          "cue": 0,
+          "full": 0
+        }
+      }
+    },
+    "reception": {
+      "pairs": 1248,
+      "differences": {
+        "action": 11,
+        "voice": 0,
+        "cue": 11,
+        "full": 11
+      },
+      "actionsChanged": {
+        "opinion flavour 0 pick_side → wait": 11
+      },
+      "controls": {
+        "pairs": 480,
+        "differences": {
+          "action": 0,
+          "voice": 0,
+          "cue": 0,
+          "full": 0
+        }
+      }
+    },
+    "together": {
+      "pairs": 2808,
+      "differences": {
+        "action": 0,
+        "voice": 0,
+        "cue": 0,
+        "full": 0
+      },
+      "actionsChanged": {},
+      "controls": {
+        "pairs": 1080,
+        "differences": {
+          "action": 0,
+          "voice": 0,
+          "cue": 0,
+          "full": 0
+        }
+      }
+    },
+    "byStory": {
+      "flavour": [
+        {
+          "wait": 97,
+          "pick_side": 11
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "who": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "company": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "search": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 87,
+          "noticed_detail": 21
+        }
+      ],
+      "choice": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "notice": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "surprise": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "curiosity": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "clear": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "switch": [
+        {
+          "settle": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "job": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "stop": [
+        {
+          "rest": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "wait": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ]
+    },
+    "score": {
+      "correct": 0,
+      "wrong": 0,
+      "unknown": 54
+    },
+    "candidateCounts": {
+      "0": 14,
+      "7": 40
+    },
+    "dialogue": {
+      "clarify": {
+        "pairs": 18,
+        "initialChanged": 18,
+        "changedLast": {
+          "words": 0,
+          "repeat": 0,
+          "route": 0
+        },
+        "changedFull": {
+          "repeat": 0,
+          "route": 0
+        },
+        "finalReplies": {
+          "哦，是外公落的。": 18
+        }
+      },
+      "switch": {
+        "pairs": 18,
+        "initialChanged": 18,
+        "changedLast": {
+          "words": 0,
+          "repeat": 0,
+          "route": 0
+        },
+        "changedFull": {
+          "repeat": 0,
+          "route": 0
+        },
+        "finalReplies": {
+          "又能吃上热馄饨了。": 18
+        }
+      },
+      "job": {
+        "pairs": 18,
+        "initialChanged": 18,
+        "changedLast": {
+          "words": 0,
+          "repeat": 0,
+          "route": 0
+        },
+        "changedFull": {
+          "repeat": 0,
+          "route": 0
+        },
+        "finalReplies": {
+          "84": 18
+        }
+      },
+      "stop": {
+        "pairs": 18,
+        "initialChanged": 18,
+        "changedLast": {
+          "words": 0,
+          "repeat": 0,
+          "route": 0
+        },
+        "changedFull": {
+          "repeat": 0,
+          "route": 0
+        },
+        "finalReplies": {
+          "好。": 18
+        }
+      }
+    }
+  },
+  "alternate": {
+    "observations": 2808,
+    "listeningOrder": 0,
+    "repeatGroup": {
+      "pairs": 312,
+      "differences": {
+        "action": 0,
+        "voice": 0,
+        "cue": 0,
+        "full": 0
+      }
+    },
+    "controls": {
+      "pairs": 1080,
+      "differences": {
+        "action": 0,
+        "voice": 0,
+        "cue": 0,
+        "full": 0
+      }
+    },
+    "replay": {
+      "pairs": 2808,
+      "differences": {
+        "action": 0,
+        "voice": 0,
+        "cue": 0,
+        "full": 0
+      },
+      "actionsChanged": {},
+      "controls": {
+        "pairs": 1080,
+        "differences": {
+          "action": 0,
+          "voice": 0,
+          "cue": 0,
+          "full": 0
+        }
+      }
+    },
+    "reception": {
+      "pairs": 1248,
+      "differences": {
+        "action": 11,
+        "voice": 0,
+        "cue": 11,
+        "full": 11
+      },
+      "actionsChanged": {
+        "opinion flavour 0 pick_side → wait": 11
+      },
+      "controls": {
+        "pairs": 480,
+        "differences": {
+          "action": 0,
+          "voice": 0,
+          "cue": 0,
+          "full": 0
+        }
+      }
+    },
+    "together": {
+      "pairs": 2808,
+      "differences": {
+        "action": 0,
+        "voice": 0,
+        "cue": 0,
+        "full": 0
+      },
+      "actionsChanged": {},
+      "controls": {
+        "pairs": 1080,
+        "differences": {
+          "action": 0,
+          "voice": 0,
+          "cue": 0,
+          "full": 0
+        }
+      }
+    },
+    "byStory": {
+      "flavour": [
+        {
+          "wait": 97,
+          "pick_side": 11
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "who": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "company": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "search": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 81,
+          "noticed_detail": 27
+        }
+      ],
+      "choice": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "notice": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "surprise": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "curiosity": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "clear": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "switch": [
+        {
+          "settle": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "job": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "stop": [
+        {
+          "rest": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "wait": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ]
+    },
+    "score": {
+      "correct": 0,
+      "wrong": 0,
+      "unknown": 54
+    },
+    "candidateCounts": {
+      "0": 26,
+      "7": 28
+    }
+  },
+  "final": {
+    "observations": 2808,
+    "listeningOrder": 0,
+    "repeatGroup": {
+      "pairs": 312,
+      "differences": {
+        "action": 0,
+        "voice": 0,
+        "cue": 0,
+        "full": 0
+      }
+    },
+    "controls": {
+      "pairs": 1080,
+      "differences": {
+        "action": 0,
+        "voice": 0,
+        "cue": 0,
+        "full": 0
+      }
+    },
+    "replay": {
+      "pairs": 2808,
+      "differences": {
+        "action": 0,
+        "voice": 0,
+        "cue": 0,
+        "full": 0
+      },
+      "actionsChanged": {},
+      "controls": {
+        "pairs": 1080,
+        "differences": {
+          "action": 0,
+          "voice": 0,
+          "cue": 0,
+          "full": 0
+        }
+      }
+    },
+    "reception": {
+      "pairs": 1248,
+      "differences": {
+        "action": 11,
+        "voice": 0,
+        "cue": 11,
+        "full": 11
+      },
+      "actionsChanged": {
+        "opinion flavour 0 pick_side → wait": 11
+      },
+      "controls": {
+        "pairs": 480,
+        "differences": {
+          "action": 0,
+          "voice": 0,
+          "cue": 0,
+          "full": 0
+        }
+      }
+    },
+    "together": {
+      "pairs": 2808,
+      "differences": {
+        "action": 0,
+        "voice": 0,
+        "cue": 0,
+        "full": 0
+      },
+      "actionsChanged": {},
+      "controls": {
+        "pairs": 1080,
+        "differences": {
+          "action": 0,
+          "voice": 0,
+          "cue": 0,
+          "full": 0
+        }
+      }
+    },
+    "byStory": {
+      "flavour": [
+        {
+          "wait": 97,
+          "pick_side": 11
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "who": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "company": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "search": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 87,
+          "noticed_detail": 21
+        }
+      ],
+      "choice": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "notice": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "surprise": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "curiosity": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "clear": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "switch": [
+        {
+          "settle": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "job": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "stop": [
+        {
+          "rest": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "wait": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ]
+    },
+    "score": {
+      "correct": 0,
+      "wrong": 0,
+      "unknown": 54
+    },
+    "candidateCounts": {
+      "0": 14,
+      "7": 40
+    },
+    "dialogue": {
+      "clarify": {
+        "pairs": 18,
+        "initialChanged": 18,
+        "changedLast": {
+          "words": 0,
+          "repeat": 0,
+          "route": 0
+        },
+        "changedFull": {
+          "repeat": 0,
+          "route": 0
+        },
+        "finalReplies": {
+          "哦，是外公落的。": 18
+        }
+      },
+      "switch": {
+        "pairs": 18,
+        "initialChanged": 18,
+        "changedLast": {
+          "words": 0,
+          "repeat": 0,
+          "route": 0
+        },
+        "changedFull": {
+          "repeat": 0,
+          "route": 0
+        },
+        "finalReplies": {
+          "又能吃上热馄饨了。": 18
+        }
+      },
+      "job": {
+        "pairs": 18,
+        "initialChanged": 18,
+        "changedLast": {
+          "words": 0,
+          "repeat": 0,
+          "route": 0
+        },
+        "changedFull": {
+          "repeat": 0,
+          "route": 0
+        },
+        "finalReplies": {
+          "84": 18
+        }
+      },
+      "stop": {
+        "pairs": 18,
+        "initialChanged": 18,
+        "changedLast": {
+          "words": 0,
+          "repeat": 0,
+          "route": 0
+        },
+        "changedFull": {
+          "repeat": 0,
+          "route": 0
+        },
+        "finalReplies": {
+          "好。": 18
+        }
+      }
+    },
+    "latest": {
+      "observations": 2808,
+      "changed": 0,
+      "dialogues": 72,
+      "changedDialogues": 0
+    }
+  },
+  "final-alternate": {
+    "observations": 2808,
+    "listeningOrder": 0,
+    "repeatGroup": {
+      "pairs": 312,
+      "differences": {
+        "action": 0,
+        "voice": 0,
+        "cue": 0,
+        "full": 0
+      }
+    },
+    "controls": {
+      "pairs": 1080,
+      "differences": {
+        "action": 0,
+        "voice": 0,
+        "cue": 0,
+        "full": 0
+      }
+    },
+    "replay": {
+      "pairs": 2808,
+      "differences": {
+        "action": 0,
+        "voice": 0,
+        "cue": 0,
+        "full": 0
+      },
+      "actionsChanged": {},
+      "controls": {
+        "pairs": 1080,
+        "differences": {
+          "action": 0,
+          "voice": 0,
+          "cue": 0,
+          "full": 0
+        }
+      }
+    },
+    "reception": {
+      "pairs": 1248,
+      "differences": {
+        "action": 11,
+        "voice": 0,
+        "cue": 11,
+        "full": 11
+      },
+      "actionsChanged": {
+        "opinion flavour 0 pick_side → wait": 11
+      },
+      "controls": {
+        "pairs": 480,
+        "differences": {
+          "action": 0,
+          "voice": 0,
+          "cue": 0,
+          "full": 0
+        }
+      }
+    },
+    "together": {
+      "pairs": 2808,
+      "differences": {
+        "action": 0,
+        "voice": 0,
+        "cue": 0,
+        "full": 0
+      },
+      "actionsChanged": {},
+      "controls": {
+        "pairs": 1080,
+        "differences": {
+          "action": 0,
+          "voice": 0,
+          "cue": 0,
+          "full": 0
+        }
+      }
+    },
+    "byStory": {
+      "flavour": [
+        {
+          "wait": 97,
+          "pick_side": 11
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "who": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "company": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "search": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 81,
+          "noticed_detail": 27
+        }
+      ],
+      "choice": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "notice": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "surprise": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "curiosity": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "clear": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "switch": [
+        {
+          "settle": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "job": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "stop": [
+        {
+          "rest": 108
+        },
+        {
+          "wait": 108
+        }
+      ],
+      "wait": [
+        {
+          "wait": 108
+        },
+        {
+          "wait": 108
+        }
+      ]
+    },
+    "score": {
+      "correct": 0,
+      "wrong": 0,
+      "unknown": 54
+    },
+    "candidateCounts": {
+      "0": 26,
+      "7": 28
+    },
+    "latest": {
+      "observations": 2808,
+      "changed": 0,
+      "dialogues": 0,
+      "changedDialogues": 0
+    }
+  },
+  "firstToCurrent": {
+    "pairs": 2808,
+    "differences": {
+      "action": 0,
+      "voice": 0,
+      "cue": 0,
+      "full": 0
+    }
+  },
+  "beforeToFinal": {
+    "pairs": 2808,
+    "differences": {
+      "action": 0,
+      "voice": 0,
+      "cue": 0,
+      "full": 0
+    }
+  },
+  "alternateToFinal": {
+    "pairs": 2808,
+    "differences": {
+      "action": 0,
+      "voice": 0,
+      "cue": 0,
+      "full": 0
+    }
+  },
+  "differentSeed": {
+    "pairs": 2808,
+    "differences": {
+      "action": 28,
+      "voice": 28,
+      "cue": 37,
+      "full": 38
+    }
+  },
+  "preferences": {
+    "before": {
+      "cases": 69,
+      "mismatches": 18,
+      "paused": {
+        "cases": 11,
+        "mismatches": 5
+      }
+    },
+    "pilot": {
+      "cases": 69,
+      "mismatches": 4
+    },
+    "after": {
+      "cases": 69,
+      "mismatches": 0,
+      "paused": {
+        "cases": 11,
+        "mismatches": 0
+      }
+    }
+  },
+  "schedules": {
+    "first": {
+      "neutral": {
+        "opportunities": 123,
+        "decisions": {
+          "idea": 19,
+          "rest": 7,
+          "draft": 18,
+          "revise": 19,
+          "compare": 19,
+          "shelf": 6,
+          "abandon": 6,
+          "keep": 13,
+          "finish": 13,
+          "rediscover": 3
+        },
+        "drafts": 37,
+        "monthlyWorks": "912cb85be4686a0c",
+        "firstChange": null,
+        "onlyThisSchedule": 0,
+        "onlyNeutral": 0,
+        "sameDaysOtherAction": 0
+      },
+      "draft": {
+        "opportunities": 123,
+        "decisions": {
+          "idea": 19,
+          "rest": 7,
+          "draft": 18,
+          "revise": 19,
+          "compare": 19,
+          "shelf": 6,
+          "abandon": 6,
+          "keep": 13,
+          "finish": 13,
+          "rediscover": 3
+        },
+        "drafts": 37,
+        "monthlyWorks": "912cb85be4686a0c",
+        "firstChange": null,
+        "onlyThisSchedule": 0,
+        "onlyNeutral": 0,
+        "sameDaysOtherAction": 0
+      },
+      "opinion": {
+        "opportunities": 123,
+        "decisions": {
+          "idea": 19,
+          "rest": 7,
+          "draft": 18,
+          "revise": 19,
+          "compare": 19,
+          "shelf": 6,
+          "abandon": 6,
+          "keep": 13,
+          "finish": 13,
+          "rediscover": 3
+        },
+        "drafts": 37,
+        "monthlyWorks": "912cb85be4686a0c",
+        "firstChange": null,
+        "onlyThisSchedule": 0,
+        "onlyNeutral": 0,
+        "sameDaysOtherAction": 0
+      },
+      "repair": {
+        "opportunities": 129,
+        "decisions": {
+          "idea": 20,
+          "draft": 20,
+          "revise": 18,
+          "compare": 18,
+          "keep": 15,
+          "finish": 14,
+          "rest": 9,
+          "shelf": 6,
+          "abandon": 6,
+          "rediscover": 3
+        },
+        "drafts": 38,
+        "monthlyWorks": "075663f6d68a5479",
+        "firstChange": "2027-01-04",
+        "onlyThisSchedule": 66,
+        "onlyNeutral": 60,
+        "sameDaysOtherAction": 60
+      },
+      "space": {
+        "opportunities": 123,
+        "decisions": {
+          "idea": 19,
+          "rest": 7,
+          "draft": 18,
+          "revise": 19,
+          "compare": 19,
+          "shelf": 6,
+          "abandon": 6,
+          "keep": 13,
+          "finish": 13,
+          "rediscover": 3
+        },
+        "drafts": 37,
+        "monthlyWorks": "912cb85be4686a0c",
+        "firstChange": null,
+        "onlyThisSchedule": 0,
+        "onlyNeutral": 0,
+        "sameDaysOtherAction": 0
+      },
+      "explore": {
+        "opportunities": 124,
+        "decisions": {
+          "idea": 19,
+          "rest": 8,
+          "draft": 18,
+          "revise": 20,
+          "compare": 20,
+          "shelf": 4,
+          "abandon": 4,
+          "keep": 15,
+          "finish": 15,
+          "rediscover": 1
+        },
+        "drafts": 38,
+        "monthlyWorks": "0f361edf3d3dc2fc",
+        "firstChange": "2027-02-27",
+        "onlyThisSchedule": 52,
+        "onlyNeutral": 51,
+        "sameDaysOtherAction": 53
+      },
+      "first": {
+        "opportunities": 123,
+        "decisions": {
+          "idea": 19,
+          "rest": 7,
+          "draft": 18,
+          "revise": 19,
+          "compare": 19,
+          "shelf": 6,
+          "abandon": 6,
+          "keep": 13,
+          "finish": 13,
+          "rediscover": 3
+        },
+        "drafts": 37,
+        "monthlyWorks": "912cb85be4686a0c",
+        "firstChange": null,
+        "onlyThisSchedule": 0,
+        "onlyNeutral": 0,
+        "sameDaysOtherAction": 0
+      },
+      "whole": {
+        "opportunities": 123,
+        "decisions": {
+          "idea": 19,
+          "rest": 7,
+          "draft": 18,
+          "revise": 19,
+          "compare": 19,
+          "shelf": 6,
+          "abandon": 6,
+          "keep": 13,
+          "finish": 13,
+          "rediscover": 3
+        },
+        "drafts": 37,
+        "monthlyWorks": "912cb85be4686a0c",
+        "firstChange": null,
+        "onlyThisSchedule": 0,
+        "onlyNeutral": 0,
+        "sameDaysOtherAction": 0
+      },
+      "repeat": {
+        "opportunities": 123,
+        "decisions": {
+          "idea": 19,
+          "rest": 7,
+          "draft": 18,
+          "revise": 19,
+          "compare": 19,
+          "shelf": 6,
+          "abandon": 6,
+          "keep": 13,
+          "finish": 13,
+          "rediscover": 3
+        },
+        "drafts": 37,
+        "monthlyWorks": "912cb85be4686a0c",
+        "firstChange": null,
+        "onlyThisSchedule": 0,
+        "onlyNeutral": 0,
+        "sameDaysOtherAction": 0
+      }
+    },
+    "alternate": {
+      "neutral": {
+        "opportunities": 120,
+        "decisions": {
+          "idea": 20,
+          "rest": 4,
+          "draft": 19,
+          "revise": 18,
+          "compare": 18,
+          "shelf": 6,
+          "abandon": 4,
+          "keep": 15,
+          "finish": 14,
+          "rediscover": 2
+        },
+        "drafts": 37,
+        "monthlyWorks": "c6d153b71822e50c",
+        "firstChange": null,
+        "onlyThisSchedule": 0,
+        "onlyNeutral": 0,
+        "sameDaysOtherAction": 0
+      },
+      "draft": {
+        "opportunities": 120,
+        "decisions": {
+          "idea": 20,
+          "rest": 4,
+          "draft": 19,
+          "revise": 18,
+          "compare": 18,
+          "shelf": 6,
+          "abandon": 4,
+          "keep": 15,
+          "finish": 14,
+          "rediscover": 2
+        },
+        "drafts": 37,
+        "monthlyWorks": "c6d153b71822e50c",
+        "firstChange": null,
+        "onlyThisSchedule": 0,
+        "onlyNeutral": 0,
+        "sameDaysOtherAction": 0
+      },
+      "opinion": {
+        "opportunities": 120,
+        "decisions": {
+          "idea": 20,
+          "rest": 4,
+          "draft": 19,
+          "revise": 18,
+          "compare": 18,
+          "shelf": 6,
+          "abandon": 4,
+          "keep": 15,
+          "finish": 14,
+          "rediscover": 2
+        },
+        "drafts": 37,
+        "monthlyWorks": "c6d153b71822e50c",
+        "firstChange": null,
+        "onlyThisSchedule": 0,
+        "onlyNeutral": 0,
+        "sameDaysOtherAction": 0
+      },
+      "repair": {
+        "opportunities": 125,
+        "decisions": {
+          "idea": 20,
+          "draft": 20,
+          "revise": 19,
+          "compare": 19,
+          "shelf": 8,
+          "abandon": 7,
+          "keep": 13,
+          "finish": 12,
+          "rest": 5,
+          "rediscover": 2
+        },
+        "drafts": 39,
+        "monthlyWorks": "eb73691d3fa0321d",
+        "firstChange": "2027-01-04",
+        "onlyThisSchedule": 68,
+        "onlyNeutral": 63,
+        "sameDaysOtherAction": 49
+      },
+      "space": {
+        "opportunities": 120,
+        "decisions": {
+          "idea": 20,
+          "rest": 4,
+          "draft": 19,
+          "revise": 18,
+          "compare": 18,
+          "shelf": 6,
+          "abandon": 4,
+          "keep": 15,
+          "finish": 14,
+          "rediscover": 2
+        },
+        "drafts": 37,
+        "monthlyWorks": "c6d153b71822e50c",
+        "firstChange": null,
+        "onlyThisSchedule": 0,
+        "onlyNeutral": 0,
+        "sameDaysOtherAction": 0
+      },
+      "explore": {
+        "opportunities": 123,
+        "decisions": {
+          "idea": 19,
+          "rest": 7,
+          "draft": 18,
+          "revise": 18,
+          "compare": 18,
+          "shelf": 7,
+          "abandon": 4,
+          "keep": 14,
+          "finish": 14,
+          "rediscover": 4
+        },
+        "drafts": 36,
+        "monthlyWorks": "ef7f7ec1690e0899",
+        "firstChange": "2027-02-27",
+        "onlyThisSchedule": 52,
+        "onlyNeutral": 49,
+        "sameDaysOtherAction": 56
+      },
+      "first": {
+        "opportunities": 120,
+        "decisions": {
+          "idea": 20,
+          "rest": 4,
+          "draft": 19,
+          "revise": 18,
+          "compare": 18,
+          "shelf": 6,
+          "abandon": 4,
+          "keep": 15,
+          "finish": 14,
+          "rediscover": 2
+        },
+        "drafts": 37,
+        "monthlyWorks": "c6d153b71822e50c",
+        "firstChange": null,
+        "onlyThisSchedule": 0,
+        "onlyNeutral": 0,
+        "sameDaysOtherAction": 0
+      },
+      "whole": {
+        "opportunities": 120,
+        "decisions": {
+          "idea": 20,
+          "rest": 4,
+          "draft": 19,
+          "revise": 18,
+          "compare": 18,
+          "shelf": 6,
+          "abandon": 4,
+          "keep": 15,
+          "finish": 14,
+          "rediscover": 2
+        },
+        "drafts": 37,
+        "monthlyWorks": "c6d153b71822e50c",
+        "firstChange": null,
+        "onlyThisSchedule": 0,
+        "onlyNeutral": 0,
+        "sameDaysOtherAction": 0
+      },
+      "repeat": {
+        "opportunities": 120,
+        "decisions": {
+          "idea": 20,
+          "rest": 4,
+          "draft": 19,
+          "revise": 18,
+          "compare": 18,
+          "shelf": 6,
+          "abandon": 4,
+          "keep": 15,
+          "finish": 14,
+          "rediscover": 2
+        },
+        "drafts": 37,
+        "monthlyWorks": "c6d153b71822e50c",
+        "firstChange": null,
+        "onlyThisSchedule": 0,
+        "onlyNeutral": 0,
+        "sameDaysOtherAction": 0
+      }
+    }
+  },
+  "sameAsPrevious": 108
+}

@@ -1,5 +1,7 @@
 # 汐音第十二阶段计划书 · 没什么特别的一天
 
+[后续补验](PHASE_12_FOLLOWUP.md)记录独立新题、真实模型复核、长期模拟、轻汀连续长测与人物动作的结果。
+
 2026 年 12 月 21 日　[最初的愿景](ISLA_EVOLUTION.md#original-vision) · [第十一阶段验收](PHASE_11_RESULTS.md) · [开工前版本](archive/records/2026-12-21-eleventh.md) · [停更交接](HANDOVER.md)
 
 **2026 年 12 月 22 日实施。** 这份计划保留开工前的设想和条件。搭档选择按计划推进、推送上线通过验收的部分。实际范围和取舍见[第十二阶段验收](PHASE_12_RESULTS.md)，原始样本见[实验目录](../harness/evaluation/twelfth/README.md)。

@@ -1,0 +1,320 @@
+{
+  "status": "PASS",
+  "angleStep": 0.05,
+  "tolerance": 1E-07,
+  "sweep": {
+    "poses": 1361,
+    "bones": 10888,
+    "bookDesk": 0,
+    "fingerDesk": 16.00000000000002,
+    "halfSpace": 279.9731517042974,
+    "ownLeaf2": 0,
+    "otherLeaf2": 106157.31492524881,
+    "spine2": 107584,
+    "maxLengthError": 1.4921397450962104E-13,
+    "maxPadError": 6.128431095930864E-14,
+    "maxFootShift": 0
+  },
+  "paths": {
+    "poses": 3562,
+    "bones": 28496,
+    "bookDesk": -5.968558980384842E-13,
+    "fingerDesk": 15.999999999999417,
+    "halfSpace": 279.9731517042972,
+    "ownLeaf2": 0,
+    "otherLeaf2": 106157.31492524857,
+    "spine2": 107584,
+    "maxLengthError": 1.5631940186722204E-13,
+    "maxPadError": 4.574118861455645E-14,
+    "maxFootShift": 0
+  },
+  "controls": {
+    "fixedGripCrossingDegrees": 89.02342596,
+    "fixedGripAt90": -6.999999999999984,
+    "artificialCorner": {
+      "sampledClearance2": 0.00066805,
+      "exactClearance2": -0.00020001
+    }
+  },
+  "speed": 34,
+  "acceleration": 120,
+  "frozenSeconds": 30,
+  "cases": [
+    {
+      "clock": "regular",
+      "interrupt": 0.22,
+      "events": [
+        [
+          "freeze",
+          24.904,
+          0
+        ],
+        [
+          "return",
+          24.904,
+          0
+        ],
+        [
+          "lower-again",
+          24.646,
+          0
+        ]
+      ],
+      "maxJump": 0,
+      "returnError": 0
+    },
+    {
+      "clock": "regular",
+      "interrupt": 0.65,
+      "events": [
+        [
+          "freeze",
+          39.28333333,
+          2.32646889
+        ],
+        [
+          "return",
+          39.28333333,
+          2.32646889
+        ],
+        [
+          "lower-again",
+          42.43333333,
+          6.63061288
+        ]
+      ],
+      "maxJump": 0,
+      "returnError": 0
+    },
+    {
+      "clock": "regular",
+      "interrupt": 1.26,
+      "events": [
+        [
+          "freeze",
+          60.02333333,
+          51.3545912
+        ],
+        [
+          "return",
+          60.02333333,
+          51.3545912
+        ],
+        [
+          "lower-again",
+          63.17333333,
+          59.69809709
+        ]
+      ],
+      "maxJump": 0,
+      "returnError": 0
+    },
+    {
+      "clock": "regular",
+      "interrupt": 1.78,
+      "events": [
+        [
+          "freeze",
+          77.70333333,
+          80
+        ],
+        [
+          "return",
+          77.70333333,
+          80
+        ],
+        [
+          "lower-again",
+          80.85333333,
+          80
+        ]
+      ],
+      "maxJump": 0,
+      "returnError": 0
+    },
+    {
+      "clock": "regular",
+      "interrupt": 2.16,
+      "events": [
+        [
+          "freeze",
+          89.08733333,
+          80
+        ],
+        [
+          "return",
+          89.08733333,
+          80
+        ],
+        [
+          "lower-again",
+          83.71,
+          80
+        ]
+      ],
+      "maxJump": 0,
+      "returnError": 0
+    },
+    {
+      "clock": "regular",
+      "interrupt": 2.5,
+      "events": [
+        [
+          "freeze",
+          90,
+          80
+        ],
+        [
+          "return",
+          90,
+          80
+        ],
+        [
+          "lower-again",
+          79.51666667,
+          80
+        ]
+      ],
+      "maxJump": 0,
+      "returnError": 0
+    },
+    {
+      "clock": "irregular",
+      "interrupt": 0.22,
+      "events": [
+        [
+          "freeze",
+          24.904,
+          0
+        ],
+        [
+          "return",
+          24.904,
+          0
+        ],
+        [
+          "lower-again",
+          24.646,
+          0
+        ]
+      ],
+      "maxJump": 0,
+      "returnError": 0
+    },
+    {
+      "clock": "irregular",
+      "interrupt": 0.65,
+      "events": [
+        [
+          "freeze",
+          39.28333333,
+          2.32646889
+        ],
+        [
+          "return",
+          39.28333333,
+          2.32646889
+        ],
+        [
+          "lower-again",
+          42.43333333,
+          6.63061288
+        ]
+      ],
+      "maxJump": 0,
+      "returnError": 0
+    },
+    {
+      "clock": "irregular",
+      "interrupt": 1.26,
+      "events": [
+        [
+          "freeze",
+          60.02333333,
+          51.3545912
+        ],
+        [
+          "return",
+          60.02333333,
+          51.3545912
+        ],
+        [
+          "lower-again",
+          63.17333333,
+          59.69809709
+        ]
+      ],
+      "maxJump": 0,
+      "returnError": 0
+    },
+    {
+      "clock": "irregular",
+      "interrupt": 1.78,
+      "events": [
+        [
+          "freeze",
+          77.70333333,
+          80
+        ],
+        [
+          "return",
+          77.70333333,
+          80
+        ],
+        [
+          "lower-again",
+          80.85333333,
+          80
+        ]
+      ],
+      "maxJump": 0,
+      "returnError": 0
+    },
+    {
+      "clock": "irregular",
+      "interrupt": 2.16,
+      "events": [
+        [
+          "freeze",
+          89.08733333,
+          80
+        ],
+        [
+          "return",
+          89.08733333,
+          80
+        ],
+        [
+          "lower-again",
+          83.71,
+          80
+        ]
+      ],
+      "maxJump": 0,
+      "returnError": 0
+    },
+    {
+      "clock": "irregular",
+      "interrupt": 2.5,
+      "events": [
+        [
+          "freeze",
+          90,
+          80
+        ],
+        [
+          "return",
+          90,
+          80
+        ],
+        [
+          "lower-again",
+          79.51666667,
+          80
+        ]
+      ],
+      "maxJump": 0,
+      "returnError": 0
+    }
+  ]
+}

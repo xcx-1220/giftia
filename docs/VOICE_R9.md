@@ -1,5 +1,7 @@
 # 第九版声音 · 轻汀
 
+**12 月 27 日补验**　轻汀连续运行 1,806.67 秒，558 段通过，19 次打断后旧请求全部被拦截。原两次超时和中断记录保留，详见[补验](PHASE_12_FOLLOWUP.md)与[原始计时](../harness/evaluation/twelfth/completion/voice/report.json)。以下是首轮记录。
+
 轻汀想保留汐音清亮、稍微腼腆的说话声，尤其是她轻声说第一个字、被打断、重新接上话的时候。默认仍为第三版潮声。你选过的[晚汐](VOICE_R8.md)、[浅夏](VOICE_R7.md)、其他旧声线、本机声音和关闭偏好都保留。站点启用轻汀后，搭档可以在「声音与表情」里单独试听、选用或换回去。
 
 [听轻汀](samples/xiyin-qingting.wav) · [同一句话的六种反应](samples/xiyin-qingting-context.wav) · [短答和后句](samples/xiyin-qingting-handoff.wav) · [听她先开玩笑、再听你说](samples/xiyin-qingting-playful.wav) · [打断共读](samples/xiyin-qingting-interrupted.wav)

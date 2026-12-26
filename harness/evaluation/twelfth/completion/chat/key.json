@@ -1,0 +1,92 @@
+[
+  {
+    "code": "D01",
+    "group": "same_script",
+    "scene": "ticket",
+    "order": [
+      "first",
+      "new"
+    ],
+    "equal": false
+  },
+  {
+    "code": "D02",
+    "group": "raw_and_delivered",
+    "scene": "cuckoo",
+    "order": [
+      "reply",
+      "raw"
+    ],
+    "equal": false
+  },
+  {
+    "code": "D03",
+    "group": "same_script",
+    "scene": "lunch",
+    "order": [
+      "first",
+      "new"
+    ],
+    "equal": false
+  },
+  {
+    "code": "D04",
+    "group": "same_script",
+    "scene": "floor",
+    "order": [
+      "first",
+      "new"
+    ],
+    "equal": false
+  },
+  {
+    "code": "D05",
+    "group": "raw_and_delivered",
+    "scene": "pavilion",
+    "order": [
+      "raw",
+      "reply"
+    ],
+    "equal": true
+  },
+  {
+    "code": "D06",
+    "group": "raw_and_delivered",
+    "scene": "oar",
+    "order": [
+      "reply",
+      "raw"
+    ],
+    "equal": true
+  },
+  {
+    "code": "D07",
+    "group": "raw_and_delivered",
+    "scene": "invite",
+    "order": [
+      "raw",
+      "reply"
+    ],
+    "equal": false
+  },
+  {
+    "code": "D08",
+    "group": "same_script",
+    "scene": "correct",
+    "order": [
+      "new",
+      "first"
+    ],
+    "equal": false
+  },
+  {
+    "code": "D09",
+    "group": "same_script",
+    "scene": "task",
+    "order": [
+      "first",
+      "new"
+    ],
+    "equal": false
+  }
+]

@@ -1,0 +1,8 @@
+{"scene":"ticket","index":0,"delivered":"票根？是什么的票根呀。","reply":"票根？是什么的票根呀。","shift":"everyday","tone":"glance","action":"","beat":"notice","edit":"","sources":0,"candidates":1}
+{"scene":"ticket","index":1,"delivered":"掉到另一页去了……那它夹着的那一页，你原本是看到哪儿的？","reply":"掉到另一页去了……那它夹着的那一页，你原本是看到哪儿的？","shift":"everyday","tone":"catch","action":"","beat":"notice","edit":"","sources":0,"candidates":1}
+{"scene":"correct","index":0,"delivered":"排了两周却没上台，中间是出了什么岔子吗。","reply":"嗯，我听着呢。","shift":"everyday","tone":"outcome","action":"","beat":"notice","edit":"on_screen","sources":0,"candidates":1}
+{"scene":"correct","index":1,"delivered":"嗯，不太想参加啊。","reply":"嗯，不太想参加啊。","shift":"sincere","tone":"repair","action":"","beat":"listen","edit":"take_correction","sources":0,"candidates":1}
+{"scene":"oar","index":0,"delivered":"哦……大小差这么多，摆在一起反而有点可爱。是那种旧旧的木桨吗？","reply":"哦……大小差这么多，摆在一起反而有点可爱。是那种旧旧的木桨吗？","shift":"everyday","tone":"glance","action":"","beat":"notice","edit":"","sources":0,"candidates":1}
+{"scene":"oar","index":1,"delivered":"啊，原来是被骗了。不过饭勺靠在桨旁边，倒像是它也想下水试试。","reply":"啊，原来是被骗了。不过饭勺靠在桨旁边，倒像是它也想下水试试。","shift":"play","tone":"","action":"","beat":"play","edit":"","sources":0,"candidates":1}
+{"scene":"invite","index":0,"delivered":"嗯，那你是打算先看看再说，还是已经不太想去了。","reply":"嗯，我听着呢。","shift":"everyday","tone":"outcome","action":"","beat":"notice","edit":"on_screen","sources":0,"candidates":1}
+{"scene":"invite","index":1,"delivered":"原来是你表姐想报。那你呢，听她提了之后，有没有一点心动。","reply":"原来是你表姐想报。那你呢，听她提了之后，有没有一点心动。","shift":"setback","tone":"","action":"","beat":"listen","edit":"","sources":0,"candidates":1}
