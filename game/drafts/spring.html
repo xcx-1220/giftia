@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>等风的人 · 旧电话归还日</title>
+<style>body{margin:0;background:#25544c url(../art/radio.png) 65% center/cover fixed;color:#234945}main{margin:6vh 4%;width:min(82%,440px);padding:4%;border-radius:22px;background:#fffaf0f5}button,select{padding:10px;margin:4px;background:#275e58;color:white;border:0;border-radius:12px;cursor:pointer}p{white-space:pre-line;font:19px/1.8 KaiTi,serif}input{max-width:100%}</style>
+<main><small>江安慢信 · 春季试读　03.08</small><h2>第一话　旧电话归还日</h2>
+可选一份冬日通关存档，只读，不会上传或改写。<br><input type="file" accept=".json" id="file"><br>
+<select id="route"><option>耳机的另一边</option><option>无人的江安</option><option>限量两席</option><option>第三把椅子</option></select>
+<select id="plan"><option>单独见面</option><option>固定空座</option><option>想见就说</option></select>
+<p id="story"></p><section id="choices"></section></main>
+<script>
+const el=id=>document.getElementById(id);
+function start(s){
+ const f=s.flags,w=s.winter;
+ if(w.ep!==6||!['air','home','live'].includes(f.ws)||!['two','seat','own'].includes(f.wr))throw Error();
+ return [f.ws==='air'?Number(!(f.wd==='answer'&&w.gap>=3)):f.ws==='home'?2:3,['two','seat','own'].indexOf(f.wr),s.ending==='pals'];
+}
+const openings=[
+'门口站着两个背书包的同学。他们找了三栋楼，想听听节目里那扇门。汐音想了半天，拉开抽屉，拿出一只瓷勺。\n「要不，我再给你们开一次？」',
+'有人往值班室门缝塞了一张地图。图上五枚红圈，标的全是同一声车铃。她给你一支铅笔。\n「还差一处。你听见它的时候，站在哪儿？」',
+'她把两张旧票一正一反地摆好。票背上不知什么时候多了一排小字。\n「只演一场，永久有效。检票员说她管不着春天。」',
+'门口多了一把折叠椅。第一次来值班的学妹已经坐在上面，紧紧捂着听筒。\n「学姐，我不会说开场白。」\n汐音看你一眼。「真巧。你来对地方了。」'];
+let friend=false;
+function show(i,j){
+ const p=el('story'),c=el('choices');c.replaceChildren();
+ p.textContent=openings[i]+'\n\n'+[friend?'你们照约定去吃晚饭，轮到汐音挑窗口。':'这是你们约好单独见面的下午。','靠窗的空座上放了一本书，翻开正好是你读到的那一页。','今天早上，她只发来四个字。「想见你了。」'][j]+'\n\n旧电话得在五点前交还。她把线一圈圈绕在手上，绕到末尾，发现你的袖扣也被绕了进去。\n「先别动。……这个月我想自己写篇稿子。周三下午，能不能先不约了？」';
+ ['帮她把线慢慢解开','我有点失落。能听听你想写什么吗？','我也给自己空出一个下午吧'].forEach((t,k)=>{
+ const b=document.createElement('button');b.textContent=t;c.append(b);b.onclick=()=>{
+ p.textContent=['线松开了。她的手却停在你袖口。\n「你怎么不问写什么？」\n「等你想好第一句。我想当第一个读到的人。」','「我也舍不得。可每次见你，我就只想跟你去吃点东西。」\n她把纸翻过来。第一行写着，一个总把伞借出去的人，决定去追一场雨。','你们摊开课表，各画了一条斜线。\n「你要去哪儿？」\n「还没想好。」\n「那我先不问。周四再交换一下，谁的下午浪费得比较好。」'][k]+'\n\n五点整，听筒归了位。门外的学妹追出来，塞给你们一只旧纸杯。杯底三粒种子，标签上写着「别浇太勤」。\n\n待续 · 第二话　借我半扇窗';
+ c.replaceChildren();const again=document.createElement('button');again.textContent='重读';again.onclick=refresh;c.append(again);
+ }});
+}
+function refresh(){show(el('route').selectedIndex,el('plan').selectedIndex)}
+el('route').onchange=el('plan').onchange=refresh;
+el('file').onchange=async e=>{try{const file=e.target.files[0];if(!file||file.size>8000000)throw Error();const [i,j,f]=start(JSON.parse(await file.text()));friend=f;el('route').selectedIndex=i;el('plan').selectedIndex=j;refresh()}catch{alert('请选择已完成冬日第六话的故事存档。')}};refresh();
+</script></html>

@@ -1,0 +1,74 @@
+/* Personal cassette and the ribbon that links it to the scrapbook */
+.studio{position:absolute;top:50%;left:5%;translate:0 -50%;width:min(565px,51vw);max-height:92%;overflow-y:auto;padding:clamp(18px,3.5vmin,34px);scrollbar-width:thin;animation:appear .36s}
+.musichead,.keyline,.mixlevel{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.musichead>div{flex:1;min-width:0}
+.musichead small{color:var(--rust);letter-spacing:.1em}
+#piece{font:clamp(23px,3.4vmin,32px)/1.45 var(--pen);width:100%;border:0;padding:4px 0;background:none;border-bottom:1px dashed #cea86c;border-radius:0}
+#piece::placeholder{color:#6c7770}
+#liner{font:19px/1.55 var(--pen);min-height:3.1em;display:flex;align-items:center;margin:12px 0;color:#2e635c}
+#track,#library{display:grid;gap:6px}
+#track{grid-template-columns:repeat(6,1fr)}
+#track button{min-width:0;flex-direction:column;gap:4px;border-radius:7px;padding:8px 0;font:18px var(--pen);background:#e9e9dc}
+#track small{font:13px Georgia,serif;color:inherit;opacity:.82}
+#track .here{background:var(--sea);color:var(--paper)}
+#track .active{background:#ebbc70;color:#432e1e}
+.keyline{margin:5px 0 11px}.keyline button{padding:5px 10px;font-size:13px;color:var(--rust)}
+#library{grid-template-columns:repeat(4,1fr)}
+#library button{padding:10px 2px;border-radius:8px;background:#f4ebd6;gap:4px;font:600 16px/1.6 var(--pen);min-width:0}
+#library .item{width:min(3.7vw,41px)}
+#library small{font:11px/1.45 var(--sans);letter-spacing:0}
+#library .waiting{background:#f2eee5;color:var(--muted)}
+#library .waiting .item{opacity:.58;filter:grayscale(.72)}
+#library button:hover,#track button:not(.here,.active):hover{background:#f7dfb2}
+.mixlevel{font-size:13px;color:var(--muted);margin:17px 0 11px}
+.mixlevel input{min-width:0;flex:1;padding:0;cursor:pointer}
+.mixlevel span{width:40px;text-align:right;font-variant-numeric:tabular-nums}
+#spool{height:4px;border-radius:10px;background:#e7decd;overflow:hidden}
+#spool i{background:var(--sun);width:0;display:block;height:100%}
+.studio .actions{margin:14px auto 10px}
+#saveHint{text-align:center}
+.studioright{position:absolute;right:3%;top:max(3.6vh,env(safe-area-inset-top))}
+.listening .studio{display:none}
+.recorded{font-size:14px;color:var(--sea);border-top:1px dashed #d9c6a6;padding:13px 4px 4px;margin-top:15px}
+.recorded:hover{color:var(--rust)}
+.fifth .choices button{padding-block:clamp(6px,1.15vh,14px)}
+@media(max-width:1010px){
+  .studio{left:3%;width:min(520px,57vw);padding:18px}
+  #library button{flex-direction:column;gap:0;padding:6px 2px}
+  .studio .btn{padding:8px 12px;font-size:14px}
+  #liner{font-size:17px;margin:8px 0}
+}
+@media(max-aspect-ratio:1/1){
+  [data-bg=piano] #scenery .scenic>div{background-position:78% center}
+  [data-bg=date] #scenery .scenic>div{background-position:73% center}
+  .studio{width:min(96%,545px);left:50%;translate:-50% 0;top:auto;bottom:max(1.5%,env(safe-area-inset-bottom));max-height:71%;padding:14px 16px}
+  #library .item{width:30px}
+  .studio small{font-size:12px}
+  #track button{padding:6px 0;font-size:16px}
+}
+@media(max-width:570px){
+  .tools button{gap:5px;padding:6px 11px;font-size:14px}
+  .seal .actions,.ending .actions,.studio .actions{gap:5px}
+  .seal .btn,.ending .bare,.studio .btn{min-height:37px;font-size:13px;padding:7px 10px;gap:5px;letter-spacing:0}
+  .seal .btn .ic,.ending .bare .ic{display:none}
+  .studio .actions{margin:10px 0 5px}
+  .keyline{margin:3px 0 6px}
+  .mixlevel{margin:9px 0}
+  #track,#library{gap:4px}
+  .studio #liner{font-size:16px}
+}
+@media(max-width:369px){
+  .tools button{padding:6px 9px;font-size:13px}
+  .studio .btn,.seal .btn,.ending .bare{font-size:12px;padding:7px 8px}
+  .studio .btn .ic{display:none}
+  .studio .keyline{gap:1px}
+  .keyline button{padding-inline:4px}
+}
+@media(max-height:480px) and (orientation:landscape){
+  .studio{width:66%;padding:12px 16px}
+  .say.picking:has(.choices){flex-direction:row;align-items:end;gap:8px}
+  .picking:has(.choices) .textpaper{flex:1}
+  .picking:has(.choices) .choices{position:static;width:55%;max-height:71vh;overflow:auto;padding:4px;pointer-events:auto}
+  .choices button{font-size:14px;padding:6px 10px}
+  .choices .ic{display:none}
+}

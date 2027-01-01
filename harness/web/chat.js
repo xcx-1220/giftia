@@ -562,6 +562,144 @@ function avatar(className) {
   return image;
 }
 
+// This view never requests a game save. Quotes are resolved from eligible messages at read time.
+const campusDiary = node('dialog');
+campusDiary.id = 'campus-diary-sheet';
+campusDiary.setAttribute('aria-labelledby', 'campus-title');
+document.body.append(campusDiary);
+let campusRead = 0;
+function closeDiary() {
+  campusRead++;
+  if (campusDiary.open) campusDiary.close();
+  campusDiary.replaceChildren();
+}
+campusDiary.addEventListener('cancel', event => { event.preventDefault(); closeDiary(); });
+const campusPlaces = {bridge: '长桥', lake: '明远湖', tea: 'i 创街 · 茶桌', book: '图书馆', meal: '青春广场',
+  loom: '一教连廊', play: '二号运动场', boat: '白石桥', garden: '窗边的小花园', studio: '琴房',
+  club: '课后时光 · 棋盘', library: '第二年 · 图书室晚班'};
+function campusCard(date, title, detail) {
+  const card = node('article', 'campus-card');
+  card.append(node('small', '', date), node('h3', '', title), node('p', '', detail));
+  return card;
+}
+function fillCampusDraft(card) {
+  if (sending || pending || selection || message.value.trim()) {
+    byId('campus-status').textContent = '聊天框还有草稿、资料或正在发送的消息。请先处理好，再来聊这一页。';
+    byId('campus-status').scrollIntoView({block: 'center'});
+    return;
+  }
+  closeDiary();
+  message.value = `《江安慢信》里，${card.current ? '' : '以前那条分支，'}你还记得${card.date}的「${card.title}」吗？`;
+  message.dispatchEvent(new Event('input', {bubbles: true}));
+  message.focus();
+}
+async function loadDiary(action = 'journal', fields = {}) {
+  if (!isPartner || !conversation || byId('campus-diary').hidden || document.hidden) return;
+  const version = sessionVersion, view = conversation, ticket = ++campusRead;
+  const current = () => ticket === campusRead && version === sessionVersion && isPartner &&
+    view === conversation && campusDiary.open && !document.hidden;
+  const head = node('header');
+  const title = node('h2', '', '共同手账');
+  title.id = 'campus-title';
+  head.append(title, button('完成', closeDiary));
+  const body = node('div', 'campus-diary-body');
+  const status = node('p', '', '正在翻开手账…');
+  status.id = 'campus-status';
+  status.setAttribute('role', 'status');
+  campusDiary.replaceChildren(head, status, body);
+  if (!campusDiary.open) campusDiary.showModal();
+  campusDiary.scrollTop = 0;
+  try {
+    const data = await request('/campus', {method: 'POST', headers: {'X-Campus': '1'}, json: {action, ...fields}});
+    if (!current()) return;
+    if (data.view !== view) { closeDiary(); return; }
+    const revision = data.revision;
+    const enter = button('去江安慢信', () => { if (current()) location.assign('/campus/'); }, 'primary');
+    enter.id = 'diary-enter';
+    if (!data.linked) {
+      status.textContent = '记忆互通未开启。进入游戏，点标题页的「已存到服务器」，阅读分享范围后就可以开启。';
+      body.append(enter);
+      return;
+    }
+    if (action === 'choices') {
+      title.textContent = '带一句话去江安';
+      status.textContent = '选一句你最近发过的短消息，去约好的地方就能看到。每次只留一张便条，原消息撤回后便条也会消失。';
+      const select = node('select');
+      select.id = 'campus-place';
+      select.setAttribute('aria-label', '带去的地点');
+      for (const [key, label] of Object.entries(campusPlaces)) select.add(new Option(label, key));
+      select.value = data.pin?.place || 'tea';
+      const places = node('label', 'campus-places', '带去');
+      places.append(select, button('返回', () => loadDiary()));
+      body.append(places);
+      if (!data.choices.length) body.append(node('p', '', '还没有可选的短消息。试着在普通聊天里约她去喝杯茶吧。'));
+      for (const choice of data.choices) {
+        const line = button(choice.text, () => {
+          if (!current()) return;
+          const preview = campusCard('便条预览', campusPlaces[select.value], choice.text);
+          preview.append(button(data.pin ? '替换便条' : '带去这里', () => {
+            if (current()) loadDiary('pin', {revision, historyRevision: data.historyRevision,
+              place: select.value, source: choice.source});
+          }, 'primary'), button('重新选', () => loadDiary('choices')));
+          body.replaceChildren(preview);
+          campusDiary.scrollTop = 0;
+        }, 'campus-line');
+        body.append(line);
+      }
+      return;
+    }
+    status.textContent = '记忆互通已开启。汐音可以在聊天时回忆这些片段。点「聊这一页」会填入草稿，由你决定是否发送。';
+    const bar = node('div', 'campus-bar');
+    const choose = button('带一句话去江安', () => loadDiary('choices'));
+    choose.id = 'campus-choose';
+    bar.append(enter, choose);
+    body.append(bar);
+    if (data.pin) {
+      const pin = campusCard('从聊天带去的便条', campusPlaces[data.pin.place], data.pin.text);
+      pin.id = 'campus-pin';
+      pin.append(button('取下便条', () => loadDiary('unpin', {revision})));
+      body.append(pin);
+    }
+    const list = node('div', 'campus-pages');
+    if (data.story) {
+      const hideStory = button('停止分享剧情', () => {
+        const confirm = campusCard('保留活动记录', '收起所有剧情选择和结局？', '游戏进度与已发送的聊天会保留。');
+        confirm.append(button('确认收起', () => loadDiary('story', {revision, enabled: false}), 'primary'),
+          button('取消', () => loadDiary()));
+        body.replaceChildren(confirm);
+        campusDiary.scrollTop = 0;
+      });
+      body.append(hideStory);
+    }
+    body.append(node('h3', '', `一起走过的片段　·　${data.cards.length} 页`), list);
+    if (!data.cards.length) list.append(node('p', '', '等你们一起在江安做完第一件事，这里就会多一页。'));
+    for (const card of data.cards) {
+      const page = campusCard(card.date + (card.current ? '　当前故事' : '　以前的分支'), card.title, card.detail + '。');
+      const actions = node('div', 'campus-bar');
+      const controls = () => actions.replaceChildren(button('聊这一页', () => fillCampusDraft(card)), button('收起', () => {
+        actions.replaceChildren(node('small', '', '本次互通期间不再带回这一页。游戏进度和已经发送的聊天会保留。'),
+          button('确认收起', () => loadDiary('forget', {revision, card: card.id})), button('取消', controls));
+      }));
+      controls();
+      page.append(actions);
+      list.append(page);
+    }
+    const stop = button('关闭记忆互通', () => {
+      const confirm = campusCard('停止互通', '清空共同手账和便条？', '游戏存档和已经发送的聊天会保留。重新开启时，会从当前进度整理一份新手账。');
+      confirm.append(button('确认关闭', () => loadDiary('unlink', {revision}), 'primary'), button('取消', () => loadDiary()));
+      body.replaceChildren(confirm);
+      status.textContent = '';
+      campusDiary.scrollTop = 0;
+    });
+    bar.append(stop);
+  } catch (error) {
+    if (!current()) return;
+    status.textContent = error.status === 409 ? '聊天或游戏进度已变化，请重新打开手账。' : '暂时读不到共同手账。';
+    body.replaceChildren(button('重新打开', () => loadDiary()));
+  }
+}
+byId('campus-diary').onclick = () => { showOptions(false); loadDiary(); };
+
 function showOptions(visible) {
   options.hidden = !visible;
   byId('more').setAttribute('aria-expanded', String(visible));
@@ -672,6 +810,8 @@ function setSession(connected) {
   if (presenceDialog.open) presenceDialog.close();
   byId('push').hidden = true;
   byId('open-password').hidden = true;
+  byId('visit-campus').hidden = byId('campus-diary').hidden = true;
+  closeDiary();
   upload?.abort();
   upload = null;
   sending = false;
@@ -716,6 +856,7 @@ sessionCover.addEventListener('cancel', event => event.preventDefault());
 document.body.append(sessionCover);
 
 function protectSession(offline = false) {
+  closeDiary();
   refreshVersion++;
   revealToken(false);
   if (!conversation) return;
@@ -1449,6 +1590,11 @@ async function refresh({waitFor = ''} = {}) {
     byId('identity').textContent = state.production ? state.role : state.role + ' · 隔离会话';
     byId('push').hidden = !(state.pushEnabled && 'PushManager' in window && 'serviceWorker' in navigator);
     byId('open-password').hidden = !state.canChangePassword;
+    byId('visit-campus').hidden = byId('campus-diary').hidden = !(isPartner && state.campus === true);
+    if (byId('campus-diary').hidden) closeDiary();
+    byId('visit-campus').onclick = () => {
+      if (isPartner && state.campus === true) location.assign('/campus/');
+    };
     setConnection(false);
     // Give the timeline a layout box before its first scroll.
     setSession(true);

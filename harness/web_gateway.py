@@ -121,6 +121,11 @@ class WebWorker:
         self.views = {}
         self.in_flight = None
         self.studio = StudioRequests()
+        self.campus = None
+        if all(path.is_file() for path in (SOURCE.parent / "game" / "index.html",
+                                           SOURCE / "web_campus.py", SOURCE / "campus_files.py", SOURCE / "campus_memory.py")):
+            from web_campus import optional_game
+            self.campus = optional_game(lab)
 
     def publish_views(self, roles):
         views = {}
@@ -135,6 +140,7 @@ class WebWorker:
                 callbacks.timeout = 0
                 callbacks.token = token_urlsafe(32)
                 roles = callbacks.roles = RoleService(self.lab.database, self.lab.root, **self.role_options)
+                roles.campus = self.campus
                 try:
                     runtime = RoleRuntime(self.lab, self.development, callbacks, roles.hub.settings.model,
                                           startup_timeout=40)
@@ -321,7 +327,7 @@ class WebGateway(Gateway):
         self.end_headers()
         try:
             self.wfile.write(data)
-        except (BrokenPipeError, ConnectionResetError):
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass
 
     def error(self, code, message):
@@ -401,6 +407,10 @@ class WebGateway(Gateway):
         if principal is None:
             return
         view, binding = self.worker.views[principal]
+        if self.path == API + "/campus" or self.path.startswith("/campus/"):
+            if not self.worker.campus:
+                return self.error(404, "游戏暂未开放。")
+            return self.worker.campus.handle(self, principal, view, binding)
         push = self.worker.continuity
         if self.path in ("/api/push/last", "/api/web/push/status"):
             if not push or not json.loads(binding)[3]:
@@ -478,6 +488,8 @@ class WebGateway(Gateway):
                 state["speechInput"] = bool(history.owner and web_voice.input_available())
                 if history.owner:
                     state["studioRevision"] = history.store.meta_get("studio_revision", "")
+                    if self.worker.campus and (not self.server.sessions or principal == self.server.sessions.owner):
+                        state["campus"] = True
                 if self.worker.lab.upstream:
                     state["production"] = True
                 if push := self.worker.continuity:
@@ -565,6 +577,10 @@ class WebGateway(Gateway):
             if principal is None:
                 return
             view, binding = self.worker.views[principal]
+            if self.path == API + "/campus":
+                if not self.worker.campus:
+                    return self.error(404, "游戏暂未开放。")
+                return self.worker.campus.handle(self, principal, view, binding)
             if self.path == API + "/studio":
                 # 先接完有界的导入正文，再由书房复核 view 和绑定。避免写响应时客户端仍在发送。
                 self.worker.studio.handle(self, principal, view, binding, self.worker.studio.payload(self))
@@ -731,8 +747,9 @@ class WebGateway(Gateway):
         self.worker.wake.set()
         self.output(202, {"id": attachment_id})
 
-    def submit(self, principal, view):
-        value = body(self)
+    def submit(self, principal, view, value=None):
+        if value is None:
+            value = body(self)
         if value.keys() != {"requestId", "text", "attachmentId"} or not REQUEST_ID.fullmatch(value["requestId"]):
             raise ValueError
         if self.server.legacy and self.server.legacy.has_request(principal, value["requestId"]):

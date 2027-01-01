@@ -27,3 +27,4 @@ config/*.local.toml
 /output/playwright/
 /output/voice/
 /output/ninth/
+/output/slowletter/

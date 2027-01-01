@@ -459,6 +459,17 @@ dialog header {
 }
 dialog h2 { font-size: 17px; overflow-wrap: anywhere; }
 dialog h3 { font-size: 15px; margin-top: 16px; }
+#campus-status, .campus-diary-body { font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+#campus-status { margin: 14px 0; color: var(--muted); }
+.campus-bar, .campus-places { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.campus-bar small { width: 100%; }
+.campus-card, .campus-line { width: 100%; background: var(--canvas); margin-top: 10px; padding: 14px 16px 9px; border-radius: 14px; }
+.campus-card h3 { margin: 3px 0 6px; }
+.campus-card p { margin: 4px 0 9px; white-space: pre-wrap; }
+.campus-card small { color: var(--muted); }
+.campus-line { display: block; text-align: left; padding-bottom: 14px; color: var(--ink); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.campus-line:hover, #campus-pin { background: var(--tint); }
+.campus-places select { color: var(--ink); font: inherit; background: var(--canvas); padding: 9px; border: 1px solid var(--line); border-radius: 8px; }
 dialog pre { padding: 12px; background: var(--canvas); border-radius: 12px; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
 dialog pre:empty, #memory-source-items:empty { display: none; }
 .history-items { display: grid; gap: 8px; list-style: none; padding: 0; }

@@ -96,6 +96,7 @@ class PreparedTurn:
     cite_memories: bool = False
     source_slots: dict[int, int] = field(default_factory=dict)
     evidence_version: str = ""
+    campus_context: tuple[str, str] = ("", "")
 
 
 def ensure_turn_ledger(db):
@@ -113,6 +114,15 @@ def ensure_turn_ledger(db):
 
 
 class RoleService:
+    campus = None
+
+    def game_context(self, binding, text):
+        if not self.campus or not self.hub.is_handler:
+            return "", ""
+        floor = max(self.store.meta_get_int("handler_bound_msg_id"),
+                    self.store.history_cut(self.hub.instance_no, "private", ""))
+        return self.campus.context(binding, floor, text)
+
     def __init__(self, database, root, *, settings=None, owner=None, rehearsal=False, giftia_root=None):
         with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as check:
             marker = check.execute("SELECT value FROM meta WHERE key='harness_fixture'").fetchone()
@@ -181,9 +191,12 @@ class RoleService:
         name = hub.handler_name if owner else hub._people_meta().get(principal, {}).get("name", "")
         if name != previous_name:
             self.store.state_set(self.name_source(principal), hub.current_user_message_id)
-        return PreparedTurn(binding, text, now, recalled,
-                            self.context(messages, agent_tools.specs(hub), TOOL_REPLY_GUIDANCE, ordinary_chat=True),
-                            evidence_version=turn_version(hub))
+        context = self.context(messages, agent_tools.specs(hub), TOOL_REPLY_GUIDANCE, ordinary_chat=True)
+        campus = self.game_context(binding, text) if owner else ("", "")
+        if campus[0]:
+            context["system"] += campus[0]
+        return PreparedTurn(binding, text, now, recalled, context,
+                            evidence_version=turn_version(hub), campus_context=campus)
 
     def context(self, messages, specs, note="", *, ordinary_chat=False):
         settings = self.hub.settings
@@ -234,6 +247,11 @@ class RoleService:
         finally:
             self.hub.preparing = False
         turn.context = self.context(messages, [], f"{TOOL_REPLY_GUIDANCE}\n{note}", ordinary_chat=True)
+        if turn.campus_context[0]:
+            if turn.invalidated or self.game_context(turn.binding, turn.text) != turn.campus_context:
+                turn.campus_context = ("", "")
+            else:
+                turn.context["system"] += turn.campus_context[0]
         turn.evidence_version = turn_version(self.hub)
         self.offer_memory_sources(turn)
         # Existing prompt builder tests `specs` against identity; the restart attempt
@@ -319,9 +337,15 @@ class RoleService:
         hub = self.hub
         if self.binding(principal) != turn.binding or turn.invalidated or turn_version(hub) != turn.evidence_version:
             raise Conflict("The identity or evidence for this reply changed during generation")
+        if turn.campus_context[0] and self.game_context(turn.binding, turn.text) != turn.campus_context:
+            raise Conflict("游戏授权或手账已变化，请重新发送。")
         sources = {}
         if hub.no_detail and not turn.tool_results:
-            reply = no_guess(turn.text, reply)
+            if turn.campus_context[0]:
+                from campus_memory import evidence_line
+                reply = evidence_line(turn.campus_context[0]) or no_guess(turn.text, reply)
+            else:
+                reply = no_guess(turn.text, reply)
         if turn.cite_memories:
             for token in MEMORY_MARKER.finditer(reply):
                 slot = int(token[1])

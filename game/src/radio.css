@@ -1,0 +1,113 @@
+.broadcast{margin-top:8px;width:100%;padding:12px 18px;display:flex;justify-content:space-between;border-radius:12px;background:linear-gradient(108deg,#254046,#32645e);color:#fff7dc;font:21px/1.22 var(--pen);letter-spacing:.09em;box-shadow:inset 0 0 0 4px #ffffff13}
+.broadcast small{color:#f3d199;font-size:12px;letter-spacing:.11em;margin:0 0 2px;text-align:center}
+.broadcast:hover{background:#204c49}
+.ending:has(.broadcast){padding:clamp(17px,3vmin,32px)}
+.ending:has(.broadcast) .actions{margin-top:9px}
+.ending:has(.broadcast) .actions+.actions{margin-top:1px}
+.ending:has(.broadcast) small:last-child{margin-top:6px}
+.ending:has(.broadcast) .keepsake{padding:9px 12px}
+.ends h3{font:21px/1.6 var(--pen);margin:20px 0 6px;color:var(--sea)}
+#screen:is([data-mode=season],[data-mode=coda],[data-mode=pairs],[data-mode=splice]) #scene{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);align-items:center;padding:clamp(72px,11.5vh,116px) 3.5% max(3vh,18px) 6%;background:linear-gradient(90deg,#0b242c65,transparent 68%)}
+.transcript{width:min(470px,46vw);max-height:100%;min-height:0;padding:clamp(20px,3.4vmin,38px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;animation:appear .35s}
+.transcript h2{font:normal clamp(27px,4.35vmin,41px)/1.4 var(--pen);letter-spacing:.07em;margin:9px 0}
+.transcript p{font:18px/1.6 var(--pen)}
+.transcript .actions{margin-top:15px;gap:10px}
+.transcript .actions .btn{padding:8px 16px;min-height:41px}
+.transcript>small:last-child{text-align:center;margin-top:12px}
+.volume{display:flex;gap:14px;align-items:center;font:13px/1.45 var(--sans);letter-spacing:.1em;color:var(--sea)}
+.volume b{font:italic 17px/1.2 Georgia}
+.volume i{flex:auto;height:1px;background:#9aab9c7a}
+.episodes{display:grid;gap:5px;margin-top:18px}
+.episodes button{width:100%;display:flex;min-height:47px;padding:10px 14px;gap:15px;border-radius:8px;color:var(--sea);border-bottom:1px solid #b2a37950}
+.episodes button:hover:not(:disabled){background:#f4e7cc}
+.episodes b{font:italic 18px/1 Georgia;color:#9b6b3c}
+.episodes span{font-size:16px;letter-spacing:.04em;margin-right:auto;text-align:left}
+.episodes small{font:15px/1.3 Georgia;letter-spacing:.07em}
+.episodes .current,.episodes button.current:hover:not(:disabled){background:#235951;color:#fffcf4}
+.episodes .current :is(b,.ic,small){color:#ffe1a4}
+.cassette{position:relative;margin-top:15px;display:grid;gap:10px;padding:14px 19px 18px;border-radius:11px;background:linear-gradient(172deg,#305c59,#1b3b40);box-shadow:inset 0 0 0 3px #375d56,0 4px 0 #153035;color:#fdf4d7}
+.cassetteLabel{display:flex;justify-content:space-between;align-items:center;letter-spacing:.04em;border-bottom:1px dashed #faffee61;padding-bottom:6px;font:17px/1.5 var(--pen)}
+#counter{font:16px/1 Georgia,serif;color:#f6d39a;min-width:28px}
+.wheels{height:48px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;width:68%;background:#0e282f;padding:5px;border-radius:32px;box-shadow:0 1px 0 #fdffdc50,0 -1px 1px #130a093b}
+.wheels i{width:38px;height:38px;background:radial-gradient(circle,#143034 22%,transparent 24% 47%,#eddab6 48% 63%,#af8256 65% 71%,transparent 72%),repeating-conic-gradient(from 9deg,#f8eccb 0deg 18deg,transparent 19deg 60deg);border-radius:50%;flex-shrink:0}
+.turning .wheels i{animation:spinning 2.4s linear infinite}
+@keyframes spinning{to{transform:rotate(360deg)}}
+.tapeWindow{position:relative;border-radius:5px;width:45%;height:20px;overflow:hidden;background:linear-gradient(110deg,#efba7a 0 28%,#ffdc9c 28% 42%,#efba7a 43% 100%)}
+.tapeWindow:before,.tapeWindow:after{content:"";position:absolute;width:44%;height:280%;top:-90%;background:#432f27;border-radius:50%;left:-20%}
+.tapeWindow:after{left:auto;right:-10%}
+.tapeWindow b{position:absolute;inset:32% 27%;background:repeating-linear-gradient(90deg,#8b542f 0px 2px,transparent 2px 7px)}
+.metre{background:#74938d70;height:3px;border-radius:4px}
+.metre i{display:block;width:0;height:100%;background:#ffc679}
+.matching,.cutting{width:min(510px,48vw)}
+#clue,#editorNote{margin:15px auto 10px;min-height:2.9em;color:var(--sea)}
+#editorNote{min-height:0}
+.labels{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.labels button,#timeline button{padding:6px 0;gap:1px;min-width:0;flex-direction:column;background:#fffdfa;box-shadow:inset 0 0 0 1px #dfd3bc;border-radius:9px;font-size:14px;color:var(--ink)}
+.labels button:hover:not(:disabled),#timeline button:hover{background:#f9e9c7}
+.labels .item,.cutting .item{width:clamp(38px,6vmin,54px)}
+.labels button.marked,#timeline button[aria-pressed=true]{background:#f8e2b4;color:#6d402c;opacity:1;filter:none;box-shadow:inset 0 0 0 2px #c08145}
+#found{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin-top:12px}
+#found span{background:#cfdecd78;border-radius:5px;padding:4px;color:var(--sea);font:18px/1.25 var(--pen)}
+#timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:18px}
+#timeline button{gap:6px;font-size:16px;padding:8px 0}
+#timeline button.gap{border:1px dashed #cead77;background:#f7edd7;box-shadow:none}
+#timeline button.gap[aria-pressed=true]{box-shadow:inset 0 0 0 2px #c08145}
+#timeline .ic{height:clamp(38px,6vmin,54px);color:#b58037}
+#timeline button.hearing{box-shadow:inset 0 0 0 2px var(--jade);background:#e0eddc}
+.gapLine{display:flex;align-items:center;gap:13px;color:var(--sea);margin:17px 0 10px}
+.gapLine input{flex:1;min-width:55px;padding:0}
+.gapLine b{font-size:15px}
+#advice{min-height:3.4em;font:17px/1.7 var(--pen);color:#975934}
+.epilogue .lastnote{margin:23px 0 13px;padding:13px;border-block:1px dashed #c3b69e;font-size:22px;color:var(--sea);text-align:center;overflow-wrap:anywhere}
+.soundlist{font:16px/1.45 var(--pen);margin-top:18px;text-align:center}
+@media(min-aspect-ratio:5/4) and (max-height:730px){
+  .transcript{padding:18px 22px}.episodes{gap:0;margin-top:10px}.episodes button{min-height:41px;padding:7px 12px}
+  .cassette{padding:10px 18px;gap:7px;margin-top:9px}
+  #clue,#editorNote{margin:9px 0}
+  .transcript .actions{margin-top:10px}
+}
+@media(max-width:940px),(max-aspect-ratio:10/11){
+  .transcript{width:min(490px,56vw);padding:18px}
+  .transcript .actions .btn{padding:8px 11px;letter-spacing:0;font-size:14px;gap:5px}
+}
+@media(max-width:680px),(max-aspect-ratio:4/5){
+  #screen:is([data-mode=season],[data-mode=splice],[data-mode=coda]) #scenery{background:#1f3d40}
+  #screen:is([data-mode=season],[data-mode=splice],[data-mode=coda]) #scenery .scenic>div{bottom:40%;background-position:64% 15%;mask-image:linear-gradient(black 75%,transparent)}
+  [data-bg=radio] #scenery .scenic>div,[data-bg=farewell] #scenery .scenic>div{background-position:66% center}
+  #screen:is([data-mode=season],[data-mode=coda],[data-mode=pairs],[data-mode=splice]) #scene{justify-items:center;align-items:end;padding:65px 0 max(1.7vh,env(safe-area-inset-bottom));background:linear-gradient(0deg,#0e302e66,transparent 77%)}
+  .transcript{width:min(94%,470px);padding:16px 18px;max-height:78vh}
+  .transcript h2{margin:6px 0;font-size:26px}
+  .transcript p,#advice{font-size:16px}
+  .transcript .actions{margin-top:9px;gap:5px}
+  .transcript>small:last-child{font-size:12px;margin-top:9px}
+  .transcript .actions .btn{min-height:38px;font-size:13px}
+  .volume{font-size:12px;gap:9px}
+  .episodes{margin-top:8px;gap:3px}
+  .episodes button{gap:8px;padding:8px 10px;min-height:44px}
+  .episodes span{font-size:15px}
+  .labels button{font-size:12px}
+  .cassette{padding:9px 14px 11px;margin-top:9px;gap:6px}
+  .wheels{width:76%;height:40px}.wheels i{width:31px;height:31px}
+  #found{margin-top:7px}
+  #clue,#editorNote{margin:10px 0 5px}
+  #timeline{margin-top:9px}
+  #timeline button{font-size:14px}
+  .gapLine{margin:13px 0 8px}
+  .soundlist{font-size:14px}
+  .epilogue .lastnote{font-size:18px;margin:14px 0 9px}
+  .broadcast{font-size:19px;padding:10px 13px}
+  .tagline{letter-spacing:.12em}
+}
+@media(max-height:560px) and (min-aspect-ratio:5/4){
+  #screen:is([data-mode=season],[data-mode=coda],[data-mode=pairs],[data-mode=splice]) #scene{padding:54px 2.5% 3vh;justify-items:start}
+  .transcript{width:min(57%,440px);max-height:100%;padding:12px 16px}
+  .transcript h2{font-size:22px;margin:5px 0}
+  .transcript p{font-size:15px}
+  .transcript .actions .btn{font-size:13px;padding:6px 11px}
+}
+@media(max-width:375px){
+  .transcript .actions .btn .ic{display:none}
+  .transcript .actions .btn{padding:7px 12px}
+  .episodes span{font-size:14px}
+  .volume{letter-spacing:0}
+}

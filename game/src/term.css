@@ -1,0 +1,149 @@
+.titlepage .titlebtn{width:clamp(260px,19vw,335px);padding-inline:14px;gap:.58em}
+.titlepage .titlebtn small{letter-spacing:0}
+#springStart small{color:#8b6538;letter-spacing:0}#springStart{gap:.52em;letter-spacing:.12em}
+#sprForm select,#sprForm input{width:62%;min-width:0}
+#screen:is([data-mode=orchard],[data-mode=springPlay],[data-mode=springEnd],[data-mode=club]) #scene{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);align-items:center;padding:max(77px,11vh) 4% 3vh 6%;background:linear-gradient(90deg,#142c3857,transparent 68%)}
+.term{width:min(490px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a7b5a9 transparent;padding:clamp(18px,3.25vh,36px) clamp(22px,2.5vw,40px);animation:appear .31s}
+.term h2{font:normal clamp(27px,4.45vmin,41px)/1.38 var(--pen);letter-spacing:.07em;margin:8px 0 4px}
+.springPitch,.taskGuide,.term>p{color:#415e59;line-height:1.73;font-size:15px}
+.termTabs,.pager,.potTools,.sprPots,.sprPots>div,.bookLevels button,.termPages button{display:flex;align-items:center}
+.termTabs{border-bottom:1px solid var(--line);gap:5px;margin:12px 0 6px}
+.termTabs button{flex:1;font:17px var(--pen);background:#dfd3ba47;padding:10px 0;border-radius:10px 10px 0 0}
+.term button[aria-pressed=true],.termPages button.here{color:#fffcee;background:#2a6962}
+.termPages button{width:100%;padding:clamp(8px,1.45vh,15px) 15px;gap:16px;justify-content:flex-start;border-radius:10px;letter-spacing:.025em}
+.termPages button span{flex:1;text-align:left;font:18px/1.5 var(--serif)}
+.termPages b,.bookLevels b{font:italic 23px Georgia;color:#be8050}
+.termPages time{font:15px Georgia}
+.termPages .here b,.termPages .here small{color:#f6dba7}
+#returnWinter{margin:10px auto -4px;display:flex;padding:5px 12px;font-size:14px;color:var(--sea)}
+.sprNames{color:var(--sea);padding:9px 0}.sprNames svg{vertical-align:middle}
+.workshop{width:min(575px,100%)}.pagesBox{width:min(640px,100%)}
+#activity{text-align:center;margin:14px auto 6px}
+#sprTip{font:14px/1.6 var(--sans);color:var(--sea);min-height:1.6em;text-align:center}
+.workshop .actions{margin-top:12px;gap:7px}
+.threadBoard,#hike{position:relative;width:min(100%,42vh,430px);margin:auto;aspect-ratio:1}
+.threadBoard{border-radius:50%;background:radial-gradient(circle,#faf9f0 0 56%,#efe8d6 57%,#fffaf0 66%,#deccb0 67%,#fff8ea 68%);box-shadow:0 0 0 1px #eedfca}
+.threadBoard svg,#hike svg:not(.ic){position:absolute;inset:0;pointer-events:none;width:100%;height:100%;stroke:var(--jade);stroke-width:.82;fill:none}
+.threadBoard line.snarl{stroke:#c06748;stroke-dasharray:2 .75}
+.threadBoard button{position:absolute;translate:-50% -50%;width:clamp(32px,5.5vh,57px);aspect-ratio:1;font:18px Georgia;box-shadow:0 1px 3px #3334;border-radius:50%;border:1px solid #bf9b62;color:#684721;background:#fffcf4}
+.loosePages{display:grid;gap:4px}
+.loosePages button{border:1px dashed #c9c5ac;background:#fafaee;text-align:left;justify-content:flex-start;padding:7px 11px;gap:10px;font:15px/1.55 var(--serif);border-radius:8px}
+.loosePages b{font:italic 18px Georgia;color:var(--rust)}
+.loosePages button[aria-pressed=true] b{color:#f5d798}
+.memoryGrid{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:7px;max-width:min(100%,58vh);margin:auto}
+.memoryGrid button{position:relative;aspect-ratio:1.44;background:linear-gradient(145deg,#608d77,#2a6864);color:#f7e1bd;font:19px Georgia;border:1px solid #416861;border-radius:7px;box-shadow:inset 0 0 0 3px #f8f7dd46,0 3px 6px #62584019;overflow:hidden}
+.memoryGrid small{position:absolute;right:8%;bottom:5%;font:italic 13px Georgia;color:white}
+.memoryGrid button.found{filter:none;opacity:1}
+.memoryGrid .found .ic{position:absolute;background:var(--sea);border-radius:100%;color:#fff;padding:3px;right:3px;bottom:3px;width:20px;height:20px}
+#hike{display:grid;width:min(100%,39vh,460px);grid-template:repeat(var(--n),1fr)/repeat(var(--n),1fr);touch-action:none}
+#hike button{margin:1.5px;background:#edebdb;touch-action:none;border-radius:15%;font:16px Georgia,var(--pen)}
+#hike .block{background:#b2bfa6;color:#6b8564}
+#hike .marked{background:#bddccf}#hike .stopSign{background:#f4d4a2;color:#7a491c}
+#hike .here{background:var(--sea);color:white}
+#hike .stopSign span,#hike .here span{position:relative;z-index:1;background:inherit;border-radius:50%;padding:3px}
+#hike svg:not(.ic){stroke-width:1.25;stroke-linejoin:round;stroke-linecap:round}
+#lastStep{color:var(--sea);padding:8px 15px 0;font-size:14px}
+.potTools,.sprPots{justify-content:center;gap:8px;margin:10px auto}
+.potTools button,.pager button,#backTerm{border:1px solid #cebea3;border-radius:22px;padding:8px 14px}
+.sprPots>div,.jugs button,.sprPots button{flex-direction:column;gap:10px;min-width:0;flex:1}
+.sprPots>div,.jugs button{padding:20px 7px;background:#eae5d185;border-radius:16px}
+.sprPots>div button{width:100%;padding:10px 0;color:var(--sea)}
+.sprPots input{width:100%;text-align:center;font:18px var(--pen);padding:7px 1px}
+.potpic{position:relative;display:block;width:63px;height:62px;background:linear-gradient(80deg,#af6e48,#f1c78b);border-top:5px solid #9c6037;clip-path:polygon(0 0,100% 0,83% 100%,17% 100%);color:#fff2c2}
+.potpic svg{margin-top:9px;width:33px;height:33px}
+.jugs{align-items:flex-end}.jugs button{justify-content:end}.jugs button[aria-pressed=true] small{color:white}
+.jugs i{display:grid;place-items:center;width:70%;height:calc(var(--cap)*23px);border:2px solid #8dbbbd;border-top:none;border-radius:0 0 10px 10px;background:linear-gradient(0deg,#86c3d3 var(--level),#fffef7 var(--level));font:25px Georgia;color:#254245}
+.ink0{--dye:#226461}.ink1{--dye:#a2461c}.ink2{--dye:#914856}.ink3{--dye:#426290}
+.luggage{color:var(--dye);margin:20px auto;max-width:385px;background:linear-gradient(110deg,#fff4d8,#f7e9ca);border-radius:10px;border:1px solid #d0ab76;outline:1px dashed var(--dye);outline-offset:-7px;box-shadow:0 3px 9px #59442819;transform:rotate(-1.5deg);padding:16px 22px}
+.luggage>div{display:flex;align-items:center;gap:10px;letter-spacing:.12em;border-bottom:1px dashed;padding-bottom:7px}
+.luggage span{margin-left:auto;font:15px Georgia}.luggage p,.notePaper{font:22px/1.7 var(--pen);overflow-wrap:anywhere;white-space:pre-line;padding:12px 0}
+.notePaper{font-size:20px}.notePaper footer{text-align:right;margin-top:12px}
+#ticketText{width:100%;text-align:center}.potTools button[data-ink]{color:var(--dye)}.potTools button[data-ink][aria-pressed=true]{background:var(--dye);color:white}
+.term .memoFoot{font:19px/1.7 var(--pen);margin-top:20px}
+.bookLevels{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
+.bookLevels button{flex-direction:column;gap:3px;border:1px dashed #b7b79f;border-radius:9px;padding:9px 0;color:#8aa28b}
+.bookLevels .won{background:#d9e9df;border-color:var(--sea);color:var(--sea)}.bookLevels small{font-size:12px}
+.pager{justify-content:space-between;font-size:14px;color:var(--sea);margin-bottom:9px}
+@media(hover:hover){.term button:not(:disabled):not(.primary):not(.here):not([aria-pressed=true]):hover{box-shadow:inset 0 0 0 2px #c08849;filter:brightness(1.04)}}
+@media(max-width:760px),(orientation:portrait){
+ #screen:is([data-mode=orchard],[data-mode=springPlay],[data-mode=springEnd],[data-mode=club]) #scene{padding:65px 3% max(2vh,env(safe-area-inset-bottom));align-items:end;justify-items:center;background:linear-gradient(0deg,#153e355c,transparent 78%)}
+ #screen:is([data-mode=orchard],[data-mode=springEnd],[data-mode=club]) #scenery .scenic>div{bottom:44%;background-position:70% 20%}
+ #screen[data-mode=title] #scenery .scenic>div{background-position:75% center}
+ .titlepage:has(#resume){bottom:6%}
+ .term{padding:18px 16px}.termTabs button{font-size:15px}.termPages button{gap:10px;padding:9px 10px}.termPages button span{font-size:16px}
+ .term .btn{font-size:13px;padding:8px 10px;gap:5px;min-height:39px;letter-spacing:0}.term .actions{gap:6px}
+ .workshop .actions{display:grid;grid-template-columns:1fr 1fr}.workshop .actions .btn:only-child{grid-column:1/-1}
+ .workshop .actions .btn:nth-child(3):last-child{grid-column:1/-1}
+ #activity{margin-top:10px}.taskGuide,.term>p{font-size:14px}.threadBoard button{width:36px}
+ .potTools{gap:5px}.potTools button{padding:8px;font-size:14px;gap:3px}
+ .loosePages button{font-size:14px}.memoryGrid button{font-size:14px}.memoryGrid small{font-size:11px}
+ .luggage{padding:16px;margin:14px auto}.luggage span{font-size:13px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #screen:is([data-mode=orchard],[data-mode=springPlay],[data-mode=springEnd],[data-mode=club]) #scene{padding:57px 3% 3vh;align-items:center;justify-items:start}
+ .titlepage:has(#resume){top:51%;bottom:auto}.titlepage:has(#resume) nav{margin-top:1vh;gap:3px}
+ .titlepage:has(#resume) .titlebtn{min-height:33px;padding:5px 11px;font-size:15px}
+ .threadBoard,#hike{width:270px}
+}
+#screen:is([data-mode=library],[data-mode=borrow]) #scene{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);align-items:center;padding:max(76px,11vh) 4% 2.5vh 6%;background:linear-gradient(90deg,#1e233a33,transparent 70%)}
+.finalTrip .broadcast{margin:12px auto}.finalTrip .actions+.actions,.library .actions+.actions{margin-top:5px}
+.roomProjects{margin:12px 0}.roomProjects>div{display:flex;align-items:center;gap:14px;border-top:1px dashed var(--line);padding:12px 0;color:#39605b}.roomProjects .ic{width:24px;height:24px;color:#b06937}
+.roomProjects section{flex:1}.roomProjects b{font:19px var(--pen)}.roomProjects>div>span{font-size:13px;text-align:right;min-width:74px}
+.hourClock{display:flex;gap:3px;margin-top:6px}.hourClock i{height:6px;flex:1;border-radius:4px;background:#e1d9c0}.hourClock .on{background:#2f786c}
+.term .nextDuty{font:19px/1.65 var(--pen);color:#864925;border-top:1px dashed var(--line);padding-top:13px;text-align:center}
+.loans{width:min(592px,100%);padding:clamp(14px,2.45vh,29px) clamp(16px,2vw,34px)}
+.loans h2{font-size:27px;margin:5px 0}.borrowers,.loanGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.borrowers button,.loanGrid button{display:flex;flex-direction:column;gap:0;background:#f1ebd9;border-radius:9px;padding:6px 4px;font:18px/1.4 var(--pen)}
+.borrowers small,.loanGrid small{font-size:12px;letter-spacing:0}
+.borrowers button[aria-pressed=true] small,.loanGrid button[aria-pressed=true] small{color:#ffdf9a}
+.term #wish,.term #jacket{margin:7px 0;min-height:3.2em;font:16px/1.6 var(--serif)}
+.term #jacket{font:14px/1.5 var(--pen);min-height:1.6em;color:#966137}
+.loanGrid button{background:#fffef5;border:1px solid #d8ceba;border-left:5px solid var(--spine);align-items:start;padding:6px 5px 6px 12px;text-align:left;border-radius:3px 9px 9px 3px}
+.loanGrid b{font:16px/1.4 var(--serif)}.loans .actions{margin-top:10px}
+#projects{margin-top:5px}#projects button{font:16px/1.4 var(--sans)}
+@media(max-width:760px),(orientation:portrait){
+ #screen:is([data-mode=library],[data-mode=borrow]) #scene{align-items:end;padding:63px 3% max(1.5vh,env(safe-area-inset-bottom));justify-items:center}
+ #screen:is([data-mode=library],[data-mode=borrow]) #scenery .scenic>div{bottom:44%;background-position:76% 24%}
+ #screen[data-mode=story][data-bg=lantern] #scenery .scenic>div{background-position:77% center}
+ .loans{padding:14px 10px}.loans .volume{padding:0 6px}.loans h2{font-size:23px}
+ .loanGrid,.borrowers{gap:4px}.loanGrid button{padding:7px 2px 7px 4px;border-left-width:3px}.loanGrid b{font-size:clamp(12px,3.65vw,15px)}
+ .term #wish{min-height:4.65em;font-size:15px;line-height:1.55}.term #jacket{min-height:2.9em;margin-bottom:3px}
+ .loanGrid small{font-size:11px}.roomProjects>div{gap:9px}.loans .btn{min-height:40px}
+ .finalTrip .broadcast{font-size:19px}
+}
+.boardgame{width:min(528px,100%);text-align:center;padding-block:clamp(14px,2.8vh,24px)}
+#matchSay{font:19px/1.6 var(--pen);margin:6px 0 10px}
+#board{display:grid;grid-template:repeat(var(--side),1fr)/repeat(var(--side),1fr);width:min(100%,49vh);aspect-ratio:1;margin:0 auto 14px;background:linear-gradient(132deg,#ffdfa4,#dcab67);box-shadow:0 0 0 3px #b4834f,0 5px 12px #28231622;border-radius:4px;overflow:hidden}
+#board.flip{background:#418277;box-shadow:0 0 0 3px #29594b}
+#board button{position:relative;border:.5px solid #123f3685;border-radius:0;box-shadow:none;opacity:1;filter:none}
+#board.five button{border:none;background:linear-gradient(0deg,transparent calc(50% - .55px),#9e794c calc(50% - .55px),#9e794c calc(50% + .55px),transparent calc(50% + .55px)),linear-gradient(90deg,transparent calc(50% - .55px),#9e794c calc(50% - .55px),#9e794c calc(50% + .55px),transparent calc(50% + .55px))}
+#board button i,#board button em{position:absolute;inset:8%;border-radius:50%;box-shadow:1px 3px 4px #1b2d2859,inset 0 0 0 1px #28170030}
+#board .stone1{background:radial-gradient(circle at 34% 26%,#757774,#222929 36%,#0e1415 73%,#4c524c)}
+#board .stone2{background:radial-gradient(circle at 34% 32%,white,#fffdf6 39%,#c3bda7)}
+#board .recent:after{content:"";position:absolute;inset:40%;border-radius:50%;background:#eb6348;box-shadow:0 0 0 1px #ffecbe}
+#board button em{inset:39%;background:#d7f5ec9e}
+#board .chain i,#board .clue:after,#board button:enabled:hover:after{box-shadow:0 0 0 2.5px #fe8048}
+#board .clue:after,#board button:enabled:hover:after{content:"";position:absolute;inset:12%;border-radius:50%;background:#ffe7aa44}
+#board button:focus-visible{outline-offset:-3px}
+#boxMatch{margin-top:10px;color:var(--sea);font-size:14px}
+.boardgame .actions{margin-top:9px}.boardgame .btn{font-size:14px;padding-inline:10px}
+@media(max-width:600px){
+ .boardgame .actions{display:grid;grid-template-columns:repeat(2,1fr)}
+ #board{width:min(100%,50vh)}#matchSay{min-height:3.2em}
+ .clubBook .actions{gap:5px}.clubBook .btn{padding-inline:8px;letter-spacing:0}
+}
+@media(orientation:landscape) and (max-height:550px){#board{width:min(100%,340px)}}
+@media(orientation:portrait){
+ #screen[data-mode=story][data-bg=april] #scenery .scenic>div{background-position:75% center}
+ #screen[data-mode=story][data-bg=seedling] #scenery .scenic>div{background-position:62% center}
+ #screen[data-mode=story][data-bg=platform] #scenery .scenic>div{background-position:56% center}
+}
+@media(max-width:375px){
+ .titlepage .titlebtn{width:245px}
+ .clubBook .btn{font-size:12px;padding-inline:6px}
+ .term .btn{gap:3px}
+}
+@media(orientation:landscape) and (max-height:405px){
+ .titlepage:has(#resume) .eyebrow{display:none}
+ .titlepage:has(#resume) h1{margin-top:0}
+}
