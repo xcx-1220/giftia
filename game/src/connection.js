@@ -3,7 +3,7 @@
 ((G)=>{
   const hosted=location.protocol!=='file:'&&location.pathname==='/campus/';
   function boot(){
-    for(const src of ['src/ui','src/walk','src/camera','src/activities','src/outdoor','audio/tape','src/studio','src/winter','src/radio','src/spring','src/term','src/workshop','src/club','src/board','src/lamp','src/borrow','src/game','src/leisure','src/garden','src/chapter']){
+    for(const src of ['src/ui','src/walk','src/camera','src/activities','src/outdoor','audio/tape','src/studio','src/winter','src/radio','src/spring','src/term','src/workshop','src/club','src/board','src/lamp','src/borrow','src/yard-story','src/yard-nights','src/yard-pair','src/yard','src/yard-craft','src/yard-ui','src/game','src/leisure','src/garden','src/chapter']){
       const tag=document.createElement('script');
       tag.async=false;tag.src=src+'.js';
       tag.onerror=()=>{document.getElementById('toast').textContent='游戏文件未能加载，请确认文件完整或刷新重试。';document.getElementById('toast').classList.add('shown')};
@@ -58,7 +58,7 @@
     return data;
   }
   function accept(data){
-    const previous=JSON.stringify([bus.topics,bus.pin]);
+    const previous=JSON.stringify([bus.topics,bus.pin,bus.prefs]);
     revision=data.revision;bus.linked=!!data.linked;bus.story=bus.linked&&!!data.story;
     bus.activity=bus.linked?data.activity:[];
     bus.cards=bus.linked?data.cards:[];
@@ -66,9 +66,10 @@
     bus.prefs=bus.linked?data.prefs||bus.prefs:{};
     if(!bus.linked){letter=null;bus.pin=null}
     else if('pin' in data)bus.pin=data.pin;
-    if(previous!==JSON.stringify([bus.topics,bus.pin])){
+    if(previous!==JSON.stringify([bus.topics,bus.pin,bus.prefs])){
       document.querySelectorAll('[data-note]').forEach(el=>el.outerHTML=quote(el.dataset.note));
       G.redrawDeskHints?.();
+      G.yard?.recommendation();
     }
     problem='';status();
   }
@@ -252,8 +253,8 @@
         ${pin?`<small>带去${locations[pin.place]}的便条</small>${quote(pin.place)}${btn('','取下便条','id="unpinNote"','bare')}`:'<p>想留下原话，可以回 App，在「更多设置 → 共同手账」里选一句带来校园。</p>'}
         <div class="serverstate"><span>剧情选择与结局　${bus.story?'已分享':'留在游戏里'}</span>${btn('',bus.story?'停止分享':'选择分享','id="shareStory"','bare')}</div>
         <small>关闭互通会清除共同手账和便条，保留游戏存档与已发送的聊天。再开启时会根据当前进度重新整理。</small>`:
-        `<p>游戏进度单独存放在服务器。开启后，汐音可以在普通聊天中回忆一起完成的活动、选择和成绩，包括读档前玩过的分支。</p>
-        <p>游戏会从当前可用的聊天和记忆里挑选兴趣、口味，推荐活动。只在你主动选便条时带来原话。</p>
+        `<p>游戏进度单独存放在服务器。开启后，汐音可以在普通聊天中回忆活动与成绩，包括读档前的部分分支。花圃按周更新种植、收获、手工、帮忙、雨图和委托。剧情选择与结局可单独分享。</p>
+        <p>游戏会从当前可用的聊天和记忆里挑选兴趣、口味和想种的花草，推荐活动。只在你主动选便条时带来原话。</p>
         <small>称呼、信件、题字、照片构图和自习内容留在游戏存档。可单独收起回忆，或关闭互通清空共同手账。</small>`}
       <div class="actions">${btn('heart',bus.linked?'关闭互通':'同意并开启互通','id="shareGame"',bus.linked?'light':'primary')}${btn('back','回聊天','id="backChat"')}</div>
       <button class="btn bare" id="eraseGame">清空这份服务器游戏存档</button>`,'serverpanel');
@@ -264,7 +265,7 @@
     $('#eraseGame').onclick=()=>G.ask('清空本账号的自动进度、四个存档、回忆和自习记录，并关闭互通？不能撤销。聊天记录不受影响。','清空游戏',()=>action('erase'));
     if($('#unpinNote'))$('#unpinNote').onclick=()=>action('unpin');
     if(bus.linked){
-      $('#shareStory').onclick=()=>G.ask(bus.story?'收起所有剧情选择和结局？普通活动会继续互通，已经发送的聊天会保留。':'把已经走过的结局和春季篇的决定也放进共同手账？汐音会把它们当作游戏经历，手写信与题字仍留在游戏里。',bus.story?'停止分享':'也分享剧情',()=>action('story',{enabled:!bus.story}));
+      $('#shareStory').onclick=()=>G.ask(bus.story?'收起所有剧情选择和结局？普通活动会继续互通，已经发送的聊天会保留。':'把结局和春季篇、共享厨房、花圃的剧情选择也放进共同手账？汐音会把它们当作游戏经历，手写信与题字仍留在游戏里。',bus.story?'停止分享':'也分享剧情',()=>action('story',{enabled:!bus.story}));
       $('#sharedPages').onclick=()=>actionRead(pages);
       $('#talkToXiyin').onclick=()=>actionRead(talk);
     }

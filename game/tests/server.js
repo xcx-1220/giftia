@@ -21,6 +21,10 @@ const driver=async page=>{
     await wait('#identity:not(:empty)');await click('#more');await wait('#visit-campus');
     await shot('menu');await click('#visit-campus');await wait('#newgame');await shot('home');
     check(p.url()===base+'/campus/','Entry through partner menu');
+    await click('#yardTitle');await wait('#yNext');
+    check(await p.evaluate(()=>JA.s.day===0&&JA.valid(JA.s)&&!JA.online.linked),'Direct title launch on a new save, no automatic sharing');
+    await click('#yardBack');await wait('.textpaper');await synced(p);
+    await click('#menu');await click('#m6');await wait('#newgame');
     await click('#syncMark');await click('#shareGame');
     await p.waitForFunction(()=>document.querySelector('#shareGame')?.textContent==='关闭互通');
     check((await p.textContent('.serverpanel')).includes('读书'),'Scoped topic recommendation');await shot('sharing');
@@ -33,7 +37,7 @@ const driver=async page=>{
     check((await p.textContent('#campus-pin')).includes('加桂花'),'Pinned own chat phrase from App');
     await shot('app-note');await click('#diary-enter');await wait('#newgame');await shot('mobile-game');
     await p.setViewportSize({width:1366,height:768});await click('#prefs');await p.selectOption('#type','0');await click('#motion');await click('#dismiss');
-    await click('#newgame');await wait('.textpaper');
+    await click('#resume');await wait('.textpaper');
     const flow=()=>p.evaluate(()=>{
       for(let j=0;j<80;j++){
         if(!document.querySelector('.textpaper')||document.querySelector('#name'))break;
@@ -147,9 +151,52 @@ const driver=async page=>{
     check(story.length===23&&story.includes('周六不用打卡 · 第八个周六')&&story.includes('借我半扇窗 · 决定'),'Additional consent for three endings and twelve spring decisions');
     await click('#shareStory');await click('#yes');await p.waitForFunction(()=>!JA.online.story);
     check(await p.evaluate(()=>JA.online.cards.every(c=>c.kind!=='plot')&&JA.online.linked),'Withdraw story without losing activities');
+    await click('#dismiss');await click('#menu');await click('#yardOpen');await wait('#yNext');await shot('yard-story');
+    const turn=()=>p.evaluate(()=>{
+      while(document.querySelector('#yNext'))document.querySelector('#yNext').click();
+    });
+    await turn();await click('[data-answer="0"]');await turn();await wait('#yChatSeed');
+    await click('#yChatSeed');await click('[data-bed="0"]');
+    check(await p.evaluate(()=>JA.s.yard.beds[0].k===6&&!JSON.stringify(JA.s).includes('下次想和你种')),'Chat selects a sunflower without copying chat');
+    for(const [i,k] of [1,4,0,2,7].entries()){
+      await tap('[data-seed="'+k+'"]');await tap('[data-bed="'+(i+1)+'"]');
+    }
+    await tap('[data-help="2"]');await synced(p);await p.waitForFunction(()=>!document.querySelector('#toast.shown'));await shot('yard');
+    await p.setViewportSize({width:390,height:844});await shot('yard-mobile');
+    check(await p.evaluate(()=>document.querySelector('#yScroll').scrollWidth<=document.querySelector('#yScroll').clientWidth),'Phone garden fits');
+    await click('#yRain');await click('[data-drop="0"]');await shot('rain');await synced(p);await p.reload();await click('#resume');await wait('#yRain');
+    check(await p.evaluate(()=>JA.s.yard.grid[0]==='1'&&JA.valid(JA.s)),'Resume a partially drawn rain map');
+    await click('#yRain');
+    await p.evaluate(()=>{for(let i=0;i<55&&document.querySelector('#yHint');i++)document.querySelector('#yHint').click()});
+    await click('#dismiss');
+    const rest=async()=>{await tap('#yNight');await tap('#yRest')};
+    await rest();await tap('[data-help="0"]');await rest();await rest();await tap('[data-help="1"]');
+    await click('#yMake');await click('[data-make="4"]');await click('[data-piece="0"]');await click('[data-piece="1"]');
+    await shot('yard-puzzle');await synced(p);const cut=await p.evaluate(()=>JA.s.yard.work.tiles.join());
+    await p.reload();await click('#resume');await click('#yMake');await wait('#yPiece');
+    check(await p.evaluate(c=>JA.s.yard.work.tiles.join()===c&&JA.valid(JA.s),cut),'Reload and finish the same collage');
+    await p.evaluate(()=>{for(let i=0;i<10&&document.querySelector('#yPiece');i++)document.querySelector('#yPiece').click()});
+    await click('#yGive');await shot('yard-craft');await click('#dismiss');await synced(p);
+    check(await p.evaluate(()=>JA.online.cards.filter(c=>c.kind==='yard').length===1&&JA.online.cards.some(c=>c.detail.includes('汐音收下了拼贴画窗边香囊')&&c.detail.includes('向日葵')&&c.detail.includes('1张雨图'))&&!JA.online.story),'One growing weekly page, story remains private');
+    await p.setViewportSize({width:1366,height:768});
+    await p.evaluate(()=>{
+      const press=s=>{const b=document.querySelector(s);if(!b)throw Error('Missing '+s+' d='+JA.s.yard.day);b.click()};
+      for(let j=0;j<81;j++){
+        for(let k=0;k<15&&!JA.yard.inField(JA.s.yard);k++)press(document.querySelector('#yNext')?'#yNext':'[data-answer="0"]');
+        press('#yNight');press('#yRest');
+        if(!JA.valid(JA.s))throw Error('Invalid save '+j);
+      }
+    });
+    await wait('.yAfter');await synced(p);await shot('yard-end');
+    await click('#yDiary');await click('.yardSheet details:has(.yGallery) summary');await wait('.yGallery');await click('#dismiss');
+    await click('#menu');await click('#campusSync');await click('#shareStory');await click('#yes');
+    await p.waitForFunction(()=>JA.online.cards.some(c=>c.kind==='plot'&&c.title==='两座窗台'));
+    check(await p.evaluate(()=>JA.online.cards.filter(c=>c.date.startsWith('花圃')&&c.kind==='plot').length===13),'Twelve decisions and final letter with story consent');
+    await click('#shareStory');await click('#yes');await p.waitForFunction(()=>!JA.online.story);
+    check(await p.evaluate(()=>JA.online.cards.some(c=>c.kind==='yard')&&JA.online.cards.every(c=>c.kind!=='plot')),'Withdraw garden story but retain gardening');
     await click('#shareGame');
     await p.waitForFunction(()=>document.querySelector('#shareGame')?.textContent==='同意并开启互通');
-    await click('#dismiss');await click('#freeAgain');await wait('#world');await synced(p);
+    await click('#dismiss');await click('#yardBack');await click('#freeAgain');await wait('#world');await synced(p);
     await p.evaluate(()=>fetch('/api/web/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}));
     await click('#menu');await click('#campusSync');await click('#shareGame');
     await p.waitForFunction(()=>document.querySelector('#identityGate')?.textContent.includes('重新登录'));

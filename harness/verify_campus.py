@@ -169,6 +169,13 @@ def exercise(server, roles):
     guest = Model()
     roles.chat(GUEST, "demo-002", "江安慢信呢？", guest)
     check("【《江安慢信》游戏手账】" not in guest.text, "never in guest chat")
+    garden = {**sample(), "yard": dict(day=0, picks=[0], reports=[dict(sow=64, message="虚构原话")])}
+    linked = change("save", linked["revision"], {"auto":garden})
+    roles.chat(OWNER, "demo-yard", "还记得花圃第一周种了什么吗？", model)
+    check("种了向日葵" in model.text and "虚构原话" not in model.text and "认领表" not in model.text,
+          "weekly garden summary reaches partner context without private plot")
+    roles.chat(GUEST, "demo-yard-guest", "还记得花圃第一周种了什么吗？", guest)
+    check("种了向日葵" not in guest.text, "no garden context for guests")
     note = "下次想和你在窗边喝茉莉花茶，加桂花"
     roles.chat(OWNER, "demo-tea", note, model)
     roles.chat(OWNER, "demo-secret", "口令不要告诉别人，这句不要记录", model)
@@ -318,6 +325,44 @@ def check_weekends():
     print("256 kitchen routes and the two sharing scopes passed.")
 
 
+def check_yard():
+    from campus_memory import CROPS, CRAFTS, YARD_STORY, cards, sync, recall, themes
+    run = subprocess.run(["node", str(Path(__file__).resolve().parents[1]/"game/tests/yard.js"), "--journal"],
+                         check=True, encoding="utf-8", stdout=subprocess.PIPE)
+    results = json.loads(run.stdout)
+    assert tuple(results["crops"]) == CROPS and tuple(results["crafts"]) == CRAFTS
+    assert results["chapters"] == [c[0] for c in YARD_STORY]
+    for point in results["saved"]:
+        ledger = {}
+        point["yard"]["message"] = "这行不要传递"
+        sync(ledger, point)
+        assert "这行不要传递" not in str(ledger)
+        assert not any(c["kind"] == "plot" for c in cards(ledger))
+        ledger["story"] = True
+        sync(ledger, point)
+        assert len([c for c in cards(ledger) if c["kind"] == "plot"]) == 13
+        assert point["end"] in recall(ledger, "窗下有块地的结局是什么？")
+    assert themes([(3, "下次想和你种向日葵")])["prefs"]["crop"] == 6
+    assert not themes([(4, "不想种向日葵"), (3, "想种向日葵")])["prefs"]
+    assert not themes([(4, "我同学想种向日葵"), (3, "游戏里想种向日葵")])["prefs"]
+    ledger = {}
+    s = dict(yard=dict(day=8, picks=[0, 1], reports=[{"sow": 64}, {"made":16, "rain":2, "help":1}]))
+    sync(ledger, s)
+    assert len(cards(ledger)) == 2
+    answer = recall(ledger, "还记得花圃第二周的事吗？")
+    assert "窗边香囊" in answer and "向日葵" not in answer
+    muted = cards(ledger)[0]["id"]
+    s["yard"]["reports"][1]["cut"] = 6
+    sync(ledger, s)
+    assert len(cards(ledger)) == 2 and cards(ledger)[0]["id"] == muted
+    ledger.update(muted=[muted], cards=ledger["cards"][:-1])
+    sync(ledger, s)
+    assert "窗边香囊" not in recall(ledger, "江安慢信花圃第2周")
+    sync(ledger, dict(yard=dict(day=80, picks=[False, "bad"], reports=[dict(sow=-1, cut="3", help=True)])))
+    assert not ledger["current"]
+    print("84 rain maps, 336 days, 4 endings, 8 crafts, shared weekly pages and withdrawal passed.")
+
+
 def check_plot():
     import campus_memory
     run = subprocess.run(["node", str(Path(__file__).resolve().parents[1]/"game/tests/spring-branches.js"), "--journal"],
@@ -335,6 +380,7 @@ def check_plot():
 if __name__ == "__main__":
     check_weekends()
     if "--routes" in sys.argv:
+        check_yard()
         check_plot()
     with fixture() as (server, roles):
         if "--browser" in sys.argv:
@@ -349,6 +395,7 @@ if __name__ == "__main__":
                     return "那就到窗边坐吧。"
 
             model = BrowserModel()
+            roles.chat(OWNER, "demo-garden", "下次想和你种向日葵", model)
             roles.chat(OWNER, "demo-note", "下次想和你在窗边喝茉莉花茶，加桂花", model)
             worker = server.worker
             with subprocess.Popen(["node", str(Path(__file__).resolve().parents[1]/"game/tests/server.js"),

@@ -11,6 +11,24 @@ TEA_MENU = {tea + " · " + add: tea + ("，没有加配料" if not j else "，�
             for tea in TEAS for j, add in enumerate(EXTRAS)}
 DISHES = ("麻婆豆腐", "清炒西兰花", "萝卜鸡汤", "番茄炒蛋", "宫保鸡丁", "白米饭", "土豆烧牛肉", "小汤圆", "拍黄瓜")
 FLOWERS = ("三色堇", "小雏菊", "金盏菊")
+CROPS = ("小萝卜", "薄荷", "樱桃番茄", "草莓", "小雏菊", "金盏菊", "向日葵", "三色堇")
+CRAFTS = ("小兔便当", "草莓冰饮", "日落花框", "口袋花束", "窗边香囊", "粉红印章", "晚风凉面", "双色信纸")
+YARD_END = ("两座窗台", "下午三点换班", "雨停以后也有空", "第四把椅子")
+YARD_WEEKS = ("一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二")
+YARD_STORY = (
+    ("一份没写完的租约", "画了两只挨着的花盆", "写下等下一双手", "让认领表的最后一行先空着"),
+    ("六点四十的轮值表", "轮流带一周的闹钟", "做了换班的可撕纸条", "一起去吃热早饭"),
+    ("把远的那头给我", "量了行李箱能放的花盆", "想听汐音的第一期节目", "说起想念，也想听她讲实习的城市"),
+    ("小满的收据", "把露水封在玻璃片上", "做了轮流写的天气簿", "在屋檐下等三滴真雨"),
+    ("借给凌晨的十分钟", "录了两只饭盒之间的声音", "请郭叔讲雾里的故事", "一路录下回去的声音"),
+    ("黄线以内", "量了门宽，一人推一头", "和维修队一起改线路", "先问了汐音想负责什么"),
+    ("蓝碗裂开的时候", "用蓝铅笔画了碗的弧线", "买了两只不同的杯子", "在池边陪汐音难过了一会儿"),
+    ("空椅子练习", "约了只投不催的信箱", "约好周五交换一分钟声音", "商量好想发就发、有空再看"),
+    ("第一位来认地的人", "给郭叔留了带轮子的箱子", "找下午三点的接班人", "让郭叔自己填轮值表"),
+    ("节目表里没有你的名字", "署名为暂时借帽子的人", "在片尾谢过录音的人", "决定保留一段私下的录音"),
+    ("行李限重", "想秋天去听一次现场", "还想留在花圃管一季", "给汐音看了自己的申请稿"),
+    ("最后一格写什么", "选了把能带走的带走", "把钥匙交给下一班", "把地还给一场雨"),
+)
 CORD = ("松绿", "姜黄", "蔷薇", "湖蓝")
 PROJECTS = ("小剧场", "种子架", "听音角")
 BORROWERS = ("小满", "郭叔", "邱婆婆", "阿芮", "林桐", "周师傅")
@@ -37,7 +55,7 @@ SPRING = (
 STAMP = ("叶子", "音符", "茶杯", "风", "书", "心")
 INK = ("青黛", "柿红", "秋棠", "鸢蓝")
 CHANNELS = tuple(PLACES) + ("garden", "studio", "club", "library")
-ASK = re.compile(r"江安慢信|校园游戏|周六不用打卡|共享厨房|江安.{0,6}(游戏|存档|手账|故事|育苗|[棋灯伞]|晚班)|慢信.{0,6}(进度|手账|里|结局)|等风的人|借一盏灯|游戏.{0,12}(江安|记得|一起|明远湖|手账|琴房|书签|我们|三月|晚班|存档|剧情|窗台|春天|对弈|上次)")
+ASK = re.compile(r"江安慢信|校园游戏|窗下有块地|周六不用打卡|共享厨房|江安.{0,6}(游戏|存档|手账|故事|育苗|[棋灯伞]|晚班)|慢信.{0,6}(进度|手账|里|结局)|等风的人|借一盏灯|游戏.{0,12}(江安|记得|一起|明远湖|手账|琴房|书签|我们|三月|晚班|存档|剧情|窗台|春天|对弈|上次)")
 FORGET = re.compile(r"忘掉|忘了吧|忘记|不再记|撤回|删除|清空|放下这|别再提|不要再提|不提|不想提|别提|别记|不要记|不要聊|不许说|别再说|不要告诉|别告诉|不想聊|别聊|别把|不要把|取消互通|关闭互通|不再分享")
 CUE = re.compile("还记得|记不记得|记得吗|那[次天盆杯本盘朵场枚张条盏段首个回晚顿年]|上次|当时|以前我们|我们一起|咱俩|咱们|后来|你送我|送你的|送给你|哪种|哪本|什么颜色|叫什么|第几|第[一二三四五六七八九十百0-9]+(?:[周班次话]|个周六)|游戏里")
 WORDS = {
@@ -49,6 +67,7 @@ WORDS = {
     "boat": ("纸船", "白石桥", "渡轮", "银杏号"),
     "play": ("羽毛球", "运动场", "回球"),
     "loom": ("刺绣", "绣", "书签", "一教"),
+    "yard": ("花圃", "窗下有块地", "雨图", "种了", "收成", "收获", "浇遍", "种券", "采摘", "做手工", "委托", "香囊", "便当", "花束", "拼贴", "小画") + CROPS + CRAFTS,
     "garden": ("窗台", "幼苗", "种花", "薄荷", "纸杯", "发芽", "种子", "花盆", "育苗") + FLOWERS,
     "gift": ("书签", "送的礼物", "送给你的礼物", "压花", "书里", "绳子", "绳色", "哪朵花", "什么花", "夹在") + FLOWERS,
     "picnic": ("野餐", "橘子", "格子布"),
@@ -134,6 +153,43 @@ WORDS["plot"] = ("蓝碗", "水开之前", "两条鱼的湖", "周六不用打�
                     title for entries in (AUTUMN_END, WINTER_END, SPRING_END, LAMP_END) for title, _ in entries.values())
 
 
+WORDS["plot"] += YARD_END + tuple(ch[0] for ch in YARD_STORY) + ("认领表", "实习", "剧情", "最后一格")
+
+
+def yard_cards(w, story, card):
+    day = w.get("day")
+    if not index(day, 85):
+        return
+    picks = array(w.get("picks"))
+    for i, numeral in enumerate(YARD_WEEKS[:1+day//7]):
+        report = obj(choice(array(w.get("reports")), i))
+        date = "花圃第" + numeral + "周"
+        parts = []
+        for key, words, group in (("sow", "种了", CROPS), ("cut", "收获了", CROPS), ("made", "一起做了", CRAFTS),
+                                  ("given", "汐音收下了拼贴画", CRAFTS), ("kept", "搭档留下了拼贴画", CRAFTS),
+                                  ("help", "汐音帮忙", ("浇遍干土", "采摘", "换种券"))):
+            mask = report.get(key)
+            if index(mask, 1 << len(group)) and mask:
+                parts.append(words + "、".join(c for k, c in enumerate(group) if mask & (1 << k)))
+        for key, phrase in (("visits", "完成了{}份委托"), ("rain", "解开了{}张雨图")):
+            count = report.get(key)
+            if index(count, min(7, day-i*7+1)+1) and count:
+                parts.append(phrase.format(count))
+        if parts:
+            card("yard", date, "窗下有块地 · 第" + numeral + "周", date + "，" + "，".join(parts))
+        if not story or (i == 11 and day < 83):
+            continue
+        pick = choice(picks, i)
+        if index(pick, 3):
+            ch = YARD_STORY[i]
+            card("plot", date, ch[0], "在花圃《" + ch[0] + "》里，" + ch[pick+1])
+    if story and day == 84 and len(picks) == 12 and all(index(n, 3) for n in picks):
+        counts = [picks[:-1].count(i) for i in range(3)]
+        last = picks[-1]
+        title = YARD_END[3 if max(counts) - counts[last] >= 4 else last]
+        card("plot", "花圃终信", title, "在花圃《窗下有块地》走到结局《" + title + "》")
+
+
 def plot_cards(s, flags, spring, winter, card):
     def ending(date, entries, key):
         if row := exact(entries, key):
@@ -189,7 +245,9 @@ def describe(save, story=False):
     result = {}
 
     def card(group, date, title, detail):
-        code = sha256("\0".join((group, date, title, detail)).encode()).hexdigest()[:24]
+        # A week grows in place. Hiding that page also covers future additions to it.
+        payload = (group, date, title) if group == "yard" else (group, date, title, detail)
+        code = sha256("\0".join(payload).encode()).hexdigest()[:24]
         result[code] = dict(id=code, kind=group, date=date, title=title, detail=detail)
 
     seen = {k: 0 for k in PLACES}
@@ -294,6 +352,7 @@ def describe(save, story=False):
                              ("给她装上路上的饭", "请她回来讲一个电影镜头"),
                              ("留下钥匙，迎来《水开之前》", "带碗去湖边，迎来《两条鱼的湖》"))
                 card("plot", day, "周六不用打卡 · "+day, day+"在共享厨房，"+decisions[i][pick])
+    yard_cards(obj(s.get("yard")), story, card)
     if story:
         plot_cards(s, flags, spring, w, card)
     return result
@@ -334,8 +393,17 @@ def recall(ledger, text):
     if weekend:
         number = weekend[1]
         which = "一二三四五六七八"[int(number)-1] if number.isdigit() else number
+    yard = bool("yard" in tags and re.search("花圃|窗下有块地|雨图", text))
+    when = re.search(r"第(十二|十一|[一二三四五六七八九十]|1[012]|[1-9])周", text) if yard else None
+    if when:
+        number = when[1]
+        yard_date = "花圃第"+(YARD_WEEKS[int(number)-1] if number.isdigit() else number)+"周"
     matches = []
     for item in cards(ledger):
+        if yard and (not item["date"].startswith("花圃") or when and item["date"] != yard_date):
+            continue
+        if yard and item["kind"] == "plot" and "plot" not in tags:
+            continue
         if weekend and item["date"] != "第"+which+"个周六":
             continue
         if ("共享厨房" in text or "周六不用打卡" in text) and not item["date"].endswith("个周六"):
@@ -379,7 +447,7 @@ def evidence_line(context):
 HOBBIES = (
     ("book", r"读书|看书|共读|小说|短篇|阅读|图书馆|散文|推理书"),
     ("tea", r"泡茶|喝茶|茶叶|薄荷茶|茉莉|红茶|竹叶青|杯茶|桂花茶"),
-    ("garden", r"种花|养花|种薄荷|园艺|浇花|小雏菊|金盏菊|三色堇|养薄荷"),
+    ("garden", r"种花|养花|种薄荷|园艺|浇花|小雏菊|金盏菊|三色堇|养薄荷|向日葵|樱桃番茄|小萝卜|(?:种|栽|养).*草莓"),
     ("photo", r"摄影|拍照|拍张|拍合照|拍照片|镜头|胶片|明远湖"),
     ("music", r"弹琴|钢琴|作曲|旋律|听歌|听音乐|练琴"),
     ("meal", "做饭|厨房|白米饭|食堂|拼餐|一起吃饭|一餐厅|小汤圆|鸡汤|番茄炒蛋|宫保鸡丁|麻婆豆腐|土豆烧牛肉|西兰花|拍黄瓜"),
@@ -389,14 +457,14 @@ HOBBIES = (
 )
 DETAILS = {
     "tea": (("tea", TEAS), ("extra", ("原味", "桂花", "方糖", "薄荷茶"))),
-    "meal": (("meal", DISHES),), "garden": (("seed", FLOWERS),),
+    "meal": (("meal", DISHES),), "garden": (("seed", FLOWERS), ("crop", CROPS)),
     "club": (("chess", ("五子棋", "黑白棋")),), "library": (("project", PROJECTS),)
 }
 NEGATE = re.compile("不想|不爱|不愿|不去|不喜欢|不喝|不吃|不看|不玩|不碰|讨厌|反感|过敏|忌口|别再|不要|不再|算了|不打|别去|不约|别提|不感兴趣|拒绝|改天|没兴趣|从不")
 INTENT = re.compile("我想|想和你|想去|想吃|想喝|想看|想种|想学|想养|想打|喜欢|要去|爱喝|爱吃|爱看|爱听|爱玩|平时|偏爱|一起|下次|约好|最爱|陪我|想要|要不|我们去|咱们去|我爱|我在|最近在|好想|可以去|带我|陪你")
 PERSON = re.compile("朋友|同事|同学|别人|听说|他想|她想|她喜欢|他喜欢|哥哥|妹妹|妈妈|爸爸|据说|转发")
 SENSITIVE = re.compile("密码|口令|凭据|账号|密钥|令牌|验证码|身份证|手机号|电话号|真名|不要记录|保密|隐私|私密|不告诉|不想分享|https?://|@|[0-9]{7,}|[a-zA-Z0-9_-]{28,}", re.I)
-GAME_LINE = re.compile("江安慢信|游戏里|校园游戏|游戏中|游戏手账")
+GAME_LINE = re.compile("江安慢信|窗下有块地|游戏里|校园游戏|游戏中|游戏手账")
 
 
 def themes(lines):

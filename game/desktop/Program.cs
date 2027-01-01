@@ -279,6 +279,14 @@ internal sealed class Campus : Form
         using var json=JsonDocument.Parse(await File.ReadAllBytesAsync(saved));
         if(json.RootElement.GetProperty("spring").GetProperty("work").GetProperty("moves").GetInt32()!=1)
             throw new InvalidDataException("Save export lost a move");
-        Finish(true,"PASS · Embedded title, naming, map, panorama, reload, spring, resumed interlude, JSON export. Runtime "+core.Environment.BrowserVersionString);
+        await core.ExecuteScriptAsync("JA.hide();JA.$('#menu').click();JA.$('#yardOpen').click();for(let i=0;i<12&&JA.$('#yNext');i++)JA.$('#yNext').click();JA.$('[data-answer]').click();JA.$('#yNext').click();JA.$('[data-bed]').click();JA.$('#yRain').click();JA.$('[data-drop]').click()");
+        await Wait("JA.s.yard.grid[0]==='1' && JA.valid(JA.s)");
+        core.Reload();
+        await Wait("document.querySelector('#yardTitle')");
+        await core.ExecuteScriptAsync("JA.$('#yardTitle').click()");
+        await Wait("document.querySelector('#yNight') && JA.s.yard.beds[0].k===0 && JA.s.yard.grid[0]==='1'");
+        await core.ExecuteScriptAsync("JA.$('#yardBack').click()");
+        await Wait("document.querySelector('#doneTask') && JA.s.spring.work.moves===1 && JA.valid(JA.s)");
+        Finish(true,"PASS · Embedded title, naming, map, panorama, reload, spring, JSON export, garden, rain map, spring resume. Runtime "+core.Environment.BrowserVersionString);
     }
 }

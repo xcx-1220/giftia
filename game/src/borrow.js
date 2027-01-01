@@ -211,6 +211,8 @@
     if(d===8){
       const keep=w.past[7].pick===0;
       wrap(`<p>${keep?'钥匙穿进了蓝色的鞋带。第九个周六，门被推开两次。头一次是她，第二次她探出头来，问你怎么还站在门外。':'明远湖边没有桌子。两只蓝碗在膝盖上碰了碰，隔水有一只鸟受了惊，拍翅膀飞到桥的另一头。'}</p><blockquote>${w.past[4].pick?'小鱼绕了一圈，又游回来啦。':'看，今天它们还是挨着的。'}</blockquote>${history}`,keep?'水开之前':'两条鱼的湖');
+      G.box.querySelector('h2').insertAdjacentHTML('afterend','<button class="btn primary" id="fromKitchen">去窗下的花圃</button>');
+      $('#fromKitchen').onclick=G.yard.launch;
       return;
     }
     if(!w.phase){
