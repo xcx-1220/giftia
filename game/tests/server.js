@@ -75,7 +75,25 @@ const driver=async page=>{
     await click('#camera');await click('#inFrame');await wait('#shutter:enabled');await click('#shutter');await click('#keep');await synced(p);
     await click('#menu');await click('#campusSync');
     check((await p.textContent('.serverpanel')).includes('装订短篇')&&(await p.textContent('.serverpanel')).includes('校园照片'),'Selected activity report');
-    await shot('summary');await click('#shareGame');
+    await shot('summary');await click('#dismiss');await click('#menu');await click('#satOpen');
+    await click('[data-satpick="1"]');await click('#satNext');await click('[data-cook="3"]');await synced(p);await p.reload();
+    await click('#resume');await click('#menu');await click('#satOpen');await wait('[data-goods]');
+    await p.setViewportSize({width:390,height:844});await shot('kitchen');
+    check(await p.evaluate(()=>JA.s.weekend.phase===3&&JA.valid(JA.s)),'Weekend kitchen resume');
+    const end=await p.evaluate(()=>{
+      const press=k=>document.querySelector(k).click();
+      for(let d=0;d<8;d++){
+        if(d){press('[data-satpick="'+(d%2)+'"]');press('#satNext');press('[data-cook="'+((d+3)%9)+'"]')}
+        const ingredients=document.querySelector('.saturday details').textContent.replace('看她写的采购单','').split(' ');
+        for(const v of ingredients)[...document.querySelectorAll('[data-goods]')].find(b=>b.textContent===v).click();
+        press('#satNext');for(let i=0;i<4;i++)press('[data-step="'+i+'"]');
+        press('#satNext');if(!JA.valid(JA.s))throw Error('Weekend save '+d);
+      }
+      return document.querySelector('.saturday h2').textContent;
+    });
+    await synced(p);await shot('week-end');
+    check(end==='两条鱼的湖'&&await p.evaluate(()=>JA.online.cards.filter(x=>x.title.startsWith('共享厨房')).length===8&&!JA.online.cards.some(x=>x.kind==='plot')),'Eight weekend meals and private choices');
+    await p.setViewportSize({width:1366,height:768});await click('#dismiss');await click('#menu');await click('#campusSync');await click('#shareGame');
     await p.waitForFunction(()=>document.querySelector('#shareGame')?.textContent==='同意并开启互通');
     await click('#dismiss');check(!await p.isVisible('.fromDesk'),'Disable sharing');
     await synced(p);
@@ -126,7 +144,7 @@ const driver=async page=>{
     await click('#menu');await click('#campusSync');await shot('spring-summary');await click('#shareStory');await click('#yes');
     await p.waitForFunction(()=>JA.online.story===true);
     const story=await p.evaluate(()=>JA.online.cards.filter(c=>c.kind==='plot').map(c=>c.title));
-    check(story.length===15&&story.includes('借我半扇窗 · 决定'),'Additional consent for three endings and twelve spring decisions');
+    check(story.length===23&&story.includes('周六不用打卡 · 第八个周六')&&story.includes('借我半扇窗 · 决定'),'Additional consent for three endings and twelve spring decisions');
     await click('#shareStory');await click('#yes');await p.waitForFunction(()=>!JA.online.story);
     check(await p.evaluate(()=>JA.online.cards.every(c=>c.kind!=='plot')&&JA.online.linked),'Withdraw story without losing activities');
     await click('#shareGame');

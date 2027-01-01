@@ -30,7 +30,7 @@
     if(!['pages','photos','log','picked','saves'].every(k=>Array.isArray(s[k])))return false;
     if((s.day===0)!==(s.phase==='intro')||s.picked.length>3||!s.picked.every(G.onPath))return false;
     const serial=W.phases.includes(s.phase),spring=S.active(s),direct=!!s.spring?.start;
-    try{if(!W.valid(s)||!S.valid(s))return false}catch{return false}
+    try{if(!G.validWeekend(s.weekend)||!W.valid(s)||!S.valid(s))return false}catch{return false}
     const last=(serial||spring)&&!s.free||['seal','finale','epilogue','end'].includes(s.phase);
     if(last!==(s.day===13&&!s.free)||s.free&&(s.day!==13||s.extra<1||last))return false;
     if(s.basket!=null&&!basket(s.basket)||s.phase==='outing'&&(!s.basket||s.day<4))return false;
@@ -129,8 +129,8 @@
     $('#load').onclick=slots;$('#album').onclick=()=>gallery();$('#prefs').onclick=settings;$('#about').onclick=about;
   }
   function about(){
-    show(`<small>江安慢信　·　四季篇 1.2</small><h2>风从长桥来</h2>
-      <p>九月到十二月。你和汐音留出十二个下午，把两个人做过的小事放进信封。拆信以后，她还想给三月打个电话。冬日篇共六话，接续七种回信。春季篇《等风的人》十二话，从一扇窗写到开学前的两张票。续篇《借一盏灯》里，和她再约十二次图书室晚班。</p>
+    show(`<small>江安慢信　·　周六不用打卡 1.4</small><h2>风从长桥来</h2>
+      <p>九月到十二月。你和汐音留出十二个下午，把两个人做过的小事放进信封。拆信以后，她还想给三月打个电话。冬日篇共六话，接续七种回信。春季篇《等风的人》十二话，从一扇窗写到开学前的两张票。续篇《借一盏灯》里，和她再约十二次图书室晚班。打开菜单的「周六不用打卡」，还能一起去共享厨房做八顿饭。</p>
       <p>这是汐音的独立校园故事。图书馆、长桥与明远湖取材于四川大学江安校区。手绘地图压缩了路程，室内、活动、菜品与故事均为创作。相机里的 21 个站点来自本地校园模型渲染。</p>
       <p>汐音的形象来自 Giftia。插画由 ChatGPT 内置图像工具绘制。日间曲《一百零七块地砖》、夜间曲《还没用过的开场白》、冬日曲《第七秒》、春季曲《窗台以南》、琴房钢琴和八段生活声音由 Sound 生成。</p>
       <p>模型地图数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>，表面与天空素材来自 <a href="https://polyhaven.com/license" target="_blank" rel="noopener noreferrer">Poly Haven</a>。</p>
@@ -154,6 +154,8 @@
     show(`<small>江安慢信　·　自动记录进度</small><h2>歇一会儿</h2><div class="menuitems">${[
       ['book','你们的手账'],['save','存档与读档'],['log','回看对话'],['gear','偏好设置'],['star','回忆与结局'],['fullscreen','全屏'],['home','回到标题'],['play','继续']
     ].map(([k,n],i)=>btn(k,n,'id="m'+i+'"',i===7?'primary':'light')).join('')}</div>`);
+    $('.menuitems').insertAdjacentHTML('afterend','<div class="actions"><button id="satOpen" class="btn primary">周六不用打卡 · 八周厨房</button></div>');
+    $('#satOpen').onclick=G.weekend;
     if(G.online){$('.menuitems').insertAdjacentHTML('afterend',G.online.button());G.online.refresh()}
     [()=>journal(),slots,history,settings,()=>gallery(),async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{toast('请使用浏览器的全屏功能。')}},home,hide].forEach((fn,i)=>$('#m'+i).onclick=fn);
   }

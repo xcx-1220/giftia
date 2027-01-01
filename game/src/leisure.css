@@ -172,3 +172,13 @@ body #syncMark.attention{background:#933f2c;color:white;top:auto;bottom:10%;righ
   #whisper{font-size:16px}.dial{margin:0 0 6px}.dial b{font-size:45px}
   .clockcard .actions{margin:10px 0 5px}
 }
+.saturday p{line-height:1.9;font:17px/1.9 var(--serif)}
+.saturday blockquote{border-left:3px solid #82a782;border-radius:8px;margin:16px 0}
+.satChoices,.satGrid{display:grid;gap:9px;margin:12px 0}
+.satGrid{grid-template-columns:repeat(3,1fr)}
+.satGrid button{display:grid;justify-items:center;align-content:center;background:#f1e9d4;border:1px solid #d5c6a9;border-radius:13px;min-height:54px;font-size:15px;padding:9px 2px}
+.saturday .item{width:min(70px,16vw);aspect-ratio:1;display:block}
+.satGrid button[aria-pressed=true],.satGrid button:hover{background:#316a62;color:white}
+.saturday details{border-top:1px solid #d5c6a9;padding:10px 0}
+.saturday summary{cursor:pointer;color:var(--sea)}
+.satChoices .btn{white-space:normal;min-height:47px;font-size:16px}

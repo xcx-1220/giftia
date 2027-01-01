@@ -298,6 +298,26 @@ def sessions(server):
     print("Release session and origin checks passed.")
 
 
+def check_weekends():
+    from campus_memory import DISHES, cards, sync, recall, themes
+    assert themes([(1, "我想和你一起做番茄炒蛋")])["prefs"] == {"meal": 3}
+    for code in range(256):
+        choices = [{"dish": (i+code)%9, "pick": (code >> i) & 1, "text": "私有餐桌"}
+                   for i in range(8)]
+        save = {"weekend": {"past": choices}}
+        ledger = {}
+        sync(ledger, save)
+        assert len(cards(ledger)) == 8
+        assert "私有餐桌" not in str(ledger) and "水开之前" not in str(ledger)
+        answer = recall(ledger, "第一个周六一起做了什么？")
+        assert DISHES[code%9] in answer and "第二个周六" not in answer
+        ledger["story"] = True
+        sync(ledger, save)
+        assert len(cards(ledger)) == 16
+        assert ("两条鱼的湖" if code & 128 else "水开之前") in str(ledger)
+    print("256 kitchen routes and the two sharing scopes passed.")
+
+
 def check_plot():
     import campus_memory
     run = subprocess.run(["node", str(Path(__file__).resolve().parents[1]/"game/tests/spring-branches.js"), "--journal"],
@@ -313,6 +333,7 @@ def check_plot():
 
 
 if __name__ == "__main__":
+    check_weekends()
     if "--routes" in sys.argv:
         check_plot()
     with fixture() as (server, roles):

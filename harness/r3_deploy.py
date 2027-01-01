@@ -308,7 +308,7 @@ def validate_payload(source, paths):
     return payload
 
 
-def deploy(source, commit, expected_defaults=None):
+def deploy(source, commit, expected_defaults=None, *, include_campus=False):
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise ValueError("Require the reviewed commit SHA")
     paths = FILES + (DEFAULTS if expected_defaults else ())
@@ -338,13 +338,18 @@ def deploy(source, commit, expected_defaults=None):
         systemctl("stop")
         if active_jobs():
             raise RuntimeError("A job arrived while stopping the service")
-        for database in (DATA / "giftia.db", STATE / "web.db", STATE / "web-sessions.db",
-                         STATE / "web-revocations.db"):
+        databases = [DATA / "giftia.db", STATE / "web.db", STATE / "web-sessions.db",
+                     STATE / "web-revocations.db"]
+        if include_campus and (STATE / "campus.db").is_file():
+            databases.append(STATE / "campus.db")
+        for database in databases:
             sqlite_backup(database, folder / database.name)
         if expected_defaults:
             check_defaults(expected_defaults)
         changed = True
         for path, body in payload.items():
+            if include_campus and marks[str(path)] == sha256(body).hexdigest():
+                continue
             replace(live_path(path), body)
         systemctl("start")
         await_health()
@@ -362,7 +367,7 @@ def deploy(source, commit, expected_defaults=None):
         await_health()
         log(recovered=True)
         raise
-    log(commit=commit, tunnel_unchanged=True, database_backups=4)
+    log(commit=commit, tunnel_unchanged=True, database_backups=len(databases))
 
 
 def rotate_owner():
