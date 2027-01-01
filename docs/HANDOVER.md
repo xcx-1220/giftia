@@ -1,13 +1,16 @@
-# 停更期间怎样照看汐音
+# 汐音的运行与维护
 
 [首页](../README.md) · [使用图解](AT_THE_WINDOW.md) · [这轮改了什么](PHASE_12_RESULTS.md) · [实验与失败样本](../harness/evaluation/twelfth/README.md) · [部署沿革](archive/README.md)
 
-第十二阶段后暂停大规模开发。正常使用时，打开 [giftia.icu](https://giftia.icu/) 或原来的汐音 Android 1.0.2 即可。沿用账号、模型、朗读偏好和书房。没有需要手动执行的存档升级，也不需要把聊天记录交给维护者。
+正常使用时，打开 [giftia.icu](https://giftia.icu/) 或原来的汐音 Android 1.0.2 即可。沿用账号、模型、朗读偏好和书房。没有需要手动执行的存档升级，也不需要把聊天记录交给维护者。
+
+从「更多设置」进入[江安慢信或共同手账](CAMPUS_GAME.md)。互通默认关闭。游戏内发给汐音的消息也会留在 App 的普通聊天里。
 
 ## 搭档可以先处理的事
 
 | 现象 | 先这样做 |
 | --- | --- |
+| 看不到游戏或共同手账 | 确认是搭档账号，联网关掉旧窗口再打开。到游戏标题页的「记忆互通」查看是否开启。离线版存档需要自己导出、导入。 |
 | 看不到书房、房间或晚汐 | 确认是搭档账号，联网重新打开站点。顶部点头像可以检查「声音与表情」。游客只有自己的聊天和公开阅读内容。 |
 | 切回页面，内容暂时被遮住 | 等待重新核对会话，或点「重新连接」。同一浏览器可能共用登录。借出设备前在线退出并确认回到「欢迎回来」。 |
 | 纪念角是空的 | 先打开书桌，核对稿子是否仍在、双方是否都选择了展示。暂停后内容会收起。关闭纪念角再打开，需要重新选。可在书房的纪念册里收起已摆出的那件作品。 |
@@ -19,7 +22,7 @@
 
 ## 维护者先核对哪一套程序
 
-正式站运行第十二阶段补验版 `e667698aa5a5`，见[最新上线记录](archive/records/2026-12-27-followup.md)。上一版 `00a9b62a074f` 见[第十二阶段首次上线](archive/records/2026-12-22-twelfth.md)。运行程序与后来补录文档的提交号可以不同。
+正式站运行江安慢信互通版 `e820cb996bdf`，见[最新上线记录](archive/records/2027-01-01-campus.md)。上一版为[第十二阶段补验版](archive/records/2026-12-27-followup.md) `e667698aa5a5`。说明文档单独提交。
 
 | 位置 | 用途 |
 | --- | --- |
@@ -28,7 +31,7 @@
 | `/var/lib/giftia-harness/release.json` | 当前运行路径和私有配置。只读取确实需要核对的字段。不要把整份清单或环境输出到日志。 |
 | `/opt/giftia/config` | `settings.toml`、`persona.toml` 和同名 `.local.toml` 覆盖。保留 `/opt/giftia/.env`，发布默认不修改。 |
 | `/opt/giftia/data/giftia.db` | 人物、记忆、日常、作品、共读与对话。不要同时启动第二个指向此库的实例。 |
-| `/var/lib/giftia-harness` | `web.db` 保存网页任务等记录，`web-sessions.db` 保存会话，`web-revocations.db` 保存撤销记录。 |
+| `/var/lib/giftia-harness` | `web.db` 保存网页任务等记录，`web-sessions.db` 保存会话，`web-revocations.db` 保存撤销记录。`campus.db` 保存独立的游戏进度、共同手账和便条关联。 |
 | `/opt/giftia-harness/voice` | 各版声音独立目录。程序回退和切换默认声线都不需要替换已有模型。 |
 | `/opt/giftia/data/releases/harness-r3-*` | 发布、换模型或轮换口令产生的不同恢复点。按本次记录与文件清单选择，不能只按目录时间。 |
 
@@ -45,8 +48,8 @@ curl --fail --silent --show-error --max-time 12 https://giftia.icu/api/health
 curl --fail --silent --show-error --max-time 12 https://giftia.icu/sw.js | grep '^const CACHE'
 ```
 
-- 正式网页缓存名为 `ella-shell-harness-v22`。旧客户端可能需要联网后关掉站点窗口再重开。先查 `sw.js`、`desk.js`、`desk.css` 是否与程序版本一致，别先让人清浏览器存储。旧版独有的本机记录可能随清理丢失。
-- 站外不可用时，可在主机用 `curl -fsS -H 'Host: giftia.icu' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8111/api/health` 区分源站和外部连接问题。未登录请求 `/api/web/room` 与 `/api/web/studio` 应返回 401。
+- 正式网页缓存名为 `ella-shell-harness-v23`。旧客户端可能需要联网后关掉站点窗口再重开。先查 `sw.js`、`desk.js`、`desk.css` 是否与程序版本一致，别先让人清浏览器存储。旧版独有的本机记录可能随清理丢失。
+- 站外不可用时，可在主机用 `curl -fsS -H 'Host: giftia.icu' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8111/api/health` 区分源站和外部连接问题。未登录请求 `/campus/`、`/api/web/campus`、`/api/web/room` 和 `/api/web/studio` 应返回 401。
 - 健康接口正常只说明服务响应了。若网页打开但没有回复，分开看队列、上游模型、网络与会话。检查任务只需要统计 `web.db` 中 `jobs` 表状态为 `queued`、`running`、`committing` 的数量。不要复制正文或在真实搭档账号下发探测消息。
 - 桌面能用而手机不能用时，先确认系统浏览器、站点关联、缓存与权限。通知已交给中转与手机真的显示是两个结果。签名与包名见 [Android 维护说明](../android/README.md)。
 
@@ -73,15 +76,17 @@ $env:PYTHONPATH = (Get-Location).Path
 **先区分恢复程序、恢复模型配置和恢复数据库。** 回退网页或对话服务要保留最新消息、作品、口令和撤销记录。旧数据库只用于单独的故障恢复，先保护故障时刻仍可读取的资料。
 
 1. 发布前从[正式部署记录目录](archive/records/)核对最后一次程序提交与发布包。一轮可能有后续文档提交，分支最新提交不一定是发布的程序。按该次记录确认恢复目录、`commit` 和 `files.json`。有过之后的更新时，先确认没有跨越多次版本或认证变更。
-2. 使用[本轮打包器](../harness/package_twelfth.py)时，需完整 Git 历史、该提交所在的远端跟踪分支、Python 3.11 以上和 Node.js。补验版只允许变更发布记录中的七个运行文件。以下命令用于复现本次包，假定在根目录且已检出对应程序提交，`$programCommit` 为完整提交号，`$outputFolder` 指向未使用的路径。
+2. 校园游戏使用[专用打包器](../harness/package_campus.py)。首次安装从 126 项升级为 211 项，确认提交已经推送到原仓库，使用 Python 3.11 以上及 Node.js。以下命令只重建本次包，输出目录必须尚不存在。
 
 ```powershell
-python harness/package_twelfth.py --followup --check-base
-python harness/package_twelfth.py $outputFolder --commit $programCommit --followup
+$programCommit = 'e820cb996bdf43f2badd40363c44174d25827aa8'
+$outputFolder = 'output/slowletter/campus-1.3-rebuilt'
+python -X utf8 harness/package_campus.py --commit $programCommit --out $outputFolder
+python -X utf8 harness/check_campus_handoff.py $outputFolder --commit $programCommit
 ```
 
-3. 在正式主机独立目录核对传输摘要和 `release.json`。补验包从 12 月 22 日首次上线版本出发，`baseline.sha256` 校验当时的 126 个运行文件，`installed.sha256` 核对 126 个目标文件。验证候选目录、默认配置、队列和服务账号的本地模型。七版声线已安装，本次不重装。重建最初带语音的发布包需检出首版，使用原版打包器和[轻汀增量](VOICE_R9.md)。
-4. 由相应候选版本的 [r3_deploy.py](../harness/r3_deploy.py) 执行切换。它会拿发布锁，等在途任务结束，记录各旧文件或原来不存在的路径，停服务后复查队列，再备份四份数据库。此次不传 `--refresh-defaults`。遇到异常先确认服务是否已自动恢复。发布工具自己不会替你确认提交和包来自同一份仓库，需要先核对摘要。
+3. [首次安装与回退说明](CAMPUS_GAME.md)使用 `campus_release.py` 扩展原有发布清单。当前包只能从上一版首次安装。后续更新从本次的 211 个运行文件出发，不要复用首次安装前提。旧版 126 项打包器没有覆盖游戏文件。
+4. [本次上线记录](archive/records/2027-01-01-campus.md)提供正式包、恢复点和完整的回退命令。恢复程序之前，除四份原有数据库外，另行对已有的游戏库做一致性备份。回退后检查健康、原版网页和访问限制。不要用未扩展清单的发布程序回退本次游戏安装。
 5. 回退程序不回滚数据库。第十一版不会执行新称呼和旧语音限制。发布工具检测到受保护的记录且目标程序不兼容时，会在第一次写入前拒绝回退。此时保留新版权限模块和全部现有数据库，优先切回旧声线、关闭相应功能或在隔离副本修复后重新发布。不要用旧版脚本绕过检查，也不要删掉状态或直接覆盖存档。
 
 ### 特别留意一次回退中的多次操作
@@ -95,6 +100,7 @@ python harness/package_twelfth.py $outputFolder --commit $programCommit --follow
 ### 保护数据
 
 - 检查点的四份 SQLite 副本分别做只读 `PRAGMA quick_check`，结果应为 `ok`。它只能发现部分存储问题，还需在隔离副本上核对身份、消息、撤销与材料权限。恢复演练时禁止真实上游、推送和外发。
+- 现有定时任务备份人物库，未覆盖 `campus.db`。对已有游戏库使用 SQLite 在线备份，核对绑定和手账可见性，在隔离副本验证还原。首次上线时该库尚不存在。
 - 同机定时热备与发布检查点不能覆盖主机丢失。异地全量自动备份仍在[总计划 O2](ROADMAP.md#3-任务台账)中。迁移前另行纳入回忆录、封存、附件、私有配置、证书及签名资料，按各自权限保管，避免把它们放进 Git、公开目录或工单。
 - 若服务报告长篇存档无法核对，保留现库和已有副本，先查当前程序是否支持该存档格式及绑定标识。不要为了消除提示替换数据库或抹掉一整份书架。恢复前要查清故障后新增的消息和撤销操作如何保留。
 - 个人口令、搭档绑定、模型和应用签名互相独立。日常发布无需重置口令。现有登录异常先排查会话和缓存，切勿用轮换口令做连通性测试。
