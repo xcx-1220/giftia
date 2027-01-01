@@ -2,13 +2,13 @@
 
 [12 月 27 日补验](PHASE_12_FOLLOWUP.md) · [生活与人格](PHASE_12_LIVES.md) · [窗边动作与设备](PHASE_12_BODY.md) · [复查实验记录](../harness/evaluation/twelfth/completion/README.md)
 
-[回到首页](../README.md)　·　[在线聊天](https://giftia.icu/)　·　[第十二阶段验收](PHASE_12_RESULTS.md)　·　[运行和维护](HANDOVER.md)　·　[上线记录](archive/records/2027-01-01-campus.md)
+[回到首页](../README.md)　·　[在线聊天](https://giftia.icu/)　·　[第十二阶段验收](PHASE_12_RESULTS.md)　·　[运行和维护](HANDOVER.md)　·　[上线记录](archive/records/2027-01-02-campus.md)
 
 [第十二阶段《没什么特别的一天》](PHASE_12.md)从普通聊天、一本推理故事和一段未完成的小曲出发。[实测与差距](PHASE_12_RESULTS.md)按最初的十一项愿景回看这次迭代。[上一阶段](PHASE_11_RESULTS.md)保留共同习惯和旧稿的原始对照。
 
 ## 如果你是来和汐音相处的
 
-想在江安一起生活，从[《江安慢信》手机图解和共同手账](CAMPUS_GAME.md)开始。搭档用现有账号就可以玩，记忆互通和分享剧情可以分别选择。
+想在江安一起生活，从[《江安慢信》手机图解和共同手账](CAMPUS_GAME.md)开始。标题页可直接进入十二周花圃。搭档用现有账号就可以玩，记忆互通和分享剧情可以分别选择。
 
 从[在窗边](AT_THE_WINDOW.md)开始。里面有三条书签的例子、她自己挑的稿子、发给她一个选择之前的确认，以及如何把一件事暂时收起来。配图均来自隔离的演示账号。
 

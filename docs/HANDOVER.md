@@ -22,7 +22,7 @@
 
 ## 维护者先核对哪一套程序
 
-正式站运行江安慢信互通版 `e820cb996bdf`，见[最新上线记录](archive/records/2027-01-01-campus.md)。上一版为[第十二阶段补验版](archive/records/2026-12-27-followup.md) `e667698aa5a5`。说明文档单独提交。
+正式站运行《江安慢信》1.5《窗下有块地》 `1585b96dc1df`，保留已发布的 1.4 八周厨房 `e3222dc9ef00`。详见[两次上线记录](archive/records/2027-01-02-campus.md)。说明文档单独提交。
 
 | 位置 | 用途 |
 | --- | --- |
@@ -76,17 +76,17 @@ $env:PYTHONPATH = (Get-Location).Path
 **先区分恢复程序、恢复模型配置和恢复数据库。** 回退网页或对话服务要保留最新消息、作品、口令和撤销记录。旧数据库只用于单独的故障恢复，先保护故障时刻仍可读取的资料。
 
 1. 发布前从[正式部署记录目录](archive/records/)核对最后一次程序提交与发布包。一轮可能有后续文档提交，分支最新提交不一定是发布的程序。按该次记录确认恢复目录、`commit` 和 `files.json`。有过之后的更新时，先确认没有跨越多次版本或认证变更。
-2. 校园游戏使用[专用打包器](../harness/package_campus.py)。首次安装从 126 项升级为 211 项，确认提交已经推送到原仓库，使用 Python 3.11 以上及 Node.js。以下命令只重建本次包，输出目录必须尚不存在。
+2. 已安装校园游戏的正式站用[增量发布工具](../harness/campus_update.py)。1.5 的 218 个运行文件包括新增的七个游戏文件。在新程序提交的独立目录验证、打包，发布前确认提交已推送原仓库。以下命令用于基于 1.5 的后续版本。重建 1.5 本身须使用[本次的基准](archive/records/2027-01-02-campus.md)。
 
 ```powershell
-$programCommit = 'e820cb996bdf43f2badd40363c44174d25827aa8'
-$outputFolder = 'output/slowletter/campus-1.3-rebuilt'
-python -X utf8 harness/package_campus.py --commit $programCommit --out $outputFolder
-python -X utf8 harness/check_campus_handoff.py $outputFolder --commit $programCommit
+$base = '1585b96dc1dffc7bae47bd549fcacac16be4c54f'
+$installed = '404b3e03930ed00ebd18671a275c69cd829e0c5e3960d43c5e0341e73367570a'
+$candidate = git rev-parse HEAD
+python -X utf8 harness/campus_update.py --pack "output/slowletter/update-$candidate" --base $base --base-sum $installed --commit $candidate
 ```
 
-3. [首次安装与回退说明](CAMPUS_GAME.md)使用 `campus_release.py` 扩展原有发布清单。当前包只能从上一版首次安装。后续更新从本次的 211 个运行文件出发，不要复用首次安装前提。旧版 126 项打包器没有覆盖游戏文件。
-4. [本次上线记录](archive/records/2027-01-01-campus.md)提供正式包、恢复点和完整的回退命令。恢复程序之前，除四份原有数据库外，另行对已有的游戏库做一致性备份。回退后检查健康、原版网页和访问限制。不要用未扩展清单的发布程序回退本次游戏安装。
+3. 核验线上程序和基准清单相符。在独立目录验证上传包、备份并部署。每次在发布前核对已有的 `campus.db` 与原来的四个数据库都有保护。首次安装用的 `campus_release.py` 仅适用于[历史首次安装](archive/records/2027-01-01-campus.md)，旧版 126 项打包器没有覆盖游戏。
+4. [两次上线记录](archive/records/2027-01-02-campus.md)提供恢复点、适用前提和各自的回退命令。回退只恢复程序并保留最新数据库。1.4 无法游玩花圃，包含花圃记录的共同手账在旧版可能无法触发聊天回忆。恢复后复查健康、安装清单、访问限制和手账。
 5. 回退程序不回滚数据库。第十一版不会执行新称呼和旧语音限制。发布工具检测到受保护的记录且目标程序不兼容时，会在第一次写入前拒绝回退。此时保留新版权限模块和全部现有数据库，优先切回旧声线、关闭相应功能或在隔离副本修复后重新发布。不要用旧版脚本绕过检查，也不要删掉状态或直接覆盖存档。
 
 ### 特别留意一次回退中的多次操作

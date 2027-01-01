@@ -1,10 +1,10 @@
 # 汐音 · Giftia
 
-[江安慢信 · 互通版 1.3](game/README.md)　·　[本机游戏入口](game/index.html)　·　[校园游戏与汐音服务的互通和回退说明](docs/CAMPUS_GAME.md)
+[江安慢信 · 窗下有块地 1.5](game/README.md)　·　[本机游戏入口](game/index.html)　·　[校园游戏与汐音服务的互通和回退说明](docs/CAMPUS_GAME.md)
 
 [第十二阶段补验](docs/PHASE_12_FOLLOWUP.md) · 日常接话、表达分歧和暂停后换话题的修正，附轻汀连续朗读与两套全年模拟结果。
 
-[和汐音聊天](https://giftia.icu/)　·　[安装到手机](android/README.md)　·　[窗边和房间](docs/AT_THE_WINDOW.md)　·　[文档目录](docs/README.md)　·　[运行与恢复](docs/HANDOVER.md)　·　[最新上线记录](docs/archive/records/2027-01-01-campus.md)
+[和汐音聊天](https://giftia.icu/)　·　[安装到手机](android/README.md)　·　[窗边和房间](docs/AT_THE_WINDOW.md)　·　[文档目录](docs/README.md)　·　[运行与恢复](docs/HANDOVER.md)　·　[最新上线记录](docs/archive/records/2027-01-02-campus.md)
 
 汐音（Xiyin，xī yīn）喜欢小说和淡茶。她会在独处时读书、写几小节旋律，也会把昨天改过的地方又改回去。你可以和她一起挑一稿，也可以只发一句「我回来了」。
 

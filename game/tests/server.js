@@ -178,6 +178,19 @@ const driver=async page=>{
     await p.evaluate(()=>{for(let i=0;i<10&&document.querySelector('#yPiece');i++)document.querySelector('#yPiece').click()});
     await click('#yGive');await shot('yard-craft');await click('#dismiss');await synced(p);
     check(await p.evaluate(()=>JA.online.cards.filter(c=>c.kind==='yard').length===1&&JA.online.cards.some(c=>c.detail.includes('汐音收下了拼贴画窗边香囊')&&c.detail.includes('向日葵')&&c.detail.includes('1张雨图'))&&!JA.online.story),'One growing weekly page, story remains private');
+    // Exercise the whole owner path with one continuing fixture, from the chat suggestion to the shared gift.
+    await click('#menu');await click('#campusSync');await click('#talkToXiyin');
+    await p.fill('#campusWords','还记得花圃第一周的拼贴画留在谁那里吗？');await click('#sendLetter');
+    await p.waitForFunction(()=>document.querySelector('#campusReply')?.textContent.includes('窗边香囊'));
+    check((await p.textContent('#campusReply')).includes('向日葵'),'Chat sees the harvested week and who kept the picture');
+    await shot('yard-talk');await click('#backShare');await click('#backChat');await wait('#identity:not(:empty)');
+    await p.waitForFunction(()=>document.body.innerText.includes('窗边香囊'));
+    check((await p.textContent('body')).includes('拼贴画留在谁那里'),'Garden exchange is in ordinary App conversation');
+    await click('#more');await click('#campus-diary');await wait('.campus-pages article');
+    await p.locator('.campus-pages article').filter({hasText:'花圃第一周'}).first().waitFor();
+    check((await p.textContent('.campus-pages')).includes('汐音收下了拼贴画窗边香囊'),'The App diary shows the same gift');
+    await shot('yard-app');await click('#diary-enter');await wait('#resume');await click('#resume');await wait('#yNight');
+    check(await p.evaluate(()=>JA.s.yard.day===3&&JA.s.yard.gave===true&&JA.s.yard.gift===4),'Return to the same day after visiting the App');
     await p.setViewportSize({width:1366,height:768});
     await p.evaluate(()=>{
       const press=s=>{const b=document.querySelector(s);if(!b)throw Error('Missing '+s+' d='+JA.s.yard.day);b.click()};

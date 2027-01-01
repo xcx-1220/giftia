@@ -387,10 +387,16 @@ if __name__ == "__main__":
             add_history(roles, "平时喜欢看小说和读书")
             class BrowserModel:
                 context = ""
+                tea_seen = yard_seen = False
 
                 def turn(self, session, text, **opts):
                     self.context = roles.get_context(session)["system"]
+                    summary = [s for s in self.context.splitlines() if s.startswith("〔当前故事·花圃第一周〕")]
+                    if any("汐音收下了拼贴画窗边香囊" in row and "向日葵" in row for row in summary):
+                        self.yard_seen = True
+                        return "在《江安慢信》里，第一周种过向日葵，窗边香囊那张小画挂我这边啦。"
                     if "茉莉花茶，加了桂花" in self.context:
+                        self.tea_seen = True
                         return "记得呀。在江安慢信里，那杯茉莉花茶加了桂花。"
                     return "那就到窗边坐吧。"
 
@@ -409,8 +415,8 @@ if __name__ == "__main__":
                         worker.wake.wait(.15)
                 if browser.returncode:
                     raise SystemExit(browser.returncode)
-                if "茉莉花茶，加了桂花" not in model.context:
-                    raise AssertionError("No game detail reached the role")
+                if not model.tea_seen or not model.yard_seen:
+                    raise AssertionError("Expected tea and flower bed details to reach the role")
         else:
             exercise(server, roles)
     if "--browser" not in sys.argv:
